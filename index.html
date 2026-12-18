@@ -4264,7 +4264,7 @@ function renderStayNotice() {
     html += `<div class="stay-empty" role="status">⚠️ <b>${esc(stayEmptyMessage(nights))}</b> <span class="small">— 5. 숙박에서 ☑ 일정 추가로 고르거나 위 <b>숙소 직접 입력</b>에 숙소명·금액을 적으면 입력하는 즉시 7. 일정 타임라인과 9. 경비 숙박비에 자동 반영됩니다.</span></div>`;
   } else {
     const alloc = stayAllocation(nights);
-    html += `<div class="stay-ok" role="status">✅ <b>${nights}박 일정 · 숙소 ${sel.length}/${nights}곳 선택됨</b> — ${alloc.stays.map(st => `「${esc(st.s.name)}」 ${st.nights}박 (1박 ${won(st.price)} × ${st.nights} = ${won(st.price * st.nights)})`).join(' / ')}</div>`;
+    html += `<div class="stay-ok" role="status">✅ <b>${nights}박 일정 · 숙소 ${sel.length}/${nights}곳 선택됨</b> — ${alloc.stays.map(st => `「${esc(st.s.name)}」 ${st.nights}박 (1박 ${won(st.price)} × ${st.nights} = ${won(st.price * st.nights)})`).join(' / ')}${sel.length > 1 ? ' <span class="small">— 각 일차의 마지막 관광·맛집 위치에서 가장 가까운 숙소에 배정합니다.</span>' : ''}</div>`;
   }
   html += `<div class="stay-rule-line">📌 규칙 — 당일(0박): 선택 불가 · 1박: 1곳 · 2박: 최대 2곳 · 3박 이상: 박수만큼 최대 N곳</div>`;
   box.innerHTML = html;
@@ -4446,6 +4446,143 @@ function checkedStayList() {
 }
 /* 박수(N)를 선택한 숙소(k곳)에 나눠 배정 — 앞 숙소부터 1박씩 고르게(2박 2곳 → 각 1박, 2박 1곳 → 2박, 3박 2곳 → 2박+1박)
    ※ 수기 숙소(직접 입력)를 등록해 두면 체크한 숙소 목록 대신 그 숙소 1곳으로 모든 박수를 채운다. */
+/* =========================================================
+   v15 — 숙소 일차별 거리 기준 배정
+   각 일차(1일차·2일차…)의 마지막 관광/맛집 위치에서 가장 가까운 숙소를 그날의 숙소로 배정.
+   - 좌표(lat·lon/lng)가 있으면 Haversine 직선거리, 없으면 권역(zone) 일치 여부로 판단.
+   - 박수가 숙소 수보다 많으면 남는 박수는 인접한 숙소 연박(연속 배정)으로 처리.
+   - 수기 숙소(직접 입력)는 기존처럼 전 일정 1곳 적용(stayAllocation 앞부분 그대로).
+   ========================================================= */
+const STAY_AREA_ZONE_HINT = {
+  gangneung: [['강문', 'gyeongpo'], ['사천', 'gyeongpo']],
+  jeonju: [['완산구', 'village']],
+  jeju: [['제주시', 'city'], ['노형', 'city'], ['탑동', 'city'], ['조천', 'east']],
+  gyeongju: [['보문', 'bulguk']]
+};
+const __stayGeoCache = {};
+const __stayZoneAlias = { bomun: 'bulguk' };
+function stayZoneNorm(z) {
+  z = String(z || '').trim();
+  if (!z) return '';
+  const zo = CITY.zoneOrder || [];
+  if (zo.includes(z)) return z;
+  if (__stayZoneAlias[z]) return __stayZoneAlias[z];
+  const zl = CITY.zoneLabel || {};
+  for (const k of Object.keys(zl)) { if (k !== z && String(zl[k] || '').includes(z)) return k; }
+  return z;
+}
+function stayInferZone(txt) {
+  const raw = String(txt || '');
+  const t = nrm(raw);
+  if (!t) return '';
+  const zl = CITY.zoneLabel || {}, zo = CITY.zoneOrder || [];
+  const keys = zo.concat(Object.keys(zl).filter(k => !zo.includes(k)));
+  for (const z of keys) {
+    const parts = String(zl[z] || '').split(/[·\s,()\/]+/).map(x => x.replace(/권$/, '')).filter(x => x.length >= 2);
+    if (parts.some(p => t.includes(nrm(p)))) return z;
+  }
+  const hints = STAY_AREA_ZONE_HINT[CITY.id] || [];
+  for (const h of hints) { if (raw.includes(h[0])) return h[1]; }
+  return '';
+}
+function stayGeoOf(x) {
+  const idx = x.idx, s = x.s || {};
+  const key = (CITY.id || '') + '|' + idx + '|' + (s.area || '') + '|' + (s.zone || '') + '|' + (s.lat != null ? s.lat + ',' + (s.lon != null ? s.lon : s.lng) : '');
+  if (__stayGeoCache[key]) return __stayGeoCache[key];
+  let lat = (s.lat != null && s.lat !== '') ? Number(s.lat) : null;
+  let lon = (s.lon != null && s.lon !== '') ? Number(s.lon) : ((s.lng != null && s.lng !== '') ? Number(s.lng) : null);
+  if (lat == null || lon == null || !isFinite(lat) || !isFinite(lon)) { lat = null; lon = null; }
+  let zone = s.zone ? stayZoneNorm(s.zone) : '';
+  let sp = null;
+  try { sp = itemSpot('stay', idx); } catch (e) { sp = null; }
+  if (lat == null && sp && sp.hasCoord) { lat = sp.lat; lon = sp.lon; }
+  if (!zone && sp && sp.zone) zone = stayZoneNorm(sp.zone);
+  if (!zone && lat != null) zone = stayZoneNorm(nearestZone({ lat, lon }));
+  if (!zone) zone = stayInferZone(s.area || '') || stayInferZone(s.name || '') || (CITY.zoneOrder || ['city'])[0];
+  const g = { hasCoord: lat != null && lon != null, lat, lon, zone };
+  __stayGeoCache[key] = g;
+  return g;
+}
+function staySpotDist(anchor, g) {
+  if (!anchor) return 0;
+  const az = stayZoneNorm(anchor.zone || '');
+  if (anchor.hasCoord && g && g.hasCoord) return haversine(anchor.lat, anchor.lon, g.lat, g.lon);
+  if (az && g && g.zone) return az === g.zone ? 0.5 : 50;
+  return 25;
+}
+let __stayAncCache = { key: '', anchors: null };
+function stayDayAnchors(nights) {
+  const N = Math.max(0, Number(nights) || 0);
+  if (N <= 0 || !CITY) return [];
+  let sig = (CITY.id || '') + '|' + N;
+  try { sig += '|' + Array.from(planStore().attr).sort((a, b) => a - b).join(',') + '|' + Array.from(planStore().food).sort((a, b) => a - b).join(','); } catch (e) {}
+  if (__stayAncCache.key === sig) return __stayAncCache.anchors;
+  const days = N + 1;
+  const perDay = Array.from({ length: days }, () => []), nightLists = Array.from({ length: days }, () => []);
+  try {
+    const atts = checkedAttractions().map(x => attrSpot(x.idx)).filter(Boolean);
+    if (atts.length && typeof autoDistributeAtts === 'function') {
+      const dist = autoDistributeAtts(atts, days);
+      (dist.dayLists || []).forEach((l, i) => { if (i < days) perDay[i] = l; });
+      (dist.nightLists || []).forEach((l, i) => { if (i < days) nightLists[i] = l; });
+    }
+  } catch (e) {}
+  const lunch = {}, dinner = {};
+  try {
+    checkedFoods().forEach((f, i) => {
+      const d = Math.floor(i / 2);
+      if (d >= days) return;
+      if (i % 2 === 0) lunch[d] = f; else dinner[d] = f;
+    });
+  } catch (e) {}
+  const anchors = [];
+  for (let d = 0; d < N; d++) {
+    let a = null;
+    if (dinner[d]) { try { a = itemSpot('food', dinner[d].idx); } catch (e) {} }
+    if (!a && nightLists[d] && nightLists[d].length) a = nightLists[d][nightLists[d].length - 1];
+    if (!a && perDay[d] && perDay[d].length) a = perDay[d][perDay[d].length - 1];
+    if (!a && lunch[d]) { try { a = itemSpot('food', lunch[d].idx); } catch (e) {} }
+    anchors.push(a || null);
+  }
+  __stayAncCache = { key: sig, anchors };
+  return anchors;
+}
+function stayAssignByDistance(list, nights) {
+  const k = list.length, N = nights;
+  if (!k || k < 1 || N < 1) return null;
+  if (k === 1) return new Array(N).fill(0);
+  if (N > 8 || k > 7) return null;
+  const anchors = stayDayAnchors(N);
+  const anc = anchors.slice();
+  if (!anc.some(Boolean)) return null;   // 체크한 관광지·맛집이 없으면 기존 순서대로 배정
+  for (let d = 1; d < N; d++) if (!anc[d]) anc[d] = anc[d - 1];
+  for (let d = N - 2; d >= 0; d--) if (!anc[d]) anc[d] = anc[d + 1];
+  const geos = list.map(stayGeoOf);
+  const cost = Array.from({ length: N }, (_, d) => geos.map(g => staySpotDist(anc[d], g)));
+  let best = null, bestCost = Infinity;
+  const seq = new Array(N), used = new Array(k).fill(0);
+  const rec = (pos, usedKinds, last) => {
+    if (pos === N) {
+      if (usedKinds < k) return;
+      let c = 0;
+      for (let d = 0; d < N; d++) c += cost[d][seq[d]];
+      if (c < bestCost - 1e-9) { bestCost = c; best = seq.slice(); }
+      return;
+    }
+    const remaining = N - pos - 1;
+    for (let j = 0; j < k; j++) {
+      if (used[j] && j !== last) continue;   // 한 숙소는 연속된 박(연박)으로만 머문다
+      const first = used[j] === 0;
+      const unusedAfter = k - (usedKinds + (first ? 1 : 0));
+      if (unusedAfter > remaining) continue;  // 남은 자리로 모든 숙소를 한 번씩은 써야 한다
+      used[j]++; seq[pos] = j;
+      rec(pos + 1, usedKinds + (first ? 1 : 0), j);
+      used[j]--;
+    }
+  };
+  rec(0, 0, -1);
+  return best;
+}
 function stayAllocation(nights) {
   nights = Math.max(0, Number(nights) || 0);
   const cs = nights > 0 ? customStay() : null;
@@ -4462,6 +4599,25 @@ function stayAllocation(nights) {
   }
   const list = checkedStayList().slice(0, nights);
   if (!list.length || nights <= 0) return { nights, list: [], stays: [], perNight: [] };
+  let seq = null;
+  try { seq = stayAssignByDistance(list, nights); } catch (e) { seq = null; }
+  if (seq && seq.length === nights) {
+    const groups = [];
+    for (let d = 0; d < nights; d++) {
+      const j = seq[d];
+      if (groups.length && groups[groups.length - 1].j === j) groups[groups.length - 1].last = d;
+      else groups.push({ j, first: d, last: d });
+    }
+    const stays = groups.map(g => Object.assign({}, list[g.j], { nights: g.last - g.first + 1, firstNight: g.first, lastNight: g.last }));
+    const perNight = [];
+    groups.forEach((g, si) => {
+      const st = stays[si];
+      for (let d = g.first; d <= g.last; d++) {
+        perNight[d] = { stayIndex: si, idx: st.idx, s: st.s, price: st.price, exact: st.exact, nights: st.nights, nightNo: d - g.first + 1, isFirst: d === g.first };
+      }
+    });
+    return { nights, list, stays, perNight, byDistance: true };
+  }
   const k = list.length, base = Math.floor(nights / k), rem = nights % k;
   let cursor = 0;
   const stays = list.map((x, i) => {
