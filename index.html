@@ -4126,7 +4126,7 @@ function planChk(kind, idx) {
 /* v14 — 영업 종료/폐점 안내가 있는 맛집은 일정 추가 체크박스를 비활성화 */
 function closedFoodChk(label) {
   const t = label || '영업 종료/폐점 안내로 일정 추가 불가';
-  return `<label class="planchk disabled" title="${esc(t)}"><input type="checkbox" disabled aria-disabled="true" aria-label="${esc(t)}"><span class="box" aria-hidden="true"></span><span>☑ 일정 추가 불가 — ${esc(t)}</span></label>`;
+  return `<label class="planchk disabled" title="${esc(t)}"><input type="checkbox" disabled aria-disabled="true" aria-label="${esc(t)}"><span class="box" aria-hidden="true"></span><span>☑ ${esc(t)}</span></label>`;
 }
 /* ---------------------------------------------------------
    1-2) 관광명소 ↔ 사진 촬영명소 중복 장소 1개로 통합
