@@ -1,0 +1,309 @@
+{
+ "order": [
+  [
+   "수도권",
+   [
+    [
+     "seoul",
+     "서울"
+    ],
+    [
+     "incheon",
+     "인천"
+    ],
+    [
+     "suwon",
+     "수원"
+    ],
+    [
+     "gapyeong",
+     "가평"
+    ]
+   ]
+  ],
+  [
+   "강원",
+   [
+    [
+     "gangneung",
+     "강릉"
+    ],
+    [
+     "sokcho",
+     "속초"
+    ],
+    [
+     "chuncheon",
+     "춘천"
+    ]
+   ]
+  ],
+  [
+   "충청",
+   [
+    [
+     "taean",
+     "태안"
+    ],
+    [
+     "seosan",
+     "서산"
+    ],
+    [
+     "chungju",
+     "충주"
+    ],
+    [
+     "danyang",
+     "단양"
+    ],
+    [
+     "gongju",
+     "공주"
+    ],
+    [
+     "buyeo",
+     "부여"
+    ]
+   ]
+  ],
+  [
+   "전라",
+   [
+    [
+     "jeonju",
+     "전주"
+    ],
+    [
+     "yeosu",
+     "여수"
+    ],
+    [
+     "suncheon",
+     "순천"
+    ],
+    [
+     "damyang",
+     "담양"
+    ]
+   ]
+  ],
+  [
+   "경상",
+   [
+    [
+     "gyeongju",
+     "경주"
+    ],
+    [
+     "busan",
+     "부산"
+    ],
+    [
+     "andong",
+     "안동"
+    ],
+    [
+     "tongyeong",
+     "통영"
+    ],
+    [
+     "geoje",
+     "거제"
+    ],
+    [
+     "pohang",
+     "포항"
+    ]
+   ]
+  ],
+  [
+   "제주",
+   [
+    [
+     "jeju",
+     "제주"
+    ]
+   ]
+  ]
+ ],
+ "catalog": [
+  {
+   "id": "seoul",
+   "name": "서울",
+   "emoji": "🏙️",
+   "regionGroup": "수도권",
+   "region": "서울특별시"
+  },
+  {
+   "id": "incheon",
+   "name": "인천",
+   "emoji": "⚓",
+   "regionGroup": "수도권",
+   "region": "인천광역시"
+  },
+  {
+   "id": "suwon",
+   "name": "수원",
+   "emoji": "🏰",
+   "regionGroup": "수도권",
+   "region": "경기도 수원시"
+  },
+  {
+   "id": "gapyeong",
+   "name": "가평",
+   "emoji": "🌲",
+   "regionGroup": "수도권",
+   "region": "경기도 가평군"
+  },
+  {
+   "id": "gangneung",
+   "name": "강릉",
+   "emoji": "🌊",
+   "regionGroup": "강원",
+   "region": "강원특별자치도 강릉시"
+  },
+  {
+   "id": "sokcho",
+   "name": "속초",
+   "emoji": "🌊",
+   "regionGroup": "강원",
+   "region": "강원특별자치도 속초시"
+  },
+  {
+   "id": "chuncheon",
+   "name": "춘천",
+   "emoji": "🏞️",
+   "regionGroup": "강원",
+   "region": "강원특별자치도 춘천시"
+  },
+  {
+   "id": "taean",
+   "name": "태안",
+   "emoji": "🌅",
+   "regionGroup": "충청",
+   "region": "충청남도 태안군"
+  },
+  {
+   "id": "seosan",
+   "name": "서산",
+   "emoji": "🛕",
+   "regionGroup": "충청",
+   "region": "충청남도 서산시"
+  },
+  {
+   "id": "chungju",
+   "name": "충주",
+   "emoji": "🗼",
+   "regionGroup": "충청",
+   "region": "충청북도 충주시"
+  },
+  {
+   "id": "danyang",
+   "name": "단양",
+   "emoji": "🏞️",
+   "regionGroup": "충청",
+   "region": "충청북도 단양군"
+  },
+  {
+   "id": "gongju",
+   "name": "공주",
+   "emoji": "🏯",
+   "regionGroup": "충청",
+   "region": "충청남도 공주시"
+  },
+  {
+   "id": "buyeo",
+   "name": "부여",
+   "emoji": "🪷",
+   "regionGroup": "충청",
+   "region": "충청남도 부여군"
+  },
+  {
+   "id": "jeonju",
+   "name": "전주",
+   "emoji": "🍚",
+   "regionGroup": "전라",
+   "region": "전라북도 전주시"
+  },
+  {
+   "id": "yeosu",
+   "name": "여수",
+   "emoji": "🌊",
+   "regionGroup": "전라",
+   "region": "전라남도 여수시"
+  },
+  {
+   "id": "suncheon",
+   "name": "순천",
+   "emoji": "🌾",
+   "regionGroup": "전라",
+   "region": "전라남도 순천시"
+  },
+  {
+   "id": "damyang",
+   "name": "담양",
+   "emoji": "🎋",
+   "regionGroup": "전라",
+   "region": "전라남도 담양군"
+  },
+  {
+   "id": "gyeongju",
+   "name": "경주",
+   "emoji": "🏛️",
+   "regionGroup": "경상",
+   "region": "경상북도 경주시"
+  },
+  {
+   "id": "busan",
+   "name": "부산",
+   "emoji": "🌊",
+   "regionGroup": "경상",
+   "region": "부산광역시"
+  },
+  {
+   "id": "andong",
+   "name": "안동",
+   "emoji": "🎭",
+   "regionGroup": "경상",
+   "region": "경상북도 안동시"
+  },
+  {
+   "id": "tongyeong",
+   "name": "통영",
+   "emoji": "🚢",
+   "regionGroup": "경상",
+   "region": "경상남도 통영시"
+  },
+  {
+   "id": "geoje",
+   "name": "거제",
+   "emoji": "🏝️",
+   "regionGroup": "경상",
+   "region": "경상남도 거제시"
+  },
+  {
+   "id": "pohang",
+   "name": "포항",
+   "emoji": "🌅",
+   "regionGroup": "경상",
+   "region": "경상북도 포항시"
+  },
+  {
+   "id": "jeju",
+   "name": "제주",
+   "emoji": "🍊",
+   "regionGroup": "제주",
+   "region": "제주특별자치도 제주시"
+  }
+ ],
+ "railLess": [
+  "buyeo",
+  "damyang",
+  "geoje",
+  "seosan",
+  "sokcho",
+  "taean",
+  "tongyeong"
+ ]
+}
