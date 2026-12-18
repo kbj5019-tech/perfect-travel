@@ -1888,7 +1888,7 @@ function stayPhoto(s, idx) {
       ${n > 1 ? `<span class="gal-badge">🖼️ 1/${n}</span><span class="gal-hint">눌러서 크게 보기</span>` : ''}
     </div>`;
   }
-  return `<div class="pimg tall"><div class="ph">🏨 ${esc(s.name)}<br>사진 미확인 (야놀자 미등록)<br>확인된 사진 0장</div></div>`;
+  return `<div class="pimg tall"><div class="ph">🏨 ${esc(s.name)}<br>숙소 사진 없음<br>확인된 사진 0장</div></div>`;
 }
 function renderStays() {
   const list = CITY.stays.filter(s => stayState.type === '전체' || s.type === stayState.type);
