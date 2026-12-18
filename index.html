@@ -943,6 +943,19 @@
   .customstay.locked .cs-name,.customstay.locked .cs-money{background:#eef2f6;color:#56626e;cursor:not-allowed;}
   .customstay.locked .cs-head .small{color:#8a5a00;font-weight:800;}
   .customstay.locked .btn[disabled]{opacity:.45;cursor:not-allowed;}
+  /* v15 — 7.일정·코스 '코스 만들기' 버튼 확대: 크고 눈에 띄는 둥근 사각형 파란 버튼 */
+  #buildCourse.btn.primary{
+    padding:12px 26px;min-height:48px;font-size:16px;font-weight:800;line-height:1.2;
+    border-radius:12px;background:linear-gradient(135deg,#2f8cf0,#1c64d1);border:1px solid #1a5cc0;
+    color:#fff;letter-spacing:-.01em;box-shadow:0 4px 12px rgba(28,100,209,.32);
+    white-space:nowrap;flex:0 0 auto;margin-left:4px;
+  }
+  #buildCourse.btn.primary:hover{filter:brightness(1.06);background:linear-gradient(135deg,#2f8cf0,#1c64d1);box-shadow:0 5px 14px rgba(28,100,209,.42);}
+  #buildCourse.btn.primary:active{transform:translateY(1px);}
+  #buildCourse.btn.primary:focus-visible{outline:3px solid #9cc8ff;outline-offset:2px;}
+  @media(max-width:520px){
+    .filters #buildCourse.btn.primary{padding:13px 24px;font-size:16px;max-width:100%;}
+  }
 </style>
 </head>
 
