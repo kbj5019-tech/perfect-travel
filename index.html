@@ -933,6 +933,16 @@
     .rb-part.to{gap:2px;}
     .rb-part.to .rb-selectwrap.rb-regionwrap select{padding-right:12px;}
   }
+
+  /* v14 — 자가용 왕복 안내 줄 · 잠긴 숙소 직접 입력 · 비활성 체크박스 */
+  .cartrip-line{margin:8px 0 2px;padding:7px 10px;border-radius:9px;background:#eef7ff;border:1px solid #bcdcf7;color:#12456f;font-size:12.8px;font-weight:800;line-height:1.45;}
+  .cartrip-line:empty{display:none;}
+  .cartrip-line.self{background:#f4f7fa;border-color:#d5dee7;color:#41576b;}
+  .planchk.disabled{opacity:.65;cursor:not-allowed;}
+  .planchk.disabled input{cursor:not-allowed;}
+  .customstay.locked .cs-name,.customstay.locked .cs-money{background:#eef2f6;color:#56626e;cursor:not-allowed;}
+  .customstay.locked .cs-head .small{color:#8a5a00;font-weight:800;}
+  .customstay.locked .btn[disabled]{opacity:.45;cursor:not-allowed;}
 </style>
 </head>
 
@@ -1010,6 +1020,7 @@
             <span class="small" id="topTransportLink" style="font-weight:800;color:#1c5f9e"></span>
           </div>
           <div class="lm-seg" id="topTransportOpts" role="group" aria-label="여행 교통수단 선택"></div>
+          <div class="cartrip-line" id="topCarLine" aria-live="polite"></div>
           <div class="tother" id="topTransportOtherWrap">
             <span class="to-lbl" id="topTransportOtherLbl">기타 금액</span>
             <span class="to-field">
@@ -1281,7 +1292,7 @@
       <h2 class="sec-title" id="s9t"><span class="sec-num">9</span> 여행 경비 &amp; 자동 계산기</h2>
       <span class="badge type">실시간 계산</span>
     </div>
-    <p class="sec-desc" id="s7desc">인원·기간·교통·숙소 등급·식비 수준을 고르면 1인당과 총 예상 비용이 바로 나옵니다. <b>여행 교통수단·체크한 숙소·관광지·맛집·일정별 기타경비·직접 입력한 기타 경비</b>가 합산됩니다. 체크·입력하지 않은 식비·입장료·숙박은 기본 0원이고, 필요하면 ☐ 미선택 항목도 예상 기준으로 자동 계산을 켜세요.</p>
+    <p class="sec-desc" id="s7desc">인원·기간·교통·숙소 등급을 고르면 1인당과 총 예상 비용이 바로 나옵니다. <b>여행 교통수단·체크한 숙소·관광지·맛집·일정별 기타경비·직접 입력한 기타 경비</b>가 합산됩니다. 체크·입력하지 않은 식비·입장료·숙박은 기본 0원이고, 필요하면 ☐ 미선택 항목도 예상 기준으로 자동 계산을 켜세요.</p>
 
     <!-- 7) 예산 → 사용률·남은 예산 -->
     <div class="budget" id="budgetPanel">
@@ -1319,6 +1330,7 @@
         <div class="field">
           <label>여행 교통수단 <span class="small muted" id="calcOriginLabel"></span> <span class="small" id="transportLink" style="font-weight:800;color:#1c5f9e"></span></label>
           <div class="seg" id="cTransport" role="group" aria-label="여행 교통수단"></div>
+          <div class="cartrip-line" id="cCarLine" aria-live="polite"></div>
           <div class="tother" id="cTransportOtherWrap">
             <span class="to-lbl" id="cTransportOtherLbl">기타 금액</span>
             <span class="to-field">
@@ -1352,16 +1364,12 @@
             </div>
           </div>
         </div>
-        <div class="field">
-          <label>식비 수준</label>
-          <div class="seg" id="cFood" role="group" aria-label="식비 수준"></div>
-        </div>
         <div class="field" id="autoEstimateField">
           <label for="cAutoEstimate">미선택 항목 자동 계산 <span class="small muted">— 기본은 꺼짐(0원)</span></label>
           <label class="autoest" id="autoEstBox">
             <input type="checkbox" id="cAutoEstimate">
             <span class="box" aria-hidden="true"></span>
-            <span class="tx">미선택 항목도 예상 기준으로 자동 계산 <small>(식비 수준·대표 입장료·숙소 등급)</small></span>
+            <span class="tx">미선택 항목도 예상 기준으로 자동 계산 <small>(대표 입장료·숙소 등급)</small></span>
           </label>
           <div class="autoest-hint" id="autoEstimateHint"></div>
         </div>
@@ -1526,7 +1534,7 @@ const srcOf = k => {
   return IMG[s] || '';
 };
 const mins = m => (m >= 60 ? Math.floor(m / 60) + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '') : m + '분');
-const fmtHM = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
+const fmtHM = m => { m = Math.max(0, Math.min(23 * 60 + 59, Math.round(Number(m) || 0))); return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
 const haversine = (aLat, aLon, bLat, bLon) => {
   const R = 6371, toR = Math.PI / 180;
   const dLat = (bLat - aLat) * toR, dLon = (bLon - aLon) * toR;
@@ -1637,7 +1645,7 @@ function renderAttractions() {
             <div class="meta" style="margin-top:5px">
               <span class="badge type">${esc(a.cat)}</span>
               <span class="badge ${a.tag === '대표' ? 'rep' : 'hidden'}">${a.tag === '대표' ? '대표 명소' : '숨은 명소'}</span>
-              <span class="badge ${a.feeNum === 0 ? 'free' : 'paid'}">${a.feeNum === 0 ? '무료' : won(a.feeNum)}</span>
+              <span class="badge ${a.feeBadge ? 'paid' : (a.feeNum === 0 ? 'free' : 'paid')}">${a.feeBadge ? esc(a.feeBadge) : (a.feeNum === 0 ? '무료' : won(a.feeNum))}</span>
             </div>
           </div>
         </div>
@@ -1669,9 +1677,10 @@ $('#attrTag').addEventListener('click', e => {
 /* =========================================================
    섹션 3 — 맛집 (사진 + 상세 창)
    ========================================================= */
-const PRICES = ['전체', '1만원 이하', '1만~2만원', '2만원 이상'];
+const PRICES = ['전체', '1만원 이하', '1만~2만원', '2만원 이상', '가격 미확인'];
 const foodState = { price: '전체' };
 function priceBucket(f) {
+  if (!f.pmax) return '가격 미확인';
   if (f.pmax <= 10000) return '1만원 이하';
   if (f.pmin < 20000) return '1만~2만원';
   return '2만원 이상';
@@ -1781,7 +1790,7 @@ function renderFoods() {
       </div>
       ${f.warn ? `<div class="tip" style="background:#fff4f2;border-color:#efbdb4;color:#8f3524">⚠️ ${esc(f.warn)}</div>` : ''}
       <div class="tip">💡 ${esc(f.note)}</div>
-      ${planChk('food', idx)}
+      ${f.closedDown ? closedFoodChk(f.closedDownLabel) : planChk('food', idx)}
       <div class="actions">
         <button type="button" class="btn primary" data-open="${idx}">🍽️ 상세 보기</button>
         <a class="btn" href="${mapUrl(f.q)}" target="_blank" rel="noopener">🗺️ 네이버 지도</a>
@@ -2428,7 +2437,7 @@ function summaryChips(o, r) {
     const ktxTxt = r.rail.fare ? `${r.rail.text} · ${won(r.rail.fare)}` : r.rail.text;
     chips.push(`<span class="os-chip">🚄 기차 <em>${esc(ktxTxt)}</em></span>`);
     chips.push(`<span class="os-chip">🚌 버스 <em>${esc(r.bus.text)}</em> · <em>${won(r.bus.fare)}</em></span>`);
-    chips.push(`<span class="os-chip">🚗 자가용 <em>약 ${tstrJS(r.car.time)}</em> · 통행료 왕복 ${won(r.car.toll * 2)}</span>`);
+    chips.push(`<span class="os-chip">🚗 자가용 <em>약 ${tstrJS(r.car.time)}</em> · 왕복 ${Math.round(r.dist * 2)}km · 통행료 ${won(r.car.toll * 2)} · 유류비 ${won(r.car.fuel * 2)}</span>`);
   }
   chips.push(`<span class="os-chip">📏 거리 <em>약 ${r.dist}km</em></span>`);
   return chips.join('');
@@ -2509,6 +2518,7 @@ function fromTileHTML() {
       <h4>🏠 ${esc(CITY.name)} 현지 출발</h4>
       <div class="rows" style="display:grid;gap:6px;font-size:13.2px">
         <div>여행지에서 바로 시작하는 일정입니다. 아래 <b>시내 이동 수단</b>과 <b>A→B 이동수단</b>을 참고하세요.</div>
+        <div><b>${esc(CITY.name)} 현지 출발 — 왕복 교통비 0원 (현지 이동비만 반영)</b></div>
       </div>
     </div>`;
   }
@@ -2525,7 +2535,7 @@ function fromTileHTML() {
     rows = `
       <div><b>${esc(r.rail.kind || 'KTX')}</b> — ${esc(r.rail.text)}${r.rail.fare ? ' · ' + won(r.rail.fare) : ''}</div>
       <div><b>버스</b> — ${esc(r.bus.text)} · ${won(r.bus.fare)}</div>
-      <div><b>자가용</b> — 약 ${tstrJS(r.car.time)} · 왕복 통행료 약 ${won(r.car.toll * 2)} + 유류 약 ${won(r.car.fuel * 2)}</div>`;
+      <div><b>자가용</b> — 약 ${tstrJS(r.car.time)} · 왕복 주행거리 ${Math.round(r.dist * 2)}km · 통행료 ${won(r.car.toll * 2)} · 유류비 ${won(r.car.fuel * 2)}</div>`;
     buttons = `<a class="btn primary" href="https://www.korail.com/ticket/search/general" target="_blank" rel="noopener">🚄 코레일·KTX 예매</a>
       <a class="btn" href="https://www.kobus.co.kr/main.do" target="_blank" rel="noopener">🚌 고속버스 예매</a>`;
   }
@@ -2677,16 +2687,20 @@ function routeRows(aId, bId) {
   const rows = [];
   const bt = busMinutes(km), rx = busRoute(a, b);
   const fare = CITY.busFare || 1500, fareCard = CITY.busFareCard || 1450;
-  rows.push({ how: CITY.id === 'jeju' ? '버스' : '시내버스', time: '약 ' + bt + '분', cost: won(fare), memo: rx + (CITY.id === 'jeju' ? ' · 교통카드 ' + won(fareCard) + ' (급행 2,000~3,000원)' : ' · 교통카드 ' + won(fareCard) + ' · 환승 할인') });
+  const rxs = String(rx || '');
+  const metroCity = ['seoul', 'busan', 'incheon'].includes(CITY.id) || /지하철|도시철도/.test(CITY.transferText || '');
+  const hasRail = /호선|지하철|도시철도|전철|공항철도|수인분당|월미바다열차|동해선/.test(rxs);
+  const transitHow = CITY.id === 'jeju' ? '버스' : ((hasRail || (metroCity && !/시내버스|버스/.test(rxs))) ? '지하철·버스' : '시내버스');
+  rows.push({ how: transitHow, time: '약 ' + bt + '분', cost: won(fare), memo: rx + (CITY.id === 'jeju' ? ' · 교통카드 ' + won(fareCard) + ' (급행 2,000~3,000원)' : ' · 교통카드 ' + won(fareCard) + ' · 환승 할인') });
   const tf = taxiFare(km, outer), tm = taxiMinutes(km);
   const txBase = (CITY.taxi && CITY.taxi.baseLabel) ? CITY.taxi.baseLabel : ('기본요금 ' + won((CITY.taxi || {}).base || 4500) + (CITY.taxi && CITY.taxi.dist ? '(' + CITY.taxi.dist + 'km)' : ''));
   rows.push({ how: '택시', time: '약 ' + tm + '분', cost: won(tf.lo) + '~' + won(tf.hi), memo: (outer ? '외곽 구간 할증 반영(추정)' : '시내 구간') + ' · ' + txBase });
   if (km <= 2.4) rows.push({ how: '도보', time: '약 ' + walkMinutes(km) + '분', cost: '무료', memo: '약 ' + km.toFixed(1) + 'km · 평지 기준' });
   if (km >= 2.5) {
     const cost = Math.round((km * 170 + 2000) / 100) * 100;
-    rows.push({ how: '자가용', time: '약 ' + Math.max(4, tm - 3) + '분', cost: won(cost), memo: '유류 약 ' + won(Math.round(km * 170)) + ' + 주차 2,000원(추정)' });
+    rows.push({ how: '자가용', time: '약 ' + Math.max(4, tm - 3) + '분', cost: won(cost), memo: '유류 약 ' + won(Math.round(km * 170)) + ' (편도·추정)' });
   }
-  return { rows, km, outer, tf, tm, bt };
+  return { rows, km, outer, tf, tm, bt, transitHow };
 }
 function renderRoute() {
   const $f = $('#routeFrom'), $t = $('#routeTo');
@@ -2708,7 +2722,7 @@ function renderRoute() {
   const walkable = res.km <= 2.4;
   $('#routeSum').innerHTML = `
     <span class="os-chip">거리 <em>약 ${res.km.toFixed(1)}km</em></span>
-    <span class="os-chip">🚌 ${CITY.id === 'jeju' ? '버스' : '시내버스'} <em>약 ${res.bt}분 · ${won(CITY.busFare || 1500)}</em></span>
+    <span class="os-chip">🚌 ${res.transitHow} <em>약 ${res.bt}분 · ${won(CITY.busFare || 1500)}</em></span>
     <span class="os-chip">🚕 택시 <em>약 ${res.tm}분 · ${won(res.tf.lo)}~${won(res.tf.hi)}</em></span>
     ${walkable ? `<span class="os-chip">🚶 도보 <em>약 ${walkMinutes(res.km)}분</em></span>` : `<span class="os-chip">🚶 도보 <em>${res.km.toFixed(1)}km · 권장하지 않음</em></span>`}
     <span class="small muted">${res.outer ? '※ 외곽 구간은 택시 할증이 붙어 추정치로 표시했습니다.' : '※ 시내 구간 기준.'}</span>`;
@@ -2734,7 +2748,7 @@ function initRoute() {
    섹션 9 — 여행 경비 & 자동 계산기 (v6 전면 연동)
    인원 + 기간 + 왕복 교통 + 여행 교통수단 + 체크 숙박·관광지·맛집 + 기타경비
    ========================================================= */
-const calcState = { people: 2, nights: 1, transport: '', transportOther: 0, stay: '', food: '보통', budget: 0, autoEstimate: false, gradePref: '', stayPinned: '', stayAuto: false };
+const calcState = { people: 2, nights: 1, transport: '', transportOther: 0, stay: '', budget: 0, autoEstimate: false, gradePref: '', stayPinned: '', stayAuto: false };
 const NIGHT_OPTS = [
   { v: 0, label: '당일' },
   { v: 1, label: '1박 2일' },
@@ -2750,9 +2764,6 @@ function nightOptionsFor(n) {
 function nightsToKey(n) { n = Math.max(0, Number(n) || 0); return n === 0 ? 'day' : n === 1 ? 'oneNight' : n === 2 ? 'twoNights' : 'n' + n; }
 function keyToNights(k) { if (k === 'day') return 0; if (k === 'oneNight') return 1; if (k === 'twoNights') return 2; if (String(k || '').charAt(0) === 'n') return Math.max(3, Number(String(k).slice(1)) || 3); return 0; }
 function courseDaysLabel(k) { return k === 'day' ? '당일' : k === 'oneNight' ? '1박 2일' : k === 'twoNights' ? '2박 3일' : nightsLabel(keyToNights(k)); }
-const FOOD_OPTS = [
-  { v: '절약', per: 25000 }, { v: '보통', per: 40000 }, { v: '넉넉', per: 70000 }
-];
 function cityStayOpts() {
   const base = (CITY.stayOpts || [{ v: '가성비', price: 60000, label: '가성비' }, { v: '호텔', price: 120000, label: '호텔' }, { v: '특급', price: 220000, label: '특급' }]).slice();
   /* 모든 도시 공통 — 도시별 숙소 등급 3개 뒤에 「기타」(직접 입력) 버튼 추가 */
@@ -2823,7 +2834,6 @@ function renderCalcControls() {
   /* 상단 여행 교통수단 카드 — 9. 경비와 같은 버튼·같은 상태(양방향 동기화) */
   segButtons($('#topTransportOpts'), cityTransOpts(), calcState.transport, 'topTransport');
   segButtons($('#cStay'), so.map(s => ({ v: s.v, label: s.label })), calcState.stay, 'stay');
-  segButtons($('#cFood'), FOOD_OPTS.map(f => ({ v: f.v, label: f.v + ' (' + f.per.toLocaleString('ko-KR') + '원/일)' })), calcState.food, 'food');
   $('#cPeople').value = calcState.people;
   /* v12: 미선택 항목 자동 계산 체크박스(기본 꺼짐) — 상태·힌트 표시 동기화 */
   const aeEl = $('#cAutoEstimate');
@@ -2833,8 +2843,8 @@ function renderCalcControls() {
   if (aeHint) {
     aeHint.className = 'autoest-hint' + (calcState.autoEstimate ? ' on' : '');
     aeHint.innerHTML = calcState.autoEstimate
-      ? '<b>켜짐</b> — 직접 고르지 않은 <b>식비(남은 끼니)·대표 입장료·숙소 등급</b>도 예상 기준으로 채워 계산합니다.'
-      : '<b>꺼짐(기본)</b> — 체크·직접 입력한 관광지·맛집·숙박·교통·기타 경비만 계산하며, 고르지 않은 식비·입장료·숙박은 <b>0원</b>으로 둡니다.';
+      ? '<b>켜짐</b> — 직접 고르지 않은 <b>대표 입장료·숙소 등급</b>도 예상 기준으로 채워 계산합니다. (식비는 ☑ 일정 추가한 맛집만 반영)'
+      : '<b>꺼짐(기본)</b> — 체크·직접 입력한 관광지·맛집·숙박·교통·기타 경비만 계산하며, 고르지 않은 입장료·숙박은 <b>0원</b>으로 둡니다. (식비는 ☑ 일정 추가한 맛집만 반영)';
   }
   const csNow = customStay();
   const sl = $('#staySrcLabel');
@@ -2856,6 +2866,15 @@ function renderCalcControls() {
   syncMoneyInput(bi, calcState.budget);
 }
 
+function carTripLine(o, r) {
+  return `${o.name} → ${CITY.name} (왕복 주행거리: ${Math.round(r.dist * 2)}km, 유류비: ${won(r.car.fuel * 2)}, 통행료: ${won(r.car.toll * 2)})`;
+}
+function updateCarTripLines(carLine, isSelf, tSel) {
+  const selfMsg = `${CITY.name} 현지 출발 — 왕복 교통비 0원 (아래 현지 이동비만 반영)`;
+  const html = isSelf ? `🏠 ${esc(selfMsg)}`
+    : ((tSel === '자가용' && carLine) ? `🚗 자가용 ${esc(carLine)} <span class="small muted">(추정 · 4인 1대 기준)</span>` : '');
+  ['#topCarLine', '#cCarLine'].forEach(s => { const el = $(s); if (el) { el.innerHTML = html; el.classList.toggle('self', !!isSelf); } });
+}
 function computeCost() {
   if (!$('#rPer')) return;
   /* v12: 숙소 등급 자동 규칙을 먼저 맞춘다 — 선택 숙소 없음 + 자동 계산 꺼짐이면 「기타(직접 입력)」, 켜짐이면 등급 기준 */
@@ -2872,6 +2891,7 @@ function computeCost() {
 
   /* 1) 여행 교통수단 (1인 기준 · 렌트/기타는 총액으로 바로 계산) */
   let transportPer = 0, transportNote = '', transportLabel = '';
+  let carLine = '';   // v14 — 자가용 왕복 주행거리·유류비·통행료(상단·9. 경비·보고서 공통 문구)
   let transportTotal = null;   // 총액 직접 지정(기타 수기 금액 · 렌트 요금)
   const tSel = String(calcState.transport || '');
   if (tSel === '기타') {
@@ -2884,8 +2904,8 @@ function computeCost() {
       : '기타 금액을 입력하면 그 금액이 여행 교통수단 비용으로 반영됩니다';
   } else if (isSelf) {
     transportPer = 0;
-    transportLabel = `${CITY.name} 현지 출발 (왕복 교통 없음)`;
-    transportNote = `${CITY.name} 현지 출발이라 왕복 교통비가 계산에 들어가지 않습니다`;
+    transportLabel = `${CITY.name} 현지 출발 (왕복 교통비 0원)`;
+    transportNote = `${CITY.name} 현지 출발 — 왕복 교통비 0원 (현지 이동비만 반영)`;
   } else if (/^렌트/.test(tSel)) {
     /* 렌트(쏘카·롯데) — 일일 렌트 요금 × 일수 + 왕복 통행료·유류(추정) */
     const cars = Math.max(1, Math.ceil(n / 4));
@@ -2904,10 +2924,10 @@ function computeCost() {
   } else if (isJeju === false && tSel === '자가용') {
     const cars = Math.ceil(n / 4);
     const carCost = r.car.toll * 2 + r.car.fuel * 2;
-    const parking = 4000 * Math.max(1, nights);
-    transportPer = Math.round((cars * (carCost + parking)) / n);
+    transportPer = Math.round((cars * carCost) / n);
+    carLine = carTripLine(o, r);
     transportLabel = `자가용 왕복 (${o.name}→${CITY.name})`;
-    transportNote = `${o.name} 출발 자가용 — 왕복 통행료 ${won(r.car.toll * 2)} + 유류 ${won(r.car.fuel * 2)}, 주차 ${won(4000)}/일, 4인 1대 기준(추정)`;
+    transportNote = `${carLine} · 차량 ${cars}대 기준(추정)`;
   } else if (isJeju === true && tSel === '자가용(차량 선적)') {
     const fare = r.ferry ? r.ferry.fare : 35400;
     transportPer = fare * 2;
@@ -2959,13 +2979,11 @@ function computeCost() {
   const nightPrice = stayRows.length ? stayRows[0].price : stayOpt.price;
   const applied = stayRows.length === 1 ? { idx: stayRows[0].idx, s: { name: stayRows[0].name, type: stayRows[0].type }, price: stayRows[0].price, nights: stayRows[0].nights } : null; 
 
-  /* 3) 식비 — 체크한 맛집 1끼씩 + 남은 끼니는 식비 수준
+  /* 3) 식비 — v14: 식비 수준(절약/보통/넉넉) 제거. ☑ 일정 추가한 맛집 1끼씩만 반영
          일정에서 제외한 맛집은 그 끼니 금액도 함께 빠진다(다른 끼니로 되돌리지 않음) */
   const foodsAll = checkedFoods();
   const foods = foodsAll.filter(x => !itemExcluded('food', x.idx));
   const meals = days * 2;
-  const foodOpt = FOOD_OPTS.find(f => f.v === calcState.food) || FOOD_OPTS[1];
-  const perMeal = Math.round(foodOpt.per / 2);
   const foodRows = [];
   let foodPerPerson = 0;
   const used = foods.slice(0, meals);
@@ -2974,16 +2992,7 @@ function computeCost() {
     foodPerPerson += amt;
     foodRows.push({ nm: `${x.f.name} (1끼)`, amt, note: x.f.kind || '' });
   });
-  const rest = Math.max(0, meals - foodsAll.length);
-  if (autoEst && rest > 0) {
-    const amt = rest * perMeal;
-    foodPerPerson += amt;
-    foodRows.push({
-      nm: `그 외 끼니 ${rest}회 (${calcState.food})`, amt,
-      note: foodsAll.length ? `${rest}회 × 1끼 ${won(perMeal)}` : `1일 ${won(foodOpt.per)} 기준`
-    });
-  } else if (!autoEst && !foodRows.length) {
-    /* 기본(자동 계산 꺼짐): 체크한 맛집도 없으면 식비 0원 — 보고서에 0원 줄을 남긴다 */
+  if (!foodRows.length) {
     foodRows.push({ nm: '그 외 끼니 (자동 계산 꺼짐)', amt: 0, note: '4. 맛집에서 ☑ 일정 추가한 맛집만 식비에 반영' });
   }
 
@@ -3043,7 +3052,7 @@ function computeCost() {
     foodRows, admRows, localRows: loc.rows, miscRows,
     autoEstimate: autoEst, stayAuto: stayAutoApplied, stayManual: calcState.stayPinned === 'grade',
     directMiscRows: directRows, directMiscSum: directSum,
-    localMode, localNote: loc.note, transportLabel, transportNote, isSelf,
+    localMode, localNote: loc.note, transportLabel, transportNote, isSelf, carLine,
     transport: tSel, transportTotal: groups.transport, transportOther: Math.max(0, Math.round(Number(calcState.transportOther) || 0)),
     excluded: exclCount()
   };
@@ -3057,7 +3066,7 @@ function computeCost() {
   $('#rBreak').innerHTML =
     row(`${trIcon} 교통 <span class="small muted">(${trExtra})</span>`, groups.transport, '')
     + row(`🏨 숙박 ${nights ? `(${nights}박 · ${isCustomStay ? '기타·직접 입력' : (stayRows.length ? rooms + '실' : (stayAutoApplied ? (calcState.stayPinned === 'grade' ? '선택 등급·' : '등급 기준·') + rooms + '실' : '숙소 미선택'))})` : '(없음)'}`, groups.stay, stayExtra)
-    + row(`🍽️ 식비 (${days}일)`, groups.food, foods.length ? `체크 맛집 ${Math.min(foods.length, meals)}곳` : (autoEst ? '' : '자동 계산 꺼짐'))
+    + row(`🍽️ 식비 (${days}일)`, groups.food, foods.length ? `체크 맛집 ${Math.min(foods.length, meals)}곳` : '자동 계산 꺼짐 · 체크 맛집만 반영')
     + row(`🎟️ 입장료`, groups.admission, atts.length ? `체크 ${atts.length}곳` : (attsAll.length ? '모두 제외' : (autoEst ? '' : '자동 계산 꺼짐')))
     + row(`${LOCAL_MODES.find(m => m.v === localMode).ic} 현지 이동 (${esc(localMode)})`, groups.local, loc.legs ? `${loc.legs}구간` : '일정 체크 전')
     + row(`🧾 기타경비`, groups.misc, (miscRows.length || directRows.length) ? [miscRows.length ? `일정 ${miscRows.length}건` : '', directRows.length ? `직접 추가 ${directRows.length}건` : ''].filter(Boolean).join(' · ') : '')
@@ -3105,11 +3114,12 @@ function computeCost() {
           : (stayOpt.v === '기타' ? ' 숙소 등급 「기타」는 직접 입력한 숙소명·총 금액을 숙박비로 반영합니다. 숙소명과 총 금액을 입력하면 바로 계산됩니다.'
             : (stayAutoApplied ? (calcState.stayPinned === 'grade' ? ` 숙박은 직접 선택한 숙소 등급 「${stayOpt.label || stayOpt.v}」 기준(${rooms}실 · 2인 1실)으로 계산했습니다.` : ` 숙박은 숙소 등급 기준(${rooms}실 · 2인 1실)으로 자동 계산했습니다.`) : ' 숙박은 숙소를 선택하지 않아 0원으로 계산했습니다.')))
     + (autoEst
-      ? ' ☑ 미선택 항목도 예상 기준으로 자동 계산이 켜져 있어, 직접 고르지 않은 식비(남은 끼니)·대표 입장료·숙소 등급도 예상 기준으로 포함했습니다.'
-      : ' ☐ 미선택 항목도 예상 기준으로 자동 계산이 꺼져 있어, 체크·직접 입력하지 않은 식비(남은 끼니)·대표 입장료·숙소 등급 요금은 0원으로 계산했습니다.')
+      ? ' ☑ 미선택 항목도 예상 기준으로 자동 계산이 켜져 있어, 직접 고르지 않은 대표 입장료·숙소 등급도 예상 기준으로 포함했습니다. (식비는 체크한 맛집만 반영)'
+      : ' ☐ 미선택 항목도 예상 기준으로 자동 계산이 꺼져 있어, 체크·직접 입력하지 않은 대표 입장료·숙소 등급 요금은 0원으로 계산했습니다. (식비는 체크한 맛집만 반영)')
     + (loc.rows.length ? ` 현지 이동은 ${localMode} 기준 체크 일정 구간으로 계산한 추정치입니다.` : '')
     + (exclCount() ? ` 일정에서 제외한 ${exclCount()}곳은 입장료·식비·이동·기타경비에서 뺐습니다.` : '')
     + ((o.est || r.rail.est) && !isSelf ? ' (출발지 요금은 추정값입니다.)' : '');
+  updateCarTripLines(carLine, isSelf, tSel);
   renderLocalMode();
   renderCustomStay();
   updateBudget(window.__cost);
@@ -3155,8 +3165,7 @@ function bindCalc() {
   });
   const groups = [
     ['#cNights', 'nights', v => Number(v)],
-    ['#cStay', 'stay', v => v],
-    ['#cFood', 'food', v => v]
+    ['#cStay', 'stay', v => v]
   ];
   groups.forEach(([sel, key, cast]) => {
     $(sel).addEventListener('click', e => {
@@ -3211,7 +3220,7 @@ function bindCalc() {
     if (typeof buildCourse === 'function' && planHasAny()) buildCourse();
     if (!($('#reportModal') || {}).hidden) renderReport();
     showToast(calcState.autoEstimate
-      ? '☑ 미선택 항목도 예상 기준으로 자동 계산 켜짐 — 식비 수준·대표 입장료·숙소 등급 기준으로 계산합니다.'
+      ? '☑ 미선택 항목도 예상 기준으로 자동 계산 켜짐 — 대표 입장료·숙소 등급 기준으로 계산합니다.'
       : '☐ 미선택 항목도 예상 기준으로 자동 계산 꺼짐 — 체크·직접 입력한 항목만 계산하고, 선택한 숙소가 없으면 숙소 등급은 「기타(직접 입력)」입니다.');
   });
 }
@@ -3345,9 +3354,129 @@ function splitDays(groups, days) {
   tryCuts(1, days - 1, []);
   return best.map(([a, b]) => groups.slice(a, b + 1));
 }
+function stripClosedFoods(s) {
+  let t = String(s == null ? '' : s);
+  (CITY.foods || []).filter(f => f.closedDown).forEach(f => { if (t.indexOf(f.name) >= 0) t = t.split(f.name).join('별채반 경주역점'); });
+  return t;
+}
 function lunchSpot(sp) {
   const lb = CITY.lunchByZone || {};
-  return (sp && lb[sp.zone]) || CITY.lunchDefault || (CITY.name + ' 시내 식당가');
+  return stripClosedFoods((sp && lb[sp.zone]) || CITY.lunchDefault || (CITY.name + ' 시내 식당가'));
+}
+/* v14 — 운영시간(hours)에서 겨울(12월) 기준 개장·마감 시각을 읽는다.
+   동절기/11~2월/10~3월 등 명시된 겨울 시간이 있으면 그 값을 우선한다. */
+const DAY_TARGET = 17 * 60 + 30;    // 12월 일몰 17:13~17:20 이후 — 하루 관광 목표 종료
+const NIGHT_START = 17 * 60 + 40;   // 야경·일몰 촬영 시작 기준(일몰 후 17:30~19:30)
+const NIGHT_END = 19 * 60 + 30;
+function hmToMin(s) { const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim()); return m ? (Number(m[1]) * 60 + Number(m[2])) : null; }
+function hoursToRange(hours) {
+  const h = String(hours || '');
+  let open = null, close = null, wOpen = null, wClose = null;
+  const wr = h.match(/(?:동절기|동계|겨울|11\s*~\s*[123]월|12\s*~\s*[12]월|10\s*~\s*[23]월|11\s*~\s*3월)[^/;]*?(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})/);
+  if (wr) { wOpen = hmToMin(wr[1]); wClose = hmToMin(wr[2]); }
+  else {
+    const w2 = h.match(/(?:동절기|동계|겨울|11\s*~\s*1월|10\s*~\s*3월|11\s*~\s*2월)[^/;]*?(\d{1,2}:\d{2})/);
+    if (w2) wClose = hmToMin(w2[1]);
+  }
+  if (wClose == null) {
+    const gb = h.match(/(?:그 ?밖|그 ?외)[^/;]*?(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})/);
+    if (gb) { wClose = hmToMin(gb[2]); if (wOpen == null) wOpen = hmToMin(gb[1]); }
+  }
+  const all = [...h.matchAll(/(\d{1,2}:\d{2})\s*~\s*(\d{1,2}:\d{2})/g)].map(m => [hmToMin(m[1]), hmToMin(m[2])]);
+  if (all.length) { open = all[0][0]; close = all[0][1]; }
+  if (open == null) {
+    if (/상시|24시간/.test(h)) { open = 9 * 60; close = 22 * 60; }
+    else if (/점포별|상이/.test(h)) { open = 10 * 60; close = 21 * 60; }
+    else { open = 9 * 60; close = 18 * 60; }
+  }
+  const o = (wOpen != null ? wOpen : open);
+  let c = (wClose != null ? wClose : close);
+  if (c == null) c = o + 90;
+  if (c <= o) c = (c <= 6 * 60) ? c + 24 * 60 : o + 90;   // 07:00~01:00 같은 자정 넘김 영업시간 처리
+  c = Math.min(c, 22 * 60);
+  return { open: o, close: c, isNight: o >= 17 * 60 };
+}
+function spotHours(sp) {
+  if (!sp.hoursInfo) sp.hoursInfo = hoursToRange(sp.src && sp.src.hours);
+  return sp.hoursInfo;
+}
+function legMinFor(km, mode) {
+  if (km == null) return 12;
+  if (km <= 1.2) return walkMinutes(km);
+  if (mode === '택시') return taxiMinutes(km);
+  if (mode === '자가용' || mode === '렌터카') return Math.max(5, Math.round(km / 35 * 60));
+  return busMinutes(km);
+}
+/* 하루 시뮬레이션 — 개장 전·마감 후 배치 없이 17:30 목표 안에 들어가는지 검사 */
+function simulateDay(spots, dayIdx, hardEnd) {
+  if (!spots.length) return { ok: true, end: null };
+  hardEnd = hardEnd || DAY_TARGET;
+  let t = (CITY.earlyZones || []).includes(spots[0].zone) ? 7 * 60 + 30 : 9 * 60;
+  if (dayIdx === 0) t = Math.max(t, 9 * 60 + 30);
+  let hadLunch = false, prev = null;
+  for (let i = 0; i < spots.length; i++) {
+    const sp = spots[i], hi = spotHours(sp);
+    if (hi.isNight) return { ok: false, reason: 'night' };
+    if (prev && prev.hasCoord && sp.hasCoord) t += legMinFor(roadKm({ lat: prev.lat, lon: prev.lon }, { lat: sp.lat, lon: sp.lon }), localMode);
+    if (t < hi.open) t = hi.open;
+    if (!hadLunch && t >= 11 * 60 + 30) { t += 50; hadLunch = true; }
+    if (t + (sp.dwell || 60) > hi.close) return { ok: false, reason: 'close', name: sp.name };
+    if (t + (sp.dwell || 60) > hardEnd) return { ok: false, reason: 'late', name: sp.name };
+    t += (sp.dwell || 60);
+    prev = sp;
+  }
+  return { ok: true, end: t };
+}
+/* v14 — 선택한 관광지를 모든 일차에 고르게 나누고(권역 순서 유지), 운영시간에 못 넣으면 다음 날로 넘기거나 초과로 표시 */
+function autoDistributeAtts(spots, days) {
+  const ordered = [];
+  (CITY.zoneOrder || []).forEach(z => { nnOrder(spots.filter(s => s.zone === z)).forEach(s => ordered.push(s)); });
+  spots.forEach(s => { if (!ordered.includes(s)) ordered.push(s); });
+  const nightSpots = ordered.filter(s => spotHours(s).isNight);
+  const dayCand = ordered.filter(s => !spotHours(s).isNight);
+  const dayLists = Array.from({ length: days }, () => []);
+  const nightLists = Array.from({ length: days }, () => []);
+  const overflow = [];
+  let idx = 0;
+  for (let d = 0; d < days && idx < dayCand.length; d++) {
+    const remDays = days - d;
+    const rest = dayCand.slice(idx);
+    const target = rest.reduce((a, s) => a + (s.dwell || 60), 0) / remDays;
+    let load = 0;
+    while (idx < dayCand.length) {
+      const sp = dayCand[idx];
+      const remainAfter = dayCand.length - idx - 1;
+      const totalLeft = dayCand.length - idx;
+      if (totalLeft > remDays && remainAfter < (remDays - 1)) break;      // 충분히 남을 때만 뒤 일차에 최소 1곳씩 남긴다
+      const cand = dayLists[d].concat([sp]);
+      if (!simulateDay(cand, d).ok) break;
+      const over = dayLists[d].length > 0 && (load + (sp.dwell || 60)) > target + 20;
+      if (over) break;
+      dayLists[d].push(sp); idx++; load += (sp.dwell || 60);
+    }
+    if (!dayLists[d].length && idx < dayCand.length) {
+      const sp = dayCand[idx];
+      let placed = false;
+      for (let dd = 0; dd < days && !placed; dd++) {
+        if (dd <= d && dayLists[dd].length && simulateDay(dayLists[dd].concat([sp]), dd).ok) { dayLists[dd].push(sp); idx++; placed = true; }
+      }
+      if (!placed) { overflow.push(sp); idx++; }
+    }
+  }
+  while (idx < dayCand.length) {
+    const sp = dayCand[idx]; let placed = false;
+    const order = Array.from({ length: days }, (_, i) => i).sort((a, b) => dayLists[a].length - dayLists[b].length);   // 적게 담긴 날부터
+    for (let pass = 0; pass < 2 && !placed; pass++) {
+      for (let oi = 0; oi < order.length && !placed; oi++) {
+        const dd = order[oi];
+        const cand = pass === 0 ? dayLists[dd].concat([sp]) : [sp].concat(dayLists[dd]);
+        if (simulateDay(cand, dd).ok) { dayLists[dd] = cand; idx++; placed = true; }
+      }
+    }
+    if (!placed) { overflow.push(sp); idx++; }
+  }
+  nightSpots.forEach((sp, i) => { nightLists[days > 1 ? (i % days) : 0].push(sp); });
+  return { dayLists, nightLists, overflow };
 }
 function legLine(km) {
   if (km != null && km <= 1.2) return { min: walkMinutes(km), txt: `🚶 도보 약 ${walkMinutes(km)}분 (약 ${km.toFixed(1)}km)` };
@@ -3367,7 +3496,8 @@ function legLine(km) {
 function courseDayItems(dayIdx, daySpots, days, ctx) {
   const ZONE_LABEL = CITY.zoneLabel || {};
   const items = [];
-  const hasContent = daySpots.length || (ctx.photosByDay[dayIdx] || []).length || ctx.mealFor(dayIdx, 'lunch') || ctx.mealFor(dayIdx, 'dinner') || (ctx.stayAlloc && ctx.stayAlloc.perNight && ctx.stayAlloc.perNight[dayIdx]);
+  const nightSpots = (ctx.nightByDay && ctx.nightByDay[dayIdx]) || [];
+  const hasContent = daySpots.length || nightSpots.length || (ctx.photosByDay[dayIdx] || []).length || ctx.mealFor(dayIdx, 'lunch') || ctx.mealFor(dayIdx, 'dinner') || (ctx.stayAlloc && ctx.stayAlloc.perNight && ctx.stayAlloc.perNight[dayIdx]);
   if (!hasContent) {
     return { items: [{ day: dayIdx, key: 'free', kind: 'free', tm: '—', tt: '자유 일정', td: '이 날은 체크한 일정이 없습니다. 3~6번 카드에서 ☑ 일정 추가로 관광지·맛집을 더 담으면 자동으로 채워집니다.', mv: '' }], end: null, fullEnd: null, empty: true };
   }
@@ -3375,6 +3505,7 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
   const firstZone = daySpots[0] ? daySpots[0].zone : '';
   const morning = (CITY.earlyZones || []).includes(firstZone) ? 7 * 60 + 30 : 9 * 60;
   let t = dayIdx === 0 ? Math.max(morning, 9 * 60 + 30) : morning;
+  if (daySpots[0]) { const hi0 = spotHours(daySpots[0]); if (hi0.open > t) t = hi0.open; }
   const push = o => { items.push(Object.assign({ day: dayIdx }, o)); return items[items.length - 1]; };
 
   push({ key: 'arrive', kind: 'move', tm: fmtHM(t - 30), tt: dayIdx === 0 ? arrive : '숙소에서 출발', td: dayIdx === 0 ? '짐을 맡기고 일정 시작' : '오늘 일정 시작', mv: '' });
@@ -3401,6 +3532,9 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
   };
 
   daySpots.forEach((sp, i) => {
+    const hi = spotHours(sp);
+    if (t < hi.open) t = hi.open;   // 개장 전 입장 금지 — 개장 시각까지 기다린다
+    if (t + (sp.dwell || 60) > hi.close || t > 23 * 60) { ctx.overflow.push(sp); return; }   // 마감 후 배치 금지 → 초과 안내
     if (!hadLunch && t >= 11 * 60 + 30 && t <= 13 * 60 + 40) { pushMeal(lf, '점심'); hadLunch = true; }
     /* 관광명소와 같은 장소의 사진명소가 함께 체크됐으면 「관광·사진 장소명」 1개 항목으로 표시 */
     const mp = (ctx.mergedPhotoForAttr && sp.kind === 'attr') ? ctx.mergedPhotoForAttr(sp.idx) : null;
@@ -3423,24 +3557,40 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
     }
   });
 
-  if (!hadLunch) { t = Math.max(t, 11 * 60 + 30); pushMeal(lf, '점심'); hadLunch = true; }
+  if (!hadLunch) { const at = Math.max(t, 11 * 60 + 30); if (daySpots.length || nightSpots.length) { t = at; pushMeal(lf, '점심'); hadLunch = true; } }
 
   const dayEnd = t;   // 관광(낮) 종료 시각 — 17:00 마감 판정 기준
 
+  /* 저녁에만 여는 명소(디피랑 등 개장 17시 이후) — 일몰 후 저녁 슬롯에 배치 */
+  nightSpots.forEach(sp => {
+    const hi = spotHours(sp);
+    t = Math.max(t, hi.open, NIGHT_START);
+    if (t + (sp.dwell || 60) > hi.close) { ctx.overflow.push(sp); return; }
+    push({ key: 'a' + sp.idx, kind: 'attr', misc: true, exKey: 'a' + sp.idx, tm: fmtHM(t), tt: sp.name, td: `관람 · ${sp.src && sp.src.hours ? sp.src.hours : ''}`, mv: '' });
+    t += sp.dwell || 60;
+  });
+
   let lastDaytime = dayEnd;
+  const pmPhotos = (ctx.photosByDay[dayIdx] || []).filter(x => x.slot === 'pm');
+  const nightPhoto = x => /야경|일몰|밤|블루|노을/.test(String(x.p.when || ''));
+  pmPhotos.filter(x => !nightPhoto(x)).forEach(x => {
+    push({ key: 'p' + x.idx, kind: 'photo', misc: true, exKey: 'p' + x.idx, tm: fmtHM(t), tt: `${x.p.name} 사진`, td: x.p.when || '사진 촬영', mv: '' });
+    t += 40;
+  });
+  /* v14 — 겨울 일몰(17:13~17:20) 반영: 야경·일몰 촬영은 일몰 후 17:30~19:30 안에 배치 */
+  const nightPhotos = pmPhotos.filter(nightPhoto);
+  let tN = Math.max(t, NIGHT_START);
+  nightPhotos.forEach(x => {
+    push({ key: 'p' + x.idx, kind: 'photo', misc: true, exKey: 'p' + x.idx, tm: fmtHM(Math.min(tN, NIGHT_END)), tt: `${x.p.name} 사진`, td: x.p.when || '일몰 후 17:30~19:30', mv: '' });
+    tN += 35;
+  });
+  if (nightPhotos.length) t = Math.max(t, tN);
   if (df) {
-    t = Math.max(t, 18 * 60);
+    t = Math.max(t, 18 * 60 + 10);
     push({ key: 'f' + df.idx, kind: 'food', misc: true, exKey: 'f' + df.idx, tm: fmtHM(t), tt: df.f.name, td: `🍽️ 저녁 · ${df.f.kind || '식사'} · 1인 ${won(avgFood(df.f))}`, mv: '' });
     t += 60;
     lastDaytime = t;
   }
-
-  (ctx.photosByDay[dayIdx] || []).filter(x => x.slot === 'pm').forEach(x => {
-    const night = /야경|일몰|밤|블루/.test(String(x.p.when || ''));
-    if (night) t = Math.max(t, 18 * 60 + 40);
-    push({ key: 'p' + x.idx, kind: 'photo', misc: true, exKey: 'p' + x.idx, tm: fmtHM(t), tt: `${x.p.name} 사진`, td: x.p.when || '사진 촬영', mv: '' });
-    t += 40;
-  });
 
   /* 숙소: 박수별로 배정된 숙소의 첫날에만 체크인 줄 1개(금액 = 1박 금액 × 해당 숙소 박수, 자동 기입·중복 합산 없음) */
   const nights = ctx.nights || 0;
@@ -3574,16 +3724,18 @@ function buildCourse() {
     (photosByDay[d] = photosByDay[d] || []).push({ idx: ph.idx, p: ph.p, slot });
   });
 
-  let perDay;
+  let perDay, nightLists = [], unplacedAttrs = [];
   if (atts.length) {
-    const groups = groupByZone(atts);
-    perDay = splitDays(groups, days).map(gs => gs.flatMap(g => g.arr));
+    /* v14 — 1일차 몰림 해소: 권역 순서를 지키며 모든 일차에 고르게 배분하고, 마감 안에 못 넣으면 다음 날로 넘긴다 */
+    const dist = autoDistributeAtts(atts, days);
+    perDay = dist.dayLists; nightLists = dist.nightLists; unplacedAttrs = dist.overflow;
   } else {
     perDay = Array.from({ length: days }, () => []);
   }
   const roomsN = Math.ceil(Math.max(1, Math.min(10, Number(calcState.people) || 1)) / 2);
   const ctx = {
     photosByDay, stayAlloc, nights: nightsN, rooms: roomsN,
+    nightByDay: nightLists, overflow: [],
     mergedPhotoForAttr: idx => {
       const pis = eff.mergedAttr.get(idx) || [];
       if (!pis.length) return null;
@@ -3612,6 +3764,11 @@ function buildCourse() {
     if (d.end != null && d.end > 17 * 60) warn.push(`⏱ ${days > 1 ? (i + 1) + '일차 ' : ''}예정 종료가 오후 ${fmtHM(d.end)}로 오후 5시(17:00)보다 ${mins(d.end - 17 * 60)} 늦습니다. 한 곳을 빼거나 기간을 늘려 보세요.`);
   });
   if (extraFood) warn.push(`체크한 맛집이 끼니(${slots.length}번)보다 많아 ${extraFood}곳은 타임라인에 넣지 못했습니다(경비에는 반영).`);
+  const overSpots = (unplacedAttrs || []).concat(ctx.overflow || []);
+  if (overSpots.length) {
+    const uniqOver = Array.from(new Set(overSpots));
+    warn.push(`운영시간·하루 일정 한도 때문에 ${uniqOver.map(s => s.name).join(', ')}은(는) 이번 일정에 넣지 못했습니다(개장 전·마감 후 배치 안 함). 기간을 늘리거나 체크를 조정해 보세요.`);
+  }
 
   const timeChips = dayRes.filter(d => d.end != null).map((d, i, arr) => {
     const diff = 17 * 60 - d.end;
@@ -3823,8 +3980,39 @@ async function setCity(id) {
   setCityLoading(false);
   applyCity(id);
 }
+let _tripLoading = false;   // 저장된 여행 불러오기로 도시를 바꾸는 중 — 초기화를 건너뛴다
+/* v14 — 상단 권역/시·군 선택으로 도시를 직접 바꾸면 이전 도시의 체크·기타경비·수기 숙소·제목·날짜·예산·메모를
+   모두 비운다(저장된 여행 불러오기에서만 그 여행 상태를 복원). */
+function resetTripStateForCityChange(newId) {
+  try { Object.keys(PLAN_BY_CITY).forEach(k => delete PLAN_BY_CITY[k]); } catch (e) {}
+  try { Object.keys(EXCL).forEach(k => delete EXCL[k]); } catch (e) {}
+  try { Object.keys(MISC).forEach(k => delete MISC[k]); } catch (e) {}
+  try { Object.keys(DIRECT_MISC).forEach(k => delete DIRECT_MISC[k]); } catch (e) {}
+  try { Object.keys(CUSTOM_STAY).forEach(k => delete CUSTOM_STAY[k]); } catch (e) {}
+  try { Object.keys(CS_DIRTY).forEach(k => delete CS_DIRTY[k]); } catch (e) {}
+  try { Object.keys(MEMO).forEach(k => delete MEMO[k]); } catch (e) {}
+  try { Object.keys(LOCAL_MODE_BY_CITY).forEach(k => delete LOCAL_MODE_BY_CITY[k]); } catch (e) {}
+  calcState.people = 2; calcState.nights = 1; calcState.transport = ''; calcState.transportOther = 0;
+  calcState.stay = ''; calcState.budget = 0; calcState.autoEstimate = false;
+  calcState.gradePref = ''; calcState.stayPinned = ''; calcState.stayAuto = false;
+  localMode = '대중교통';
+  courseDaysKey = 'day'; stayFlash = '';
+  currentTripId = null;
+  const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  setV('tripTitle', ''); setV('tripStart', ''); setV('tripEnd', '');
+  setV('cBudget', ''); setV('cPeople', '2'); setV('dmLabel', ''); setV('dmAmount', ''); setV('tripMemo', '');
+  setV('csName9', ''); setV('csTotal9', ''); setV('csName5', ''); setV('csTotal5', '');
+  setV('topTransportOther', ''); setV('cTransportOther', '');
+  if (typeof setTripStatus === 'function') setTripStatus('', false);
+  picks = planStore(newId).attr;
+  refreshPlanUI();
+  if (typeof renderDirectMisc === 'function') renderDirectMisc();
+  if (typeof renderMemoBox === 'function') renderMemoBox();
+  if (typeof updateTripDateUI === 'function') updateTripDateUI();
+}
 function applyCity(id) {
   const prevCity = CITY ? CITY.id : null;
+  if (prevCity && prevCity !== id && !_tripLoading) resetTripStateForCityChange(id);
   CITY = CITIES[id];
   document.body.dataset.city = id;
   fillCityOptions(REGION_OF[id], id);
@@ -3934,6 +4122,11 @@ function planHas(kind, idx) { return planStore()[kind].has(Number(idx)); }
 function planChk(kind, idx) {
   const on = planHas(kind, idx);
   return `<label class="planchk"><input type="checkbox" data-plan="${kind}" data-idx="${idx}"${on ? ' checked' : ''}><span class="box" aria-hidden="true"></span><span>☑ 일정 추가</span></label>`;
+}
+/* v14 — 영업 종료/폐점 안내가 있는 맛집은 일정 추가 체크박스를 비활성화 */
+function closedFoodChk(label) {
+  const t = label || '영업 종료/폐점 안내로 일정 추가 불가';
+  return `<label class="planchk disabled" title="${esc(t)}"><input type="checkbox" disabled aria-disabled="true" aria-label="${esc(t)}"><span class="box" aria-hidden="true"></span><span>☑ 일정 추가 불가 — ${esc(t)}</span></label>`;
 }
 /* ---------------------------------------------------------
    1-2) 관광명소 ↔ 사진 촬영명소 중복 장소 1개로 통합
@@ -4066,6 +4259,11 @@ function renderStayNotice() {
 function setPlan(kind, idx, on) {
   const st = planStore();
   idx = Number(idx);
+  if (kind === 'food' && on && CITY.foods[idx] && CITY.foods[idx].closedDown) {
+    showToast('영업 종료/폐점 안내로 일정 추가 불가', true);
+    refreshPlanUI();
+    return;
+  }
   if (kind === 'stay') {
     const nights = Math.max(0, Number(calcState.nights) || 0);
     if (on) {
@@ -4206,13 +4404,14 @@ function itemSpot(kind, idx) {
    3) 체크한 항목 목록/금액
    --------------------------------------------------------- */
 function checkedAttractions() { return Array.from(planStore().attr).sort((a, b) => a - b).map(i => ({ idx: i, a: CITY.attractions[i] })).filter(x => x.a); }
-function checkedFoods() { return Array.from(planStore().food).sort((a, b) => a - b).map(i => ({ idx: i, f: CITY.foods[i] })).filter(x => x.f); }
+function checkedFoods() { return Array.from(planStore().food).sort((a, b) => a - b).map(i => ({ idx: i, f: CITY.foods[i] })).filter(x => x.f && !x.f.closedDown); }
 function checkedPhotos() { return Array.from(planStore().photo).sort((a, b) => a - b).map(i => ({ idx: i, p: CITY.photos[i] })).filter(x => x.p); }
 function checkedStays() { return Array.from(planStore().stay).sort((a, b) => a - b).map(i => ({ idx: i, s: CITY.stays[i] })).filter(x => x.s); }
 function avgFood(f) {
   if (!f) return 0;
-  if (typeof f.pmin === 'number' && typeof f.pmax === 'number') return Math.round(((f.pmin + f.pmax) / 2) / 1000) * 1000;
-  return 12000;
+  if (typeof f.avgPrice === 'number' && f.avgPrice > 0) return f.avgPrice;
+  if (typeof f.pmin === 'number' && typeof f.pmax === 'number' && (f.pmin || f.pmax)) return Math.round(((f.pmin + f.pmax) / 2) / 1000) * 1000;
+  return 0;
 }
 function stayNightPrice(s) {
   if (!s) return 0;
@@ -4398,6 +4597,10 @@ function refreshStayRelated() {
 function setStayGrade(v) {
   const so = cityStayOpts();
   if (!so.some(s => s.v === v)) return;
+  if (v === '기타' && Math.max(0, Number(calcState.nights) || 0) > 0 && checkedStays().length > 0) {
+    showToast('체크한 숙소가 있어 직접 입력이 잠겨 있습니다 (해제 시 입력 가능)', true);
+    return;
+  }
   const prev = calcState.stay;
   calcState.stay = v;
   /* v12: 사용자가 등급을 직접 눌렀다 — 비-기타 등급은 직접 선택 고정(자동 계산 꺼짐과도 별개로 그 등급 기준), 기타는 명시적 기타 선택 */
@@ -4440,6 +4643,12 @@ function setStayGrade(v) {
 function registerCustomStay(panel) {
   const p = csPanelInputs(panel);
   const nights = Math.max(0, Number(calcState.nights) || 0);
+  if (nights > 0 && checkedStays().length > 0) {
+    csSay(panel, '🔒 체크한 숙소가 있어 직접 입력이 잠겨 있습니다 (해제 시 입력 가능)', 'warn');
+    showToast('체크한 숙소가 있어 직접 입력이 잠겨 있습니다 (해제 시 입력 가능)', true);
+    renderCustomStay();
+    return false;
+  }
   const typedName = String((p.name && p.name.value) || '').trim().slice(0, 40);
   const total = moneyNum(p.money ? p.money.value : '');
   if (!(total > 0)) {
@@ -4500,12 +4709,22 @@ function renderCustomStay() {
   const auto = (!active && !dirty) ? checkedStayAuto(nights, calcState.people) : null;
   const autoOn = !!(auto && auto.count);
   const gradeEtc = calcState.stay === '기타';
+  /* v14 — 5. 숙박에서 체크한 숙소가 있으면 9. 경비(·5. 숙박) 숙소명/총 금액 입력칸과 [숙소 등록] 버튼을 읽기전용으로 잠근다 */
+  const locked = nights > 0 && checkedStays().length > 0;
+  const LOCK_MSG = '체크한 숙소가 있어 직접 입력이 잠겨 있습니다 (해제 시 입력 가능)';
   [['9', document.getElementById('customStay9')], ['5', document.getElementById('customStay5')]].forEach(([suf, box]) => {
     const p = csPanelInputs(suf);
     if (!box) return;
     box.classList.toggle('on', !!(active && on));
     box.classList.toggle('auto', autoOn);
     box.classList.toggle('picked', gradeEtc && !(active && on));
+    box.classList.toggle('locked', locked);
+    [p.name, p.money].forEach(inp => {
+      if (!inp) return;
+      if (locked) { inp.setAttribute('readonly', 'readonly'); inp.setAttribute('aria-readonly', 'true'); }
+      else { inp.removeAttribute('readonly'); inp.removeAttribute('aria-readonly'); }
+    });
+    Array.from(box.querySelectorAll('[data-csreg]')).forEach(b => { b.disabled = locked; b.setAttribute('aria-disabled', locked ? 'true' : 'false'); });
     Array.from(box.querySelectorAll('.cs-nights')).forEach(el => { el.textContent = nights > 0 ? nights + '박' : '당일(0박)'; });
     if (p.money && document.activeElement !== p.money) {
       if (active) p.money.value = (st.total > 0 && totalNow > 0) ? moneyStr(totalNow) : '';
@@ -4517,7 +4736,10 @@ function renderCustomStay() {
       else if (autoOn) p.name.value = auto.name;
       else p.name.value = '';
     }
-    if (p.status) {
+    if (p.status && locked) {
+      p.status.className = 'cs-status locked';
+      p.status.textContent = '🔒 ' + LOCK_MSG;
+    } else if (p.status) {
       if (active && on) {
         p.status.className = 'cs-status on';
         p.status.textContent = dirty
@@ -4554,6 +4776,7 @@ document.addEventListener('input', e => {
   if (!el || !el.classList) return;
   if (el.classList.contains('cs-money')) moneyFormatLive(el);
   if (el.id && /^cs(Name|Total)[59]$/.test(el.id)) {
+    if (el.hasAttribute('readonly')) return;   // v14 — 체크한 숙소가 있으면 직접 입력 잠금
     const suf = el.id.slice(-1);
     csSyncPanels(suf);
     applyCustomStayFromInputs();
@@ -4712,9 +4935,8 @@ function localMoveCost(n, nights, days) {
     rows.push({ nm: `🚕 택시 ${legs.length}구간 × ${cars}대`, amt: total, note: `기본요금 ${won((CITY.taxi || {}).base || 4500)} + 거리요금 · 심야·복합할증 미반영(추정)` });
   } else if (localMode === '자가용') {
     const fuel = Math.round(kmSum * LOCAL_CFG.fuelPerKm);
-    const park = LOCAL_CFG.parkPerDay * Math.max(1, days);
-    total = (fuel + park) * cars;
-    rows.push({ nm: `🚗 자가용 유류 ${Math.round(kmSum)}km + 주차 ${days}일`, amt: total, note: `유류 ${won(fuel)} + 주차 ${won(park)} · ${cars}대 기준(추정)` });
+    total = fuel * cars;
+    rows.push({ nm: `🚗 현지 내 이동 유류비 (약 ${Math.round(kmSum)}km)`, amt: total, note: `유류 ${won(fuel)} · ${cars}대 기준(추정) · 주차비 미포함(현장 확인)` });
   } else {
     const rent = LOCAL_CFG.rentPerDay * Math.max(1, days);
     const fuel = Math.round(kmSum * LOCAL_CFG.fuelPerKm);
@@ -4740,11 +4962,14 @@ function renderLocalMode() {
     return;
   }
   const noteTxt = localMode === '대중교통'
-    ? `구간 ${loc.legs}개 · 버스 ${loc.busN} · 도보 ${loc.walkN}`
-    : (localMode === '택시' ? `구간 ${loc.legs}개 · 약 ${loc.kmSum}km` : `주행 약 ${loc.kmSum}km · ${days}일`);
+    ? `구간 ${loc.legs}개 · 대중교통 ${loc.busN} · 도보 ${loc.walkN}`
+    : (localMode === '택시' ? `구간 ${loc.legs}개 · 약 ${loc.kmSum}km` : `${days}일`);
+  const chipLabel = localMode === '자가용'
+    ? `🚗 현지 내 이동 유류비 (약 ${loc.kmSum}km)`
+    : `${LOCAL_MODES.find(m => m.v === localMode).ic} ${localMode}`;
   sum.innerHTML = `<span class="os-chip">☑ 일정 <em>${cnt.total}곳</em></span>
     ${cnt.off ? `<span class="os-chip" style="color:#a63a2a">일정에서 제외 <em>${cnt.off}곳</em></span>` : ''}
-    <span class="os-chip">${LOCAL_MODES.find(m => m.v === localMode).ic} ${localMode} <em>${won(loc.total)}</em></span>
+    <span class="os-chip">${chipLabel} <em>${won(loc.total)}</em></span>
     <span class="small muted" style="font-weight:700">${noteTxt} · 9. 경비에 자동 합산(추정)</span>`;
 }
 function setLocalMode(v) {
@@ -5140,7 +5365,7 @@ function renderReport() {
         <dt>출발지</dt><dd>${esc(origin.name)} → ${esc(CITY.name)}</dd>
         <dt>여행 일정</dt><dd>${nightsTxt} · ${rep.days}일</dd>
         <dt>인원수</dt><dd>${rep.n}명</dd>
-        <dt>여행 교통수단</dt><dd>${esc(rep.transportLabel)}</dd>
+        <dt>여행 교통수단</dt><dd>${esc(rep.transportLabel)}${rep.carLine ? `<br><span class="small muted" style="font-weight:700">${esc(rep.carLine)}</span>` : ''}</dd>
         <dt>현지 이동 수단</dt><dd>${esc(rep.localMode)}${rep.localNote ? ' — ' + esc(rep.localNote) : ''}</dd>
         <dt>선택 코스</dt><dd>관광 ${counts.attr} · 맛집 ${counts.food} · 숙박 ${counts.stay} · 사진명소 ${counts.photo} (총 ${counts.total}곳${counts.merged ? ` · 관광·사진 중복 통합 ${counts.merged}곳` : ''}${counts.off ? ` · 일정에서 제외 ${counts.off}곳` : ''})</dd>
       </dl>
@@ -5416,7 +5641,7 @@ function tripSnapshot() {
     city: CITY.id,
     origin: origin.custom ? { custom: true, name: origin.name } : { id: origin.id },
     localMode,
-    calc: { people: calcState.people, nights: calcState.nights, transport: calcState.transport, transportOther: Math.max(0, Math.round(Number(calcState.transportOther) || 0)), stay: calcState.stay, food: calcState.food, budget: calcState.budget, autoEstimate: !!calcState.autoEstimate, gradePref: calcState.gradePref || '', stayPinned: calcState.stayPinned || '' },
+    calc: { people: calcState.people, nights: calcState.nights, transport: calcState.transport, transportOther: Math.max(0, Math.round(Number(calcState.transportOther) || 0)), stay: calcState.stay, budget: calcState.budget, autoEstimate: !!calcState.autoEstimate, gradePref: calcState.gradePref || '', stayPinned: calcState.stayPinned || '' },
     plan: { attr: Array.from(st.attr), food: Array.from(st.food), stay: Array.from(st.stay), photo: Array.from(st.photo) },
     /* v12: 9. 경비 「🧾 기타 경비 직접 입력」 목록 + 입력 중인 값(초안) — 저장·불러오기에 그대로 보존 */
     directMisc: (function () {
@@ -5481,7 +5706,10 @@ async function loadTrip(id) {
   const t = arr.find(x => x.id === id);
   if (!t) { setTripStatus('불러올 여행을 목록에서 먼저 선택해 주세요.', false); showToast('불러올 여행을 목록에서 선택해 주세요.', true); return; }
   const cityId = CITY_CATALOG[t.city] ? t.city : CITY.id;
-  if (cityId !== CITY.id) await setCity(cityId);
+  if (cityId !== CITY.id) {
+    _tripLoading = true;   // 저장된 여행을 여는 경우에는 도시 전환 초기화를 건너뛰고 이 여행의 상태를 복원한다
+    try { await setCity(cityId); } finally { _tripLoading = false; }
+  }
   if (!CITY) return;
   const ti = $('#tripTitle'); if (ti) ti.value = t.title || '';
   const sEl = $('#tripStart'), eEl = $('#tripEnd');
@@ -5497,7 +5725,6 @@ async function loadTrip(id) {
   calcState.transport = c.transport || cityTransOpts()[0];
   calcState.transportOther = Math.max(0, Math.round(Number(c.transportOther) || 0));
   calcState.stay = c.stay || calcState.stay;
-  calcState.food = FOOD_OPTS.some(f => f.v === c.food) ? c.food : '보통';
   calcState.budget = Math.max(0, Math.round(Number(c.budget) || 0));
   /* v12: 미선택 항목 자동 계산 체크·등급 선택 상태 복원 (예전 저장본은 기본: 꺼짐) */
   calcState.autoEstimate = !!c.autoEstimate;
@@ -5509,7 +5736,7 @@ async function loadTrip(id) {
   const clean = (a, len) => (Array.isArray(a) ? a : []).map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < len);
   const p = t.plan || {};
   clean(p.attr, CITY.attractions.length).forEach(i => st.attr.add(i));
-  clean(p.food, CITY.foods.length).forEach(i => st.food.add(i));
+  clean(p.food, CITY.foods.length).filter(i => !(CITY.foods[i] || {}).closedDown).forEach(i => st.food.add(i));
   clean(p.stay, CITY.stays.length).forEach(i => st.stay.add(i));
   clean(p.photo, CITY.photos.length).forEach(i => st.photo.add(i));
   picks = st.attr;
