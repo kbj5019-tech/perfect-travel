@@ -5132,7 +5132,7 @@ function itemSpot(kind, idx) {
   }
   if (kind === 'stay') {
     const s = (CITY.stays || [])[idx]; if (!s) return null;
-    const c = coordOfName(s.area || '') || coordOfName(s.name);
+    const c = (s.lat != null && s.lon != null) ? { lat: s.lat, lon: s.lon, zone: s.zone || nearestZone({ lat: s.lat, lon: s.lon }) } : (coordOfName(s.area || '') || coordOfName(s.name));
     return { id: 'stay-' + idx, idx, kind: 'stay', name: s.name, zone: c ? (c.zone || nearestZone(c)) : '', dwell: 0, lat: c ? c.lat : null, lon: c ? c.lon : null, hasCoord: !!c, fee: 0, src: s };
   }
   return null;
