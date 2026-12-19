@@ -7373,7 +7373,7 @@ function courseClusterExtras(pts, visits, planStops, cid) {
   const R = CM_RADIUS_M / 1000;
   const nearPlan = p => planStops.some(s => haversine(p.lat, p.lon, s.lat, s.lon) <= R);
   const city = courseCityPlaces(cid);
-  const matchCity = (lat, lon, maxKm) => { let best = null, bd = maxKm || 0.3; city.forEach(c => { const d = haversine(lat, lon, c.lat, c.lon); if (d <= bd) { bd = d; best = c; } }); return best; };
+  const matchCity = (lat, lon, maxKm) => { let best = null, bd = maxKm || 0.3; city.forEach(c => { const d = haversine(lat, lon, c.lat, c.lon); if (d <= bd) { bd = d; best = c; } }); if (best && best.kind === 'photo') { let a = null, ad = bd + 0.05; city.forEach(c => { if (c.kind === 'attr') { const d = haversine(lat, lon, c.lat, c.lon); if (d <= ad) { ad = d; a = c; } } }); if (a) best = a; } return best; };
   const extras = [];
   (visits || []).forEach(v => {
     if (nearPlan(v)) return;
