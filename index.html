@@ -1004,6 +1004,51 @@
     .memo-direct #memoAdd.btn.primary{width:100%;}
     .memo-direct .memo-add-row .small{flex:1 1 100%;}
   }
+
+  /* ================= v19 — 시작(초기) 상태: 출발지 선택 / 여행지 선택 ================= */
+  .rb-part select.is-ph{color:var(--ink-3);font-weight:800;}
+  .rb-part.to.no-region .rb-citywrap,.rb-part.to.no-region .rb-divider{display:none;}
+  .rb-part.to.no-region .rb-regionwrap{flex:1 1 auto;max-width:100%;}
+  .rb-part.to.no-region select.rb-region-sel{font-size:inherit;font-weight:900;color:var(--ink-3);letter-spacing:-.02em;}
+  body.no-city .rb-part.to{flex:1 1 0;}
+  body.no-city .rb-part select{font-size:.82em;}
+  @media(max-width:520px){
+    body.no-city .rb-title{gap:5px;}
+    body.no-city .rb-part{padding:8px 7px;}
+    body.no-city .rb-part select{padding-right:14px;}
+    body.no-city .rb-part .ic{font-size:.8em;}
+  }
+  .rb-part.to.no-region select.rb-region-sel:not(.is-ph){color:var(--ink);}
+  body.no-city #main > section.card:not(#startGuide),
+  body.no-city #heroSub,
+  body.no-city #heroChips,
+  body.no-city #localMode,
+  body.no-city #reportTop,
+  body.no-city nav.quick,
+  body.no-city .foot{display:none !important;}
+  .start-guide{display:none;}
+  body.no-city .start-guide{display:block;}
+  .start-guide{padding:26px 22px 24px;border-color:#bcdcf7;background:linear-gradient(180deg,#ffffff 0%,#f2f9ff 100%);}
+  .sg-head{display:flex;align-items:center;gap:14px;}
+  .sg-ic{flex:0 0 auto;width:58px;height:58px;border-radius:18px;display:grid;place-items:center;font-size:30px;background:linear-gradient(135deg,#e8f4ff,#cfe8ff);border:1px solid #b9daf7;}
+  .sg-head h2{margin:0 0 4px;font-size:clamp(19px,3.2vw,24px);letter-spacing:-.02em;color:var(--ink);}
+  .sg-lead{margin:0;font-size:15px;font-weight:700;color:var(--ink-2);line-height:1.55;}
+  .sg-lead b{color:var(--sky-700);}
+  .sg-steps{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:9px;}
+  .sg-steps li{position:relative;padding:11px 13px 11px 42px;background:#fff;border:1px solid #d6e9fa;border-radius:13px;font-size:13.5px;color:var(--ink-2);font-weight:700;line-height:1.55;}
+  .sg-steps li b{color:var(--ink);}
+  .sg-steps li::before{content:attr(data-n);position:absolute;left:12px;top:12px;width:21px;height:21px;border-radius:50%;background:#e8f2fe;color:#1c64d1;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .sg-steps li.done{background:#f2fbf6;border-color:#b7e6cc;}
+  .sg-steps li.done::before{content:"✓";background:#d7f4e4;color:#0d6b45;}
+  .sg-steps li.now{border-color:#8ec5ee;box-shadow:0 0 0 3px rgba(142,197,238,.16);background:#f7fcff;}
+  .sg-note{margin:12px 0 0;font-size:12.5px;color:var(--ink-3);font-weight:700;}
+  .sg-note b{color:var(--sky-700);}
+  @media(max-width:520px){
+    .start-guide{padding:18px 14px 16px;}
+    .sg-ic{width:46px;height:46px;font-size:24px;border-radius:14px;}
+    .sg-lead{font-size:13.5px;}
+    .sg-steps li{font-size:12.5px;padding:10px 11px 10px 38px;}
+  }
 </style>
 </head>
 
@@ -1125,6 +1170,25 @@
 </nav>
 
 <main class="wrap" id="main">
+
+  <!-- v19: 시작(초기화) 안내 — 출발지·여행지를 고르기 전 -->
+  <section class="card start-guide" id="startGuide" aria-labelledby="startGuideTitle">
+    <div class="sg-head">
+      <div class="sg-ic" aria-hidden="true">🧭</div>
+      <div>
+        <h2 id="startGuideTitle">여행을 시작해 볼까요?</h2>
+        <p class="sg-lead" id="startGuideLead">👆 위에서 <b>출발지</b>와 <b>여행지</b>를 선택하면 일정·경비 계획이 시작됩니다.</p>
+      </div>
+    </div>
+    <ol class="sg-steps">
+      <li data-n="1" id="sgStep1"><b>출발지 선택</b> — 위 <b>출발지</b> 드롭다운이나 빠른 선택에서 출발지를 고르세요. 여행지를 고르면 왕복 거리·시간·교통비가 바로 계산됩니다.</li>
+      <li data-n="2" id="sgStep2"><b>여행지 선택</b> — 위 <b>여행지</b>에서 권역을 고른 뒤 시·군을 선택하면 그 도시의 관광명소·맛집·숙박·사진명소·일정·교통·경비 자료를 불러옵니다.</li>
+      <li data-n="3" id="sgStep3"><b>모든 입력은 빈 상태로 시작</b> — 여행 제목·날짜·인원·기간·교통수단·숙소 등급·체크 항목·예산·메모는 아무것도 선택되지 않은 상태입니다. 직접 고르고 체크한 만큼만 경비에 반영됩니다.</li>
+      <li data-n="4" id="sgStep4"><b>저장된 여행 불러오기</b> — 예전에 저장해 둔 여행은 여행지를 고르지 않아도 위 <b>📂 저장된 여행 목록</b>에서 골라 <b>📂 불러오기</b>로 바로 열 수 있습니다.</li>
+    </ol>
+    <p class="sg-note" id="startGuideNote">지금은 <b>출발지 선택</b> · <b>여행지 선택</b> 상태입니다.</p>
+  </section>
+
 
   <!-- 선택한 도시 공식 관광 안내 패널 -->
   <section class="card official" id="officialPanel" aria-labelledby="officialTitle">
@@ -1444,7 +1508,7 @@
           <label for="cPeople">인원</label>
           <div class="stepper">
             <button type="button" id="minusPeople" aria-label="인원 줄이기">−</button>
-            <input type="number" id="cPeople" value="2" min="1" max="10" step="1" inputmode="numeric" aria-describedby="peopleHelp">
+            <input type="number" id="cPeople" value="" placeholder="0" min="1" max="10" step="1" inputmode="numeric" aria-describedby="peopleHelp">
             <button type="button" id="plusPeople" aria-label="인원 늘리기">+</button>
             <span class="muted small" id="peopleHelp">명 (최대 10명)</span>
           </div>
@@ -2461,7 +2525,7 @@ function renderClimate() {
 /* =========================================================
    출발지 (2번) — 도시별 내장 데이터(22개 출발지) + 직접 입력 거리 추정
    ========================================================= */
-let origin = ORIGINS[0];
+let origin = null;          // v19 — 처음에는 출발지 미선택(출발지 선택)
 let customName = '';
 
 function normName(s) { return String(s || '').replace(/\s+/g, '').toLowerCase(); }
@@ -2550,13 +2614,16 @@ function getRoute(o) {
   return o.routes[CITY.id] || null;
 }
 function setOrigin(o, silent) {
-  origin = o || ORIGINS[0];
-  customName = origin.custom ? origin.name : '';
+  origin = o || null;
+  customName = origin && origin.custom ? origin.name : '';
   renderOrigin();
-  renderTransport();
-  computeCost();
-  if (typeof buildCourse === 'function' && typeof planHasAny === 'function' && planHasAny()) buildCourse();
-  if (!($('#reportModal') || {}).hidden) renderReport();
+  if (CITY) {
+    renderTransport();
+    computeCost();
+    if (typeof buildCourse === 'function' && typeof planHasAny === 'function' && planHasAny()) buildCourse();
+    if (!($('#reportModal') || {}).hidden) renderReport();
+  }
+  if (typeof updateStartGuide === 'function') updateStartGuide();
   if (!silent) {
     const el = $('#originSummary');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -2564,10 +2631,11 @@ function setOrigin(o, silent) {
 }
 function renderOriginSelect() {
   const sel = $('#originSelect'); if (!sel) return;
-  sel.innerHTML = ORIGINS.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')
-    + (origin.custom ? `<option value="custom">${esc(origin.name)}</option>` : '')
+  sel.innerHTML = `<option value="">출발지 선택</option>` + ORIGINS.map(o => `<option value="${o.id}">${esc(o.name)}</option>`).join('')
+    + (origin && origin.custom ? `<option value="custom">${esc(origin.name)}</option>` : '')
     + '<option value="__input">직접 입력…</option>';
-  sel.value = origin.custom ? 'custom' : origin.id;
+  sel.value = origin ? (origin.custom ? 'custom' : origin.id) : '';
+  sel.classList.toggle('is-ph', !origin);
 }
 function summaryChips(o, r) {
   if (o.id === CITY.id) return `<span class="os-chip">🏠 <em>${esc(CITY.name)} 현지 출발</em></span><span class="os-chip">📏 도시 안에서 바로 시작</span>`;
@@ -2582,14 +2650,45 @@ function summaryChips(o, r) {
     chips.push(`<span class="os-chip">🚌 버스 <em>${esc(r.bus.text)}</em> · <em>${won(r.bus.fare)}</em></span>`);
     chips.push(`<span class="os-chip">🚗 자가용 <em>약 ${tstrJS(r.car.time)}</em> · 왕복 ${Math.round(r.dist * 2)}km · 통행료 ${won(r.car.toll * 2)} · 유류비 ${won(r.car.fuel * 2)}</span>`);
   }
+  if (CITY.id === 'jeju') {
+    if (r.rail && r.rail.fare) chips.push(`<span class="os-chip">🔁 왕복(1인) <em>항공 ${won(r.rail.fare * 2)}${r.ferry ? ' · 여객선 ' + won(r.ferry.fare * 2) : ''}</em></span>`);
+  } else if (r.rail && r.rail.fare > 0) {
+    chips.push(`<span class="os-chip">🔁 왕복(1인) <em>기차 ${won(r.rail.fare * 2)} · 버스 ${won(r.bus.fare * 2)}</em></span>`);
+  }
   chips.push(`<span class="os-chip">📏 거리 <em>약 ${r.dist}km</em></span>`);
   return chips.join('');
 }
 function renderOrigin() {
   renderOriginSelect();
   $('#originChips').innerHTML = ORIGINS.map(o =>
-    `<button type="button" class="origin-chip" data-origin="${o.id}" aria-pressed="${o.id === origin.id}">${esc(o.name)}</button>`
-  ).join('') + (origin.custom ? `<button type="button" class="origin-chip" data-origin="__custom_tag" aria-pressed="true">${esc(origin.name)}</button>` : '');
+    `<button type="button" class="origin-chip" data-origin="${o.id}" aria-pressed="${!!origin && o.id === origin.id}">${esc(o.name)}</button>`
+  ).join('') + (origin && origin.custom ? `<button type="button" class="origin-chip" data-origin="__custom_tag" aria-pressed="true">${esc(origin.name)}</button>` : '');
+  const rbLine0 = $('#rbLine');
+  if (!CITY) {
+    /* v19 — 여행지 미선택(시작 상태): 출발지만 골라 둔 상태도 에러 없이 안내 */
+    if (rbLine0) rbLine0.innerHTML = origin
+      ? `<span class="rb-mins">🚩 ${esc(origin.name)}</span><span class="small muted" style="font-weight:800">이제 위에서 여행지(권역 → 시·군)를 선택하면 자료가 열리고 왕복 거리·시간·교통비가 계산됩니다.</span>`
+      : `<span class="small muted" style="font-weight:800">👆 위에서 출발지와 여행지를 선택하면 이동 시간·거리·왕복 교통비가 표시됩니다.</span>`;
+    const os0 = $('#originSummary'); if (os0) os0.innerHTML = '';
+    const on0 = $('#originNote'); if (on0) on0.textContent = '';
+    const hfc0 = $('#heroFromChip'); if (hfc0) hfc0.textContent = '';
+    const fl0 = $('#fromLabel'); if (fl0) fl0.textContent = '';
+    const cl0 = $('#calcOriginLabel'); if (cl0) cl0.textContent = '';
+    const ct0 = $('#topOriginLabel'); if (ct0) ct0.textContent = '';
+    return;
+  }
+  if (!origin) {
+    /* v19 — 출발지 미선택: 출발지를 고르면 거리·시간·왕복 교통비가 바로 계산된다 */
+    if (rbLine0) rbLine0.innerHTML = `<span class="rb-mins">🚩 출발지 선택</span><span class="small muted" style="font-weight:800">출발지를 고르면 ${esc(CITY.name)}까지 왕복 거리·시간·교통비가 바로 계산됩니다.</span>`;
+    const os0 = $('#originSummary');
+    if (os0) os0.innerHTML = `<div class="os-row"><span class="os-chip">🚩 <em>출발지 미선택</em></span><span class="os-chip">📏 위 출발지 드롭다운·빠른 선택에서 골라 주세요</span></div>`;
+    const on0 = $('#originNote'); if (on0) on0.textContent = '출발지를 고르면 기차·버스·자가용 왕복 요금과 거리·시간이 바로 표시됩니다. (목록에 없으면 직접 입력)';
+    const hfc0 = $('#heroFromChip'); if (hfc0) hfc0.textContent = '';
+    const fl0 = $('#fromLabel'); if (fl0) fl0.textContent = '— 출발지 미선택';
+    const cl0 = $('#calcOriginLabel'); if (cl0) cl0.textContent = '(출발지 미선택)';
+    const ct0 = $('#topOriginLabel'); if (ct0) ct0.textContent = '(출발지 미선택)';
+    return;
+  }
   const r = getRoute(origin) || getRoute(ORIGINS[0]);
   const isSelf = origin.id === CITY.id;
   const bestTime = minOf(r);
@@ -2627,6 +2726,7 @@ $('#originChips').addEventListener('click', e => {
 });
 $('#originSelect').addEventListener('change', e => {
   const v = e.target.value;
+  if (v === '') { setOrigin(null, true); return; }
   if (v === '__input') {
     renderOriginSelect();
     const inp = $('#originInput');
@@ -2640,9 +2740,9 @@ $('#originSelect').addEventListener('change', e => {
 function applyOriginInput() {
   const inp = $('#originInput');
   const v = (inp.value || '').trim();
-  if (!v) { setOrigin(ORIGINS[0], true); return; }
+  if (!v) { showToast('출발지 이름을 입력해 주세요. (예: 인천, 원주, 김해)', true); return; }
   const m = findOriginStrict(v);
-  if (m && !(m.id === CITY.id && false)) { setOrigin(m, true); }
+  if (m) { setOrigin(m, true); }
   else { setOrigin(makeCustom(v), true); }
   inp.value = '';
 }
@@ -2655,6 +2755,14 @@ $('#originInput').addEventListener('keydown', e => {
    섹션 5 — 교통 (오는 길 · 예매 버튼 · 주차 · A→B)
    ========================================================= */
 function fromTileHTML() {
+  if (!origin) {
+    return `<div class="tile" style="border-color:#bcdcf7;background:linear-gradient(180deg,#f2faff,#e8f5ff)">
+      <h4>🚩 출발지 미선택</h4>
+      <div class="rows" style="display:grid;gap:6px;font-size:13.2px">
+        <div>위 <b>출발지</b> 드롭다운·빠른 선택에서 출발지를 고르면 <b>${esc(CITY.name)}</b>까지 기차·버스·자가용 왕복 요금과 시간이 여기에 표시됩니다.</div>
+      </div>
+    </div>`;
+  }
   const r = getRoute(origin) || getRoute(ORIGINS[0]);
   if (origin.id === CITY.id) {
     return `<div class="tile" style="border-color:#bcdcf7;background:linear-gradient(180deg,#f2faff,#e8f5ff)">
@@ -2891,7 +2999,7 @@ function initRoute() {
    섹션 9 — 여행 경비 & 자동 계산기 (v6 전면 연동)
    인원 + 기간 + 왕복 교통 + 여행 교통수단 + 체크 숙박·관광지·맛집 + 기타경비
    ========================================================= */
-const calcState = { people: 2, nights: 1, transport: '', transportOther: 0, stay: '', budget: 0, autoEstimate: false, gradePref: '', stayPinned: '', stayAuto: false };
+const calcState = { people: 0, nights: null, transport: '', transportOther: 0, stay: '', budget: 0, autoEstimate: false, gradePref: '', stayPinned: '', stayAuto: false };   // v19 — 인원 0·기간 null = 미선택
 const NIGHT_OPTS = [
   { v: 0, label: '당일' },
   { v: 1, label: '1박 2일' },
@@ -2942,42 +3050,48 @@ function syncStayGrade() {
   }
   const defGrade = calcState.gradePref;
   const cs = customStay();
-  const nights = Math.max(0, Number(calcState.nights) || 0);
-  const hasChecked = nights > 0 && checkedStays().length > 0;
   if (cs) { calcState.stay = '기타'; calcState.stayAuto = false; return; }
   if (calcState.stayPinned === 'etc') { calcState.stay = '기타'; calcState.stayAuto = false; return; }
   if (calcState.stayPinned === 'grade') {
     if (grades.some(s => s.v === calcState.stay)) { calcState.stayAuto = false; return; }
     calcState.stayPinned = '';
   }
-  if (!hasChecked) {
-    if (calcState.autoEstimate) { calcState.stay = defGrade; calcState.stayAuto = false; }
-    else { calcState.stay = '기타'; calcState.stayAuto = true; }
+  /* v19 — 등급은 사용자가 직접 고를 때만 선택된다.
+     · 자동 계산을 켜면(체크박스) 기본 등급으로 계산하되, 끄면 다시 미선택으로 돌아간다.
+     · 꺼진 상태에서는 아무 등급도 임의로 고르지 않고 「미선택」으로 둔다. */
+  if (calcState.autoEstimate) {
+    if (!calcState.stay || (calcState.stay === '기타' && calcState.stayAuto)) { calcState.stay = defGrade; calcState.stayAuto = true; return; }
+    if (!so.some(s => s.v === calcState.stay)) { calcState.stay = defGrade; calcState.stayAuto = true; return; }
     return;
   }
-  if (calcState.stay === '기타' && calcState.stayAuto) { calcState.stay = defGrade; calcState.stayAuto = false; }
-  if (!so.some(s => s.v === calcState.stay)) calcState.stay = defGrade || (so[0] || {}).v || '';
+  if (calcState.stayAuto) { calcState.stay = ''; calcState.stayAuto = false; return; }
+  if (calcState.stay && !so.some(s => s.v === calcState.stay)) calcState.stay = '';
 }
 function staySrcLabelText() {
   const csNow = customStay();
   const stl = stayAllocation(calcState.nights).stays;
   if (csNow) return `— 기타·직접 입력 「${csNow.name}」 우선`;
   if (stl.length) return stl.length > 1 ? `— 체크한 숙소 ${stl.length}곳 우선` : `— 체크한 숙소 「${stl[0].s.name}」 우선`;
+  if (!calcState.stay) return '— 숙소 등급 미선택';
   if (calcState.stay === '기타') return calcState.stayAuto ? '— 숙소 미선택 → 기타·직접 입력(자동)' : '— 기타(직접 입력)';
   if (calcState.stayPinned === 'grade') return '— 직접 선택한 등급 기준';
-  return calcState.autoEstimate ? '— 등급 기준 (자동 계산)' : '— 등급 기준 (자동 계산 꺼짐)';
+  return calcState.autoEstimate ? (calcState.stayAuto ? '— 등급 기준 (자동 계산)' : '— 등급 기준') : '— 등급 기준 (자동 계산 꺼짐)';
 }
 function renderCalcControls() {
-  if (cityTransOpts().indexOf(calcState.transport) < 0) calcState.transport = cityTransOpts()[0];
+  if (typeof CITY === 'undefined' || !CITY) return;
+  if (calcState.transport && cityTransOpts().indexOf(calcState.transport) < 0) calcState.transport = '';
   const so = cityStayOpts();
   syncStayGrade();
-  if (!so.some(s => s.v === calcState.stay)) calcState.stay = so[1] ? so[1].v : so[0].v;
-  segButtons($('#cNights'), nightOptionsFor(calcState.nights).map(n => ({ v: n.v, label: n.label })), calcState.nights, 'nights');
+  if (calcState.stay && !so.some(s => s.v === calcState.stay)) calcState.stay = '';
+  const nightsSet = calcState.nights !== null && calcState.nights !== undefined && calcState.nights !== '';
+  const nightsVal = nightsSet ? Math.max(0, Math.min(30, Math.round(Number(calcState.nights) || 0))) : '';
+  segButtons($('#cNights'), nightOptionsFor(nightsSet ? nightsVal : 1).map(n => ({ v: n.v, label: n.label })), nightsVal, 'nights');
   segButtons($('#cTransport'), cityTransOpts(), calcState.transport, 'transport');
   /* 상단 여행 교통수단 카드 — 9. 경비와 같은 버튼·같은 상태(양방향 동기화) */
   segButtons($('#topTransportOpts'), cityTransOpts(), calcState.transport, 'topTransport');
   segButtons($('#cStay'), so.map(s => ({ v: s.v, label: s.label })), calcState.stay, 'stay');
-  $('#cPeople').value = calcState.people;
+  const cpe = $('#cPeople');
+  if (cpe && document.activeElement !== cpe) cpe.value = Number(calcState.people) > 0 ? calcState.people : '';
   /* v12: 미선택 항목 자동 계산 체크박스(기본 꺼짐) — 상태·힌트 표시 동기화 */
   const aeEl = $('#cAutoEstimate');
   if (aeEl && aeEl.checked !== !!calcState.autoEstimate) aeEl.checked = !!calcState.autoEstimate;
@@ -3020,14 +3134,18 @@ function updateCarTripLines(carLine, isSelf, tSel) {
 }
 function computeCost() {
   if (!$('#rPer')) return;
-  /* v12: 숙소 등급 자동 규칙을 먼저 맞춘다 — 선택 숙소 없음 + 자동 계산 꺼짐이면 「기타(직접 입력)」, 켜짐이면 등급 기준 */
+  if (typeof CITY === 'undefined' || !CITY) return;   // v19 — 여행지 미선택(시작 상태)에서는 계산하지 않는다
   if (typeof syncStayGrade === 'function') syncStayGrade();
   const o = origin;
-  const r = getRoute(o) || getRoute(ORIGINS[0]);
-  const n = Math.max(1, Math.min(10, Number(calcState.people) || 1));
-  const nights = Number(calcState.nights);
+  const r = o ? (getRoute(o) || getRoute(ORIGINS[0])) : null;
+  /* v19 — 인원(0=미선택) · 기간(null=미선택) · 출발지(null=미선택) · 교통수단(''=미선택) */
+  const peopleSet = Number(calcState.people) > 0;
+  const n = peopleSet ? Math.max(1, Math.min(10, Math.round(Number(calcState.people)))) : 0;
+  const nEff = peopleSet ? n : 1;   // 인원 미선택이면 계산식은 1명 기준으로 두고 합계는 0원
+  const nightsSet = calcState.nights !== null && calcState.nights !== undefined && calcState.nights !== '';
+  const nights = nightsSet ? Math.max(0, Math.min(30, Math.round(Number(calcState.nights) || 0))) : 0;
   const days = nights + 1;
-  const isSelf = o.id === CITY.id;
+  const isSelf = !!o && o.id === CITY.id;
   const isJeju = CITY.id === 'jeju';
   /* v12: 기본은 꺼짐(0원) — 켜야만 식비 수준·대표 입장료·숙소 등급 자동 계산이 들어간다 */
   const autoEst = !!calcState.autoEstimate;
@@ -3037,7 +3155,18 @@ function computeCost() {
   let carLine = '';   // v14 — 자가용 왕복 주행거리·유류비·통행료(상단·9. 경비·보고서 공통 문구)
   let transportTotal = null;   // 총액 직접 지정(기타 수기 금액 · 렌트 요금)
   const tSel = String(calcState.transport || '');
-  if (tSel === '기타') {
+  if (!tSel) {
+    transportPer = 0; transportTotal = null;
+    transportLabel = '여행 교통수단 미선택';
+    transportNote = '여행 교통수단을 고르면 왕복 교통비가 계산됩니다.';
+  } else if (!o) {
+    transportPer = 0;
+    transportTotal = (tSel === '기타') ? Math.max(0, Math.round(Number(calcState.transportOther) || 0)) : null;
+    transportLabel = tSel === '기타' ? '기타 교통 (직접 입력)' : `${tSel} (출발지 미선택)`;
+    transportNote = tSel === '기타'
+      ? (transportTotal > 0 ? `직접 입력한 여행 교통수단 비용 ${won(transportTotal)}을 그대로 반영` : '기타 금액을 입력하면 그 금액이 여행 교통수단 비용으로 반영됩니다')
+      : '출발지를 고르면 왕복 교통비가 계산됩니다.';
+  } else if (tSel === '기타') {
     /* 기타 — 입력한 금액을 그대로 교통비로 반영(인원수와 곱하지 않음) */
     transportTotal = Math.max(0, Math.round(Number(calcState.transportOther) || 0));
     transportPer = 0;
@@ -3051,7 +3180,7 @@ function computeCost() {
     transportNote = `${CITY.name} 현지 출발 — 왕복 교통비 0원 (현지 이동비만 반영)`;
   } else if (/^렌트/.test(tSel)) {
     /* 렌트(쏘카·롯데) — 일일 렌트 요금 × 일수 + 왕복 통행료·유류(추정) */
-    const cars = Math.max(1, Math.ceil(n / 4));
+    const cars = Math.max(1, Math.ceil(nEff / 4));
     const rentDays = Math.max(1, days);
     const rent = LOCAL_CFG.rentPerDay * rentDays * cars;
     if (isJeju) {
@@ -3065,9 +3194,9 @@ function computeCost() {
       transportNote = `렌터카 왕복 — 일일 ${won(LOCAL_CFG.rentPerDay)} × ${rentDays}일 × ${cars}대 + 왕복 통행료 ${won(r.car.toll * 2)}·유류 ${won(r.car.fuel * 2)} × ${cars}대(추정)`;
     }
   } else if (isJeju === false && tSel === '자가용') {
-    const cars = Math.ceil(n / 4);
+    const cars = Math.ceil(nEff / 4);
     const carCost = r.car.toll * 2 + r.car.fuel * 2;
-    transportPer = Math.round((cars * carCost) / n);
+    transportPer = Math.round((cars * carCost) / nEff);
     carLine = carTripLine(o, r);
     transportLabel = `자가용 왕복 (${o.name}→${CITY.name})`;
     transportNote = `${carLine} · 차량 ${cars}대 기준(추정)`;
@@ -3098,7 +3227,7 @@ function computeCost() {
   const so = cityStayOpts();
   const stayOpt = so.find(s => s.v === calcState.stay) || so[1] || so[0];
   const prefOpt = so.find(s => s.v === calcState.gradePref) || so[1] || so[0];
-  const rooms = Math.ceil(n / 2);
+  const rooms = Math.ceil(nEff / 2);
   const stayAlloc = stayAllocation(nights);
   const isCustomStay = !!stayAlloc.custom;
   let stayTotal = 0, stayRows = [], stayAutoApplied = false;
@@ -3119,6 +3248,7 @@ function computeCost() {
       stayTotal = 0;
     }
   }
+  if (!peopleSet) { stayTotal = 0; stayRows = stayRows.map(r => Object.assign({}, r, { amt: 0 })); }
   const nightPrice = stayRows.length ? stayRows[0].price : stayOpt.price;
   const applied = stayRows.length === 1 ? { idx: stayRows[0].idx, s: { name: stayRows[0].name, type: stayRows[0].type }, price: stayRows[0].price, nights: stayRows[0].nights } : null; 
 
@@ -3182,20 +3312,20 @@ function computeCost() {
   const directRows = (typeof directMiscLive === 'function' ? directMiscLive() : []);
   const directSum = directRows.reduce((a, x) => a + (x.a || 0), 0);
 
-  const transportCost = (transportTotal != null) ? transportTotal : transportPer * n;
+  const transportCost = peopleSet ? ((transportTotal != null) ? transportTotal : transportPer * n) : (tSel === '기타' ? (transportTotal || 0) : 0);
   const groups = {
     transport: transportCost,
     stay: stayTotal,
-    food: foodPerPerson * n,
-    admission: admPerPerson * n,
+    food: peopleSet ? foodPerPerson * n : 0,
+    admission: peopleSet ? admPerPerson * n : 0,
     local: loc.total,
     misc: miscSum + directSum
   };
   const total = groups.transport + groups.stay + groups.food + groups.admission + groups.local + groups.misc;
-  const perPerson = Math.round(total / n);
+  const perPerson = n > 0 ? Math.round(total / n) : 0;
 
   window.__cost = {
-    total, perPerson, n, nights, days, rooms, groups,
+    total, perPerson, n, nights, nightsSet, peopleSet, originSelected: !!o, days, rooms, groups,
     stayPrice: nightPrice, stayLabel: stayOpt.label || stayOpt.v, stayGrade: stayOpt.v, customStay: isCustomStay,
     stay: applied ? { name: applied.s.name, type: applied.s.type, price: applied.price, nights: applied.nights } : null,
     stayRows, stayNames: stayRows.map(s => s.name).join(' + '),
@@ -3207,24 +3337,27 @@ function computeCost() {
     excluded: exclCount()
   };
 
-  $('#rPer').innerHTML = won(perPerson) + ' <small>/ 1인</small>';
-  $('#rTotal').textContent = `${n}명 · ${nightsLabel(nights)} 총 ${won(total)}`;
+  $('#rPer').innerHTML = n > 0 ? (won(perPerson) + ' <small>/ 1인</small>') : '— <small>인원 미선택</small>';
+  $('#rTotal').textContent = `${peopleSet ? n + '명' : '인원 미선택'} · ${nightsSet ? nightsLabel(nights) : '기간 미선택'} 총 ${won(total)}`;
   const row = (nm, amt, extra) => `<div class="bdrow"><span class="nm">${nm}${extra ? ` <span class="small muted">${extra}</span>` : ''}</span><span class="amt">${won(amt)}</span></div>`;
   const stayExtra = stayRows.length ? esc(stayRows.map(s => s.name).join(' + ')) : '';
-  const trIcon = tSel === '기타' ? '🧾' : (/^렌트/.test(tSel) ? '🔑' : (isJeju ? '✈️' : '🚄'));
-  const trExtra = tSel === '기타' ? '기타·직접 입력' : (/^렌트/.test(tSel) ? `렌트·${days}일` : `왕복·${n}명`);
+  const trIcon = !tSel ? '🚦' : (tSel === '기타' ? '🧾' : (/^렌트/.test(tSel) ? '🔑' : (isJeju ? '✈️' : '🚄')));
+  const trExtra = !tSel ? '미선택' : (tSel === '기타' ? '기타·직접 입력' : (/^렌트/.test(tSel) ? `렌트·${days}일` : (o ? `왕복·${n}명` : '출발지 미선택')));
+  const lmDef = LOCAL_MODES.find(m => m.v === localMode) || { ic: '🚌' };
   $('#rBreak').innerHTML =
     row(`${trIcon} 교통 <span class="small muted">(${trExtra})</span>`, groups.transport, '')
-    + row(`🏨 숙박 ${nights ? `(${nights}박 · ${isCustomStay ? '기타·직접 입력' : (stayRows.length ? rooms + '실' : (stayAutoApplied ? (calcState.stayPinned === 'grade' ? '선택 등급·' : '등급 기준·') + rooms + '실' : '숙소 미선택'))})` : '(없음)'}`, groups.stay, stayExtra)
-    + row(`🍽️ 식비 (${days}일)`, groups.food, foods.length ? `체크 맛집 ${Math.min(foods.length, meals)}곳` : '자동 계산 꺼짐 · 체크 맛집만 반영')
+    + row(`🏨 숙박 ${nights ? `(${nights}박 · ${isCustomStay ? '기타·직접 입력' : (stayRows.length ? rooms + '실' : (stayAutoApplied ? (calcState.stayPinned === 'grade' ? '선택 등급·' : '등급 기준·') + rooms + '실' : '숙소 미선택'))})` : (nightsSet ? '(없음)' : '(기간 미선택)')}`, groups.stay, stayExtra)
+    + row(`🍽️ 식비 (${nightsSet ? days + '일' : '기간 미선택 · 1일 기준'})`, groups.food, foods.length ? `체크 맛집 ${Math.min(foods.length, meals)}곳` : '자동 계산 꺼짐 · 체크 맛집만 반영')
     + row(`🎟️ 입장료`, groups.admission, (atts.length + photoFees.length) ? `일정 ${atts.length + photoFees.length}곳` : (attsAll.length ? '모두 제외' : (autoEst ? '' : '자동 계산 꺼짐')))
-    + row(`${LOCAL_MODES.find(m => m.v === localMode).ic} 현지 이동 (${esc(localMode)})`, groups.local, loc.legs ? `${loc.legs}구간` : '일정 체크 전')
+    + row(`${lmDef.ic} 현지 이동 (${esc(localMode || '미선택')})`, groups.local, loc.legs ? `${loc.legs}구간` : '일정 체크 전')
     + row(`🧾 기타경비`, groups.misc, (miscRows.length || directRows.length) ? [miscRows.length ? `일정 ${miscRows.length}건` : '', directRows.length ? `직접 추가 ${directRows.length}건` : ''].filter(Boolean).join(' · ') : '')
-    + `<div class="bdrow"><span class="nm" style="font-weight:900;color:var(--ink)">총 합계 (${n}명)</span><span class="amt">${won(total)}</span></div>`;
+    + `<div class="bdrow"><span class="nm" style="font-weight:900;color:var(--ink)">총 합계 (${peopleSet ? n + '명' : '인원 미선택'})</span><span class="amt">${won(total)}</span></div>`;
 
   const si = $('#stayInfo');
   if (si) {
-    if (nights <= 0) {
+    if (!nightsSet) {
+      si.innerHTML = `🏨 <b>기간 미선택</b> · 숙박비 <b>0원</b> <span class="small muted">(위 <b>기간</b>에서 당일·1박 2일 등을 고르면 숙박 안내가 표시됩니다)</span>`;
+    } else if (nights <= 0) {
       si.innerHTML = `🏨 <b>당일 일정(0박)</b> · 숙박비 <b>0원</b> <span class="small muted">(숙박이 필요한 일정이면 기간을 1박 2일 이상으로 바꾸세요)</span>`;
     } else if (isCustomStay && stayRows.length) {
       const cs = customStay();
@@ -3257,7 +3390,9 @@ function computeCost() {
       ${c.off ? `<span class="ls-chip" style="color:#a63a2a;background:#ffecea;border-color:#f2c3b8">일정에서 제외 <b style="color:#a63a2a">${c.off}</b></span>` : ''}
       <span class="ls-chip ${c.total ? 'on' : ''}">일정 합계 <b>${c.total}</b>곳</span>`;
   }
-  $('#rNote').textContent = transportNote
+  $('#rNote').textContent = (peopleSet ? '' : '인원을 선택하면 교통·숙박·식비·입장료·현지 이동비가 1인 기준으로 계산됩니다. ')
+    + (nightsSet ? '' : '기간을 선택하면 박수에 맞춰 숙박·식비가 계산됩니다. ')
+    + transportNote
     + (nights <= 0 ? ' 당일 일정이라 숙박비는 0원입니다.'
       : isCustomStay ? ` 숙박은 직접 입력한 숙소 「${stayRows[0] ? stayRows[0].name : ''}」(기타·직접 입력)의 ${nights}박 총 금액 ${won(stayTotal)}을 그대로 계산했고, 타임라인 숙소 줄 금액은 자동 표시용이라 중복 합산하지 않습니다.`
         : stayRows.length ? ` 숙박은 선택한 숙소 ${stayRows.length}곳의 (1박 금액 × 박수 × ${rooms}실) 합계로 계산했고, 타임라인 숙소 줄 금액은 자동 표시용이라 중복 합산하지 않습니다.`
@@ -3268,8 +3403,8 @@ function computeCost() {
       : ' ☐ 미선택 항목도 예상 기준으로 자동 계산이 꺼져 있어, 체크·직접 입력하지 않은 대표 입장료·숙소 등급 요금은 0원으로 계산했습니다. (식비는 체크한 맛집만 반영)')
     + (loc.rows.length ? ` 현지 이동은 ${localMode} 기준 체크 일정 구간으로 계산한 추정치입니다.` : '')
     + (exclCount() ? ` 일정에서 제외한 ${exclCount()}곳은 입장료·식비·이동·기타경비에서 뺐습니다.` : '')
-    + ((o.est || r.rail.est) && !isSelf ? ' (출발지 요금은 추정값입니다.)' : '');
-  updateCarTripLines(carLine, isSelf, tSel);
+    + (o && (o.est || r.rail.est) && !isSelf ? ' (출발지 요금은 추정값입니다.)' : '');
+  if (typeof updateCarTripLines === 'function') updateCarTripLines(carLine, isSelf, tSel);
   renderLocalMode();
   renderCustomStay();
   updateBudget(window.__cost);
@@ -3301,17 +3436,21 @@ function setTravelTransport(v) {
 }
 function bindCalc() {
   $('#cPeople').addEventListener('input', e => {
-    let v = Math.round(Number(e.target.value) || 1);
-    v = Math.max(1, Math.min(10, v));
+    /* v19 — 비우면 인원 미선택(0) */
+    const raw = String(e.target.value || '').trim();
+    let v = raw === '' ? 0 : Math.round(Number(raw) || 0);
+    v = Math.max(0, Math.min(10, v));
     calcState.people = v; computeCost();
   });
-  $('#cPeople').addEventListener('blur', e => { e.target.value = calcState.people; });
+  $('#cPeople').addEventListener('blur', e => { e.target.value = Number(calcState.people) > 0 ? calcState.people : ''; });
   $('#minusPeople').addEventListener('click', () => {
-    calcState.people = Math.max(1, calcState.people - 1);
-    $('#cPeople').value = calcState.people; computeCost();
+    const cur = Math.max(0, Number(calcState.people) || 0);
+    calcState.people = cur <= 1 ? 0 : Math.min(10, cur - 1);
+    $('#cPeople').value = calcState.people > 0 ? calcState.people : ''; computeCost();
   });
   $('#plusPeople').addEventListener('click', () => {
-    calcState.people = Math.min(10, calcState.people + 1);
+    const cur = Math.max(0, Number(calcState.people) || 0);
+    calcState.people = Math.min(10, cur + 1);
     $('#cPeople').value = calcState.people; computeCost();
   });
   const groups = [
@@ -4204,12 +4343,30 @@ function loadCityData(id) {
   }
   return _cityLoading[id];
 }
+function setHasRegion(on) {
+  const to = document.querySelector('.rb-part.to');
+  if (to) to.classList.toggle('no-region', !on);
+  const cs = $('#citySelect');
+  if (cs) cs.disabled = !on;
+}
+/* v19 — 권역·시·군 드롭다운: 아무것도 고르지 않았으면 둘 다 「여행지 선택」 */
 function fillCityOptions(regionId, selectedId) {
   const sel = $('#citySelect'); if (!sel) return;
-  const r = REGIONS.find(x => x.id === regionId) || REGIONS[0];
-  sel.innerHTML = r.cities.map(cid => `<option value="${cid}">${esc((CITY_CATALOG[cid] || {}).name || cid)}</option>`).join('');
-  if (selectedId && r.cities.includes(selectedId)) sel.value = selectedId;
-  const rs = $('#regionSelect'); if (rs) rs.value = r.id;
+  const rs = $('#regionSelect');
+  const r = REGIONS.find(x => x.id === regionId);
+  if (!r) {
+    sel.innerHTML = `<option value="">여행지 선택</option>`;
+    sel.value = '';
+    sel.classList.add('is-ph');
+    if (rs) { rs.value = ''; rs.classList.add('is-ph'); }
+    setHasRegion(false);
+    return;
+  }
+  sel.innerHTML = `<option value="">여행지 선택</option>` + r.cities.map(cid => `<option value="${cid}">${esc((CITY_CATALOG[cid] || {}).name || cid)}</option>`).join('');
+  sel.value = (selectedId && r.cities.includes(selectedId)) ? selectedId : '';
+  sel.classList.toggle('is-ph', sel.value === '');
+  if (rs) { rs.value = r.id; rs.classList.remove('is-ph'); }
+  setHasRegion(true);
 }
 function setCityLoading(on) {
   document.body.classList.toggle('city-loading', !!on);
@@ -4235,48 +4392,175 @@ async function setCity(id) {
   applyCity(id);
 }
 let _tripLoading = false;   // 저장된 여행 불러오기로 도시를 바꾸는 중 — 초기화를 건너뛴다
-/* v14 — 상단 권역/시·군 선택으로 도시를 직접 바꾸면 이전 도시의 체크·기타경비·수기 숙소·제목·날짜·예산·메모를
-   모두 비운다(저장된 여행 불러오기에서만 그 여행 상태를 복원). */
-function resetTripStateForCityChange(newId) {
+/* v19 — 도시를 새로 고르거나 「여행지 선택」으로 되돌릴 때: 모든 입력·선택·체크를 처음 상태로 되돌린다 */
+function resetTripStateCore() {
   try { Object.keys(PLAN_BY_CITY).forEach(k => delete PLAN_BY_CITY[k]); } catch (e) {}
   try { Object.keys(EXCL).forEach(k => delete EXCL[k]); } catch (e) {}
   try { Object.keys(MISC).forEach(k => delete MISC[k]); } catch (e) {}
   try { Object.keys(DIRECT_MISC).forEach(k => delete DIRECT_MISC[k]); } catch (e) {}
   try { Object.keys(CUSTOM_STAY).forEach(k => delete CUSTOM_STAY[k]); } catch (e) {}
   try { Object.keys(CS_DIRTY).forEach(k => delete CS_DIRTY[k]); } catch (e) {}
-  /* v17 — 수기 관광지·식당·사진명소도 도시 변경 시 함께 초기화 */
   try { Object.keys(MANUAL).forEach(k => delete MANUAL[k]); } catch (e) {}
   _manualSlotSeq = 0;
   try { Object.keys(MEMO).forEach(k => delete MEMO[k]); } catch (e) {}
   try { Object.keys(MEMO_LIST).forEach(k => delete MEMO_LIST[k]); } catch (e) {}
   try { Object.keys(LOCAL_MODE_BY_CITY).forEach(k => delete LOCAL_MODE_BY_CITY[k]); } catch (e) {}
-  calcState.people = 2; calcState.nights = 1; calcState.transport = ''; calcState.transportOther = 0;
+  calcState.people = 0; calcState.nights = null; calcState.transport = ''; calcState.transportOther = 0;
   calcState.stay = ''; calcState.budget = 0; calcState.autoEstimate = false;
   calcState.gradePref = ''; calcState.stayPinned = ''; calcState.stayAuto = false;
-  localMode = '대중교통';
-  courseDaysKey = 'day'; stayFlash = '';
+  localMode = '';
+  courseDaysKey = ''; stayFlash = '';
   currentTripId = null;
+  window.__cost = null;
+  window.__courseItems = [];
   const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   setV('tripTitle', ''); setV('tripStart', ''); setV('tripEnd', '');
-  setV('cBudget', ''); setV('cPeople', '2'); setV('dmLabel', ''); setV('dmAmount', ''); setV('tripMemo', '');
+  setV('cBudget', ''); setV('cPeople', ''); setV('dmLabel', ''); setV('dmAmount', ''); setV('tripMemo', '');
   setV('csName9', ''); setV('csTotal9', ''); setV('csName5', ''); setV('csTotal5', '');
   setV('topTransportOther', ''); setV('cTransportOther', '');
   setV('maAttrName', ''); setV('maAttrAmt', ''); setV('maAttrDesc', '');
   setV('maFoodName', ''); setV('maFoodAmt', '');
   setV('maPhotoName', ''); setV('maPhotoAmt', ''); setV('maPhotoDesc', '');
+  setV('originInput', '');
+  const ae = document.getElementById('cAutoEstimate'); if (ae) ae.checked = false;
+  const out = document.getElementById('courseOut'); if (out) out.innerHTML = '';
+  ['maAttrList', 'maFoodList', 'maPhotoList', 'tripMemoList', 'dmList'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+  /* v19 — 도시가 없는 시작 상태에서는 선택 버튼·안내도 비워 이전 도시의 선택 표시가 남지 않게 한다 */
+  ['cNights', 'cStay', 'cTransport', 'topTransportOpts', 'localModeOpts', 'stayNotice', 'localModeSum', 'planBar'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+  const sgb = document.getElementById('stayBadge'); if (sgb) sgb.textContent = '';
   if (typeof setTripStatus === 'function') setTripStatus('', false);
+  if (typeof updateBudget === 'function') updateBudget(null);
+}
+/* 도시 전환(applyCity)에서 호출 — CITY 가 새 도시로 바뀐 상태에서 초기화 + 화면 다시 그리기 */
+function resetTripStateForCityChange(newId) {
+  resetTripStateCore();
   picks = planStore(newId).attr;
-  refreshPlanUI();
+  if (typeof syncChkDOM === 'function') syncChkDOM();
+  if (typeof refreshPlanUI === 'function') refreshPlanUI();
   if (typeof renderManualItems === 'function') renderManualItems();
   if (typeof renderDirectMisc === 'function') renderDirectMisc();
   if (typeof renderMemoBox === 'function') renderMemoBox();
+  if (typeof renderCalcControls === 'function') renderCalcControls();
   if (typeof updateTripDateUI === 'function') updateTripDateUI();
 }
+function updateStartGuide() {
+  const noCity = (typeof CITY === 'undefined' || !CITY);
+  document.body.classList.toggle('no-city', noCity);
+  const ts = document.getElementById('tripSave'); if (ts) ts.disabled = noCity;
+  const sg = document.getElementById('startGuide');
+  if (!noCity || !sg) return;
+  const rs = document.getElementById('regionSelect');
+  const reg = rs ? rs.value : '';
+  const lead = document.getElementById('startGuideLead');
+  const s1 = document.getElementById('sgStep1'), s2 = document.getElementById('sgStep2'), s3 = document.getElementById('sgStep3');
+  const note = document.getElementById('startGuideNote');
+  const oName = origin ? origin.name : '';
+  if (lead) {
+    if (oName && reg) lead.innerHTML = `<b>${esc(oName)}</b> 출발 · <b>${esc(reg)}</b> 권역이 선택되었습니다. 위에서 <b>시·군</b>을 선택하면 그 도시의 자료가 열립니다.`;
+    else if (oName) lead.innerHTML = `<b>${esc(oName)}</b> 출발지가 선택되었습니다. 이제 위에서 <b>여행지</b>(권역 → 시·군)를 선택하면 자료가 열립니다.`;
+    else if (reg) lead.innerHTML = `<b>${esc(reg)}</b> 권역이 선택되었습니다. 위에서 <b>시·군</b>을 선택하면 그 도시의 자료가 열립니다.`;
+    else lead.innerHTML = `👆 위에서 <b>출발지</b>와 <b>여행지</b>를 선택하면 일정·경비 계획이 시작됩니다.`;
+  }
+  if (s1) { s1.classList.toggle('done', !!oName); s1.classList.toggle('now', !oName); }
+  if (s2) { s2.classList.toggle('now', !!oName || !!reg); }
+  if (s3) s3.classList.remove('now');
+  if (note) note.innerHTML = `지금은 <b>${oName ? esc(oName) : '출발지 선택'}</b> · <b>${reg ? esc(reg) + ' › 여행지 선택' : '여행지 선택'}</b> 상태 — 여행지를 고르기 전까지 본문의 1~9번 자료는 열리지 않습니다.`;
+  /* 시작 상태에서도 경비 합계는 0원으로 표시해 둔다 */
+  const rt = document.getElementById('rTotal'); if (rt && !window.__cost) rt.textContent = '인원 미선택 · 기간 미선택 총 0원';
+  const rp = document.getElementById('rPer'); if (rp && !window.__cost) rp.innerHTML = '— <small>인원 미선택</small>';
+  const rbr = document.getElementById('rBreak'); if (rbr && !window.__cost) rbr.innerHTML = '';
+}
+/* v19 — 「여행지 선택」으로 되돌리기(full=true면 출발지까지 처음 상태로) */
+function clearCityStateToStart(full) {
+  _cityReqSeq++;
+  setCityLoading(false);
+  CITY = null;
+  document.body.dataset.city = '';
+  resetTripStateCore();
+  const ci = document.getElementById('cityIcon'); if (ci) ci.textContent = '📍';
+  if (full) {
+    fillCityOptions('', null);
+    origin = null; customName = '';
+  }
+  document.body.classList.add('no-city');
+  renderOrigin();
+  if (typeof updateTripDateUI === 'function') updateTripDateUI();
+  const tl = document.getElementById('tripList');
+  if (typeof renderTripList === 'function') renderTripList(tl ? tl.value : '');
+  updateStartGuide();
+  try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
+}
+function onRegionChange(regionId) {
+  const r = REGIONS.find(x => x.id === regionId);
+  if (!r) { clearCityStateToStart(true); return; }
+  /* 권역만 바뀐 상태 — 도시 자료는 내리고(초기화) 시·군 목록에 「여행지 선택」을 표시한다. 출발지는 유지 */
+  if (CITY) {
+    CITY = null;
+    document.body.dataset.city = '';
+    resetTripStateCore();
+  }
+  fillCityOptions(r.id, null);
+  document.body.classList.add('no-city');
+  const ci = document.getElementById('cityIcon'); if (ci) ci.textContent = '🧭';
+  renderOrigin();
+  if (typeof updateTripDateUI === 'function') updateTripDateUI();
+  updateStartGuide();
+}
+function onCitySelected(id) {
+  if (!id) {
+    /* 「여행지 선택」 선택 → 처음(출발지 선택 · 여행지 선택) 상태로 깨끗이 초기화 */
+    clearCityStateToStart(true);
+    return;
+  }
+  setCity(id);
+}
+function initCitySelectors() {
+  const rs = $('#regionSelect');
+  if (rs) {
+    rs.innerHTML = `<option value="">여행지 선택</option>` + REGIONS.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
+    rs.classList.add('is-ph');
+    rs.addEventListener('change', e => onRegionChange(e.target.value));
+  }
+  const cs = $('#citySelect');
+  if (cs) {
+    cs.innerHTML = `<option value="">여행지 선택</option>`;
+    cs.classList.add('is-ph');
+    cs.addEventListener('change', e => onCitySelected(e.target.value));
+  }
+  setHasRegion(false);
+}
+async function boot() {
+  initCitySelectors();
+  renderNav();
+  bindCalc();
+  initSpy();
+  /* v19 — 처음에는 여행지·출발지 모두 미선택(출발지 선택 / 여행지 선택)으로 시작 */
+  document.body.classList.add('no-city');
+  fillCityOptions('', null);
+  CITY = null;
+  renderOrigin();
+  initV6();
+  if (typeof initTrip === 'function') initTrip();
+  if (typeof updateTripDateUI === 'function') updateTripDateUI();
+  updateStartGuide();
+  /* 기존 도시 바로 열기 링크(?city=경주id)는 그대로 지원 */
+  let initId = '';
+  try { const m = /[?&]city=([a-z]+)/.exec(location.search); if (m && CITY_CATALOG[m[1]]) initId = m[1]; } catch (e) {}
+  if (initId) {
+    fillCityOptions(REGION_OF[initId], null);
+    await setCity(initId);
+  }
+  const nav = $('#quickNav'); if (nav) nav.scrollLeft = 0;
+  window.__ready = true;
+}
+document.addEventListener('DOMContentLoaded', boot);
 function applyCity(id) {
   const prevCity = CITY ? CITY.id : null;
-  if (prevCity && prevCity !== id && !_tripLoading) resetTripStateForCityChange(id);
+  /* v19 — 새 여행지를 고르면(이전 도시가 있었든 없었든) 모든 입력·선택·체크를 깨끗한 초기 상태로 되돌린다 */
   CITY = CITIES[id];
+  document.body.classList.remove('no-city');
   document.body.dataset.city = id;
+  if (!_tripLoading) resetTripStateForCityChange(id);
   fillCityOptions(REGION_OF[id], id);
 
   // close modals
@@ -4286,8 +4570,8 @@ function applyCity(id) {
   attrState.cat = '전체'; attrState.tag = '전체';
   foodState.price = '전체'; stayState.type = '전체';
   picks = planStore(id).attr;
-  localMode = LOCAL_MODE_BY_CITY[id] || '대중교통';
-  courseDaysKey = nightsToKey(calcState.nights);
+  localMode = LOCAL_MODE_BY_CITY[id] || '';
+  courseDaysKey = (calcState.nights === null || calcState.nights === undefined || calcState.nights === '') ? '' : nightsToKey(calcState.nights);
   $('#courseOut').innerHTML = '';
   window.__courseItems = [];   // v17 — 도시 전환 초기화 시 이전 도시 코스 요약(보고서)도 비운다
   /* 「기타」 수기 숙소는 도시별로 저장 — 새 도시에서는 선택 상태를 비우고 자동 규칙(기타/등급)으로 다시 맞춘다 */
@@ -4315,8 +4599,7 @@ function applyCity(id) {
     const lmFromT = localModeForTransport(calcState.transport);
     const savedLm = LOCAL_MODE_BY_CITY[id];
     if (lmFromT && savedLm !== '택시') localMode = lmFromT;
-    else if (!savedLm) localMode = '대중교통';
-    LOCAL_MODE_BY_CITY[id] = localMode;
+    if (localMode) LOCAL_MODE_BY_CITY[id] = localMode;
     renderCalcControls();
   }
   computeCost();
@@ -4328,6 +4611,7 @@ function applyCity(id) {
   renderCredits();
   renderSun(null, null);
   loadWeather();
+  updateStartGuide();
   if (window.scrollY > 0 && prevCity) window.scrollTo({ top: 0, behavior: 'auto' });
 }
 let _stayLinksByCity = {};
@@ -4337,36 +4621,6 @@ function renderStayLinks() {
   $('#stayLinks').innerHTML = links.map(l => `<a class="btn" href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('');
 }
 
-function initCitySelectors() {
-  const rs = $('#regionSelect');
-  if (rs) {
-    rs.innerHTML = REGIONS.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join('');
-    rs.addEventListener('change', e => {
-      const r = REGIONS.find(x => x.id === e.target.value); if (!r) return;
-      const target = r.cities[0];
-      fillCityOptions(r.id, target);
-      setCity(target);
-    });
-  }
-  const cs = $('#citySelect');
-  if (cs) cs.addEventListener('change', e => setCity(e.target.value));
-}
-async function boot() {
-  initCitySelectors();
-  renderNav();
-  bindCalc();
-  initSpy();
-  let initId = 'gyeongju';
-  try { const m = /[?&]city=([a-z]+)/.exec(location.search); if (m && CITY_CATALOG[m[1]]) initId = m[1]; } catch (e) {}
-  fillCityOptions(REGION_OF[initId], initId);
-  await setCity(initId);
-  initV6();
-  if (typeof initTrip === 'function') initTrip();
-  if (typeof updateTripDateUI === 'function') updateTripDateUI();
-  const nav = $('#quickNav'); if (nav) nav.scrollLeft = 0;
-  window.__ready = true;
-}
-document.addEventListener('DOMContentLoaded', boot);
 
 /* =========================================================
    v6 — ☑ 일정 추가 · 여행 교통수단 · 예산 · 최종 여행 보고서
@@ -4499,16 +4753,20 @@ function flashStayNotice(msg) {
   _stayFlashTimer = setTimeout(() => { stayFlash = ''; renderStayNotice(); }, 4000);
 }
 function renderStayNotice() {
+  if (typeof CITY === 'undefined' || !CITY) return;
   const box = $('#stayNotice');
-  const nights = Math.max(0, Number(calcState.nights) || 0);
+  const nightsSet = calcState.nights !== null && calcState.nights !== undefined && calcState.nights !== '';
+  const nights = nightsSet ? Math.max(0, Math.min(30, Math.round(Number(calcState.nights) || 0))) : 0;
   const sel = checkedStays().filter(x => x.s);
   const cs = customStay();
   const badge = $('#stayBadge');
-  if (badge) badge.textContent = nights <= 0 ? '당일(0박) · 숙소 선택 불가' : `${nights}박 일정 · 숙소 최대 ${nights}곳 · 2인 1실 기준`;
+  if (badge) badge.textContent = !nightsSet ? '기간 미선택' : (nights <= 0 ? '당일(0박) · 숙소 선택 불가' : `${nights}박 일정 · 숙소 최대 ${nights}곳 · 2인 1실 기준`);
   if (!box) return;
   let html = '';
   if (stayFlash) html += `<div class="stay-flash" role="alert">⚠️ ${esc(stayFlash)}</div>`;
-  if (nights <= 0) {
+  if (!nightsSet) {
+    html += `<div class="stay-badge-off" role="status">🛏️ <b>기간 미선택</b> — 위 9. 경비 <b>기간</b>에서 당일·1박 2일 등을 고르면 숙소 선택 규칙(1박 1곳 · 2박 최대 2곳)이 여기에 표시됩니다.</div>`;
+  } else if (nights <= 0) {
     html += `<div class="stay-badge-off" role="status">🛏️ <b>당일 일정(0박)</b> — 숙박이 없는 일정이라 숙소를 고를 수 없습니다. <span class="small">(고르면 「당일 일정에서는 숙소를 선택할 수 없습니다.」 안내와 함께 선택이 차단됩니다)</span></div>`;
   } else if (cs) {
     html += `<div class="stay-ok" role="status">✅ <b>${nights}박 일정 · 기타·직접 입력 숙소 「${esc(cs.name)}」</b> — ${nights}박 총 <b>${won(customStayTotal())}</b> (1박 ${won(cs.perNight)}) · 체크한 숙소 ${sel.length}곳 대신 이 숙소로 계산합니다. <span class="small">(숙소 등급을 다른 등급으로 고르거나 체크한 숙소를 다시 체크하거나 [해제]를 누르면 그 기준으로 돌아갑니다)</span></div>`;
@@ -5135,6 +5393,7 @@ function csSay(panel, msg, cls) {
   if (p.status) { p.status.textContent = msg; p.status.className = 'cs-status' + (cls ? ' ' + cls : ''); }
 }
 function renderCustomStay() {
+  if (typeof CITY === 'undefined' || !CITY) return;
   const nights = Math.max(0, Number(calcState.nights) || 0);
   const st = customStayStore(CITY.id);
   const active = !!(st && st.on);            // 직접 입력 모드(금액 0·이름만 있어도 입력 중 상태 유지)
@@ -5291,7 +5550,7 @@ const LOCAL_MODES = [
   { v: '택시', ic: '🚕', sub: '카카오T·우버·타다' }
 ];
 const LOCAL_MODE_BY_CITY = {};
-let localMode = '대중교통';
+let localMode = '';          // v19 — 처음에는 현지 이동 수단 미선택
 const LOCAL_CFG = { rentPerDay: 60000, fuelPerKm: 142, parkPerDay: 3000, taxiDefaultKm: 6, legsWalkKm: 1.5 };
 /* 현지 이동 수단 → 9. 경비「여행 교통수단」 대응값 */
 function transportForLocal(mode) {
@@ -5361,6 +5620,9 @@ function localMoveCost(n, nights, days) {
   const kmOf = l => (l.known ? l.km : LOCAL_CFG.taxiDefaultKm);
   legs.forEach(l => { kmSum += kmOf(l); if (l.known && l.km <= LOCAL_CFG.legsWalkKm) walkN++; else busN++; });
   if (!legs.length) return { total: 0, rows, legs: 0, mode: localMode, note: '7. 일정·코스에서 ☑ 일정 추가로 항목을 체크하면 구간별 현지 이동비가 자동 계산됩니다.' };
+  /* v19 — 현지 이동 수단 미선택 · 인원 미선택이면 이동비 0원 */
+  if (!localMode) return { total: 0, rows, legs: legs.length, walkN, busN, kmSum: Math.round(kmSum), mode: '', note: '현지 이동 수단을 고르면 구간별 이동비가 계산됩니다.' };
+  if (!(n > 0)) return { total: 0, rows, legs: legs.length, walkN, busN, kmSum: Math.round(kmSum), mode: localMode, note: '인원을 정하면 현지 이동비가 계산됩니다.' };
 
   if (localMode === '대중교통') {
     total = busN * busFare * n;
@@ -5385,11 +5647,13 @@ function localMoveCost(n, nights, days) {
 function renderLocalMode() {
   const box = $('#localModeOpts');
   if (!box) return;
+  if (typeof CITY === 'undefined' || !CITY) return;
   box.innerHTML = LOCAL_MODES.map(m =>
     `<button type="button" class="lm-btn" data-lmode="${m.v}" aria-pressed="${m.v === localMode}">${m.ic} ${m.v}<small>${m.sub}</small></button>`
   ).join('');
-  const n = Math.max(1, Math.min(10, Number(calcState.people) || 1));
-  const nights = Number(calcState.nights), days = nights + 1;
+  const n = Number(calcState.people) > 0 ? Math.max(1, Math.min(10, Math.round(Number(calcState.people)))) : 0;
+  const nights = (calcState.nights === null || calcState.nights === undefined || calcState.nights === '') ? 0 : Math.max(0, Math.round(Number(calcState.nights) || 0));
+  const days = nights + 1;
   const loc = localMoveCost(n, nights, days);
   const cnt = activePlanCounts();
   const sum = $('#localModeSum');
@@ -5398,12 +5662,14 @@ function renderLocalMode() {
     sum.innerHTML = `<span class="os-chip">체크한 일정 <em>0곳</em></span><span class="small muted" style="font-weight:700">3~6번 카드에서 ☑ 일정 추가를 체크하면 현지 이동비가 계산됩니다.</span>`;
     return;
   }
+  const lmDef = LOCAL_MODES.find(m => m.v === localMode) || { ic: '🚌' };
   const noteTxt = localMode === '대중교통'
     ? `구간 ${loc.legs}개 · 대중교통 ${loc.busN} · 도보 ${loc.walkN}`
-    : (localMode === '택시' ? `구간 ${loc.legs}개 · 약 ${loc.kmSum}km` : `${days}일`);
+    : (localMode === '택시' ? `구간 ${loc.legs}개 · 약 ${loc.kmSum}km`
+      : (localMode === '자가용' || localMode === '렌터카' ? `${days}일` : '현지 이동 수단을 고르면 이동비가 계산됩니다'));
   const chipLabel = localMode === '자가용'
     ? `🚗 현지 내 이동 유류비 (약 ${loc.kmSum}km)`
-    : `${LOCAL_MODES.find(m => m.v === localMode).ic} ${localMode}`;
+    : (localMode === '' ? '🚌🚗 현지 이동 수단 미선택' : `${lmDef.ic} ${localMode}`);
   sum.innerHTML = `<span class="os-chip">☑ 일정 <em>${cnt.total}곳</em></span>
     ${cnt.off ? `<span class="os-chip" style="color:#a63a2a">일정에서 제외 <em>${cnt.off}곳</em></span>` : ''}
     <span class="os-chip">${chipLabel} <em>${won(loc.total)}</em></span>
@@ -5477,7 +5743,8 @@ function miscTotal(cid) { return miscList(cid).reduce((a, x) => a + (x.a || 0), 
 const DIRECT_MISC = {};
 let _dmSeq = Date.now() % 100000;
 function directMiscStore(cid) {
-  cid = cid || CITY.id;
+  cid = cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : null);
+  if (!cid) return { items: [], draft: { t: '', a: 0 } };   // v19 — 여행지 미선택(시작 상태) 안전
   if (!DIRECT_MISC[cid]) DIRECT_MISC[cid] = { items: [], draft: { t: '', a: 0 } };
   return DIRECT_MISC[cid];
 }
@@ -5496,6 +5763,7 @@ function directMiscSum(cid) { return directMiscLive(cid).reduce((a, x) => a + x.
 function renderDirectMisc() {
   const list = $('#dmList'), sum = $('#dmSum'), lab = $('#dmLabel'), amt = $('#dmAmount');
   if (!list) return;
+  if (typeof CITY === 'undefined' || !CITY) return;
   const s = directMiscStore();
   const items = s.items.map(x => ({ id: x.id, t: String(x.t || '').trim() || '기타 경비', a: Math.max(0, Math.round(Number(x.a) || 0)) })).filter(x => x.a > 0);
   const da = Math.max(0, Math.round(Number((s.draft || {}).a) || 0));
@@ -5515,6 +5783,7 @@ function renderDirectMisc() {
   if (amt && document.activeElement !== amt) amt.value = da > 0 ? moneyStr(da) : '';
 }
 function directMiscChanged() {
+  if (typeof CITY === 'undefined' || !CITY) return;
   renderDirectMisc();
   computeCost();
   if (!($('#reportModal') || {}).hidden) renderReport();
@@ -5634,6 +5903,7 @@ function memoClearAll() {
   renderMemoList();
 }
 function renderMemoBox() {
+  if (typeof CITY === 'undefined' || !CITY) return;
   const ta = $('#tripMemo'), cnt = $('#memoCount');
   const v = String(MEMO[CITY.id] || '');
   if (ta && document.activeElement !== ta && ta.value !== v) ta.value = v;
@@ -5700,6 +5970,7 @@ function bindDirectMisc() {
 function renderPlanBar() {
   const bar = $('#planBar');
   if (!bar) return;
+  if (typeof CITY === 'undefined' || !CITY) return;
   const eff = effectivePlan();
   const counts = eff.counts;
   const active = activePlanCounts();
@@ -5813,8 +6084,9 @@ function updateBudget(rep) {
 /* ---------------------------------------------------------
    8) 최종 여행 보고서
    --------------------------------------------------------- */
-function nightsLabel(n) { return n === 0 ? '당일' : n + '박 ' + (n + 1) + '일'; }
+function nightsLabel(n) { if (n === null || n === undefined || n === '') return '기간 미선택'; return n === 0 ? '당일' : n + '박 ' + (n + 1) + '일'; }
 function openReport() {
+  if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return; }
   if (!($('#courseOut') || {}).innerHTML) { try { buildCourse(); } catch (e) { } }
   renderReport();
   const m = $('#reportModal');
@@ -5833,12 +6105,15 @@ function reportRows(rep) {
   const rows = [];
   const g = rep.groups || {};
   rows.push({ cat: '교통', label: rep.transportLabel, amt: g.transport, note: rep.transportNote });
+  const nightsSetR = (rep.nightsSet !== undefined) ? rep.nightsSet : true;
   // 숙박 — 선택한 숙소별(박수 배분)로 1회만 합산. 타임라인 숙소 줄 금액은 자동 표시용이라 여기서 다시 더하지 않는다.
   const stayRows = rep.stayRows || [];
   if (rep.nights > 0 && stayRows.length) {
     stayRows.forEach(sr => {
       rows.push({ cat: '숙박', label: sr.custom ? `${sr.name} (기타·직접 입력)` : `${sr.name} (${sr.type})`, amt: sr.amt, note: sr.custom ? `직접 입력 · ${sr.nights}박 총액 ${won(sr.amt)} (1박 ${won(sr.price)})` : `1박 ${won(sr.price)} × ${sr.nights}박 · ${sr.rooms}실` });
     });
+  } else if (!nightsSetR) {
+    rows.push({ cat: '숙박', label: '기간 미선택', amt: g.stay, note: '기간을 고르면 숙박비가 계산됩니다' });
   } else {
     const isEtc = rep.nights > 0 && (rep.stayGrade === '기타' || rep.stayLabel === '기타');
     let label, note;
@@ -5855,8 +6130,8 @@ function reportRows(rep) {
     }
     rows.push({ cat: '숙박', label, amt: g.stay, note });
   }
-  (rep.foodRows || []).forEach(r => rows.push({ cat: '식비', label: r.nm, amt: r.amt * rep.n, note: (r.note ? r.note + ' · ' : '') + `1인 ${won(r.amt)}` }));
-  (rep.admRows || []).forEach(r => rows.push({ cat: '입장료', label: r.nm, amt: r.amt * rep.n, note: r.amt ? (`1인 ${won(r.amt)}` + (r.desc ? ` · ${r.desc}` : '')) : (r.note || '무료') }));
+  (rep.foodRows || []).forEach(r => rows.push({ cat: '식비', label: r.nm, amt: r.amt * (rep.peopleSet === false ? 0 : rep.n), note: (r.note ? r.note + ' · ' : '') + `1인 ${won(r.amt)}` }));
+  (rep.admRows || []).forEach(r => rows.push({ cat: '입장료', label: r.nm, amt: r.amt * (rep.peopleSet === false ? 0 : rep.n), note: r.amt ? (`1인 ${won(r.amt)}` + (r.desc ? ` · ${r.desc}` : '')) : (r.note || '무료') }));
   (rep.localRows || []).forEach(r => rows.push({ cat: '현지 이동', label: r.nm, amt: r.amt, note: r.note || '' }));
   (rep.miscRows || []).forEach(r => rows.push({ cat: '기타경비', label: r.nm, amt: r.amt, note: r.note || '' }));
   /* v12: 9. 경비 「🧾 기타 경비 직접 입력」 — 기타경비 (직접 추가) — 내용 / 금액 */
@@ -5872,7 +6147,9 @@ function renderReport() {
   const left = budget - rep.total;
   const pct = budget ? Math.round((rep.total / budget) * 1000) / 10 : null;
   const counts = activePlanCounts();
-  const nightsTxt = nightsLabel(rep.nights);
+  const nightsSetR = (rep.nightsSet !== undefined) ? rep.nightsSet : true;
+  const peopleSetR = (rep.peopleSet !== undefined) ? rep.peopleSet : (rep.n > 0);
+  const nightsTxt = nightsSetR ? nightsLabel(rep.nights) : '기간 미선택';
   const items = (window.__courseItems || []).filter(i => !i.ex);
   const dayNums = Array.from(new Set(items.map(i => i.day))).sort((a, b) => a - b);
   const itinHTML = dayNums.length ? dayNums.map(d => {
@@ -5886,7 +6163,7 @@ function renderReport() {
   const tripTitle = (typeof currentTripTitle === 'function') ? currentTripTitle() : (($('#tripTitle') || {}).value || '').trim();
   const tripTitleShow = tripTitle || `${CITY.name} 여행`;
   const dateLine = (typeof tripDateSummary === 'function') ? tripDateSummary() : '';
-  $('#rpSub').textContent = `${tripTitleShow} · ${CITY.name} · ${nightsTxt} · ${rep.n}명 · ${new Date().toLocaleDateString('ko-KR')} 기준`;
+  $('#rpSub').textContent = `${tripTitleShow} · ${CITY.name} · ${nightsTxt} · ${peopleSetR ? rep.n + '명' : '인원 미선택'} · ${new Date().toLocaleDateString('ko-KR')} 기준`;
   body.innerHTML = `
     <div class="rp-sec">
       <h4>🧳 여행 개요</h4>
@@ -5894,11 +6171,11 @@ function renderReport() {
         <dt>여행 제목</dt><dd><b>${esc(tripTitleShow)}</b></dd>
         <dt>여행 날짜</dt><dd>${dateLine ? esc(dateLine) : '미지정 — ' + nightsTxt}</dd>
         <dt>여행지</dt><dd>${esc(CITY.emoji + ' ' + CITY.name)} (${esc(CITY.region)})</dd>
-        <dt>출발지</dt><dd>${esc(origin.name)} → ${esc(CITY.name)}</dd>
-        <dt>여행 일정</dt><dd>${nightsTxt} · ${rep.days}일</dd>
-        <dt>인원수</dt><dd>${rep.n}명</dd>
+        <dt>출발지</dt><dd>${origin ? esc(origin.name) + ' → ' + esc(CITY.name) : '미선택'}</dd>
+        <dt>여행 일정</dt><dd>${nightsTxt}${nightsSetR ? ' · ' + rep.days + '일' : ''}</dd>
+        <dt>인원수</dt><dd>${peopleSetR ? rep.n + '명' : '미선택'}</dd>
         <dt>여행 교통수단</dt><dd>${esc(rep.transportLabel)}${rep.carLine ? `<br><span class="small muted" style="font-weight:700">${esc(rep.carLine)}</span>` : ''}</dd>
-        <dt>현지 이동 수단</dt><dd>${esc(rep.localMode)}${rep.localNote ? ' — ' + esc(rep.localNote) : ''}</dd>
+        <dt>현지 이동 수단</dt><dd>${esc(rep.localMode || '미선택')}${rep.localNote ? ' — ' + esc(rep.localNote) : ''}</dd>
         <dt>선택 코스</dt><dd>관광 ${counts.attr} · 맛집 ${counts.food} · 숙박 ${counts.stay} · 사진명소 ${counts.photo} (총 ${counts.total}곳${counts.merged ? ` · 관광·사진 중복 통합 ${counts.merged}곳` : ''}${counts.off ? ` · 일정에서 제외 ${counts.off}곳` : ''})</dd>
       </dl>
       <div class="small" style="margin-top:8px;font-weight:700;color:var(--ink-2)">${itinHTML}</div>
@@ -5908,7 +6185,7 @@ function renderReport() {
       <h4>💰 예산 요약</h4>
       <dl class="rp-kv">
         <dt>총 예산</dt><dd>${budget ? won(budget) : '미입력'}</dd>
-        <dt>총 지출</dt><dd><b>${won(rep.total)}</b> (1인당 ${won(rep.perPerson)})</dd>
+        <dt>총 지출</dt><dd><b>${won(rep.total)}</b>${peopleSetR ? ` (1인당 ${won(rep.perPerson)})` : ' (인원 미선택)'}</dd>
         <dt>${budget && left < 0 ? '모자란 예산' : '남은 예산'}</dt>
         <dd class="${budget ? (left >= 0 ? 'pos' : 'neg') : ''}" style="font-weight:900;color:${budget ? (left >= 0 ? '#1f8a5b' : '#c0392b') : 'inherit'}">${budget ? (left >= 0 ? won(left) : '-' + won(-left)) : '—'}</dd>
         <dt>예산 사용률</dt><dd>${pct === null ? '—' : pct + '%'}</dd>
@@ -5928,7 +6205,7 @@ function renderReport() {
       </div>
     </div>
 
-    <div class="rp-total"><span>총 여행 경비</span><span>${won(rep.total)} <span class="small" style="font-weight:800">/ ${rep.n}명 · 1인당 ${won(rep.perPerson)}</span></span></div>
+    <div class="rp-total"><span>총 여행 경비</span><span>${won(rep.total)} <span class="small" style="font-weight:800">${peopleSetR ? `/ ${rep.n}명 · 1인당 ${won(rep.perPerson)}` : '/ 인원 미선택'}</span></span></div>
 
     <div class="rp-sec rp-memo-sec">
       <h4>📝 여행 메모</h4>
@@ -6121,7 +6398,7 @@ function bindManualInputs() {
    10) 초기화
    --------------------------------------------------------- */
 function initV6() {
-  localMode = LOCAL_MODE_BY_CITY[CITY.id] || '대중교통';
+  localMode = (typeof CITY !== 'undefined' && CITY) ? (LOCAL_MODE_BY_CITY[CITY.id] || '') : '';
   if (calcState.budget == null) calcState.budget = 0;
   renderBudgetQuick();
   renderLocalMode();
@@ -6260,8 +6537,9 @@ function tripDateSummary() {
 function updateTripDateUI() {
   const el = $('#tripNights'); if (!el) return;
   const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
-  const nights = Math.max(0, Number(calcState.nights) || 0);
-  const stayRule = nights <= 0 ? '당일(0박) · 숙소 선택 불가' : `숙소 최대 ${nights}곳`;
+  const nightsSet = calcState.nights !== null && calcState.nights !== undefined && calcState.nights !== '';
+  const nights = nightsSet ? Math.max(0, Math.min(30, Math.round(Number(calcState.nights) || 0))) : 0;
+  const stayRule = !nightsSet ? '기간 미선택' : (nights <= 0 ? '당일(0박) · 숙소 선택 불가' : `숙소 최대 ${nights}곳`);
   if (s && e) {
     const diff = tripDateDiff();
     if (diff != null && diff >= 0) {
@@ -6271,8 +6549,9 @@ function updateTripDateUI() {
     el.innerHTML = `⚠️ 종료일이 시작일보다 앞섭니다 — 종료일을 다시 골라 주세요.`;
     return;
   }
-  if (s) { el.innerHTML = `📅 시작일 <b>${esc(fmtDateKR(s))}</b> — 종료일을 고르면 박수가 자동 계산됩니다. (현재 ${esc(nightsLabel(nights))})`; return; }
-  el.innerHTML = `📅 날짜를 고르면 박수(예: 12/18~12/19 → 1박 2일)가 자동으로 맞춰집니다. 현재 <b>${esc(nightsLabel(nights))}</b>`;
+  if (s) { el.innerHTML = `📅 시작일 <b>${esc(fmtDateKR(s))}</b> — 종료일을 고르면 박수가 자동 계산됩니다.${nightsSet ? ` (현재 ${esc(nightsLabel(nights))})` : ''}`; return; }
+  if (nightsSet) { el.innerHTML = `📅 날짜를 고르면 박수(예: 12/18~12/19 → 1박 2일)가 자동으로 맞춰집니다. 현재 <b>${esc(nightsLabel(nights))}</b>`; return; }
+  el.innerHTML = `📅 날짜를 고르면 박수(예: 12/18~12/19 → 1박 2일)가 자동으로 맞춰집니다. <span class="muted">아직 기간을 고르지 않았습니다.</span>`;
 }
 /* 기간(박수)을 바꿀 때 시작일이 있으면 종료일을 자동으로 맞춤 */
 function syncEndDateFromNights() {
@@ -6323,7 +6602,7 @@ function tripSnapshot() {
     end: ($('#tripEnd') || {}).value || '',
     savedAt: new Date().toISOString(),
     city: CITY.id,
-    origin: origin.custom ? { custom: true, name: origin.name } : { id: origin.id },
+    origin: origin ? (origin.custom ? { custom: true, name: origin.name } : { id: origin.id }) : null,
     localMode,
     calc: { people: calcState.people, nights: calcState.nights, transport: calcState.transport, transportOther: Math.max(0, Math.round(Number(calcState.transportOther) || 0)), stay: calcState.stay, budget: calcState.budget, autoEstimate: !!calcState.autoEstimate, gradePref: calcState.gradePref || '', stayPinned: calcState.stayPinned || '' },
     plan: { attr: Array.from(st.attr), food: Array.from(st.food), stay: Array.from(st.stay), photo: Array.from(st.photo) },
@@ -6377,6 +6656,7 @@ function renderTripList(selectedId) {
   ['#tripLoad', '#tripDelete'].forEach(s => { const b = $(s); if (b) b.disabled = !has; });
 }
 function saveTrip() {
+  if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return; }
   const snap = tripSnapshot();
   if (!snap.title) {
     snap.title = defaultTripTitle();
@@ -6397,9 +6677,11 @@ async function loadTrip(id) {
   const arr = tripStoreRead();
   const t = arr.find(x => x.id === id);
   if (!t) { setTripStatus('불러올 여행을 목록에서 먼저 선택해 주세요.', false); showToast('불러올 여행을 목록에서 선택해 주세요.', true); return; }
-  const cityId = CITY_CATALOG[t.city] ? t.city : CITY.id;
-  if (cityId !== CITY.id) {
+  const cityId = CITY_CATALOG[t.city] ? t.city : (CITY ? CITY.id : '');
+  if (!cityId) { setTripStatus('불러올 여행의 여행지 정보가 없습니다.', false); showToast('불러올 여행의 여행지 정보가 없습니다.', true); return; }
+  if (!CITY || cityId !== CITY.id) {
     _tripLoading = true;   // 저장된 여행을 여는 경우에는 도시 전환 초기화를 건너뛰고 이 여행의 상태를 복원한다
+    fillCityOptions(REGION_OF[cityId], cityId);
     try { await setCity(cityId); } finally { _tripLoading = false; }
   }
   if (!CITY) return;
@@ -6408,15 +6690,17 @@ async function loadTrip(id) {
   if (sEl) sEl.value = t.start || '';
   if (eEl) eEl.value = t.end || '';
   if (t.origin && t.origin.custom) setOrigin(makeCustom(t.origin.name), true);
-  else { const o = ORIGINS.find(x => x.id === (t.origin || {}).id); setOrigin(o || ORIGINS[0], true); }
-  localMode = t.localMode || '대중교통';
-  LOCAL_MODE_BY_CITY[CITY.id] = localMode;
+  else if (t.origin && t.origin.id) { const o = ORIGINS.find(x => x.id === t.origin.id); setOrigin(o || null, true); }
+  else setOrigin(null, true);
+  localMode = t.localMode || '';
+  if (localMode) LOCAL_MODE_BY_CITY[CITY.id] = localMode; else delete LOCAL_MODE_BY_CITY[CITY.id];
   const c = t.calc || {};
-  calcState.people = Math.max(1, Math.min(10, Math.round(Number(c.people) || 2)));
-  calcState.nights = Math.max(0, Math.min(30, Math.round(Number(c.nights) || 0)));
-  calcState.transport = c.transport || cityTransOpts()[0];
+  const pv = Math.round(Number(c.people) || 0);
+  calcState.people = pv > 0 ? Math.max(1, Math.min(10, pv)) : 0;
+  calcState.nights = (c.nights === null || c.nights === undefined || c.nights === '') ? null : Math.max(0, Math.min(30, Math.round(Number(c.nights) || 0)));
+  calcState.transport = (c.transport && cityTransOpts().indexOf(c.transport) >= 0) ? c.transport : '';
   calcState.transportOther = Math.max(0, Math.round(Number(c.transportOther) || 0));
-  calcState.stay = c.stay || calcState.stay;
+  calcState.stay = (c.stay && cityStayOpts().some(s => s.v === c.stay)) ? c.stay : '';
   calcState.budget = Math.max(0, Math.round(Number(c.budget) || 0));
   /* v12: 미선택 항목 자동 계산 체크·등급 선택 상태 복원 (예전 저장본은 기본: 꺼짐) */
   calcState.autoEstimate = !!c.autoEstimate;
@@ -6489,10 +6773,11 @@ async function loadTrip(id) {
     };
   }
   currentTripId = t.id;
-  courseDaysKey = nightsToKey(calcState.nights);
+  courseDaysKey = (calcState.nights === null || calcState.nights === undefined) ? '' : nightsToKey(calcState.nights);
   enforceStayLimit(true);
-  const cp = $('#cPeople'); if (cp) cp.value = calcState.people;
+  const cp = $('#cPeople'); if (cp) cp.value = Number(calcState.people) > 0 ? calcState.people : '';
   renderOrigin(); renderTransport(); initRoute();
+  if (typeof updateStartGuide === 'function') updateStartGuide();
   renderCalcControls();
   renderPicks();
   syncChkDOM();
