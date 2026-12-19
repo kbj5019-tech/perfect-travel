@@ -3446,8 +3446,9 @@ function setTravelTransport(v) {
       showToast(`🚗 여행 교통수단 「${v}」 — 현지 이동 수단은 아직 미선택이라 「${lm}」${wj} 기본으로 채웠습니다. 현지 이동 버튼으로 언제든 바꿀 수 있습니다.`);
     }
   } else {
-    const lmNow = LOCAL_MODES.find(m => m.v === localMode) || { ic: '🚌' };
-    showToast(`🚗 여행 교통수단 「${v}」 선택 — 현지 이동 수단 「${localMode}」은 그대로 유지합니다(따로 선택).`);
+    const last = String(localMode).charCodeAt(String(localMode).length - 1);
+    const pjt = ((last - 0xAC00) % 28 !== 0) ? '은' : '는';   // 받침 유무에 따른 조사 (대중교통·자가용 → 은, 렌터카·택시 → 는)
+    showToast(`🚗 여행 교통수단 「${v}」 선택 — 현지 이동 수단 「${localMode}」${pjt} 그대로 유지합니다(따로 선택).`);
   }
   renderLocalMode();
   renderCalcControls();
