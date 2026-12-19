@@ -1131,7 +1131,7 @@
       <div class="localmode" id="localMode">
         <div class="lm-head">
           <span class="lm-title">🚗 여행 교통수단</span>
-          <span class="lm-sub"><b>여행 교통수단</b>과 <b>현지 이동 수단</b>을 고르면 <b>9. 경비</b>와 실시간으로 함께 바뀝니다 — <b>자가용</b>→자가용 · <b>렌터카</b>→렌트(쏘카·롯데) · <b>대중교통</b>→KTX(제주는 항공)로 자동 전환</span>
+          <span class="lm-sub"><b>여행 교통수단</b>(왕복)과 <b>현지 이동 수단</b>은 <b>따로 독립적으로</b> 고릅니다 — 한쪽을 눌러도 다른 쪽은 그대로 유지됩니다. <b>9. 경비</b>의 <b>교통(왕복)</b>은 여행 교통수단(렌트 → 렌트비+왕복 유류·통행료, KTX·버스 → 왕복 승차권) 기준, <b>현지 이동</b>은 현지 이동 수단(대중교통·자가용·렌터카·택시) 기준으로 계산됩니다. 현지 이동 수단을 아직 고르지 않았을 때만 여행 교통수단에 맞는 기본값이 한 번 채워지며, 언제든 바꿀 수 있습니다.</span>
         </div>
         <div class="lm-group">
           <div class="lm-ghead">
@@ -1152,7 +1152,7 @@
         <div class="lm-group">
           <div class="lm-ghead">
             <span class="lm-glbl">현지 이동 수단</span>
-            <span class="small muted">체크한 일정 구간의 현지 이동비에 반영</span>
+            <span class="small muted">체크한 일정 구간의 현지 이동비·이동 시간에 반영 (여행 교통수단과 따로 선택)</span>
           </div>
           <div class="lm-opts" id="localModeOpts" role="group" aria-label="현지 이동 수단 선택"></div>
         </div>
@@ -3121,10 +3121,10 @@ function renderCalcControls() {
   if (sl) sl.textContent = staySrcLabelText();
   const tcur = String(calcState.transport || '');
   let tmsg = '';
-  if (localMode === '자가용' && /자가용/.test(tcur)) tmsg = '— 현지 이동 「자가용」 연동';
-  else if (localMode === '렌터카' && /렌트/.test(tcur)) tmsg = '— 현지 이동 「렌터카」 연동';
-  else if (localMode === '대중교통' && !/자가용|렌트|기타/.test(tcur)) tmsg = '— 현지 이동 「대중교통」 연동';
+  /* v20 — 여행 교통수단과 현지 이동 수단은 따로 독립 선택 (서로 덮어쓰지 않는다) */
+  if (!tcur) tmsg = '— 미선택';
   else if (/기타/.test(tcur)) tmsg = '— 직접 입력한 금액을 교통비로 반영';
+  else tmsg = `— 왕복 교통비 기준 · 현지 이동: ${localMode || '미선택'}(따로 선택)`;
   const tl = $('#transportLink'); if (tl) tl.textContent = tmsg;
   const ttl = $('#topTransportLink'); if (ttl) ttl.textContent = tmsg;
   ['#cTransportOtherWrap', '#topTransportOtherWrap'].forEach(s => {
@@ -3355,7 +3355,7 @@ function computeCost() {
   const row = (nm, amt, extra) => `<div class="bdrow"><span class="nm">${nm}${extra ? ` <span class="small muted">${extra}</span>` : ''}</span><span class="amt">${won(amt)}</span></div>`;
   const stayExtra = stayRows.length ? esc(stayRows.map(s => s.name).join(' + ')) : '';
   const trIcon = !tSel ? '🚦' : (tSel === '기타' ? '🧾' : (/^렌트/.test(tSel) ? '🔑' : (isJeju ? '✈️' : '🚄')));
-  const trExtra = !tSel ? '미선택' : (tSel === '기타' ? '기타·직접 입력' : (/^렌트/.test(tSel) ? `렌트·${days}일` : (o ? `왕복·${n}명` : '출발지 미선택')));
+  const trExtra = !tSel ? '미선택' : (tSel === '기타' ? '기타·직접 입력' : (/^렌트/.test(tSel) ? `렌트 왕복·${days}일` : (o ? `왕복·${n}명` : '출발지 미선택')));
   const lmDef = LOCAL_MODES.find(m => m.v === localMode) || { ic: '🚌' };
   $('#rBreak').innerHTML =
     row(`${trIcon} 교통 <span class="small muted">(${trExtra})</span>`, groups.transport, '')
@@ -3426,22 +3426,28 @@ function computeCost() {
   if (typeof renderStayNotice === 'function') renderStayNotice();
 }
 /* 여행 교통수단 선택 — 9. 경비(#cTransport)와 상단(#topTransportOpts) 어디서 눌러도 같은 상태를 바꿈(양방향 동기화).
-   · 자가용 → 현지 이동도 자가용 · 렌트(쏘카·롯데) → 현지 이동 렌터카 · 대중교통(KTX·고속버스·항공·여객선) → 현지 이동 대중교통
-   · 기타(수기 금액)는 현지 이동을 바꾸지 않고 입력한 금액을 그대로 유지한다 */
+   v20 — 「여행 교통수단」(왕복)과 「현지 이동 수단」은 독립 조합:
+   · 이미 고른 현지 이동 수단은 절대 덮어쓰지 않는다.
+   · 현지 이동 수단이 아직 미선택('')일 때만 편리하게 기본값을 한 번 채워 준다
+     (자가용→자가용 · 렌트→렌터카 · 대중교통(KTX·고속버스·항공·여객선)→대중교통 · 기타→채우지 않음).
+     한 번 채워진 뒤에는 여행 교통수단을 바꿔도 그대로 유지된다. */
 function setTravelTransport(v) {
   v = String(v || '');
   if (!v || cityTransOpts().indexOf(v) < 0) return;
   calcState.transport = v;
   if (v === '기타') {
     showToast('🧾 여행 교통수단 「기타」 — 기타 금액을 입력하면 그 금액이 여행 교통수단 비용으로 반영됩니다.');
-  } else {
+  } else if (!localMode) {
     const lm = localModeForTransport(v);
-    if (lm && localMode !== lm) {
+    if (lm) {
       localMode = lm;
       LOCAL_MODE_BY_CITY[CITY.id] = lm;
       const wj = (lm === '렌터카') ? '로' : '으로';
-      showToast(`🚗 여행 교통수단 「${v}」 — 현지 이동도 「${lm}」${wj} 자동 전환합니다.`);
+      showToast(`🚗 여행 교통수단 「${v}」 — 현지 이동 수단은 아직 미선택이라 「${lm}」${wj} 기본으로 채웠습니다. 현지 이동 버튼으로 언제든 바꿀 수 있습니다.`);
     }
+  } else {
+    const lmNow = LOCAL_MODES.find(m => m.v === localMode) || { ic: '🚌' };
+    showToast(`🚗 여행 교통수단 「${v}」 선택 — 현지 이동 수단 「${localMode}」은 그대로 유지합니다(따로 선택).`);
   }
   renderLocalMode();
   renderCalcControls();
@@ -3800,7 +3806,7 @@ function legLine(km) {
   return { min: bm, txt: `🚌 ${CITY.id === 'jeju' ? '버스' : '시내버스'} 약 ${bm}분 · ${won(CITY.busFare || 1500)}${est}` };
 }
 /* =========================================================
-   v16 — 1일차 시작 · 마지막 날 귀가 지점 (여행 교통수단·현지 이동 수단별 분기)
+   v16 → v20 — 1일차 시작 · 마지막 날 귀가 지점 (「여행 교통수단」 기준으로 분기 · 현지 이동 수단과 무관)
    · 대중교통(KTX·고속/시외버스·항공·여객선) → 각 도시 역·터미널 도착 / 역·터미널로 (기존 그대로)
    · 자가용 · 렌트(쏘카·롯데) · 택시 → 도시별 대표 고속도로 톨게이트(IC) 도착 / IC 출발 (귀가)
    · 현지 출발(출발지=도착지) → {도시} 시내 출발 / {도시} 시내 출발 (귀가)
@@ -3842,16 +3848,17 @@ function isLocalOrigin() {
   return !!on && on === cn;
 }
 function isCarGateMode() {
+  /* v20 — 1일차 도착 · 마지막 날 귀가 지점은 「여행 교통수단」(왕복)만 보고 정한다.
+     렌트(쏘카·롯데)·자가용 → 톨게이트(제주는 여객터미널/렌터카 하우스), KTX·고속버스·항공·여객선·기타 → 역·터미널.
+     「현지 이동 수단」은 관광지 간 이동 구간 안내(요금·시간)에만 쓰인다 (예: KTX+렌터카 → 역·터미널 도착). */
   if (isLocalOrigin()) return false;
   const t = String(calcState.transport || '');
-  if (localMode === '자가용' || localMode === '렌터카' || localMode === '택시') return true;
-  if (t === '자가용' || /^렌트/.test(t) || /^택시/.test(t)) return true;
-  if (CITY && CITY.id === 'jeju' && /자가용/.test(t)) return true;
-  return false;
+  return t === '자가용' || /^렌트/.test(t) || /^택시/.test(t) || /자가용/.test(t);
 }
 function jejuGateByCar() {
+  /* 제주 — 차량 선적(자가용)만 제주항 여객터미널, 렌트·기타는 제주공항·렌터카 하우스 (현지 이동 수단과 무관) */
   const t = String(calcState.transport || '');
-  return /자가용/.test(t) || localMode === '자가용';
+  return /자가용/.test(t);
 }
 function gateSpot() {
   if (isLocalOrigin() || !isCarGateMode()) return null;
@@ -4615,15 +4622,9 @@ function applyCity(id) {
   renderSavingTips();
   renderOrigin(); renderTransport(); initRoute();
   renderCalcControls();
-  /* 도시 전환 뒤 9. 경비 「여행 교통수단」과 상단 현지 이동 수단을 서로 맞춘다
-     (여행 교통수단은 도시 공통 상태라, 바뀐 선택에 맞춰 현지 이동도 같이 맞춤 — 현지 이동이 「택시」였던 경우는 유지, 「기타」는 현지 이동을 바꾸지 않음) */
-  {
-    const lmFromT = localModeForTransport(calcState.transport);
-    const savedLm = LOCAL_MODE_BY_CITY[id];
-    if (lmFromT && savedLm !== '택시') localMode = lmFromT;
-    if (localMode) LOCAL_MODE_BY_CITY[id] = localMode;
-    renderCalcControls();
-  }
+  /* v20 — 도시 전환 뒤에도 여행 교통수단 ↔ 현지 이동 수단은 서로 덮어쓰지 않는다
+     (새 도시는 resetTripStateForCityChange 로 둘 다 미선택으로 시작하고,
+      저장된 여행을 불러올 때는 loadTrip 이 저장해 둔 두 값을 각각 그대로 복원한다) */
   computeCost();
   if (typeof renderDirectMisc === 'function') renderDirectMisc();
   if (typeof renderMemoBox === 'function') renderMemoBox();
@@ -5572,7 +5573,7 @@ const LOCAL_MODES = [
   { v: '택시', ic: '🚕', sub: '카카오T·우버·타다' }
 ];
 const LOCAL_MODE_BY_CITY = {};
-let localMode = '';          // v19 — 처음에는 현지 이동 수단 미선택
+let localMode = '';          // v19 — 처음에는 현지 이동 수단 미선택 (v20 — 여행 교통수단과 독립 조합)
 const LOCAL_CFG = { rentPerDay: 60000, fuelPerKm: 142, parkPerDay: 3000, taxiDefaultKm: 6, legsWalkKm: 1.5 };
 /* 현지 이동 수단 → 9. 경비「여행 교통수단」 대응값 */
 function transportForLocal(mode) {
@@ -5698,23 +5699,11 @@ function renderLocalMode() {
     <span class="small muted" style="font-weight:700">${noteTxt} · 9. 경비에 자동 합산(추정)</span>`;
 }
 function setLocalMode(v) {
+  /* v20 — 현지 이동 수단은 독립 선택: 이미 고른 「여행 교통수단」(왕복)을 절대 바꾸지 않는다.
+     (렌트(쏘카·롯데)+대중교통 · KTX+렌터카 · 자가용+대중교통 등 모든 조합 가능)
+     현지 이동 수단은 관광지 간 이동 구간의 요금·시간과 9. 경비 「현지 이동」에만 반영된다. */
   localMode = v;
   LOCAL_MODE_BY_CITY[CITY.id] = v;
-  /* 현지 이동 수단 ↔ 9. 경비「여행 교통수단」완전 연동
-     · 자가용 → 여행 교통수단도 자가용(왕복 자가용 + 현지 주행을 함께 계산)
-     · 렌터카 → 여행 교통수단도 렌트(쏘카·롯데)
-     · 대중교통 → 여행 교통수단을 KTX(제주는 항공)로 전환
-     · 택시 → 여행 교통수단은 그대로 둔다 */
-  const want = (v === '자가용' || v === '렌터카' || v === '대중교통') ? transportForLocal(v) : '';
-  const cur = String(calcState.transport || '');
-  if (want && cur !== want) {
-    calcState.transport = want;
-    showToast(v === '자가용'
-      ? '🚗 현지 이동 「자가용」 — 9. 경비의 「여행 교통수단」도 자가용으로 자동 전환했습니다.'
-      : v === '렌터카'
-        ? '🔑 현지 이동 「렌터카」 — 9. 경비의 「여행 교통수단」도 렌트(쏘카·롯데)로 자동 전환했습니다.'
-        : `🚌 현지 이동 「대중교통」 — 9. 경비의 「여행 교통수단」도 ${want}${want === 'KTX' ? '로' : '으로'} 자동 전환했습니다.`);
-  }
   renderLocalMode();
   renderCalcControls();
   computeCost();
@@ -6196,8 +6185,8 @@ function renderReport() {
         <dt>출발지</dt><dd>${origin ? esc(origin.name) + ' → ' + esc(CITY.name) : '미선택'}</dd>
         <dt>여행 일정</dt><dd>${nightsTxt}${nightsSetR ? ' · ' + rep.days + '일' : ''}</dd>
         <dt>인원수</dt><dd>${peopleSetR ? rep.n + '명' : '미선택'}</dd>
-        <dt>여행 교통수단</dt><dd>${esc(rep.transportLabel)}${rep.carLine ? `<br><span class="small muted" style="font-weight:700">${esc(rep.carLine)}</span>` : ''}</dd>
-        <dt>현지 이동 수단</dt><dd>${esc(rep.localMode || '미선택')}${rep.localNote ? ' — ' + esc(rep.localNote) : ''}</dd>
+        <dt>여행 교통수단 (왕복)</dt><dd>${esc(rep.transportLabel)}${rep.carLine ? `<br><span class="small muted" style="font-weight:700">${esc(rep.carLine)}</span>` : ''}</dd>
+        <dt>현지 이동 수단 (현지 구간)</dt><dd>${esc(rep.localMode || '미선택')}${rep.localNote ? ' — ' + esc(rep.localNote) : ''}</dd>
         <dt>선택 코스</dt><dd>관광 ${counts.attr} · 맛집 ${counts.food} · 숙박 ${counts.stay} · 사진명소 ${counts.photo} (총 ${counts.total}곳${counts.merged ? ` · 관광·사진 중복 통합 ${counts.merged}곳` : ''}${counts.off ? ` · 일정에서 제외 ${counts.off}곳` : ''})</dd>
       </dl>
       <div class="small" style="margin-top:8px;font-weight:700;color:var(--ink-2)">${itinHTML}</div>
