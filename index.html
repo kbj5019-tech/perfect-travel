@@ -971,6 +971,39 @@
   .customstay.manualadd .ma-item .ma-del:hover{background:#ffe9e4;}
   .customstay.manualadd .ma-empty{font-size:11.4px;font-weight:700;color:var(--ink-3);line-height:1.5;}
   .pick.manual{cursor:default;background:#f2fbf7;border-color:#8ed3b0;color:#0d6b45;}
+
+  /* ================= v18 — 9.경비 「📝 여행 메모」 [+ 메모 추가] · 메모 목록 ================= */
+  .memo-direct .memo-add-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:-1px;}
+  .memo-direct #memoAdd.btn.primary{
+    padding:10px 20px;min-height:42px;font-size:14px;font-weight:900;line-height:1.2;
+    border-radius:11px;background:linear-gradient(135deg,#2f8cf0,#1c64d1);border:1px solid #1a5cc0;
+    color:#fff;letter-spacing:-.01em;box-shadow:0 4px 11px rgba(28,100,209,.3);white-space:nowrap;
+  }
+  .memo-direct #memoAdd.btn.primary:hover{filter:brightness(1.06);box-shadow:0 5px 13px rgba(28,100,209,.4);}
+  .memo-direct #memoAdd.btn.primary:active{transform:translateY(1px);}
+  .memo-direct #memoAdd.btn.primary:focus-visible{outline:3px solid #9cc8ff;outline-offset:2px;}
+  .memo-direct .memo-add-row .small{font-size:11.4px;font-weight:700;color:var(--ink-3);line-height:1.45;flex:1 1 160px;}
+  .memo-direct .memo-listhead{display:flex;justify-content:space-between;align-items:baseline;gap:8px;
+    font-size:11.6px;font-weight:900;color:var(--sky-700);padding:2px 2px 0;}
+  .memo-direct .memo-listhead .memo-listcount{font-variant-numeric:tabular-nums;color:var(--ink-3);font-weight:800;}
+  .memo-direct .memo-list{display:grid;gap:6px;}
+  .memo-direct .memo-list:empty{display:none;}
+  .memo-direct .memo-item{display:flex;align-items:flex-start;gap:8px;padding:8px 9px;
+    border:1px solid #d9eafb;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(20,70,120,.07);}
+  .memo-direct .memo-item .mi-num{flex:0 0 auto;width:19px;height:19px;margin-top:1px;border-radius:50%;
+    background:#e8f2fe;color:#1c64d1;font-size:11px;font-weight:900;display:flex;align-items:center;justify-content:center;}
+  .memo-direct .memo-item .mi-tx{flex:1 1 auto;font-size:13px;font-weight:700;line-height:1.6;color:var(--ink);
+    white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere;}
+  .memo-direct .memo-item .memo-del{flex:0 0 auto;padding:4px 10px;border:1px solid #f2c0c0;border-radius:8px;
+    background:#fff6f6;color:#c22f2f;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;}
+  .memo-direct .memo-item .memo-del:hover{background:#ffe8e8;border-color:#e9a3a3;}
+  .memo-direct .memo-item .memo-del:focus-visible{outline:2px solid #ffb3b3;outline-offset:1px;}
+  .memo-direct .memo-empty{font-size:11.6px;font-weight:700;color:var(--ink-3);line-height:1.5;padding:5px 2px 1px;}
+  .memo-direct .memo-empty b{color:var(--sky-700);}
+  @media(max-width:520px){
+    .memo-direct #memoAdd.btn.primary{width:100%;}
+    .memo-direct .memo-add-row .small{flex:1 1 100%;}
+  }
 </style>
 </head>
 
@@ -1497,6 +1530,12 @@
             <span class="small">준비물·예약번호·가보고 싶은 곳·아쉬웠던 점 등을 자유롭게 적어 두세요 — 최종 여행 보고서에 그대로 표시되고 「현재 여행 저장·불러오기」에 함께 보존됩니다</span>
           </div>
           <textarea id="tripMemo" class="memo-input" rows="4" maxlength="2000" placeholder="예: 준비물 — 신분증, 보조배터리 · 예약번호 — ... · 가보고 싶은 곳 — ..." aria-describedby="memoHint"></textarea>
+          <div class="memo-add-row">
+            <button type="button" class="btn primary" id="memoAdd" aria-label="여행 메모 추가">+ 메모 추가</button>
+            <span class="small">입력칸에 적고 [+ 메모 추가]를 누르면 아래 목록에 하나씩 차곡차곡 쌓입니다.</span>
+          </div>
+          <div class="memo-listhead" id="memoListHead" hidden><span>📌 추가된 메모</span><span class="memo-listcount" id="memoListCount" aria-live="polite"></span></div>
+          <div class="memo-list" id="tripMemoList" aria-live="polite"></div>
           <div class="memo-meta">
             <span class="small" id="memoHint">여기에 적은 메모는 최종 여행 보고서에 읽기 전용으로 그대로 표시됩니다.</span>
             <span class="small memo-count" id="memoCount" aria-live="polite">0자</span>
@@ -1511,7 +1550,7 @@
         <div class="stay-info" id="stayInfo"></div>
         <div class="small muted" id="rNote" style="margin-top:10px"></div>
         <div class="res-actions">
-          <button type="button" class="btn" id="reportSave">💾 현재 여행 저장</button>
+          <button type="button" class="btn primary" id="reportSave">💾 현재 여행 저장</button>
           <button type="button" class="btn primary" id="reportBtn">📄 최종 여행 보고서 보기</button>
         </div>
         <div class="tb-status res-status" id="reportSaveStatus" aria-live="polite"></div>
@@ -1614,8 +1653,17 @@ let CITY = null;
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 const won = n => Number(n).toLocaleString('ko-KR') + '원';
-const mapUrl = q => 'https://map.naver.com/p/search/' + encodeURIComponent(q);
-const kakaoUrl = q => 'https://map.kakao.com/link/search/' + encodeURIComponent(q);
+/* v18 — 네이버지도·카카오맵 검색어는 항상 '{시·군명} {장소명}' 한글로 만든다.
+   (자료에 시·군명이 빠져 있어도, 수기로 직접 입력한 장소여도 검색이 되도록) */
+const cityMapQuery = q => {
+  const s = String(q == null ? '' : q).replace(/\s+/g, ' ').trim();
+  const cn = (typeof CITY !== 'undefined' && CITY && CITY.name) ? CITY.name : '';
+  if (!cn) return s;
+  if (!s) return cn;
+  return s.indexOf(cn) >= 0 ? s : cn + ' ' + s;
+};
+const mapUrl = q => 'https://map.naver.com/p/search/' + encodeURIComponent(cityMapQuery(q));
+const kakaoUrl = q => 'https://map.kakao.com/link/search/' + encodeURIComponent(cityMapQuery(q));
 const tourSearchUrl = q => (CITY && CITY.searchUrl ? CITY.searchUrl : 'https://search.naver.com/search.naver?query={q}').replace('{q}', encodeURIComponent(q));
 const yanoljaUrl = q => 'https://www.yanolja.com/search/' + encodeURIComponent(q);
 const naverDir = (lat, lon, name) => 'https://map.naver.com/p/directions/-/-/' + lon + ',' + lat + ',' + encodeURIComponent(name) + ',PLACE_POI/-/car';
@@ -4200,6 +4248,7 @@ function resetTripStateForCityChange(newId) {
   try { Object.keys(MANUAL).forEach(k => delete MANUAL[k]); } catch (e) {}
   _manualSlotSeq = 0;
   try { Object.keys(MEMO).forEach(k => delete MEMO[k]); } catch (e) {}
+  try { Object.keys(MEMO_LIST).forEach(k => delete MEMO_LIST[k]); } catch (e) {}
   try { Object.keys(LOCAL_MODE_BY_CITY).forEach(k => delete LOCAL_MODE_BY_CITY[k]); } catch (e) {}
   calcState.people = 2; calcState.nights = 1; calcState.transport = ''; calcState.transportOther = 0;
   calcState.stay = ''; calcState.budget = 0; calcState.autoEstimate = false;
@@ -5393,7 +5442,9 @@ $('#localModeOpts') && $('#localModeOpts').addEventListener('click', e => {
    5) 일정별 기타경비 (내용 + 금액)
    --------------------------------------------------------- */
 const MISC = {};
-const MEMO = {};
+const MEMO = {};          // cid → 입력칸(초안) 문자열
+const MEMO_LIST = {};     // cid → [{ id, t }]  ([+ 메모 추가]로 쌓인 메모 목록)
+let _memoSeq = 0;
 function miscStore(cid) { cid = cid || CITY.id; if (!MISC[cid]) MISC[cid] = {}; return MISC[cid]; }
 function miscKey(dayIdx, key) { return dayIdx + '|' + key; }
 function getMisc(dayIdx, key) { return miscStore()[miscKey(dayIdx, key)] || { t: '', a: 0 }; }
@@ -5504,15 +5555,90 @@ function deleteDirectMisc(id) {
   showToast(`🧾 기타 경비 「${rm.t || '기타 경비'}」 ${won(rm.a)}을(를) 삭제했습니다.`);
 }
 /* ---------------------------------------------------------
-   5-3) v13 — 9. 경비 「📝 여행 메모」 (입력은 여기서만 · 보고서는 읽기 전용)
-   · 입력하는 즉시 MEMO[CITY.id]에 실시간 반영 → 최종 여행 보고서에 그대로 표시
-   · 현재 여행 저장(localStorage)의 memo / 불러오기와 연결
+   5-3) v13 + v18 — 9. 경비 「📝 여행 메모」
+   · 입력칸(tripMemo)에 적고 [+ 메모 추가]를 누르면 아래 목록(tripMemoList)에 한 줄씩 쌓인다.
+   · 각 줄의 [삭제]로 그 메모만 지운다.
+   · [+ 메모 추가]를 누르지 않고 입력칸에만 남아 있는 내용도 보고서에 함께 반영된다.
+   · 최종 여행 보고서 · 현재 여행 저장/불러오기 · 도시 전환 초기화에 모두 연동
    --------------------------------------------------------- */
+function memoStore(cid) {
+  cid = cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : 'gyeongju');
+  if (!Array.isArray(MEMO_LIST[cid])) MEMO_LIST[cid] = [];
+  return MEMO_LIST[cid];
+}
+/* 보고서에 넣을 최종 메모 문자열 — 추가한 메모(• 줄) + 입력칸에 남아 있는 내용 */
+function memoReportText(cid) {
+  cid = cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : 'gyeongju');
+  const lines = memoStore(cid).map(x => '• ' + x.t);
+  const draft = String(MEMO[cid] || '').trim();
+  if (draft) lines.push(draft);
+  return lines.join('\n');
+}
+function memoHasAny(cid) {
+  cid = cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : 'gyeongju');
+  return memoStore(cid).length > 0 || String(MEMO[cid] || '').trim() !== '';
+}
+function renderMemoList() {
+  const box = $('#tripMemoList');
+  if (!box) return;
+  const items = memoStore();
+  box.innerHTML = items.map((x, i) => `<div class="memo-item" data-memo-id="${x.id}"><span class="mi-num">${i + 1}</span><span class="mi-tx">${esc(x.t)}</span><button type="button" class="memo-del" data-memodel="${x.id}" aria-label="메모 ${i + 1} 삭제">삭제</button></div>`).join('')
+    || `<div class="memo-empty">아직 추가한 메모가 없습니다 — 위 입력칸에 적고 <b>[+ 메모 추가]</b>를 누르면 이곳에 하나씩 쌓입니다.</div>`;
+  const head = $('#memoListHead'), cnt = $('#memoListCount');
+  if (head) head.hidden = items.length === 0;
+  if (cnt) cnt.textContent = items.length ? `추가된 메모 ${items.length}개` : '';
+}
+function memoAdd() {
+  if (typeof CITY === 'undefined' || !CITY) return false;
+  const ta = $('#tripMemo');
+  const t = String((ta && ta.value) || '').trim();
+  if (!t) {
+    showToast('메모 내용을 먼저 적어 주세요.', true);
+    if (ta) ta.focus();
+    return false;
+  }
+  const list = memoStore();
+  list.push({ id: 'memo' + (++_memoSeq), t: t.slice(0, 500) });
+  MEMO[CITY.id] = '';
+  if (ta) ta.value = '';
+  memoChanged('');
+  renderMemoList();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+  showToast(`📝 메모 「${t.slice(0, 18)}${t.length > 18 ? '…' : ''}」를 추가했습니다 — 최종 여행 보고서·저장/불러오기에 함께 반영됩니다.`);
+  if (ta) ta.focus();
+  return true;
+}
+function memoRemove(id) {
+  const list = memoStore();
+  const i = list.findIndex(x => x.id === id);
+  if (i < 0) return null;
+  const rm = list.splice(i, 1)[0];
+  renderMemoList();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+  showToast(`📝 메모 「${rm.t.slice(0, 18)}${rm.t.length > 18 ? '…' : ''}」를 삭제했습니다.`);
+  return rm;
+}
+/* 저장본에서 불러온 메모 목록 복원 */
+function memoRestore(arr) {
+  const list = memoStore();
+  list.length = 0;
+  (Array.isArray(arr) ? arr : []).forEach(t => {
+    const s = String(t == null ? '' : t).trim();
+    if (s) list.push({ id: 'memo' + (++_memoSeq), t: s.slice(0, 500) });
+  });
+  renderMemoList();
+}
+function memoClearAll() {
+  try { Object.keys(MEMO_LIST).forEach(k => delete MEMO_LIST[k]); } catch (e) {}
+  try { Object.keys(MEMO).forEach(k => delete MEMO[k]); } catch (e) {}
+  renderMemoList();
+}
 function renderMemoBox() {
   const ta = $('#tripMemo'), cnt = $('#memoCount');
   const v = String(MEMO[CITY.id] || '');
   if (ta && document.activeElement !== ta && ta.value !== v) ta.value = v;
   if (cnt) cnt.textContent = `${v.length}자`;
+  renderMemoList();
 }
 function memoChanged(val) {
   MEMO[CITY.id] = String(val == null ? '' : val);
@@ -5522,11 +5648,28 @@ function memoChanged(val) {
 }
 function bindMemoBox() {
   const ta = $('#tripMemo');
-  if (!ta || ta.__bound) return;
-  ta.__bound = true;
-  ta.addEventListener('input', e => memoChanged(e.target.value));
+  if (ta && !ta.__bound) {
+    ta.__bound = true;
+    ta.addEventListener('input', e => memoChanged(e.target.value));
+    /* Ctrl/Cmd + Enter 로도 메모 추가 */
+    ta.addEventListener('keydown', e => {
+      if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); memoAdd(); }
+    });
+  }
+  const add = $('#memoAdd');
+  if (add && !add.__bound) { add.__bound = true; add.addEventListener('click', () => memoAdd()); }
+  const list = $('#tripMemoList');
+  if (list && !list.__bound) {
+    list.__bound = true;
+    list.addEventListener('click', e => {
+      const b = e.target.closest('[data-memodel]');
+      if (!b) return;
+      memoRemove(b.dataset.memodel);
+    });
+  }
   renderMemoBox();
 }
+
 function bindDirectMisc() {
   const lab = $('#dmLabel'), amt = $('#dmAmount'), add = $('#dmAdd'), list = $('#dmList');
   if (!lab || !amt || !add || !list) return;
@@ -5738,7 +5881,7 @@ function renderReport() {
   }).join('') : '<div class="small muted">7. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>';
   const rows = reportRows(rep);
   /* v13: 여행 메모는 9. 경비 「📝 여행 메모」에서만 입력하고, 보고서에는 읽기 전용으로 그대로 보여 준다 */
-  const memo = String(MEMO[CITY.id] || '');
+  const memo = (typeof memoReportText === 'function') ? memoReportText(CITY.id) : String(MEMO[CITY.id] || '');
   const memoShow = memo.trim() ? memo : '';
   const tripTitle = (typeof currentTripTitle === 'function') ? currentTripTitle() : (($('#tripTitle') || {}).value || '').trim();
   const tripTitleShow = tripTitle || `${CITY.name} 여행`;
@@ -5790,7 +5933,7 @@ function renderReport() {
     <div class="rp-sec rp-memo-sec">
       <h4>📝 여행 메모</h4>
       <div class="rp-memo-view${memoShow ? '' : ' empty'}" id="rpMemoView" aria-label="여행 메모(읽기 전용)" aria-readonly="true">${memoShow ? esc(memoShow) : '작성된 여행 메모가 없습니다.'}</div>
-      <div class="small muted" style="margin-top:6px;font-weight:700">9. 경비의 📝 여행 메모에 적은 내용이 그대로 표시됩니다. 메모는 보고서에 함께 인쇄됩니다.</div>
+      <div class="small muted" style="margin-top:6px;font-weight:700">9. 경비의 📝 여행 메모에 적은 내용과 [+ 메모 추가]로 쌓은 메모가 그대로 표시됩니다. 메모는 보고서에 함께 인쇄됩니다.</div>
     </div>`;
 }
 function bindReport() {
@@ -6209,7 +6352,9 @@ function tripSnapshot() {
     })(),
     exclude: Array.from(exclStore(CITY.id)),
     misc,
-    memo: MEMO[CITY.id] || ''
+    memo: MEMO[CITY.id] || '',
+    /* v18: [+ 메모 추가]로 쌓은 메모 목록 — 저장·불러오기에 함께 보존 */
+    memoList: (typeof memoStore === 'function') ? memoStore(CITY.id).map(x => x.t) : []
   };
 }
 function defaultTripTitle() {
@@ -6329,6 +6474,8 @@ async function loadTrip(id) {
     MISC[CITY.id][k] = { t: v.t || '', a: Number(v.a) || 0, label: v.label || '', day: v.day != null ? v.day : (Number(String(k).split('|')[0]) || 0) };
   });
   MEMO[CITY.id] = t.memo || '';
+  /* v18: [+ 메모 추가]로 쌓아 둔 메모 목록 복원 */
+  if (typeof memoRestore === 'function') memoRestore(t.memoList || []);
   /* v12: 기타 경비 직접 입력 목록·초안 복원 */
   {
     const dm = t.directMisc || {};
@@ -6370,7 +6517,7 @@ async function loadTrip(id) {
   updateTripDateUI();
   renderTripList(t.id);
   const when = t.savedAt ? new Date(t.savedAt).toLocaleString('ko-KR') : '';
-  setTripStatus(`📂 「${t.title}」 불러오기 완료${when ? ` (${when} 저장)` : ''} — 제목·날짜·여행지·출발지·여행 교통수단(렌트/기타 금액)·현지 이동 수단·기간·인원·체크항목·수기 관광·식당·사진명소·수기 숙소·숙소명 입력칸·일정에서 제외·기타경비·기타 경비 직접 입력·자동 계산 설정·예산·메모 복원`, true);
+  setTripStatus(`📂 「${t.title}」 불러오기 완료${when ? ` (${when} 저장)` : ''} — 제목·날짜·여행지·출발지·여행 교통수단(렌트/기타 금액)·현지 이동 수단·기간·인원·체크항목·수기 관광·식당·사진명소·수기 숙소·숙소명 입력칸·일정에서 제외·기타경비·기타 경비 직접 입력·자동 계산 설정·예산·메모(추가한 메모 목록 포함) 복원`, true);
   showToast(`📂 「${t.title}」 여행을 불러왔습니다.`);
 }
 function deleteTrip() {
