@@ -1163,6 +1163,31 @@
     .cm-fsbar .cm-fslabel{display:none;}
     .cm-fsbar{padding:5px;}
   }
+
+  /* ================= v23 — 7. 일정·코스 상단 일차별 일정 시작·마감 시간 ================= */
+  .day-times{border:1px solid #c7e2fb;background:linear-gradient(180deg,#f6fbff,#ecf6ff);border-radius:13px;padding:9px 11px 10px;margin:8px 0 4px;}
+  .day-times[hidden]{display:none;}
+  .day-times .dt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 9px;margin-bottom:7px;}
+  .day-times .dt-head b{font-size:13px;font-weight:900;color:var(--ink);}
+  .day-times .dt-sub{font-size:11.3px;font-weight:700;color:var(--ink-3);}
+  .day-times .dt-rows{display:grid;gap:6px;}
+  .day-times .dt-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;background:#fff;border:1px solid #d5e9fa;border-radius:10px;padding:6px 10px;}
+  .day-times .dt-row.invalid{border-color:#f2c3b8;background:#fff8f7;}
+  .day-times .dt-day{flex:0 0 auto;min-width:62px;font-size:12.4px;font-weight:900;color:var(--sky-700);}
+  .day-times .dt-fld{display:inline-flex;align-items:center;gap:4px;font-size:11.4px;font-weight:800;color:var(--ink-3);white-space:nowrap;}
+  .day-times .dt-fld input{width:106px;padding:5px 7px;border:1px solid #b8d8f5;border-radius:8px;font:inherit;font-size:13px;font-weight:800;color:var(--ink);background:#fff;line-height:1.25;}
+  .day-times .dt-fld input:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .day-times .dt-row.invalid .dt-fld input{border-color:#e2a8a0;background:#fff8f7;}
+  .day-times .dt-tilde{color:var(--ink-3);font-weight:900;}
+  .day-times .dt-warn{flex:1 1 100%;font-size:11.3px;font-weight:800;color:#b3261e;}
+  .day-times .dt-warn:empty{display:none;}
+  @media(max-width:520px){
+    .day-times{padding:8px;}
+    .day-times .dt-row{padding:6px 8px;gap:4px 5px;}
+    .day-times .dt-day{min-width:54px;font-size:11.8px;}
+    .day-times .dt-fld{font-size:11px;gap:3px;}
+    .day-times .dt-fld input{width:96px;font-size:12.5px;padding:5px 6px;}
+  }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -1528,6 +1553,7 @@
 
     <div class="course" id="courseBuilder">
       <h4>🧭 내 코스 만들기 <span class="pick-count" id="pickCount">0곳 선택</span></h4>
+      <div id="dayTimes" class="day-times" aria-label="일차별 일정 시작·마감 시간" hidden></div>
       <p class="small muted" id="s9pickHint" style="margin:2px 0 6px">관광지를 눌러 선택하세요. 3번 관광명소 카드의 ☑ 일정 추가와 같은 목록입니다.</p>
       <div class="pick-grid" id="pickGrid" role="group" aria-label="관광지 다중 선택"></div>
       <div class="filters" style="margin-top:12px">
@@ -3689,6 +3715,8 @@ function renderPicks() {
   $('#courseDays').innerHTML = dOpts.map(d =>
     `<button type="button" class="chip" data-cdays="${d.k}" aria-pressed="${d.k === courseDaysKey}">${d.label}</button>`
   ).join('');
+  /* v23 — 기간(일수)이 바뀌면 「내 코스 만들기」 상단 일차별 시작·마감 입력칸도 그 줄 수만큼 즉시 바뀐다 */
+  if (typeof renderDayTimes === 'function') renderDayTimes();
 }
 $('#pickGrid').addEventListener('click', e => {
   const b = e.target.closest('[data-pick]'); if (!b) return;
@@ -3834,12 +3862,163 @@ function legMinFor(km, mode) {
   if (mode === '자가용' || mode === '렌터카') return Math.max(5, Math.round(km / 35 * 60));
   return busMinutes(km);
 }
-/* 하루 시뮬레이션 — 개장 전·마감 후 배치 없이 17:30 목표 안에 들어가는지 검사 */
-function simulateDay(spots, dayIdx, hardEnd) {
+/* =========================================================
+   v23 — 일차별 일정 시작·마감 시간 (7. 일정·코스 「🧭 내 코스 만들기」 상단 입력)
+   · DAY_TIMES[도시] = { 0: {start:'HH:MM', end:'HH:MM'}, ... } — 사용자가 바꾼 값만 저장
+   · 비어 있으면 기본값: 1일차 시작 09:00 · 2일차~ 시작 08:30(아침 이른 권역 07:00) · 마감 17:00
+   · 첫 일정(1일차 도착 / 2일차~ 전날 숙소 출발)은 그날 시작시간에,
+     관광 배분·여유/초과 안내는 그날 마감시간 기준
+   ========================================================= */
+const DAY_TIMES = {};
+const DAY_TIME_DEF = { start0: 9 * 60, startOther: 8 * 60 + 30, startEarly: 7 * 60, end: 17 * 60 };
+function dayTimesStore(cid) { cid = cid || CITY.id; if (!DAY_TIMES[cid]) DAY_TIMES[cid] = {}; return DAY_TIMES[cid]; }
+function dayTimeOverride(dayIdx, cid) {
+  const id = cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : '');
+  const s = DAY_TIMES[id];
+  const o = s && s[dayIdx];
+  return (o && typeof o === 'object') ? o : null;
+}
+function dayDefaultBounds(dayIdx, firstZone) {
+  const zone = firstZone !== undefined ? firstZone : ((window.__courseDayFirstZones || [])[dayIdx] || '');
+  const early = dayIdx > 0 && !!zone && (CITY.earlyZones || []).includes(zone);
+  return { start: dayIdx === 0 ? DAY_TIME_DEF.start0 : (early ? DAY_TIME_DEF.startEarly : DAY_TIME_DEF.startOther), end: DAY_TIME_DEF.end };
+}
+function courseDayBounds(dayIdx, firstZone) {
+  const def = dayDefaultBounds(dayIdx, firstZone);
+  const ov = dayTimeOverride(dayIdx);
+  let s = ov ? hmToMin(ov.start) : null; if (s == null) s = def.start;
+  let e = ov ? hmToMin(ov.end) : null; if (e == null) e = def.end;
+  let invalid = false;
+  if (e <= s) { invalid = true; e = Math.min(s + 60, 23 * 60 + 59); }
+  return { start: s, end: e, invalid, defStart: def.start, defEnd: def.end, overridden: !!ov };
+}
+function dayFirstLeadMin(dayIdx, firstSpot) {
+  /* 1일차: 도착 지점(톨게이트·역·터미널·시내) → 첫 관광지 이동 시간(최소 30분) · 2일차~: 숙소 출발 30분 */
+  if (dayIdx === 0 && firstSpot && firstSpot.hasCoord && firstSpot.lat != null) {
+    try {
+      const sp0 = dayStartPoint();
+      if (sp0 && sp0.lat != null && sp0.lon != null) {
+        const km0 = roadKm({ lat: sp0.lat, lon: sp0.lon }, { lat: firstSpot.lat, lon: firstSpot.lon });
+        return Math.max(30, legLine(km0).min);
+      }
+    } catch (e) { }
+  }
+  return 30;
+}
+function dayTimesSnapshot(cid) {
+  const out = {};
+  const id = cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : '');
+  const s = DAY_TIMES[id];
+  if (s) Object.keys(s).forEach(k => {
+    const v = s[k] || {};
+    const sm = hmToMin(v.start), em = hmToMin(v.end);
+    if (sm != null && em != null) out[String(Number(k))] = { start: fmtHM(sm), end: fmtHM(em) };
+  });
+  return out;
+}
+function dayTimesRestore(cid, obj) {
+  delete DAY_TIMES[cid];
+  if (!obj || typeof obj !== 'object') return;
+  const st = dayTimesStore(cid);
+  Object.keys(obj).forEach(k => {
+    const d = Number(k), v = (obj[k] && typeof obj[k] === 'object') ? obj[k] : {};
+    if (!Number.isInteger(d) || d < 0 || d > 30) return;
+    const sm = hmToMin(v.start), em = hmToMin(v.end);
+    if (sm == null || em == null) return;
+    st[d] = { start: fmtHM(sm), end: fmtHM(em) };
+  });
+}
+function dayTimeRowWarn(row, dayIdx) {
+  if (!row) return;
+  const w = row.querySelector('.dt-warn'); if (!w) return;
+  const b = courseDayBounds(dayIdx);
+  w.textContent = b.invalid ? '⚠️ 마감시간이 시작시간보다 이르거나 같아 시작 후 1시간으로 계산합니다.' : '';
+  row.classList.toggle('invalid', !!b.invalid);
+}
+function renderDayTimes(force) {
+  const box = document.getElementById('dayTimes'); if (!box) return;
+  if (typeof CITY === 'undefined' || !CITY) { box.innerHTML = ''; box.dataset.days = ''; box.hidden = true; window.__dayTimes = null; return; }
+  box.hidden = false;
+  const nk = (courseDaysKey && keyToNights(courseDaysKey) >= 0) ? courseDaysKey
+    : ((calcState.nights === null || calcState.nights === undefined || calcState.nights === '') ? 'day' : nightsToKey(calcState.nights));
+  const days = Math.max(1, Math.min(31, keyToNights(nk) + 1));
+  if (force || box.dataset.days !== String(days) || !box.querySelector('.dt-row')) {
+    let h = `<div class="dt-head"><b>🕘 일차별 일정 시작 · 마감 시간</b><span class="dt-sub">기간 버튼을 바꾸면 입력칸이 일차 수만큼 바뀝니다. 첫 일정은 시작시간에, 관광 배분·여유/초과 안내는 마감시간 기준입니다.</span></div><div class="dt-rows">`;
+    for (let d = 0; d < days; d++) {
+      const b = courseDayBounds(d);
+      h += `<div class="dt-row" data-day="${d}"><span class="dt-day">${days === 1 ? '1일차(당일)' : (d + 1) + '일차'}</span>` +
+        `<label class="dt-fld"><span>시작</span><input type="time" data-day-start="${d}" value="${fmtHM(b.start)}" aria-label="${d + 1}일차 일정 시작시간"></label>` +
+        `<span class="dt-tilde" aria-hidden="true">~</span>` +
+        `<label class="dt-fld"><span>마감</span><input type="time" data-day-end="${d}" value="${fmtHM(b.end)}" aria-label="${d + 1}일차 일정 마감시간"></label>` +
+        `<span class="dt-warn" aria-live="polite"></span></div>`;
+    }
+    h += `</div>`;
+    box.innerHTML = h;
+    box.dataset.days = String(days);
+  }
+  const bounds = [];
+  for (let d = 0; d < days; d++) {
+    const b = courseDayBounds(d);
+    bounds.push({ day: d, start: fmtHM(b.start), end: fmtHM(b.end), invalid: b.invalid, overridden: b.overridden });
+    const row = box.querySelector(`.dt-row[data-day="${d}"]`); if (!row) continue;
+    const si = row.querySelector('[data-day-start]'), ei = row.querySelector('[data-day-end]');
+    if (si && document.activeElement !== si) si.value = fmtHM(b.start);
+    if (ei && document.activeElement !== ei) ei.value = fmtHM(b.end);
+    dayTimeRowWarn(row, d);
+  }
+  window.__dayTimes = { days, bounds };
+}
+function applyDayTimeInput(inp) {
+  if (typeof CITY === 'undefined' || !CITY || !inp) return;
+  const row = inp.closest ? inp.closest('.dt-row') : null; if (!row) return;
+  const d = Number(row.dataset.day); if (!Number.isInteger(d) || d < 0) return;
+  const si = row.querySelector('[data-day-start]'), ei = row.querySelector('[data-day-end]');
+  const sv = si ? String(si.value || '').trim() : '', ev = ei ? String(ei.value || '').trim() : '';
+  const st = dayTimesStore();
+  const def = dayDefaultBounds(d);
+  if (!sv && !ev) { delete st[d]; }
+  else {
+    const sm = hmToMin(sv), em = hmToMin(ev);
+    st[d] = { start: sm != null ? fmtHM(sm) : fmtHM(def.start), end: em != null ? fmtHM(em) : fmtHM(def.end) };
+    if (si && sm == null) si.value = fmtHM(def.start);
+    if (ei && em == null) ei.value = fmtHM(def.end);
+  }
+  dayTimeRowWarn(row, d);
+  /* 즉시 재계산 — 이미 만들어진 코스가 있으면 buildCourse(), 아직 없으면 저장만 해 두고 「여행 코스 만들기」 때 반영 */
+  const outEl = document.getElementById('courseOut');
+  const hadCourse = !!(outEl && outEl.innerHTML && outEl.innerHTML.trim() && typeof planHasAny === 'function' && typeof CITY !== 'undefined' && CITY && planHasAny());
+  if (typeof computeCost === 'function') computeCost();
+  if (hadCourse && typeof buildCourse === 'function') buildCourse();
+  else renderDayTimes(true);
+  if (typeof renderPlanBar === 'function') renderPlanBar();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+}
+const _dayTimesBox = document.getElementById('dayTimes');
+if (_dayTimesBox) {
+  _dayTimesBox.addEventListener('change', e => {
+    const inp = e.target.closest && e.target.closest('input[data-day-start],input[data-day-end]');
+    if (inp) applyDayTimeInput(inp);
+  });
+  _dayTimesBox.addEventListener('input', e => {
+    const inp = e.target.closest && e.target.closest('input[data-day-start],input[data-day-end]');
+    if (!inp) return;
+    const row = inp.closest('.dt-row'); if (!row) return;
+    const si = row.querySelector('[data-day-start]'), ei = row.querySelector('[data-day-end]');
+    if (!si || !ei || !si.value || !ei.value) return;   // 입력 중 빈 값은 change 때 처리
+    applyDayTimeInput(inp);
+  });
+}
+
+/* 하루 시뮬레이션 — 개장 전·마감 후 배치 없이 그날 마감시간(v23, 기본 17:00 / 구버전 17:30) 안에 들어가는지 검사 */
+function simulateDay(spots, dayIdx, hardEnd, startMin, leadMin) {
   if (!spots.length) return { ok: true, end: null };
   hardEnd = hardEnd || DAY_TARGET;
-  let t = (CITY.earlyZones || []).includes(spots[0].zone) ? 7 * 60 + 30 : 9 * 60;
-  if (dayIdx === 0) t = Math.max(t, 9 * 60 + 30);
+  let t;
+  if (startMin != null) t = startMin + (leadMin != null ? leadMin : 30);   // v23 — 그날 시작시간(도착·숙소 출발) + 첫 이동
+  else {
+    t = (CITY.earlyZones || []).includes(spots[0].zone) ? 7 * 60 + 30 : 9 * 60;
+    if (dayIdx === 0) t = Math.max(t, 9 * 60 + 30);
+  }
   let hadLunch = false, prev = null;
   for (let i = 0; i < spots.length; i++) {
     const sp = spots[i], hi = spotHours(sp);
@@ -3855,7 +4034,11 @@ function simulateDay(spots, dayIdx, hardEnd) {
   return { ok: true, end: t };
 }
 /* v14 — 선택한 관광지를 모든 일차에 고르게 나누고(권역 순서 유지), 운영시간에 못 넣으면 다음 날로 넘기거나 초과로 표시 */
-function autoDistributeAtts(spots, days) {
+function autoDistributeAtts(spots, days, boundsFor) {
+  const sim = (list, d) => {
+    const b = (typeof boundsFor === 'function') ? boundsFor(d, (list && list[0] && list[0].zone) || '') : courseDayBounds(d, (list && list[0] && list[0].zone) || '');
+    return simulateDay(list, d, b.end, b.start, dayFirstLeadMin(d, list && list[0]));
+  };
   const ordered = [];
   (CITY.zoneOrder || []).forEach(z => { nnOrder(spots.filter(s => s.zone === z)).forEach(s => ordered.push(s)); });
   spots.forEach(s => { if (!ordered.includes(s)) ordered.push(s); });
@@ -3876,7 +4059,7 @@ function autoDistributeAtts(spots, days) {
       const totalLeft = dayCand.length - idx;
       if (totalLeft > remDays && remainAfter < (remDays - 1)) break;      // 충분히 남을 때만 뒤 일차에 최소 1곳씩 남긴다
       const cand = dayLists[d].concat([sp]);
-      if (!simulateDay(cand, d).ok) break;
+      if (!sim(cand, d).ok) break;
       const over = dayLists[d].length > 0 && (load + (sp.dwell || 60)) > target + 20;
       if (over) break;
       dayLists[d].push(sp); idx++; load += (sp.dwell || 60);
@@ -3884,10 +4067,10 @@ function autoDistributeAtts(spots, days) {
     if (!dayLists[d].length && idx < dayCand.length) {
       const sp = dayCand[idx];
       let placed = false;
-      for (let dd = 0; dd < days && !placed; dd++) {
-        if (dd <= d && dayLists[dd].length && simulateDay(dayLists[dd].concat([sp]), dd).ok) { dayLists[dd].push(sp); idx++; placed = true; }
+      for (let dd = 0; dd < d && !placed; dd++) {
+        if (dayLists[dd].length && sim(dayLists[dd].concat([sp]), dd).ok) { dayLists[dd].push(sp); idx++; placed = true; }
       }
-      if (!placed) { overflow.push(sp); idx++; }
+      /* v23 — 그날 마감이 일러 한 곳도 못 넣으면 포기하지 않고 다음 일차에서 다시 시도(뒤 while 에서 모든 일차 재시도) */
     }
   }
   while (idx < dayCand.length) {
@@ -3897,7 +4080,7 @@ function autoDistributeAtts(spots, days) {
       for (let oi = 0; oi < order.length && !placed; oi++) {
         const dd = order[oi];
         const cand = pass === 0 ? dayLists[dd].concat([sp]) : [sp].concat(dayLists[dd]);
-        if (simulateDay(cand, dd).ok) { dayLists[dd] = cand; idx++; placed = true; }
+        if (sim(cand, dd).ok) { dayLists[dd] = cand; idx++; placed = true; }
       }
     }
     if (!placed) { overflow.push(sp); idx++; }
@@ -4022,9 +4205,9 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
   const prevStayName = dayIdx > 0 ? stayNameOfNight(ctx.stayAlloc, dayIdx - 1) : '';
   const departTxt = prevStayName ? `${prevStayName}에서 출발` : '숙소에서 출발';
   const firstZone = daySpots[0] ? daySpots[0].zone : '';
-  const morning = (CITY.earlyZones || []).includes(firstZone) ? 7 * 60 + 30 : 9 * 60;
-  let t = dayIdx === 0 ? Math.max(morning, 9 * 60 + 30) : morning;
-  if (daySpots[0]) { const hi0 = spotHours(daySpots[0]); if (hi0.open > t) t = hi0.open; }
+  /* v23 — 그날 시작·마감 시간 (일차별 입력값, 없으면 기본값). 첫 일정(도착·전날 숙소 출발)은 시작시간에서 시작 */
+  const dBounds = (ctx.dayBounds ? ctx.dayBounds(dayIdx) : courseDayBounds(dayIdx, firstZone));
+  const dayStart = dBounds.start, dayEndLimit = dBounds.end;
   const push = o => { items.push(Object.assign({ day: dayIdx }, o)); return items[items.length - 1]; };
 
   /* v16 — 1일차 첫 관광지까지 이동 거리·시간(시작 지점=IC/역·터미널/시내 좌표 기준)과 도착 시각을 어긋나지 않게 맞춘다 */
@@ -4034,10 +4217,12 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
     const km0 = roadKm({ lat: sp0.lat, lon: sp0.lon }, { lat: daySpots[0].lat, lon: daySpots[0].lon });
     firstMove = { km: km0, leg: legLine(km0), from: sp0.name, spot: daySpots[0].name };
   }
-  const startLeadMin = firstMove ? Math.max(30, firstMove.leg.min) : 30;
+  const startLeadMin = dayFirstLeadMin(dayIdx, daySpots[0]);
+  let t = dayStart + startLeadMin;
+  if (daySpots[0]) { const hi0 = spotHours(daySpots[0]); if (hi0.open > t) t = hi0.open; }
   const startTd = isLocalOrigin() ? '현지 출발 — 일정 시작' : (isCarGateMode() ? '주차하고 일정 시작' : '짐을 맡기고 일정 시작');
 
-  push({ key: 'arrive', kind: 'move', tm: fmtHM(t - startLeadMin), tt: dayIdx === 0 ? arrive : departTxt, td: dayIdx === 0 ? startTd : '오늘 일정 시작',
+  push({ key: 'arrive', kind: 'move', tm: fmtHM(dayStart), tt: dayIdx === 0 ? arrive : departTxt, td: dayIdx === 0 ? startTd : '오늘 일정 시작',
          mv: (dayIdx === 0 && firstMove) ? `${firstMove.leg.txt} · ${firstMove.from} → ${firstMove.spot}` : '' });
 
   (ctx.photosByDay[dayIdx] || []).filter(x => x.slot === 'am').forEach(x => {
@@ -4121,6 +4306,10 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
     t += 60;
     lastDaytime = t;
   }
+  /* v23 — 저녁·야경까지 포함한 하루 전체 종료 시각. 마감시간을 18:00 이후로 늦게 잡으면 이 시각까지 '예정 종료'로 본다 */
+  const eveningEnd = t;
+  const includeEvening = dayEndLimit >= 18 * 60;
+  const planEnd = includeEvening ? Math.max(dayEnd, eveningEnd) : dayEnd;
 
   /* 숙소: 박수별로 배정된 숙소의 첫날에만 체크인 줄 1개(금액 = 1박 금액 × 해당 숙소 박수, 자동 기입·중복 합산 없음) */
   const nights = ctx.nights || 0;
@@ -4134,6 +4323,7 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
         push({
           key: 's' + stayNight.idx + 'n' + (dayIdx + 1), kind: 'stay', misc: true, autoStay: true,
           autoLabel: `숙박비 (${stayNight.nights}박)`, autoAmt: stayAmt, customStayRow: custom,
+          exKey: custom ? null : ('s' + stayNight.idx),
           stayInfo: { idx: stayNight.idx, name: stayNight.s.name, type: stayNight.s.type, price: stayNight.price, nights: stayNight.nights, nightNo: dayIdx + 1, custom },
           tm: fmtHM(checkIn), tt: `${stayNight.s.name} 체크인`,
           td: custom
@@ -4152,7 +4342,7 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
   } else {
     push({ key: 'back', kind: 'move', tm: fmtHM(lastDaytime + 20), tt: arriveEnd, td: isLocalOrigin() ? '일정 마치고 귀가' : '출발 1시간 전 도착', mv: '' });
   }
-  return { items, end: dayEnd, fullEnd: t };
+  return { items, end: planEnd, dayEnd, fullEnd: eveningEnd, endMin: dayEndLimit, startMin: dayStart, includeEvening };
 }
 function stayAmt2(sn) { return sn && sn.total != null ? sn.total : sn.price * sn.nights; }
 function miscHTML(x) {
@@ -4175,7 +4365,9 @@ function miscHTML(x) {
 function exhkHTML(x) {
   const on = !x.ex;
   const nm = String(x.tt || '').replace(/"/g, '&quot;');
-  return `<label class="exchk${on ? '' : ' off'}" title="${esc(nm)} — 체크를 풀면 일정·경비·보고서에서 빠집니다"><input type="checkbox" data-exkey="${x.exKey}"${on ? ' checked' : ''} aria-label="${esc(nm)} 일정에서 제외 (체크 해제하면 이 줄을 일정·경비·보고서에서 뺍니다)"><span class="box" aria-hidden="true"></span><span>일정에서 제외</span></label>`;
+  const stay = x.kind === 'stay';
+  const tip = stay ? '체크를 풀면 숙박비 0원·지도 핀·GPX·보고서에서 빠집니다' : '체크를 풀면 일정·경비·보고서에서 빠집니다';
+  return `<label class="exchk${on ? '' : ' off'}" title="${esc(nm)} — ${tip}"><input type="checkbox" data-exkey="${x.exKey}"${on ? ' checked' : ''} aria-label="${esc(nm)} 일정에서 제외 (${stay ? '체크 해제하면 숙박비 0원·지도 핀·GPX에서 뺍니다' : '체크 해제하면 이 줄을 일정·경비·보고서에서 뺍니다'})"><span class="box" aria-hidden="true"></span><span>일정에서 제외</span></label>`;
 }
 /* v22 — 타임라인 각 줄의 순서 이동(▲▼)·코스 삭제/복구 버튼 (지도 핀 팝업·☑ 일정에서 제외와 같은 저장소)
    키: 관광·맛집·사진명소 = exKey(a3·f1·p2) · 숙소 체크인 줄 = 's'+stayInfo.idx */
@@ -4185,25 +4377,20 @@ function tlStopKeyOf(x) {
   if (x.kind === 'stay' && x.stayInfo && !x.customStayRow && x.stayInfo.idx != null) return 's' + x.stayInfo.idx;
   return '';
 }
+/* v22 → v23 — 타임라인 각 줄에는 ▲▼ 순서 이동만 남기고, 코스 삭제/복구 버튼은 ☑ 일정에서 제외 체크(관광·맛집·사진·숙소 공통)로 통일 */
 function tlActsHTML(x) {
   const key = tlStopKeyOf(x);
   if (!key) return '';
   const stops = (typeof window !== 'undefined' && window.__courseStops) || [];
   const s = stops.find(o => o.key === key) || null;
   const orderable = s ? !!s.orderable : /^[afp]\d+$/.test(key);
-  const deletable = s ? !!s.deletable : true;
-  const excluded = !!(x.ex || x.stayRemovedRow || (s && s.excluded));
-  let h = '';
-  if (orderable) {
-    const peers = (typeof cmOrderPeers === 'function') ? cmOrderPeers(s, stops) : [];
-    const pi = peers.findIndex(p => p.key === key);
-    const upDis = pi <= 0 ? ' disabled' : '', dnDis = (pi < 0 || pi >= peers.length - 1) ? ' disabled' : '';
-    h += `<button type="button" class="tl-mini" data-cm-act="move-up" aria-label="${esc(x.tt)} 위로 이동" title="같은 일차의 같은 종류 안에서 위로 이동"${upDis}>▲</button>`;
-    h += `<button type="button" class="tl-mini" data-cm-act="move-down" aria-label="${esc(x.tt)} 아래로 이동" title="같은 일차의 같은 종류 안에서 아래로 이동"${dnDis}>▼</button>`;
-  }
-  if (excluded) h += `<button type="button" class="tl-mini green" data-cm-act="restore">복구</button>`;
-  else if (deletable) h += `<button type="button" class="tl-mini red" data-cm-act="remove">코스 삭제</button>`;
-  return h ? `<div class="tl-acts">${h}</div>` : '';
+  if (!orderable) return '';
+  const peers = (typeof cmOrderPeers === 'function') ? cmOrderPeers(s, stops) : [];
+  const pi = peers.findIndex(p => p.key === key);
+  const upDis = pi <= 0 ? ' disabled' : '', dnDis = (pi < 0 || pi >= peers.length - 1) ? ' disabled' : '';
+  const h = `<button type="button" class="tl-mini" data-cm-act="move-up" aria-label="${esc(x.tt)} 위로 이동" title="같은 일차의 같은 종류 안에서 위로 이동"${upDis}>▲</button>` +
+            `<button type="button" class="tl-mini" data-cm-act="move-down" aria-label="${esc(x.tt)} 아래로 이동" title="같은 일차의 같은 종류 안에서 아래로 이동"${dnDis}>▼</button>`;
+  return `<div class="tl-acts">${h}</div>`;
 }
 function timelineHTML(items) {
   return `<ul class="timeline">
@@ -4214,11 +4401,11 @@ function timelineHTML(items) {
           ${tlActsHTML(x)}
           ${x.td ? `<div class="td">${esc(x.td)}</div>` : ''}
           ${x.mv ? `<div class="mv">${esc(x.mv)}</div>` : ''}
-          ${x.ex ? `<div class="excluded-note">일정에서 제외됨 — 입장료·식비·현지 이동비·이 줄의 기타경비와 지도·GPX·보고서에서 빠졌습니다. 「복구」를 누르거나 체크하면 바로 돌아옵니다.</div>` : (x.misc ? miscHTML(x) : '')}
+          ${x.ex ? `<div class="excluded-note">일정에서 제외됨 — ${x.kind === 'stay' ? '숙박비 0원·' : '입장료·식비·현지 이동비·이 줄의 기타경비와 '}지도·GPX·보고서에서 빠졌습니다. ☑ 일정에서 제외 체크를 다시 켜거나 지도 핀의 「코스 복구」를 누르면 바로 돌아옵니다.</div>` : (x.misc ? miscHTML(x) : '')}
         </li>`; }).join('')}
     </ul>`;
 }
-function extraSuggestHTML(dayIdx, spots, gapMin, days) {
+function extraSuggestHTML(dayIdx, spots, gapMin, days, endMin) {
   const pool = (CITY.attractions || []).map((a, i) => ({ a, i })).filter(x => !planHas('attr', x.i));
   if (!pool.length || gapMin < 40) return '';
   const scored = pool.map(x => {
@@ -4235,7 +4422,7 @@ function extraSuggestHTML(dayIdx, spots, gapMin, days) {
   }).filter(x => x.need != null && x.need <= gapMin).sort((p, q) => p.need - q.need).slice(0, 4);
   if (!scored.length) return '';
   return `<div class="extra-panel">
-      <h5>🕔 ${days > 1 ? (dayIdx + 1) + '일차 ' : ''}17:00까지 약 ${mins(gapMin)} 여유 — 동선상 들를 만한 곳</h5>
+      <h5>🕔 ${days > 1 ? (dayIdx + 1) + '일차 ' : ''}${fmtHM(endMin != null ? endMin : 17 * 60)}까지 약 ${mins(gapMin)} 여유 — 동선상 들를 만한 곳</h5>
       <p class="ex-sub">아래에서 고르면 <b>☑ 일정에 바로 담기고 코스가 다시 짜입니다.</b> (이동·관람 포함 예상 소요)</p>
       <div class="extra-list">
         ${scored.map(x => `<label class="extra-chip" style="cursor:pointer" data-addattr="${x.i}">
@@ -4267,7 +4454,9 @@ function buildCourse() {
     out.innerHTML = `<div class="note"><b>3~6번 카드의 ☑ 일정 추가</b>를 체크하거나, 위 목록에서 관광지를 고르면 코스가 만들어집니다. (지금 0곳)</div>`;
     window.__courseItems = [];
     window.__courseStops = [];
+    window.__courseDayFirstZones = [];
     if (typeof renderCourseMapBox === 'function') renderCourseMapBox();
+    if (typeof renderDayTimes === 'function') renderDayTimes();
     return;
   }
   const days = Math.max(1, nightsN + 1);
@@ -4303,9 +4492,12 @@ function buildCourse() {
     nightLists = nightLists.map(l => courseSortList(l, 'a', s => s.idx));
   }
   const roomsN = Math.ceil(Math.max(1, Math.min(10, Number(calcState.people) || 1)) / 2);
+  /* v23 — 일차별 첫 관광지 권역(아침 이른 권역이면 기본 시작 07:00) 저장 + 그날 시작·마감 시간 경계 전달 */
+  window.__courseDayFirstZones = perDay.map(l => (l && l[0] && l[0].zone) || '');
   const ctx = {
     photosByDay, stayAlloc, nights: nightsN, rooms: roomsN,
     nightByDay: nightLists, overflow: [],
+    dayBounds: d => courseDayBounds(d, window.__courseDayFirstZones[d] || ''),
     mergedPhotoForAttr: idx => {
       const pis = eff.mergedAttr.get(idx) || [];
       if (!pis.length) return null;
@@ -4318,6 +4510,7 @@ function buildCourse() {
   /* 일정에서 제외한 줄 표시 — 타임라인은 그대로 두고 흐리게·취소선으로 보인다 */
   dayRes.forEach(r => r.items.forEach(it => { if (it.exKey) it.ex = isExcluded(it.exKey); }));
   window.__courseItems = dayRes.flatMap(r => r.items);
+  window.__courseDayInfo = dayRes.map((r, i) => ({ day: i, end: r.end != null ? fmtHM(r.end) : null, endMin: r.endMin != null ? fmtHM(r.endMin) : null, startMin: r.startMin != null ? fmtHM(r.startMin) : null, includeEvening: !!r.includeEvening }));
   /* v21 — 지도 핀용 코스 경유지(출발 지점 + 관광·맛집·사진·숙소) */
   try { window.__courseStops = (typeof buildCourseStops === 'function') ? buildCourseStops(dayRes, ctx) : []; } catch (e) { window.__courseStops = []; }
   /* v22 — 「코스 삭제」한 숙소는 타임라인에 흐린 줄(복구 버튼)로 남긴다 (지도 핀·경비·GPX에서는 빠진 상태) */
@@ -4330,9 +4523,10 @@ function buildCourse() {
       const row = dayRes[d]; if (!row || !row.items) return;
       row.items.push({
         day: (row.items[0] && row.items[0].day != null) ? row.items[0].day : d, key: 'sr' + idx, kind: 'stay',
+        exKey: 's' + idx,
         stayInfo: { idx, name: stx.name, type: stx.type, price: 0, nights: 0, nightNo: d + 1 },
         stayRemovedRow: true, ex: true, tm: '—', tt: `${stx.name} 체크인`,
-        td: `🏨 코스에서 삭제됨 — 숙박비·일정·지도·GPX에서 빠졌습니다. 「복구」를 누르면 일정에 다시 들어옵니다.`, mv: ''
+        td: `🏨 일정에서 제외된 숙소 — 숙박비 0원으로 계산합니다. 지도 핀·GPX에서도 빠집니다.`, mv: ''
       });
     });
   }
@@ -4349,7 +4543,8 @@ function buildCourse() {
   const farZones = CITY.farZones || [];
   if (days === 1 && zonesUsed.some(z => farZones.includes(z))) warn.push(`${zonesUsed.filter(z => farZones.includes(z)).join('·')}은(는) 시내에서 이동이 깁니다. 당일에는 오전 일찍 출발하거나 1박을 추천합니다.`);
   dayRes.forEach((d, i) => {
-    if (d.end != null && d.end > 17 * 60) warn.push(`⏱ ${days > 1 ? (i + 1) + '일차 ' : ''}예정 종료가 오후 ${fmtHM(d.end)}로 오후 5시(17:00)보다 ${mins(d.end - 17 * 60)} 늦습니다. 한 곳을 빼거나 기간을 늘려 보세요.`);
+    const endM = d.endMin != null ? d.endMin : 17 * 60;
+    if (d.end != null && d.end > endM) warn.push(`⏱ ${days > 1 ? (i + 1) + '일차 ' : ''}예정 종료가 ${fmtHM(d.end)}로 마감 ${fmtHM(endM)}보다 ${mins(d.end - endM)} 늦습니다. 한 곳을 빼거나 기간·마감시간을 늘려 보세요.`);
   });
   if (extraFood) warn.push(`체크한 맛집이 끼니(${slots.length}번)보다 많아 ${extraFood}곳은 타임라인에 넣지 못했습니다(경비에는 반영).`);
   const overSpots = (unplacedAttrs || []).concat(ctx.overflow || []);
@@ -4359,25 +4554,28 @@ function buildCourse() {
   }
 
   const timeChips = dayRes.filter(d => d.end != null).map((d, i, arr) => {
-    const diff = 17 * 60 - d.end;
+    const endM = d.endMin != null ? d.endMin : 17 * 60;
+    const diff = endM - d.end;
     const lbl = arr.length > 1 ? `${d.items[0].day + 1}일차 ` : '';
-    if (diff > 30) return `<span class="cs-chip time-chip">⏱ ${lbl}17:00까지 <b>여유 ${mins(diff)}</b></span>`;
-    if (diff >= -30) return `<span class="cs-chip time-chip fit">⏱ ${lbl}오후 5시 마감에 맞음${diff > 0 ? ` (여유 ${mins(diff)})` : diff < 0 ? ` (${mins(-diff)} 초과)` : ''}</span>`;
-    return `<span class="cs-chip time-chip over">⏱ ${lbl}17:00보다 <b>${mins(-diff)} 초과</b></span>`;
+    const endS = fmtHM(endM);
+    if (diff > 30) return `<span class="cs-chip time-chip">⏱ ${lbl}${endS}까지 <b>여유 ${mins(diff)}</b></span>`;
+    if (diff >= -30) return `<span class="cs-chip time-chip fit">⏱ ${lbl}마감 ${endS}에 맞음${diff > 0 ? ` (여유 ${mins(diff)})` : diff < 0 ? ` (${mins(-diff)} 초과)` : ''}</span>`;
+    return `<span class="cs-chip time-chip over">⏱ ${lbl}${endS}보다 <b>${mins(-diff)} 초과</b></span>`;
   }).join('');
 
-  const firstEarly = dayRes.find(d => d.end != null && d.end < 17 * 60);
+  const firstEarly = dayRes.find(d => d.end != null && d.end < (d.endMin != null ? d.endMin : 17 * 60));
   let extraHTML = '';
   if (firstEarly) {
     const idx = firstEarly.items[0].day;
     const spots = perDay[idx] || [];
-    extraHTML = extraSuggestHTML(idx, spots, 17 * 60 - firstEarly.end, days);
+    const em = firstEarly.endMin != null ? firstEarly.endMin : 17 * 60;
+    extraHTML = extraSuggestHTML(idx, spots, em - firstEarly.end, days, em);
   }
 
   out.innerHTML = `
     <div class="course" style="margin-top:14px">
       <h4>🗺️ 맞춤 일정·코스 <span class="badge rep">${totalCount}곳 담김</span> <span class="badge type">${esc(courseDaysLabel(courseDaysKey))}</span></h4>
-      <p class="small muted" style="margin:2px 0 0">관광 ${counts.attr} · 맛집 ${counts.food} · 숙박 ${stayCount} · 사진명소 ${counts.photo}${counts.merged ? ` (관광·사진 중복 ${counts.merged}곳은 1개로 통합)` : ''}를 지나도록 ${zonesUsed.length ? `<b>${zonesUsed.join(' → ')}</b> 순서로 ` : ''}묶었습니다. 이동 시간은 <b>${esc(localMode)}</b> 기준이며, 평균 관광 종료 목표는 <b>오후 5시(17:00)</b>입니다.</p>
+      <p class="small muted" style="margin:2px 0 0">관광 ${counts.attr} · 맛집 ${counts.food} · 숙박 ${stayCount} · 사진명소 ${counts.photo}${counts.merged ? ` (관광·사진 중복 ${counts.merged}곳은 1개로 통합)` : ''}를 지나도록 ${zonesUsed.length ? `<b>${zonesUsed.join(' → ')}</b> 순서로 ` : ''}묶었습니다. 이동 시간은 <b>${esc(localMode)}</b> 기준이며, 일차별 <b>시작·마감 시간</b>(기본 1일차 09:00 · 2일차~ 08:30 · 마감 17:00)에 맞춰 배분합니다.</p>
       <div class="course-summary">
         <span class="cs-chip">관람 합계 <b>${mins(dwell)}</b></span>
         <span class="cs-chip">입장료 <b>${fee ? won(fee) : '무료'}</b></span>
@@ -4388,7 +4586,7 @@ function buildCourse() {
         ${timeChips}
       </div>
       ${warn.length ? `<div class="note">${warn.map(w => '💡 ' + esc(w)).join('<br>')}</div>` : ''}
-      <p class="ex-legend">☑ <b>일정에서 제외</b> · <b>▲▼ 순서</b> · <b>코스 삭제/복구</b> — 각 줄의 체크를 풀거나 「코스 삭제」를 누르면 그 관광지·맛집·사진명소·숙소가 일정 코스·9. 경비(입장료·식비·이동비·기타경비)·지도·GPX·보고서에서 바로 빠지고(줄 흐림), 「복구」를 누르거나 다시 체크하면 돌아옵니다. ▲▼는 같은 일차의 같은 종류 안에서 들르는 순서를 바꿉니다.</p>
+      <p class="ex-legend">☑ <b>일정에서 제외</b> · <b>▲▼ 순서</b> — 각 줄의 체크를 풀면 그 관광지·맛집·사진명소·숙소가 일정 코스·9. 경비(입장료·식비·이동비·기타경비·숙박비)·지도·GPX·보고서에서 바로 빠지고(줄 흐림), 다시 체크하면 돌아옵니다. ▲▼는 같은 일차의 같은 종류 안에서 들르는 순서를 바꿉니다. 지도 핀 팝업의 「이 코스에서 빼기」/「코스 복구」도 같은 동작입니다.</p>
       <div class="itin-days plan" style="margin-top:12px">
         ${dayRes.map(d => `<div class="itin-day"><div class="day-head">${days === 1 ? '당일 코스' : (d.items[0].day + 1) + '일차'}${d.empty ? ' · 자유 일정' : (Array.from(new Set(perDay[d.items[0].day].map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).length ? ' · ' + esc(Array.from(new Set(perDay[d.items[0].day].map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).join(' + ')) : '')}</div>${timelineHTML(d.items)}</div>`).join('')}
       </div>
@@ -4401,6 +4599,7 @@ function buildCourse() {
   const ri = $('#reportInline');
   if (ri) ri.addEventListener('click', openReport);
   if (typeof renderCourseMapBox === 'function') renderCourseMapBox();
+  if (typeof renderDayTimes === 'function') renderDayTimes();
 }
 
 /* =========================================================
@@ -4608,6 +4807,8 @@ function resetTripStateCore() {
   try { Object.keys(MEMO).forEach(k => delete MEMO[k]); } catch (e) {}
   try { Object.keys(MEMO_LIST).forEach(k => delete MEMO_LIST[k]); } catch (e) {}
   try { Object.keys(LOCAL_MODE_BY_CITY).forEach(k => delete LOCAL_MODE_BY_CITY[k]); } catch (e) {}
+  /* v23 — 도시 전환·처음 상태로 되돌릴 때 일차별 시작·마감 시간도 기본값으로 초기화 */
+  try { Object.keys(DAY_TIMES).forEach(k => delete DAY_TIMES[k]); } catch (e) {}
   calcState.people = 0; calcState.nights = null; calcState.transport = ''; calcState.transportOther = 0;
   calcState.stay = ''; calcState.budget = 0; calcState.autoEstimate = false;
   calcState.gradePref = ''; calcState.stayPinned = ''; calcState.stayAuto = false;
@@ -4628,7 +4829,9 @@ function resetTripStateCore() {
   const ae = document.getElementById('cAutoEstimate'); if (ae) ae.checked = false;
   const out = document.getElementById('courseOut'); if (out) out.innerHTML = '';
   window.__courseStops = [];
+  window.__courseDayFirstZones = [];
   if (typeof courseResetMapState === 'function') courseResetMapState();
+  if (typeof renderDayTimes === 'function') renderDayTimes(true);
   ['maAttrList', 'maFoodList', 'maPhotoList', 'tripMemoList', 'dmList'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
   /* v19 — 도시가 없는 시작 상태에서는 선택 버튼·안내도 비워 이전 도시의 선택 표시가 남지 않게 한다 */
   ['cNights', 'cStay', 'cTransport', 'topTransportOpts', 'localModeOpts', 'stayNotice', 'localModeSum', 'planBar'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
@@ -5734,7 +5937,14 @@ function miscExcluded(x) {
 document.addEventListener('change', e => {
   const inp = e.target.closest && e.target.closest('input[data-exkey]');
   if (!inp) return;
-  setExcluded(inp.dataset.exkey, !inp.checked);
+  const key = String(inp.dataset.exkey || '');
+  if (/^s\d+$/.test(key)) {
+    /* v23 — 숙소 체크인 줄도 같은 ☑ 일정에서 제외 체크: 체크 해제 = 숙박비 0원·지도 핀·GPX 제외, 다시 체크 = 원복 */
+    if (inp.checked) { if (typeof cmRestoreStop === 'function') cmRestoreStop(key); }
+    else { if (typeof cmRemoveStop === 'function') cmRemoveStop(key); }
+    return;
+  }
+  setExcluded(key, !inp.checked);
   computeCost();
   if (typeof buildCourse === 'function' && planHasAny()) buildCourse();
   renderPlanBar();
@@ -6829,6 +7039,7 @@ function tripSnapshot() {
     courseOrder: (typeof COURSE_ORDER !== 'undefined' && Array.isArray(COURSE_ORDER[CITY.id])) ? COURSE_ORDER[CITY.id].slice() : [],
     stayRemoved: (typeof STAY_REMOVED !== 'undefined' && STAY_REMOVED[CITY.id]) ? Array.from(STAY_REMOVED[CITY.id]) : [],
     stayRemovedDay: (typeof STAY_REMOVED_DAY !== 'undefined' && STAY_REMOVED_DAY[CITY.id]) ? Object.assign({}, STAY_REMOVED_DAY[CITY.id]) : {},
+    dayTimes: (typeof dayTimesSnapshot === 'function') ? dayTimesSnapshot(CITY.id) : {},
     actualGpx: (typeof actualGpxSnapshot === 'function') ? actualGpxSnapshot() : null
   };
 }
@@ -7001,7 +7212,7 @@ async function loadTrip(id) {
   updateTripDateUI();
   renderTripList(t.id);
   const when = t.savedAt ? new Date(t.savedAt).toLocaleString('ko-KR') : '';
-  setTripStatus(`📂 「${t.title}」 불러오기 완료${when ? ` (${when} 저장)` : ''} — 제목·날짜·여행지·출발지·여행 교통수단(렌트/기타 금액)·현지 이동 수단·기간·인원·체크항목·수기 관광·식당·사진명소·수기 숙소·숙소명 입력칸·일정에서 제외·기타경비·기타 경비 직접 입력·자동 계산 설정·예산·메모(추가한 메모 목록 포함) 복원`, true);
+  setTripStatus(`📂 「${t.title}」 불러오기 완료${when ? ` (${when} 저장)` : ''} — 제목·날짜·여행지·출발지·여행 교통수단(렌트/기타 금액)·현지 이동 수단·기간·인원·체크항목·수기 관광·식당·사진명소·수기 숙소·숙소명 입력칸·일정에서 제외·일차별 시작/마감 시간·기타경비·기타 경비 직접 입력·자동 계산 설정·예산·메모(추가한 메모 목록 포함) 복원`, true);
   showToast(`📂 「${t.title}」 여행을 불러왔습니다.`);
 }
 function deleteTrip() {
@@ -7061,7 +7272,21 @@ const ACTUAL = {};                // cid → { fileName, kind, importedAt, dateS
 const CM_DAY_COLORS = ['#2563eb', '#059669', '#ea580c', '#7c3aed', '#db2777', '#0891b2', '#4d7c0f', '#b45309'];
 const CM_KIND_LABEL = { start: '출발 지점', attr: '관광', food: '맛집', photo: '사진명소', stay: '숙소' };
 const CM_RADIUS_M = 600;          // 계획 경유지 반경(m) — 실제 GPS 통과/체류 판정
-const cmState = { base: 'normal', day: 'all', fitAll: false, fbOpen: null, map: null, tileNormal: null, tileSat: null, planGroup: null, actualGroup: null, tileErr: 0, err: '', fs: false };
+const cmState = { base: 'normal', day: 'all', fitAll: false, fbOpen: null, map: null, tileNormal: null, tileNormalFb: null, tileSat: null, planGroup: null, actualGroup: null, tileErr: 0, tileErrBy: {}, normalMode: 'esri', preferCartoNormal: false, err: '', fs: false };
+/* v23 — 일반지도 타일: Esri World Street Map(기본, content://·file://·WebView에서도 403 차단 없이 로드 · API 키 불필요)
+   → 타일 오류 시 CartoDB Voyager 자동 폴백 · 위성: Esri World Imagery
+   (참고: CartoDB Voyager는 현재 API 키 없이 부르면 「API KEY REQUIRED」 워터마크 타일이 내려와 기본이 아니라 대체로만 둔다) */
+const CM_TILE = {
+  normalEsri: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', options: { maxZoom: 19, attribution: 'Tiles &copy; Esri' }, label: 'Esri World Street Map' },
+  normalCarto: { url: 'https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', options: { subdomains: 'abcd', maxZoom: 20, attribution: '&copy; OpenStreetMap contributors &copy; CARTO' }, label: 'CartoDB Voyager' },
+  sat: { url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', options: { maxZoom: 19, attribution: 'Tiles &copy; Esri' }, label: 'Esri World Imagery' }
+};
+function cmTileNoteHTML(extra) {
+  const carto = cmState.normalMode === 'carto';
+  const norm = carto ? '일반지도 © OpenStreetMap contributors © CARTO (CartoDB Voyager — 대체 지도)' : '일반지도 © Esri (World Street Map) · 대체 CartoDB Voyager © OpenStreetMap contributors © CARTO';
+  const fb = extra ? ` <b style="color:#0d6b45">${esc(extra)}</b>` : '';
+  return `${norm} · 위성 © Esri (World Imagery) — 타일은 인터넷 연결이 필요합니다. 연결이 막히면 오프라인 약도로 표시합니다.${fb} 같은 좌표에 겹치는 핀은 보기 편하게 조금씩 흩어 표시합니다.`;
+}
 
 function cmDayColor(d) { d = Math.max(0, Number(d) || 0); return CM_DAY_COLORS[d % CM_DAY_COLORS.length]; }
 function cmKindLabel(k) { return CM_KIND_LABEL[k] || '경유지'; }
@@ -7517,6 +7742,7 @@ function courseRestoreTripExtras(t) {
   if (t && t.stayRemovedDay && typeof t.stayRemovedDay === 'object') Object.keys(t.stayRemovedDay).forEach(k => { const i = Number(k), dv = Number(t.stayRemovedDay[k]); if (rs.has(i) && isFinite(dv) && dv >= 0) rd[i] = Math.floor(dv); });
   delete ACTUAL[cid];
   if (t && t.actualGpx) { const a = courseActualRestore(t.actualGpx); if (a) ACTUAL[cid] = a; }
+  if (typeof dayTimesRestore === 'function') dayTimesRestore(cid, t && t.dayTimes);
   cmState.day = 'all'; cmState.fitAll = false; cmState.fbOpen = null;
 }
 function courseResetMapState() {
@@ -7524,6 +7750,7 @@ function courseResetMapState() {
   try { Object.keys(STAY_REMOVED).forEach(k => delete STAY_REMOVED[k]); } catch (e) { }
   try { Object.keys(STAY_REMOVED_DAY).forEach(k => delete STAY_REMOVED_DAY[k]); } catch (e) { }
   try { Object.keys(ACTUAL).forEach(k => delete ACTUAL[k]); } catch (e) { }
+  try { Object.keys(DAY_TIMES).forEach(k => delete DAY_TIMES[k]); } catch (e) { }
   cmState.day = 'all'; cmState.fitAll = false; cmState.fbOpen = null; cmState.base = 'normal'; cmState.fs = false;
   try { document.body.classList.remove('cm-fs-open'); document.documentElement.classList.remove('cm-fs-open'); } catch (e) { }
   const box = document.getElementById('courseMapBox');
@@ -7585,12 +7812,29 @@ function cmDownloadCourseGpx() {
 /* ---------- 7) 지도(Leaflet + 오프라인 SVG 약도) ---------- */
 function cmDestroyMap() {
   try { if (cmState.map) { cmState.map.remove(); } } catch (e) { }
-  cmState.map = null; cmState.tileNormal = null; cmState.tileSat = null; cmState.planGroup = null; cmState.actualGroup = null; cmState.tileErr = 0;
+  cmState.map = null; cmState.tileNormal = null; cmState.tileNormalFb = null; cmState.tileSat = null; cmState.planGroup = null; cmState.actualGroup = null; cmState.tileErr = 0; cmState.tileErrBy = {};
 }
-function cmTileErrorCb() {
+function cmTileErrorCb(kind) {
+  kind = kind || 'normal';
   cmState.tileErr = (cmState.tileErr || 0) + 1;
+  cmState.tileErrBy = cmState.tileErrBy || {};
+  cmState.tileErrBy[kind] = (cmState.tileErrBy[kind] || 0) + 1;
+  const n = document.getElementById('cmMapNote');
+  /* v23 — 기본 일반지도(Esri World Street Map) 타일이 연달아 실패하면 CartoDB Voyager 로 자동 폴백 */
+  if (kind === 'normal' && cmState.normalMode === 'esri' && cmState.tileErrBy['normal'] >= 2 && cmState.map && cmState.tileNormal && cmState.tileNormalFb) {
+    try {
+      const map = cmState.map;
+      if (map.hasLayer(cmState.tileNormal)) map.removeLayer(cmState.tileNormal);
+      cmState.normalMode = 'carto';
+      cmState.preferCartoNormal = true;
+      cmState.tileErr = 0; cmState.tileErrBy = {};
+      if (cmState.base === 'normal' && !map.hasLayer(cmState.tileNormalFb)) cmState.tileNormalFb.addTo(map);
+      if (n) n.innerHTML = cmTileNoteHTML('기본 지도(Esri World Street Map) 타일을 불러오지 못해 CartoDB Voyager로 자동 전환했습니다.');
+      if (window.__cmInfo) { window.__cmInfo.tileNormalMode = 'carto'; window.__cmInfo.tileNormalFallback = true; }
+      return;
+    } catch (e) { }
+  }
   if (cmState.tileErr >= 3) {
-    const n = document.getElementById('cmMapNote');
     if (n) n.innerHTML = '⚠️ <span class="warn">지도 타일을 불러오지 못했습니다(오프라인·연결 차단).</span> 핀·경로는 그대로 사용할 수 있습니다.';
   }
 }
@@ -7685,11 +7929,18 @@ function cmDrawLeaflet(stops, actual, aShow, cmp, numOf) {
   const offOf = cmSpreadOffsets(stops);
   const map = L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
   cmState.map = map;
-  const normal = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
-  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
-  cmState.tileNormal = normal; cmState.tileSat = sat;
-  normal.on('tileerror', cmTileErrorCb); sat.on('tileerror', cmTileErrorCb);
-  (cmState.base === 'sat' ? sat : normal).addTo(map);
+  /* v23 — 일반지도: Esri World Street Map(기본) · 실패 시 CartoDB Voyager 자동 폴백 · 위성: Esri World Imagery */
+  const normal = L.tileLayer(CM_TILE.normalEsri.url, Object.assign({}, CM_TILE.normalEsri.options));
+  const normalFb = L.tileLayer(CM_TILE.normalCarto.url, Object.assign({}, CM_TILE.normalCarto.options));
+  const sat = L.tileLayer(CM_TILE.sat.url, Object.assign({}, CM_TILE.sat.options));
+  cmState.tileNormal = normal; cmState.tileNormalFb = normalFb; cmState.tileSat = sat;
+  cmState.normalMode = cmState.preferCartoNormal ? 'carto' : 'esri';
+  cmState.tileErr = 0; cmState.tileErrBy = {};
+  normal.on('tileerror', () => cmTileErrorCb('normal'));
+  normalFb.on('tileerror', () => cmTileErrorCb('normalFb'));
+  sat.on('tileerror', () => cmTileErrorCb('sat'));
+  if (cmState.base === 'sat') sat.addTo(map);
+  else (cmState.normalMode === 'carto' ? normalFb : normal).addTo(map);
   const planGroup = L.layerGroup().addTo(map);
   const actualGroup = L.layerGroup().addTo(map);
   cmState.planGroup = planGroup; cmState.actualGroup = actualGroup;
@@ -8068,7 +8319,7 @@ function renderCourseMapBox() {
 
   box.innerHTML = `
     <div class="cmbox" id="cmMainBox">
-      <div class="cm-head"><b>🗺️ 코스 지도 · GPX · 실제 기록 비교</b><span class="cm-sub">번호 핀 = 들르는 순서 · 일차별 색 점선 = 계획 경로 · 핀을 눌러 「이 코스에서 빼기」 · 순서 ▲▼·코스 삭제/복구는 아래 맞춤 일정·코스 타임라인에서</span></div>
+      <div class="cm-head"><b>🗺️ 코스 지도 · GPX · 실제 기록 비교</b><span class="cm-sub">번호 핀 = 들르는 순서 · 일차별 색 점선 = 계획 경로 · 핀을 눌러 「이 코스에서 빼기」 · 순서 ▲▼·일정 제외(☑)는 아래 맞춤 일정·코스 타임라인에서</span></div>
       ${hasStops ? `<div class="cm-toolbar">
         <button type="button" class="cm-chip${cmState.base === 'normal' ? ' on' : ''}" id="cmBaseNormal" data-cm-base="normal" aria-pressed="${cmState.base === 'normal'}">🗺️ 일반지도</button>
         <button type="button" class="cm-chip${cmState.base === 'sat' ? ' on' : ''}" id="cmBaseSat" data-cm-base="sat" aria-pressed="${cmState.base === 'sat'}">🛰️ 위성지도</button>
@@ -8079,7 +8330,7 @@ function renderCourseMapBox() {
       </div>` : ''}
       <div id="cmMap" class="cm-map" role="application" aria-label="여행 코스 지도"></div>
       <div class="cm-fsbar" id="cmFsBar" aria-hidden="true"><span class="cm-fslabel">🗺️ 코스 지도 전체화면</span><button type="button" class="cm-btn primary" id="cmFsClose" data-cm-fs="close">✕ 지도 전체화면 닫기</button></div>
-      <div class="cm-mapnote" id="cmMapNote">지도 © OpenStreetMap contributors · 위성 © Esri — 타일은 인터넷 연결이 필요합니다. 연결이 막히면 오프라인 약도로 표시합니다. 같은 좌표에 겹치는 핀은 보기 편하게 조금씩 흩어 표시합니다.</div>
+      <div class="cm-mapnote" id="cmMapNote">${cmTileNoteHTML(cmState.preferCartoNormal ? '기본 지도(Esri World Street Map) 타일 오류로 CartoDB Voyager로 자동 전환됨' : '')}</div>
       ${hasStops ? '' : `<div class="cm-empty">7. 일정·코스에서 「여행 코스 만들기」를 누르면 계획 코스가 지도에 표시됩니다.</div>`}
       <div class="cm-actual" id="cmActualBox">
         <div class="cm-head"><b>📡 여행 후 — 실제 기록 불러오기 · 계획 vs 실제 비교</b></div>
@@ -8105,7 +8356,7 @@ function renderCourseMapBox() {
     unvisited: (cmp.unvisited || []).map(u => ({ key: u.key, name: u.name, day: u.day })),
     extras: (cmp.extras || []).map(x => ({ name: x.name, lat: x.lat, lon: x.lon, start: x.start, end: x.end, match: x.match ? { kind: x.match.kind, idx: x.match.idx, key: x.match.key, name: x.match.name } : null, source: x.source }))
   } : null;
-  window.__cmInfo = { hasStops, leaflet: !!window.L, base: cmState.base, day: cmState.day, fitAll: cmState.fitAll, fullscreen: !!cmState.fs, stopCount: allStops.length, shown: stops.map(s => s.key), actual: actual ? { fileName: actual.fileName, kind: actual.kind, dateSel: actual.dateSel, dates: (actual.dates || []).slice(), stats: stA } : null };
+  window.__cmInfo = { hasStops, leaflet: !!window.L, base: cmState.base, day: cmState.day, fitAll: cmState.fitAll, fullscreen: !!cmState.fs, stopCount: allStops.length, shown: stops.map(s => s.key), tileNormalMode: cmState.normalMode, tileNormalFallback: !!cmState.preferCartoNormal, tileNormalUrl: (cmState.normalMode === 'carto' ? CM_TILE.normalCarto.url : CM_TILE.normalEsri.url), tileSatUrl: CM_TILE.sat.url, actual: actual ? { fileName: actual.fileName, kind: actual.kind, dateSel: actual.dateSel, dates: (actual.dates || []).slice(), stats: stA } : null };
 }
 function cmBindBox(box) {
   if (box.__cmBound) return;
@@ -8151,8 +8402,10 @@ function cmSetBase(base) {
   if (cmState.map && cmState.tileNormal && cmState.tileSat) {
     const map = cmState.map;
     try {
-      if (cmState.base === 'sat') { if (map.hasLayer(cmState.tileNormal)) map.removeLayer(cmState.tileNormal); if (!map.hasLayer(cmState.tileSat)) cmState.tileSat.addTo(map); }
-      else { if (map.hasLayer(cmState.tileSat)) map.removeLayer(cmState.tileSat); if (!map.hasLayer(cmState.tileNormal)) cmState.tileNormal.addTo(map); }
+      const nl = (cmState.normalMode === 'carto' && cmState.tileNormalFb) ? cmState.tileNormalFb : cmState.tileNormal;
+      const other = (nl === cmState.tileNormalFb) ? cmState.tileNormal : cmState.tileNormalFb;
+      if (cmState.base === 'sat') { if (map.hasLayer(nl)) map.removeLayer(nl); if (other && map.hasLayer(other)) map.removeLayer(other); if (!map.hasLayer(cmState.tileSat)) cmState.tileSat.addTo(map); }
+      else { if (map.hasLayer(cmState.tileSat)) map.removeLayer(cmState.tileSat); if (other && map.hasLayer(other)) map.removeLayer(other); if (!map.hasLayer(nl)) nl.addTo(map); }
     } catch (e) { }
     const bn = document.getElementById('cmBaseNormal'), bs = document.getElementById('cmBaseSat');
     if (bn) { bn.classList.toggle('on', cmState.base === 'normal'); bn.setAttribute('aria-pressed', String(cmState.base === 'normal')); }
