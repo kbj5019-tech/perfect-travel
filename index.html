@@ -2427,6 +2427,8 @@ function setOrigin(o, silent) {
   renderOrigin();
   renderTransport();
   computeCost();
+  if (typeof buildCourse === 'function' && typeof planHasAny === 'function' && planHasAny()) buildCourse();
+  if (!($('#reportModal') || {}).hidden) renderReport();
   if (!silent) {
     const el = $('#originSummary');
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -3159,6 +3161,7 @@ function setTravelTransport(v) {
   renderLocalMode();
   renderCalcControls();
   computeCost();
+  if (typeof buildCourse === 'function' && typeof planHasAny === 'function' && planHasAny()) buildCourse();
   if (!($('#reportModal') || {}).hidden) renderReport();
 }
 function bindCalc() {
@@ -3506,6 +3509,92 @@ function legLine(km) {
   const bm = busMinutes(k);
   return { min: bm, txt: `🚌 ${CITY.id === 'jeju' ? '버스' : '시내버스'} 약 ${bm}분 · ${won(CITY.busFare || 1500)}${est}` };
 }
+/* =========================================================
+   v16 — 1일차 시작 · 마지막 날 귀가 지점 (여행 교통수단·현지 이동 수단별 분기)
+   · 대중교통(KTX·고속/시외버스·항공·여객선) → 각 도시 역·터미널 도착 / 역·터미널로 (기존 그대로)
+   · 자가용 · 렌트(쏘카·롯데) · 택시 → 도시별 대표 고속도로 톨게이트(IC) 도착 / IC 출발 (귀가)
+   · 현지 출발(출발지=도착지) → {도시} 시내 출발 / {도시} 시내 출발 (귀가)
+   · 제주(고속도로 없음) → 자가용(차량 선적) 제주항 여객터미널 / 렌트·택시 제주공항·렌터카 하우스
+   ========================================================= */
+const CAR_GATE = {
+  seoul:     { label: '서울톨게이트', lat: 37.3652, lon: 127.1034 },
+  incheon:   { label: '서인천IC(톨게이트)', lat: 37.5209, lon: 126.6802 },
+  suwon:     { label: '동수원IC(톨게이트)', lat: 37.2997, lon: 127.0502 },
+  gapyeong:  { label: '설악IC(톨게이트)', lat: 37.6697, lon: 127.4957 },
+  gangneung: { label: '강릉IC(톨게이트)', lat: 37.7493, lon: 128.8392 },
+  sokcho:    { label: '속초IC(톨게이트)', lat: 38.2017, lon: 128.5239 },
+  chuncheon: { label: '춘천IC(톨게이트)', lat: 37.8423, lon: 127.7666 },
+  taean:     { label: '서산IC(톨게이트)', lat: 36.8066, lon: 126.5714 },
+  seosan:    { label: '서산IC(톨게이트)', lat: 36.8066, lon: 126.5714 },
+  chungju:   { label: '충주IC(톨게이트)', lat: 36.9786, lon: 127.8466 },
+  danyang:   { label: '단양IC(톨게이트)', lat: 36.9180, lon: 128.3646 },
+  gongju:    { label: '공주IC(톨게이트)', lat: 36.4914, lon: 127.1217 },
+  buyeo:     { label: '부여IC(톨게이트)', lat: 36.2978, lon: 126.8517 },
+  jeonju:    { label: '전주IC(톨게이트)', lat: 35.8785, lon: 127.0553 },
+  yeosu:     { label: '동순천IC(톨게이트)', lat: 34.9485, lon: 127.5522 },
+  suncheon:  { label: '순천IC(톨게이트)', lat: 34.9871, lon: 127.5165 },
+  damyang:   { label: '담양IC(톨게이트)', lat: 35.2806, lon: 126.9795 },
+  gyeongju:  { label: '경주IC(톨게이트)', lat: 35.8078, lon: 129.1845 },
+  busan:     { label: '부산(노포/대동)IC', lat: 35.2870, lon: 129.1007 },
+  andong:    { label: '서안동IC(톨게이트)', lat: 36.5887, lon: 128.6265 },
+  tongyeong: { label: '통영IC(톨게이트)', lat: 34.8666, lon: 128.4427 },
+  geoje:     { label: '거제톨게이트(거가대교)', lat: 34.9700, lon: 128.6900 },
+  pohang:    { label: '포항IC(톨게이트)', lat: 36.0416, lon: 129.3165 }
+};
+const JEJU_GATE = {
+  car:    { label: '제주항 여객터미널', lat: 33.5200, lon: 126.5330 },
+  rental: { label: '제주공항·렌터카 하우스', lat: 33.5070, lon: 126.4970 }
+};
+function isLocalOrigin() {
+  if (!origin || !CITY) return false;
+  if (origin.id === CITY.id) return true;
+  const on = normName(origin.name || '').replace(/역$/, ''), cn = normName(CITY.name || '');
+  return !!on && on === cn;
+}
+function isCarGateMode() {
+  if (isLocalOrigin()) return false;
+  const t = String(calcState.transport || '');
+  if (localMode === '자가용' || localMode === '렌터카' || localMode === '택시') return true;
+  if (t === '자가용' || /^렌트/.test(t) || /^택시/.test(t)) return true;
+  if (CITY && CITY.id === 'jeju' && /자가용/.test(t)) return true;
+  return false;
+}
+function jejuGateByCar() {
+  const t = String(calcState.transport || '');
+  return /자가용/.test(t) || localMode === '자가용';
+}
+function gateSpot() {
+  if (isLocalOrigin() || !isCarGateMode()) return null;
+  if (CITY.id === 'jeju') { const j = jejuGateByCar() ? JEJU_GATE.car : JEJU_GATE.rental; return { name: j.label, lat: j.lat, lon: j.lon }; }
+  const g = CAR_GATE[CITY.id];
+  return g ? { name: g.label, lat: g.lat, lon: g.lon } : null;
+}
+function dayStartPoint() {
+  const g = gateSpot();
+  if (g) return { name: g.name, lat: g.lat, lon: g.lon, kind: 'gate' };
+  if (isLocalOrigin()) { const c = CITY.coords || CITY.start; return { name: CITY.name + ' 시내', lat: c.lat, lon: c.lon, kind: 'local' }; }
+  const s = CITY.start || CITY.coords;
+  return { name: String(CITY.arriveText || (CITY.name + '역·터미널 도착')).replace(/ 도착$/, ''), lat: s.lat, lon: s.lon, kind: 'transit' };
+}
+function arriveStartText() {
+  if (isLocalOrigin()) return `${CITY.name} 시내 출발`;
+  if (!isCarGateMode()) return CITY.arriveText || (CITY.name + '역·터미널 도착');
+  if (CITY.id === 'jeju') return jejuGateByCar() ? '제주항 여객터미널 도착' : '제주공항·렌터카 하우스 출발';
+  const g = CAR_GATE[CITY.id];
+  return g ? `${g.label} 도착` : (CITY.arriveText || (CITY.name + '역·터미널 도착'));
+}
+function arriveEndText() {
+  if (isLocalOrigin()) return `${CITY.name} 시내 출발 (귀가)`;
+  if (!isCarGateMode()) return (CITY.arriveText || (CITY.name + '역·터미널 도착')).replace('도착', '으로');
+  if (CITY.id === 'jeju') return jejuGateByCar() ? '제주항 여객터미널 출발 (귀가)' : '제주공항·렌터카 하우스 출발 (귀가)';
+  const g = CAR_GATE[CITY.id];
+  return g ? `${g.label} 출발 (귀가)` : (CITY.arriveText || (CITY.name + '역·터미널 도착')).replace('도착', '으로');
+}
+function stayNameOfNight(stayAlloc, nightIdx) {
+  if (!stayAlloc || !stayAlloc.perNight) return '';
+  const pn = stayAlloc.perNight[nightIdx];
+  return (pn && pn.s && pn.s.name) ? String(pn.s.name) : '';
+}
 function courseDayItems(dayIdx, daySpots, days, ctx) {
   const ZONE_LABEL = CITY.zoneLabel || {};
   const items = [];
@@ -3514,14 +3603,30 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
   if (!hasContent) {
     return { items: [{ day: dayIdx, key: 'free', kind: 'free', tm: '—', tt: '자유 일정', td: '이 날은 체크한 일정이 없습니다. 3~6번 카드에서 ☑ 일정 추가로 관광지·맛집을 더 담으면 자동으로 채워집니다.', mv: '' }], end: null, fullEnd: null, empty: true };
   }
-  const arrive = CITY.arriveText || (CITY.name + '역·터미널 도착');
+  /* v16 — 1일차 시작 지점(대중교통=역·터미널 / 자가용·렌트·택시=대표 톨게이트 IC / 현지=시내 출발)과 마지막 날 귀가지점 */
+  const arrive = arriveStartText();
+  const arriveEnd = arriveEndText();
+  /* v16 — 2일차 이후 첫 줄: 전날(dayIdx-1) 밤에 배정된 숙소가 있으면 「{전날 숙소명}에서 출발」 */
+  const prevStayName = dayIdx > 0 ? stayNameOfNight(ctx.stayAlloc, dayIdx - 1) : '';
+  const departTxt = prevStayName ? `${prevStayName}에서 출발` : '숙소에서 출발';
   const firstZone = daySpots[0] ? daySpots[0].zone : '';
   const morning = (CITY.earlyZones || []).includes(firstZone) ? 7 * 60 + 30 : 9 * 60;
   let t = dayIdx === 0 ? Math.max(morning, 9 * 60 + 30) : morning;
   if (daySpots[0]) { const hi0 = spotHours(daySpots[0]); if (hi0.open > t) t = hi0.open; }
   const push = o => { items.push(Object.assign({ day: dayIdx }, o)); return items[items.length - 1]; };
 
-  push({ key: 'arrive', kind: 'move', tm: fmtHM(t - 30), tt: dayIdx === 0 ? arrive : '숙소에서 출발', td: dayIdx === 0 ? '짐을 맡기고 일정 시작' : '오늘 일정 시작', mv: '' });
+  /* v16 — 1일차 첫 관광지까지 이동 거리·시간(시작 지점=IC/역·터미널/시내 좌표 기준)과 도착 시각을 어긋나지 않게 맞춘다 */
+  let firstMove = null;
+  if (dayIdx === 0 && daySpots[0] && daySpots[0].hasCoord) {
+    const sp0 = dayStartPoint();
+    const km0 = roadKm({ lat: sp0.lat, lon: sp0.lon }, { lat: daySpots[0].lat, lon: daySpots[0].lon });
+    firstMove = { km: km0, leg: legLine(km0), from: sp0.name, spot: daySpots[0].name };
+  }
+  const startLeadMin = firstMove ? Math.max(30, firstMove.leg.min) : 30;
+  const startTd = isLocalOrigin() ? '현지 출발 — 일정 시작' : (isCarGateMode() ? '주차하고 일정 시작' : '짐을 맡기고 일정 시작');
+
+  push({ key: 'arrive', kind: 'move', tm: fmtHM(t - startLeadMin), tt: dayIdx === 0 ? arrive : departTxt, td: dayIdx === 0 ? startTd : '오늘 일정 시작',
+         mv: (dayIdx === 0 && firstMove) ? `${firstMove.leg.txt} · ${firstMove.from} → ${firstMove.spot}` : '' });
 
   (ctx.photosByDay[dayIdx] || []).filter(x => x.slot === 'am').forEach(x => {
     push({ key: 'p' + x.idx, kind: 'photo', misc: true, exKey: 'p' + x.idx, tm: fmtHM(t), tt: `${x.p.name} 사진`, td: x.p.when || '사진 촬영', mv: '' });
@@ -3633,7 +3738,7 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
       push({ key: 'rest', kind: 'move', tm: fmtHM(t + 15), tt: '숙소로 (오후는 자유시간)', td: '숙소 미선택 — 5. 숙박에서 사용할 숙소를 골라 주세요', mv: '' });
     }
   } else {
-    push({ key: 'back', kind: 'move', tm: fmtHM(lastDaytime + 20), tt: arrive.replace('도착', '으로'), td: '출발 1시간 전 도착', mv: '' });
+    push({ key: 'back', kind: 'move', tm: fmtHM(lastDaytime + 20), tt: arriveEnd, td: isLocalOrigin() ? '일정 마치고 귀가' : '출발 1시간 전 도착', mv: '' });
   }
   return { items, end: dayEnd, fullEnd: t };
 }
@@ -5068,8 +5173,10 @@ function planLegs() {
   const seq = planSequence();
   const legs = [];
   if (!seq.length) return legs;
-  const startC = CITY.start || CITY.coords;
-  let prev = { name: '도착지', lat: startC.lat, lon: startC.lon, hasCoord: true };
+  /* v16 — 첫 구간 시작점: 자가용·렌트·택시는 도시 대표 톨게이트(IC) 좌표(제주는 여객터미널·공항), 그 외에는 역·터미널(현지 출발은 시내) 좌표 */
+  const gateP = (typeof dayStartPoint === 'function') ? dayStartPoint() : null;
+  const startC = gateP || CITY.start || CITY.coords;
+  let prev = { name: gateP ? gateP.name : '도착지', lat: startC.lat, lon: startC.lon, hasCoord: true };
   seq.forEach(s => {
     let km = null;
     if (prev.hasCoord && s.hasCoord) km = roadKm({ lat: prev.lat, lon: prev.lon }, { lat: s.lat, lon: s.lon });
@@ -5162,6 +5269,7 @@ function setLocalMode(v) {
   renderLocalMode();
   renderCalcControls();
   computeCost();
+  if (typeof buildCourse === 'function' && typeof planHasAny === 'function' && planHasAny()) buildCourse();
   if (!($('#reportModal') || {}).hidden) renderReport();
 }
 $('#localModeOpts') && $('#localModeOpts').addEventListener('click', e => {
