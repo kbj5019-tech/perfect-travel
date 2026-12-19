@@ -1012,6 +1012,19 @@
   .rb-part.to.no-region select.rb-region-sel{font-size:inherit;font-weight:900;color:var(--ink-3);letter-spacing:-.02em;}
   body.no-city .rb-part.to{flex:1 1 0;}
   body.no-city .rb-part select{font-size:.82em;}
+  .rb-part.to.city-ph .rb-regionwrap{max-width:30%;}
+  .rb-part.to.city-ph .rb-citywrap{flex:1 1 auto;}
+  .rb-part.to.city-ph select.is-ph{font-size:.72em;letter-spacing:-.03em;padding-right:12px;}
+  .rb-part.to.city-ph .rb-divider{font-size:.72em;}
+  .rb-part.to.city-ph:not(.no-region) .ic{display:none;}
+  @media(max-width:520px){
+    body.city-ph .rb-part{padding:8px 7px;gap:3px;}
+    body.city-ph .rb-part.from{flex:.95 1 0;}
+    body.city-ph .rb-part.to{flex:1.15 1 0;}
+    body.city-ph .rb-part.from .ic{display:none;}
+    .rb-part.to.city-ph .rb-citywrap select{font-size:.76em;padding-right:10px;}
+    .rb-part.to.city-ph .rb-citywrap::after{right:0;}
+  }
   @media(max-width:520px){
     body.no-city .rb-title{gap:5px;}
     body.no-city .rb-part{padding:8px 7px;}
@@ -4360,6 +4373,9 @@ function fillCityOptions(regionId, selectedId) {
     sel.innerHTML = `<option value="">여행지 선택</option>`;
     sel.value = '';
     sel.classList.add('is-ph');
+    const toEl0 = document.querySelector('.rb-part.to');
+    if (toEl0) toEl0.classList.remove('city-ph');
+    document.body.classList.remove('city-ph');
     if (rs) { rs.value = ''; rs.classList.add('is-ph'); }
     setHasRegion(false);
     return;
@@ -4367,6 +4383,10 @@ function fillCityOptions(regionId, selectedId) {
   sel.innerHTML = `<option value="">여행지 선택</option>` + r.cities.map(cid => `<option value="${cid}">${esc((CITY_CATALOG[cid] || {}).name || cid)}</option>`).join('');
   sel.value = (selectedId && r.cities.includes(selectedId)) ? selectedId : '';
   sel.classList.toggle('is-ph', sel.value === '');
+  const cityPh = !sel.value;   // 권역은 골랐고 시·군은 아직 「여행지 선택」인 상태
+  const toEl = document.querySelector('.rb-part.to');
+  if (toEl) toEl.classList.toggle('city-ph', cityPh);
+  document.body.classList.toggle('city-ph', cityPh);
   if (rs) { rs.value = r.id; rs.classList.remove('is-ph'); }
   setHasRegion(true);
 }
