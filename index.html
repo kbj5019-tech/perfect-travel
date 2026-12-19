@@ -3366,6 +3366,8 @@ function computeCost() {
       const top = stayRows.length > 1 ? `선택 숙소 ${stayRows.length}곳` : `선택 숙소 「${esc(stayRows[0].name)}」`;
       si.innerHTML = `🏨 ${top} · ` + stayRows.map(sr => `<b>${esc(sr.name)}</b> ${esc(sr.type)} · 1박 ${won(sr.price)} × ${sr.nights}박 = <b>${won(sr.amt)}</b>`).join(' / ')
         + ` · 총 숙박비 <b>${won(stayTotal)}</b> <span class="small muted">(${nights}박 · ${rooms}실 · 2인 1실 기준)</span>`;
+    } else if (!calcState.stay) {
+      si.innerHTML = `🏨 <b>숙소 등급 미선택</b> · 숙박비 <b>0원</b> <span class="small muted">— 5. 숙박에서 ☑ 일정 추가로 숙소를 고르거나, 위 <b>숙소 등급</b>을 직접 누르거나 숙소명·총 금액을 입력하면 숙박비가 바로 계산됩니다.</span>`;
     } else if (calcState.stayAuto) {
       si.innerHTML = `🏨 숙박 미선택 → 숙소 등급 「<b>기타</b>(숙소 직접 입력)」 자동 선택 · 숙박비 <b>0원</b> <span class="small muted">— 선택한 숙소가 없고 ☐ 미선택 항목도 예상 기준으로 자동 계산이 꺼져 있어 「${esc(prefOpt.label || prefOpt.v)}」 등급 기준(${won(prefOpt.price)}/박)을 임의로 넣지 않았습니다. 위 숙소명과 ${nights}박 총 금액을 입력하면 바로 반영되고, 5. 숙박에서 숙소를 고르거나 위 체크박스를 켜거나 가성비·호텔·리조트를 직접 누르면 그 등급으로 전환됩니다.</span>`;
     } else if (stayOpt.v === '기타') {
