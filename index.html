@@ -956,6 +956,21 @@
   @media(max-width:520px){
     .filters #buildCourse.btn.primary{padding:13px 24px;font-size:16px;max-width:100%;}
   }
+
+  /* v17 — 3.관광명소·4.맛집·6.사진명소 수기 직접 입력 (항상 열림 · 체크 항목과 함께 반영) */
+  .customstay.manualadd .cs-field.ma-descfield{flex:1 1 240px;}
+  .customstay.manualadd .ma-list{display:grid;gap:5px;}
+  .customstay.manualadd .ma-list:empty{display:none;}
+  .customstay.manualadd .ma-item{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;background:#f2fbf7;border:1px solid #b6e3ce;border-radius:10px;padding:6px 8px;font-size:12.3px;font-weight:800;color:var(--ink);}
+  .customstay.manualadd .ma-item .ma-tag{font-size:10.5px;font-weight:900;color:#0d6b45;background:#e8f8ef;border:1px solid #b6e3ce;border-radius:999px;padding:1px 6px;white-space:nowrap;}
+  .customstay.manualadd .ma-item .ma-nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .customstay.manualadd .ma-item .ma-desc-tx{flex:1 1 120px;min-width:0;font-weight:700;font-size:11.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .customstay.manualadd .ma-item .ma-amt{font-variant-numeric:tabular-nums;color:var(--sky-700);white-space:nowrap;}
+  .customstay.manualadd .ma-item .ma-per{font-size:10.5px;font-weight:700;color:var(--ink-3);}
+  .customstay.manualadd .ma-item .ma-del{border:1px solid #f2c3b8;background:#fff6f4;color:#a63a2a;border-radius:8px;padding:3px 8px;font:inherit;font-size:11.3px;font-weight:900;cursor:pointer;white-space:nowrap;}
+  .customstay.manualadd .ma-item .ma-del:hover{background:#ffe9e4;}
+  .customstay.manualadd .ma-empty{font-size:11.4px;font-weight:700;color:var(--ink-3);line-height:1.5;}
+  .pick.manual{cursor:default;background:#f2fbf7;border-color:#8ed3b0;color:#0d6b45;}
 </style>
 </head>
 
@@ -1143,6 +1158,29 @@
     </div>
     <p class="sec-desc" id="s2desc">대표 명소와 숨은 명소를 역사·문화·자연으로 나눠 봅니다. 사진·입장료·운영시간과 함께 <b>경주문화관광</b> 버튼을 누르면 그 명소 이름으로 경주문화관광 통합검색이 바로 열립니다.</p>
     <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>7. 일정·코스</b>의 목록과 타임라인, <b>9. 경비</b>의 입장료에 자동으로 반영됩니다.</p>
+    <!-- v17: 3. 관광명소 수기 직접 입력 (항상 열림 · 체크 항목과 함께 반영) -->
+    <div class="customstay boxed manualadd" id="manualAttr" data-manual-kind="attr">
+      <div class="cs-head"><b>✍️ 관광지 직접 입력</b><span class="small muted">목록에 없는 관광지를 이름·1인 금액·설명으로 적어 <b>[+ 등록]</b>하면 체크한 항목과 함께 7. 일정·9. 경비(입장료)·보고서에 반영됩니다</span></div>
+      <div class="cs-row">
+        <span class="cs-field">
+          <label class="cs-lbl" for="maAttrName">관광지명</label>
+          <input id="maAttrName" class="cs-name ma-name" type="text" maxlength="40" placeholder="예: 황리단길 골목 산책" autocomplete="off">
+        </span>
+        <span class="cs-field">
+          <label class="cs-lbl" for="maAttrAmt">1인 금액</label>
+          <input id="maAttrAmt" class="cs-money ma-amt" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 10,000"><span class="cs-won">원</span>
+        </span>
+        <span class="cs-field ma-descfield">
+          <label class="cs-lbl" for="maAttrDesc">설명</label>
+          <input id="maAttrDesc" class="cs-name ma-desc" type="text" maxlength="80" placeholder="설명 (입장료·주차 등)" autocomplete="off">
+        </span>
+      </div>
+      <div class="cs-actions">
+        <button type="button" class="btn primary sm" data-maadd="attr">+ 등록</button>
+        <span class="cs-status" id="maAttrStatus" aria-live="polite"></span>
+      </div>
+      <div class="ma-list" id="maAttrList" aria-live="polite"></div>
+    </div>
     <div class="filters">
       <span class="label">유형</span>
       <div class="chipset" id="attrCat" role="group" aria-label="관광지 유형 필터"></div>
@@ -1162,6 +1200,25 @@
     </div>
     <p class="sec-desc" id="s3desc">경주 향토음식과 실제로 찾는 식당을 가격대별로 봅니다. 카드의 <b>음식 사진은 좌우로 넘겨</b> 볼 수 있고, 카드를 누르면 <b>매장 소개·원산지·메뉴·리뷰·매장 힌트</b>가 담긴 작은 창이 열립니다.</p>
     <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>7. 일정·코스</b>에 식사 일정으로 들어가고, <b>9. 경비</b>의 식비에 예상 금액이 반영됩니다.</p>
+    <!-- v17: 4. 맛집 수기 직접 입력 -->
+    <div class="customstay boxed manualadd" id="manualFood" data-manual-kind="food">
+      <div class="cs-head"><b>✍️ 식당 직접 입력</b><span class="small muted">목록에 없는 식당을 이름·1인 금액으로 적어 <b>[+ 등록]</b>하면 체크한 항목과 함께 7. 일정·9. 경비(식비)·보고서에 반영됩니다</span></div>
+      <div class="cs-row">
+        <span class="cs-field">
+          <label class="cs-lbl" for="maFoodName">식당명</label>
+          <input id="maFoodName" class="cs-name ma-name" type="text" maxlength="40" placeholder="예: 동네 국밥집" autocomplete="off">
+        </span>
+        <span class="cs-field">
+          <label class="cs-lbl" for="maFoodAmt">1인 금액</label>
+          <input id="maFoodAmt" class="cs-money ma-amt" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 12,000"><span class="cs-won">원</span>
+        </span>
+      </div>
+      <div class="cs-actions">
+        <button type="button" class="btn primary sm" data-maadd="food">+ 등록</button>
+        <span class="cs-status" id="maFoodStatus" aria-live="polite"></span>
+      </div>
+      <div class="ma-list" id="maFoodList" aria-live="polite"></div>
+    </div>
     <h3 class="sub"><span class="bar"></span><span id="s3SubTitle">경주에서 꼭 먹어볼 것</span></h3>
     <div class="grid three" id="localFood"></div>
     <h3 class="sub"><span class="bar"></span>맛집 목록 <span class="small muted" style="font-weight:700">— 카드를 누르면 상세 창</span></h3>
@@ -1219,6 +1276,29 @@
     </div>
     <p class="sec-desc" id="s8desc">인생샷 스팟과 일출·일몰·야경 시간대입니다. 사진을 누르면 좌우 넘김 갤러리 창이 열립니다.</p>
     <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>7. 일정·코스</b>에 촬영 시간대(야경·일몰 등)에 맞춰 자동으로 들어갑니다.</p>
+    <!-- v17: 6. 사진명소 수기 직접 입력 -->
+    <div class="customstay boxed manualadd" id="manualPhoto" data-manual-kind="photo">
+      <div class="cs-head"><b>✍️ 사진촬영 기타장소 직접 입력</b><span class="small muted">목록에 없는 사진 촬영 장소를 이름·1인 금액·설명으로 적어 <b>[+ 등록]</b>하면 체크한 항목과 함께 7. 일정·9. 경비(입장료)·보고서에 반영됩니다</span></div>
+      <div class="cs-row">
+        <span class="cs-field">
+          <label class="cs-lbl" for="maPhotoName">장소명</label>
+          <input id="maPhotoName" class="cs-name ma-name" type="text" maxlength="40" placeholder="예: 해안가 출사 포인트" autocomplete="off">
+        </span>
+        <span class="cs-field">
+          <label class="cs-lbl" for="maPhotoAmt">1인 금액</label>
+          <input id="maPhotoAmt" class="cs-money ma-amt" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 5,000"><span class="cs-won">원</span>
+        </span>
+        <span class="cs-field ma-descfield">
+          <label class="cs-lbl" for="maPhotoDesc">설명</label>
+          <input id="maPhotoDesc" class="cs-name ma-desc" type="text" maxlength="80" placeholder="설명 (입장료·주차 등)" autocomplete="off">
+        </span>
+      </div>
+      <div class="cs-actions">
+        <button type="button" class="btn primary sm" data-maadd="photo">+ 등록</button>
+        <span class="cs-status" id="maPhotoStatus" aria-live="polite"></span>
+      </div>
+      <div class="ma-list" id="maPhotoList" aria-live="polite"></div>
+    </div>
     <div class="grid" id="sunNow" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));margin-bottom:6px"></div>
     <div class="grid two" id="photoList"></div>
     <div class="note" id="s8note"><b>촬영 팁</b> — 해가 진 뒤 <b>20~40분(블루아워)</b>이 야경 사진의 정답입니다.</div>
@@ -1241,7 +1321,7 @@
       <div class="filters" style="margin-top:12px">
         <span class="label">기간</span>
         <div id="courseDays" role="group" aria-label="코스 기간"></div>
-        <button type="button" class="btn primary" id="buildCourse">코스 만들기</button>
+        <button type="button" class="btn primary" id="buildCourse">여행 코스 만들기</button>
         <button type="button" class="btn ghost sm" id="clearPick">선택 지우기</button>
       </div>
       <div id="courseOut" aria-live="polite"></div>
@@ -3011,16 +3091,23 @@ function computeCost() {
     foodRows.push({ nm: '그 외 끼니 (자동 계산 꺼짐)', amt: 0, note: '4. 맛집에서 ☑ 일정 추가한 맛집만 식비에 반영' });
   }
 
-  /* 4) 입장료 — 체크한 관광지 합계 (일정에서 제외한 곳은 뺌, 모두 빼면 0원) */
+  /* 4) 입장료 — 체크한 관광지 + 수기 직접 입력 관광지·사진명소 합계 (일정에서 제외한 곳은 뺌, 모두 빼면 0원) */
   const attsAll = checkedAttractions();
   const atts = attsAll.filter(x => !itemExcluded('attr', x.idx));
+  /* v17 — 6.사진명소 수기 직접 입력(1인 금액)도 입장료에 합산 (카드 사진명소는 0원) */
+  const photoFees = checkedPhotos().filter(x => !itemExcluded('photo', x.idx) && (x.p.feeNum || 0) > 0);
   const admRows = [];
   let admPerPerson = 0;
-  if (atts.length) {
+  if (atts.length || photoFees.length) {
     atts.forEach(x => {
       const fee = x.a.feeNum || 0;
       admPerPerson += fee;
-      admRows.push({ nm: x.a.name, amt: fee, note: fee ? '' : '무료' });
+      admRows.push({ nm: x.manual ? `${x.a.name} (관광지·수기)` : x.a.name, amt: fee, note: fee ? '' : '무료', desc: (x.manual && x.a.desc) || '' });
+    });
+    photoFees.forEach(x => {
+      const fee = x.p.feeNum || 0;
+      admPerPerson += fee;
+      admRows.push({ nm: `${x.p.name} (사진명소·수기)`, amt: fee, note: x.p.desc || '', desc: x.p.desc || '' });
     });
   } else if (autoEst) {
     admPerPerson = CITY.admission || 10000;
@@ -3082,7 +3169,7 @@ function computeCost() {
     row(`${trIcon} 교통 <span class="small muted">(${trExtra})</span>`, groups.transport, '')
     + row(`🏨 숙박 ${nights ? `(${nights}박 · ${isCustomStay ? '기타·직접 입력' : (stayRows.length ? rooms + '실' : (stayAutoApplied ? (calcState.stayPinned === 'grade' ? '선택 등급·' : '등급 기준·') + rooms + '실' : '숙소 미선택'))})` : '(없음)'}`, groups.stay, stayExtra)
     + row(`🍽️ 식비 (${days}일)`, groups.food, foods.length ? `체크 맛집 ${Math.min(foods.length, meals)}곳` : '자동 계산 꺼짐 · 체크 맛집만 반영')
-    + row(`🎟️ 입장료`, groups.admission, atts.length ? `체크 ${atts.length}곳` : (attsAll.length ? '모두 제외' : (autoEst ? '' : '자동 계산 꺼짐')))
+    + row(`🎟️ 입장료`, groups.admission, (atts.length + photoFees.length) ? `일정 ${atts.length + photoFees.length}곳` : (attsAll.length ? '모두 제외' : (autoEst ? '' : '자동 계산 꺼짐')))
     + row(`${LOCAL_MODES.find(m => m.v === localMode).ic} 현지 이동 (${esc(localMode)})`, groups.local, loc.legs ? `${loc.legs}구간` : '일정 체크 전')
     + row(`🧾 기타경비`, groups.misc, (miscRows.length || directRows.length) ? [miscRows.length ? `일정 ${miscRows.length}건` : '', directRows.length ? `직접 추가 ${directRows.length}건` : ''].filter(Boolean).join(' · ') : '')
     + `<div class="bdrow"><span class="nm" style="font-weight:900;color:var(--ink)">총 합계 (${n}명)</span><span class="amt">${won(total)}</span></div>`;
@@ -3277,11 +3364,12 @@ function renderPicks() {
   const spots = CITY.attractions || [];
   const grid = $('#pickGrid');
   if (!grid) return;
+  const mL = (typeof manualListOf === 'function') ? manualListOf('attr') : [];
   grid.innerHTML = spots.map((a, i) => {
     const on = picks.has(i);
     return `<button type="button" class="pick" data-pick="${i}" aria-pressed="${on}">${esc(a.name)}</button>`;
-  }).join('');
-  $('#pickCount').textContent = `관광지 ${picks.size}곳 선택`;
+  }).join('') + mL.map(m => `<span class="pick manual" data-manual-pick="attr" title="3. 관광명소 ✍️ 관광지 직접 입력으로 등록한 수기 관광지">✍️ 수기 · ${esc(m.name)}</span>`).join('');
+  $('#pickCount').textContent = `관광지 ${picks.size + mL.length}곳 선택${mL.length ? ` (수기 ${mL.length} 포함)` : ''}`;
   const dOpts = COURSE_DAYS.slice();
   const curN = keyToNights(courseDaysKey);
   if (curN > 2) dOpts.push({ k: 'n' + curN, label: nightsLabel(curN) });
@@ -3871,7 +3959,7 @@ function buildCourse() {
   const dwell = attsLive.reduce((a, s) => a + (s.dwell || 60), 0);
   const fee = attsLive.reduce((a, s) => a + (s.fee || 0), 0);
   const offNow = exclCount();
-  const zonesUsed = Array.from(new Set(perDay.flat().map(s => ZONE_LABEL[s.zone] || s.zone)));
+  const zonesUsed = Array.from(new Set(perDay.flat().map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean);
 
   const warn = [];
   if (atts.length < 2) warn.push('관광지를 2곳 이상 체크하면 동선이 자연스러운 코스가 됩니다. 지금은 체크한 항목만 순서대로 담았습니다.');
@@ -3920,7 +4008,7 @@ function buildCourse() {
       ${warn.length ? `<div class="note">${warn.map(w => '💡 ' + esc(w)).join('<br>')}</div>` : ''}
       <p class="ex-legend">☑ <b>일정에서 제외</b> — 각 줄 옆 체크는 기본으로 켜져 있습니다. 체크를 풀면 그 관광지·맛집·사진명소가 일정 코스·9. 경비(입장료·식비·이동비·기타경비)·보고서에서 빠지고, 다시 체크하면 바로 돌아옵니다.</p>
       <div class="itin-days plan" style="margin-top:12px">
-        ${dayRes.map(d => `<div class="itin-day"><div class="day-head">${days === 1 ? '당일 코스' : (d.items[0].day + 1) + '일차'}${d.empty ? ' · 자유 일정' : (perDay[d.items[0].day].length ? ' · ' + esc(Array.from(new Set(perDay[d.items[0].day].map(s => ZONE_LABEL[s.zone] || s.zone))).join(' + ')) : '')}</div>${timelineHTML(d.items)}</div>`).join('')}
+        ${dayRes.map(d => `<div class="itin-day"><div class="day-head">${days === 1 ? '당일 코스' : (d.items[0].day + 1) + '일차'}${d.empty ? ' · 자유 일정' : (Array.from(new Set(perDay[d.items[0].day].map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).length ? ' · ' + esc(Array.from(new Set(perDay[d.items[0].day].map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).join(' + ')) : '')}</div>${timelineHTML(d.items)}</div>`).join('')}
       </div>
       ${extraHTML}
       <div class="actions" style="margin-top:10px">
@@ -4108,6 +4196,9 @@ function resetTripStateForCityChange(newId) {
   try { Object.keys(DIRECT_MISC).forEach(k => delete DIRECT_MISC[k]); } catch (e) {}
   try { Object.keys(CUSTOM_STAY).forEach(k => delete CUSTOM_STAY[k]); } catch (e) {}
   try { Object.keys(CS_DIRTY).forEach(k => delete CS_DIRTY[k]); } catch (e) {}
+  /* v17 — 수기 관광지·식당·사진명소도 도시 변경 시 함께 초기화 */
+  try { Object.keys(MANUAL).forEach(k => delete MANUAL[k]); } catch (e) {}
+  _manualSlotSeq = 0;
   try { Object.keys(MEMO).forEach(k => delete MEMO[k]); } catch (e) {}
   try { Object.keys(LOCAL_MODE_BY_CITY).forEach(k => delete LOCAL_MODE_BY_CITY[k]); } catch (e) {}
   calcState.people = 2; calcState.nights = 1; calcState.transport = ''; calcState.transportOther = 0;
@@ -4121,9 +4212,13 @@ function resetTripStateForCityChange(newId) {
   setV('cBudget', ''); setV('cPeople', '2'); setV('dmLabel', ''); setV('dmAmount', ''); setV('tripMemo', '');
   setV('csName9', ''); setV('csTotal9', ''); setV('csName5', ''); setV('csTotal5', '');
   setV('topTransportOther', ''); setV('cTransportOther', '');
+  setV('maAttrName', ''); setV('maAttrAmt', ''); setV('maAttrDesc', '');
+  setV('maFoodName', ''); setV('maFoodAmt', '');
+  setV('maPhotoName', ''); setV('maPhotoAmt', ''); setV('maPhotoDesc', '');
   if (typeof setTripStatus === 'function') setTripStatus('', false);
   picks = planStore(newId).attr;
   refreshPlanUI();
+  if (typeof renderManualItems === 'function') renderManualItems();
   if (typeof renderDirectMisc === 'function') renderDirectMisc();
   if (typeof renderMemoBox === 'function') renderMemoBox();
   if (typeof updateTripDateUI === 'function') updateTripDateUI();
@@ -4145,6 +4240,7 @@ function applyCity(id) {
   localMode = LOCAL_MODE_BY_CITY[id] || '대중교통';
   courseDaysKey = nightsToKey(calcState.nights);
   $('#courseOut').innerHTML = '';
+  window.__courseItems = [];   // v17 — 도시 전환 초기화 시 이전 도시 코스 요약(보고서)도 비운다
   /* 「기타」 수기 숙소는 도시별로 저장 — 새 도시에서는 선택 상태를 비우고 자동 규칙(기타/등급)으로 다시 맞춘다 */
   calcState.stayPinned = '';
   calcState.stayAuto = false;
@@ -4178,6 +4274,7 @@ function applyCity(id) {
   if (typeof renderDirectMisc === 'function') renderDirectMisc();
   if (typeof renderMemoBox === 'function') renderMemoBox();
   renderPlanBar(); renderLocalMode(); renderStayNotice(); renderCustomStay();
+  if (typeof renderManualItems === 'function') renderManualItems();
   if (planHasAny(id)) buildCourse();
   renderCredits();
   renderSun(null, null);
@@ -4301,10 +4398,11 @@ function effectivePlan(cid) {
   const dup = photoDupMap(cid);
   const mergedAttr = new Map();   // attrIdx → [photoIdx...]
   dup.forEach((ai, pi) => { if (!mergedAttr.has(ai)) mergedAttr.set(ai, []); mergedAttr.get(ai).push(pi); });
-  const attr = Array.from(st.attr).sort((a, b) => a - b).filter(i => (C.attractions || [])[i]);
-  const food = Array.from(st.food).sort((a, b) => a - b).filter(i => (C.foods || [])[i]);
+  const mIdx = k => manualListOf(k, cid).map(m => MANUAL_BASE + Number(m.slot));
+  const attr = Array.from(st.attr).sort((a, b) => a - b).filter(i => (C.attractions || [])[i]).concat(mIdx('attr'));
+  const food = Array.from(st.food).sort((a, b) => a - b).filter(i => (C.foods || [])[i]).concat(mIdx('food'));
   const stay = Array.from(st.stay).sort((a, b) => a - b).filter(i => (C.stays || [])[i]);
-  const photo = Array.from(st.photo).sort((a, b) => a - b).filter(i => (C.photos || [])[i] && !dup.has(i));
+  const photo = Array.from(st.photo).sort((a, b) => a - b).filter(i => (C.photos || [])[i] && !dup.has(i)).concat(mIdx('photo'));
   const merged = dup.size;
   return {
     dup, mergedAttr, merged,
@@ -4377,6 +4475,7 @@ function renderStayNotice() {
 function setPlan(kind, idx, on) {
   const st = planStore();
   idx = Number(idx);
+  if (idx >= MANUAL_BASE) { if (!on) removeManual(kind, idx); return; }
   if (kind === 'food' && on && CITY.foods[idx] && CITY.foods[idx].closedDown) {
     showToast('영업 종료/폐점 안내로 일정 추가 불가', true);
     refreshPlanUI();
@@ -4487,6 +4586,12 @@ function nearestZone(coord) {
 }
 /* 관광지 → 코스용 스팟 객체 */
 function attrSpot(idx) {
+  if (Number(idx) >= MANUAL_BASE) {
+    const m = manualBySlot('attr', idx);
+    if (!m) return null;
+    const amt = Math.max(0, Math.round(Number(m.amount) || 0));
+    return { id: 'mattr-' + idx, idx: Number(idx), kind: 'attr', name: m.name, zone: '', dwell: 60, node: null, lat: null, lon: null, hasCoord: false, fee: amt, src: { name: m.name, hours: m.desc || '', desc: m.desc || '', manual: true }, hoursInfo: { open: 0, close: 23 * 60 + 50, isNight: false }, manual: true };
+  }
   const a = (CITY.attractions || [])[idx];
   if (!a) return null;
   const c = (a.lat != null && a.lon != null) ? { lat: a.lat, lon: a.lon, zone: a.zone || nearestZone({ lat: a.lat, lon: a.lon }) } : coordOfName(a.name);
@@ -4500,6 +4605,13 @@ function attrSpot(idx) {
 }
 function itemSpot(kind, idx) {
   if (kind === 'attr') return attrSpot(idx);
+  if (Number(idx) >= MANUAL_BASE) {
+    const m = manualBySlot(kind, idx);
+    if (!m) return null;
+    if (kind === 'photo') return { id: 'mphoto-' + idx, idx: Number(idx), kind: 'photo', name: m.name, zone: '', dwell: 40, lat: null, lon: null, hasCoord: false, fee: Math.max(0, Math.round(Number(m.amount) || 0)), src: manualPhotoObj(m), hoursInfo: { open: 0, close: 23 * 60 + 50, isNight: false }, manual: true };
+    if (kind === 'food') return { id: 'mfood-' + idx, idx: Number(idx), kind: 'food', name: m.name, zone: '', dwell: 50, lat: null, lon: null, hasCoord: false, fee: 0, src: manualFoodObj(m), hoursInfo: { open: 0, close: 23 * 60 + 50, isNight: false }, manual: true };
+    return null;
+  }
   if (kind === 'photo') {
     const p = (CITY.photos || [])[idx]; if (!p) return null;
     const c = (p.lat != null && p.lon != null) ? { lat: p.lat, lon: p.lon, zone: p.zone || nearestZone({ lat: p.lat, lon: p.lon }) } : coordOfName(p.name);
@@ -4521,9 +4633,9 @@ function itemSpot(kind, idx) {
 /* ---------------------------------------------------------
    3) 체크한 항목 목록/금액
    --------------------------------------------------------- */
-function checkedAttractions() { return Array.from(planStore().attr).sort((a, b) => a - b).map(i => ({ idx: i, a: CITY.attractions[i] })).filter(x => x.a); }
-function checkedFoods() { return Array.from(planStore().food).sort((a, b) => a - b).map(i => ({ idx: i, f: CITY.foods[i] })).filter(x => x.f && !x.f.closedDown); }
-function checkedPhotos() { return Array.from(planStore().photo).sort((a, b) => a - b).map(i => ({ idx: i, p: CITY.photos[i] })).filter(x => x.p); }
+function checkedAttractions() { return Array.from(planStore().attr).sort((a, b) => a - b).map(i => ({ idx: i, a: CITY.attractions[i] })).filter(x => x.a).concat(manualChecked('attr')); }
+function checkedFoods() { return Array.from(planStore().food).sort((a, b) => a - b).map(i => ({ idx: i, f: CITY.foods[i] })).filter(x => x.f && !x.f.closedDown).concat(manualChecked('food')); }
+function checkedPhotos() { return Array.from(planStore().photo).sort((a, b) => a - b).map(i => ({ idx: i, p: CITY.photos[i] })).filter(x => x.p).concat(manualChecked('photo')); }
 function checkedStays() { return Array.from(planStore().stay).sort((a, b) => a - b).map(i => ({ idx: i, s: CITY.stays[i] })).filter(x => x.s); }
 function avgFood(f) {
   if (!f) return 0;
@@ -4620,7 +4732,7 @@ function stayDayAnchors(nights) {
   const N = Math.max(0, Number(nights) || 0);
   if (N <= 0 || !CITY) return [];
   let sig = (CITY.id || '') + '|' + N;
-  try { sig += '|' + Array.from(planStore().attr).sort((a, b) => a - b).join(',') + '|' + Array.from(planStore().food).sort((a, b) => a - b).join(','); } catch (e) {}
+  try { sig += '|' + Array.from(planStore().attr).sort((a, b) => a - b).join(',') + '|' + Array.from(planStore().food).sort((a, b) => a - b).join(','); const __ms = manualStore(cid); sig += '|m' + __ms.attr.map(m => m.slot).join(',') + '|' + __ms.food.map(m => m.slot).join(','); } catch (e) {}
   if (__stayAncCache.key === sig) return __stayAncCache.anchors;
   const days = N + 1;
   const perDay = Array.from({ length: days }, () => []), nightLists = Array.from({ length: days }, () => []);
@@ -5459,15 +5571,15 @@ function renderPlanBar() {
     if (merged.length) {
       chips.push(`<span class="pb-chip merged${offCls('a' + x.idx)}" data-merged="1"><em>관광·사진</em><span class="tx">${esc(nm)}</span>${offTag('a' + x.idx)}<button type="button" data-unplan="attrphoto" data-idx="${x.idx}" aria-label="${esc(nm)} 일정에서 빼기(관광·사진 함께)">✕</button></span>`);
     } else {
-      chips.push(`<span class="pb-chip${offCls('a' + x.idx)}"><em>관광</em><span class="tx">${esc(nm)}</span>${offTag('a' + x.idx)}<button type="button" data-unplan="attr" data-idx="${x.idx}" aria-label="${esc(nm)} 일정에서 빼기">✕</button></span>`);
+      chips.push(`<span class="pb-chip${offCls('a' + x.idx)}${x.manual ? ' manual' : ''}"><em>${x.manual ? '✍️ 관광·수기' : '관광'}</em><span class="tx">${esc(nm)}</span>${offTag('a' + x.idx)}<button type="button" data-unplan="attr" data-idx="${x.idx}" aria-label="${esc(nm)} ${x.manual ? '삭제' : '일정에서 빼기'}">✕</button></span>`);
     }
   });
-  checkedFoods().forEach(x => chips.push(`<span class="pb-chip${offCls('f' + x.idx)}"><em>맛집</em><span class="tx">${esc(x.f.name)}</span>${offTag('f' + x.idx)}<button type="button" data-unplan="food" data-idx="${x.idx}" aria-label="${esc(x.f.name)} 일정에서 빼기">✕</button></span>`));
+  checkedFoods().forEach(x => chips.push(`<span class="pb-chip${offCls('f' + x.idx)}${x.manual ? ' manual' : ''}"><em>${x.manual ? '✍️ 맛집·수기' : '맛집'}</em><span class="tx">${esc(x.f.name)}</span>${offTag('f' + x.idx)}<button type="button" data-unplan="food" data-idx="${x.idx}" aria-label="${esc(x.f.name)} ${x.manual ? '삭제' : '일정에서 빼기'}">✕</button></span>`));
   if (cs) {
     chips.push(`<span class="pb-chip" style="border-color:#8ed3b0;background:#f2fbf7"><em style="color:#0d6b45;background:#e4f8ee">숙박·기타</em><span class="tx">${esc(cs.name)} ${nights}박 ${won(customStayTotal())}</span><button type="button" data-unstay="1" aria-label="${esc(cs.name)} 기타 숙소 해제">✕</button></span>`);
   }
   checkedStays().forEach(x => chips.push(`<span class="pb-chip${cs ? ' off' : ''}"><em>숙박</em><span class="tx">${esc(x.s.name)}</span>${cs ? ' <em style="color:#7b8794;background:#eef1f4">수기 숙소 사용 중</em>' : ''}<button type="button" data-unplan="stay" data-idx="${x.idx}" aria-label="${esc(x.s.name)} 일정에서 빼기">✕</button></span>`));
-  checkedPhotos().filter(x => !eff.dup.has(x.idx)).forEach(x => chips.push(`<span class="pb-chip${offCls('p' + x.idx)}"><em>사진</em><span class="tx">${esc(x.p.name)}</span>${offTag('p' + x.idx)}<button type="button" data-unplan="photo" data-idx="${x.idx}" aria-label="${esc(x.p.name)} 일정에서 빼기">✕</button></span>`));
+  checkedPhotos().filter(x => !eff.dup.has(x.idx)).forEach(x => chips.push(`<span class="pb-chip${offCls('p' + x.idx)}${x.manual ? ' manual' : ''}"><em>${x.manual ? '✍️ 사진·수기' : '사진'}</em><span class="tx">${esc(x.p.name)}</span>${offTag('p' + x.idx)}<button type="button" data-unplan="photo" data-idx="${x.idx}" aria-label="${esc(x.p.name)} ${x.manual ? '삭제' : '일정에서 빼기'}">✕</button></span>`));
   const cntTxt = `${active.total}곳 (관광 ${active.attr} · 맛집 ${active.food} · 숙박 ${active.stay} · 사진 ${active.photo}${active.merged ? ` · 관광·사진 통합 ${active.merged}` : ''})${active.off ? ` · 일정에서 제외 ${active.off}곳` : ''}`;
   const mergedNote = counts.merged ? `<div class="small muted" style="font-weight:700">🔗 관광명소와 사진명소가 같은 장소 ${counts.merged}곳은 <b>관광·사진 1개 항목</b>으로 합쳐 표시·계산합니다(이동 구간·입장료 1회).</div>` : '';
   const exNote = active.off ? `<div class="small" style="font-weight:800;color:#a63a2a">— 일정에서 제외 ${active.off}곳은 입장료·식비·이동비·기타경비와 보고서에서 빠집니다(7. 일정 타임라인의 체크로 다시 넣을 수 있습니다).</div>` : '';
@@ -5601,7 +5713,7 @@ function reportRows(rep) {
     rows.push({ cat: '숙박', label, amt: g.stay, note });
   }
   (rep.foodRows || []).forEach(r => rows.push({ cat: '식비', label: r.nm, amt: r.amt * rep.n, note: (r.note ? r.note + ' · ' : '') + `1인 ${won(r.amt)}` }));
-  (rep.admRows || []).forEach(r => rows.push({ cat: '입장료', label: r.nm, amt: r.amt * rep.n, note: r.amt ? `1인 ${won(r.amt)}` : (r.note || '무료') }));
+  (rep.admRows || []).forEach(r => rows.push({ cat: '입장료', label: r.nm, amt: r.amt * rep.n, note: r.amt ? (`1인 ${won(r.amt)}` + (r.desc ? ` · ${r.desc}` : '')) : (r.note || '무료') }));
   (rep.localRows || []).forEach(r => rows.push({ cat: '현지 이동', label: r.nm, amt: r.amt, note: r.note || '' }));
   (rep.miscRows || []).forEach(r => rows.push({ cat: '기타경비', label: r.nm, amt: r.amt, note: r.note || '' }));
   /* v12: 9. 경비 「🧾 기타 경비 직접 입력」 — 기타경비 (직접 추가) — 내용 / 금액 */
@@ -5712,6 +5824,156 @@ document.addEventListener('input', e => {
   setMisc(day, key, field, inp.value, inp.dataset.label || '');
 });
 
+/* =========================================================
+   v17 — 3.관광명소 · 4.맛집 · 6.사진명소 수기 직접 입력
+   · 입력칸은 항상 열려 있다(잠금 없음 — "항상 열어두고 추가될 수 있게").
+   · [+ 등록]한 수기 항목은 체크한 카드 항목과 함께 7.일정·9.경비·보고서·저장/불러오기에 반영된다.
+   · 내부적으로는 가상 인덱스(MANUAL_BASE + slot)로 카드 항목과 같은 흐름을 탄다.
+   ========================================================= */
+const MANUAL = {};              // cid → { attr:[], food:[], photo:[] }
+const MANUAL_BASE = 100000;     // 수기 항목 가상 인덱스 시작값 (카드 인덱스 0~99999와 겹치지 않음)
+let _manualSlotSeq = 0;
+const MANUAL_KIND_LABEL = { attr: '관광지', food: '식당', photo: '사진촬영 장소' };
+const MANUAL_INPUT_IDS = {
+  attr:  { box: 'manualAttr',  name: 'maAttrName',  amt: 'maAttrAmt',  desc: 'maAttrDesc',  list: 'maAttrList',  status: 'maAttrStatus' },
+  food:  { box: 'manualFood',  name: 'maFoodName',  amt: 'maFoodAmt',  desc: null,          list: 'maFoodList',  status: 'maFoodStatus' },
+  photo: { box: 'manualPhoto', name: 'maPhotoName', amt: 'maPhotoAmt', desc: 'maPhotoDesc', list: 'maPhotoList', status: 'maPhotoStatus' }
+};
+function manualStore(cid) {
+  cid = cid || (typeof CITY !== 'undefined' && CITY && CITY.id) || 'gyeongju';
+  if (!MANUAL[cid]) MANUAL[cid] = { attr: [], food: [], photo: [] };
+  ['attr', 'food', 'photo'].forEach(k => { if (!Array.isArray(MANUAL[cid][k])) MANUAL[cid][k] = []; });
+  return MANUAL[cid];
+}
+function manualListOf(kind, cid) {
+  if (kind !== 'attr' && kind !== 'food' && kind !== 'photo') return [];
+  return manualStore(cid)[kind];
+}
+function manualIdxOf(m) { return MANUAL_BASE + Number(m.slot); }
+function manualBySlot(kind, idx, cid) {
+  if (!(Number(idx) >= MANUAL_BASE)) return null;
+  const slot = Number(idx) - MANUAL_BASE;
+  return manualListOf(kind, cid).find(x => Number(x.slot) === slot) || null;
+}
+function manualAttrObj(m) {
+  const amt = Math.max(0, Math.round(Number(m.amount) || 0));
+  return { name: m.name, feeNum: amt, fee: amt ? won(amt) : '무료', cat: '직접 입력', tag: '직접 입력', emoji: '✍️', hours: m.desc || '', tip: m.desc || '', desc: m.desc || '', manual: true };
+}
+function manualFoodObj(m) {
+  const amt = Math.max(0, Math.round(Number(m.amount) || 0));
+  return { name: m.name, kind: '직접 입력', avgPrice: amt, pmin: amt, pmax: amt, priceLabel: amt ? ('1인 ' + won(amt)) : '가격 미확인', desc: '', manual: true };
+}
+function manualPhotoWhen(m) {
+  const amt = Math.max(0, Math.round(Number(m.amount) || 0));
+  const parts = ['직접 입력'];
+  if (m.desc) parts.push(m.desc);
+  if (amt > 0) parts.push('1인 ' + won(amt));
+  return parts.join(' · ');
+}
+function manualPhotoObj(m) {
+  const amt = Math.max(0, Math.round(Number(m.amount) || 0));
+  return { name: m.name, when: manualPhotoWhen(m), why: m.desc || '', feeNum: amt, desc: m.desc || '', manual: true };
+}
+/* 체크한 카드 항목 뒤에 수기 항목을 붙여 "함께" 돌려준다 */
+function manualChecked(kind) {
+  const list = manualListOf(kind);
+  if (kind === 'attr') return list.map(m => ({ idx: manualIdxOf(m), a: manualAttrObj(m), manual: true }));
+  if (kind === 'food') return list.map(m => ({ idx: manualIdxOf(m), f: manualFoodObj(m), manual: true }));
+  return list.map(m => ({ idx: manualIdxOf(m), p: manualPhotoObj(m), manual: true }));
+}
+function manualStatus(kind, msg, cls) {
+  const ids = MANUAL_INPUT_IDS[kind]; if (!ids) return;
+  const el = document.getElementById(ids.status);
+  if (el) { el.textContent = msg || ''; el.className = 'cs-status' + (cls ? ' ' + cls : ''); }
+}
+function renderManualItems() {
+  if (typeof CITY === 'undefined' || !CITY) return;
+  Object.keys(MANUAL_INPUT_IDS).forEach(kind => {
+    const ids = MANUAL_INPUT_IDS[kind], listEl = document.getElementById(ids.list);
+    if (!listEl) return;
+    const list = manualListOf(kind);
+    let html = '';
+    list.forEach(m => {
+      const idx = manualIdxOf(m);
+      const amt = Math.max(0, Math.round(Number(m.amount) || 0));
+      const desc = m.desc ? `<span class="ma-desc-tx">${esc(m.desc)}</span>` : '';
+      html += `<div class="ma-item" data-manual-item="${kind}:${idx}"><span class="ma-tag">✍️ 수기</span><span class="ma-nm">${esc(m.name)}</span>${desc}<span class="ma-amt">${amt > 0 ? won(amt) + ' <span class="ma-per">/ 1인</span>' : '무료'}</span><button type="button" class="ma-del" data-madel="${kind}:${idx}" aria-label="${esc(m.name)} 삭제">삭제</button></div>`;
+    });
+    if (!html) html = `<div class="ma-empty">아직 직접 입력한 ${MANUAL_KIND_LABEL[kind]}가 없습니다. 위 칸에 적고 [+ 등록]을 누르면 체크한 항목과 함께 7. 일정·9. 경비·보고서에 반영됩니다.</div>`;
+    listEl.innerHTML = html;
+    const sum = list.reduce((a, x) => a + (Number(x.amount) || 0), 0);
+    if (list.length) manualStatus(kind, `✅ 직접 입력 ${MANUAL_KIND_LABEL[kind]} ${list.length}곳 · 1인 합계 ${won(sum)} — 체크한 항목과 함께 7. 일정·9. 경비·보고서에 반영됩니다`, 'on');
+    else manualStatus(kind, `✍️ 직접 입력한 ${MANUAL_KIND_LABEL[kind]}가 없습니다 — 위 칸에 적고 [+ 등록]을 누르면 체크한 항목과 함께 반영됩니다`, '');
+  });
+}
+function refreshManualRelated() {
+  renderManualItems();
+  refreshPlanUI();
+  if (!planHasAny()) { const o = $('#courseOut'); if (o) o.innerHTML = ''; window.__courseItems = []; }
+}
+function addManual(kind) {
+  if (typeof CITY === 'undefined' || !CITY) return false;
+  const ids = MANUAL_INPUT_IDS[kind]; if (!ids) return false;
+  const nameEl = document.getElementById(ids.name), amtEl = document.getElementById(ids.amt), descEl = ids.desc ? document.getElementById(ids.desc) : null;
+  const name = String((nameEl && nameEl.value) || '').trim().slice(0, 40);
+  const amount = Math.max(0, Math.round(moneyNum(amtEl ? amtEl.value : '')));
+  const desc = String((descEl && descEl.value) || '').trim().slice(0, 80);
+  if (!name) {
+    manualStatus(kind, `⚠️ ${MANUAL_KIND_LABEL[kind]} 이름을 적어 주세요.`, 'warn');
+    showToast(`${MANUAL_KIND_LABEL[kind]} 이름을 적어 주세요.`, true);
+    if (nameEl) nameEl.focus();
+    return false;
+  }
+  const m = { slot: ++_manualSlotSeq, name, amount, desc };
+  manualListOf(kind).push(m);
+  if (nameEl) nameEl.value = '';
+  if (amtEl) amtEl.value = '';
+  if (descEl) descEl.value = '';
+  if (nameEl) nameEl.focus();
+  refreshManualRelated();
+  const list = manualListOf(kind);
+  showToast(`✍️ ${MANUAL_KIND_LABEL[kind]} 「${name}」${amount ? ' ' + won(amount) : ''} 등록 — 7. 일정·9. 경비·보고서에 함께 반영했습니다.`);
+  return true;
+}
+function removeManual(kind, idx) {
+  idx = Number(idx);
+  const list = manualListOf(kind);
+  const i = list.findIndex(m => manualIdxOf(m) === idx);
+  if (i < 0) return null;
+  const rm = list.splice(i, 1)[0];
+  try { setExcluded(kind.charAt(0) + idx, false); } catch (e) {}
+  try {
+    const ms = miscStore();
+    Object.keys(ms).forEach(k => { if (String(k).split('|')[1] === kind.charAt(0) + idx) delete ms[k]; });
+  } catch (e) {}
+  refreshManualRelated();
+  showToast(`✍️ 수기 ${MANUAL_KIND_LABEL[kind]} 「${rm.name}」을(를) 삭제했습니다.`);
+  return rm;
+}
+function bindManualInputs() {
+  Object.keys(MANUAL_INPUT_IDS).forEach(kind => {
+    const ids = MANUAL_INPUT_IDS[kind];
+    const box = document.getElementById(ids.box);
+    if (!box || box.__bound) return;
+    box.__bound = true;
+    const nameEl = document.getElementById(ids.name), amtEl = document.getElementById(ids.amt), descEl = ids.desc ? document.getElementById(ids.desc) : null;
+    const btn = box.querySelector('[data-maadd]');
+    if (btn) btn.addEventListener('click', e => { e.preventDefault(); addManual(kind); });
+    if (nameEl) nameEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (amtEl) amtEl.focus(); } });
+    if (amtEl) amtEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); if (descEl) descEl.focus(); else addManual(kind); } });
+    if (descEl) descEl.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addManual(kind); } });
+  });
+  if (!window.__manualDelBound) {
+    window.__manualDelBound = true;
+    document.addEventListener('click', e => {
+      const d = e.target.closest && e.target.closest('[data-madel]');
+      if (!d) return;
+      e.preventDefault();
+      const parts = String(d.dataset.madel).split(':');
+      removeManual(parts[0], Number(parts[1]));
+    });
+  }
+}
 /* ---------------------------------------------------------
    10) 초기화
    --------------------------------------------------------- */
@@ -5742,6 +6004,8 @@ function initV6() {
   bindReport();
   renderPlanBar();
   renderCustomStay();
+  if (typeof bindManualInputs === 'function') bindManualInputs();
+  if (typeof renderManualItems === 'function') renderManualItems();
   if (typeof bindDirectMisc === 'function') bindDirectMisc();
   if (typeof renderDirectMisc === 'function') renderDirectMisc();
   if (typeof bindMemoBox === 'function') bindMemoBox();
@@ -5937,6 +6201,12 @@ function tripSnapshot() {
       const n9 = document.getElementById('csName9'), t9 = document.getElementById('csTotal9');
       return { name: n9 ? n9.value : '', total: t9 ? moneyNum(t9.value) : 0, dirty: !!CS_DIRTY[CITY.id] };
     })(),
+    /* v17: 3.관광명소·4.맛집·6.사진명소 수기 직접 입력 항목 — 저장·불러오기에 그대로 보존 */
+    manual: (function () {
+      const ms = (typeof manualStore === 'function') ? manualStore(CITY.id) : { attr: [], food: [], photo: [] };
+      const cp = k => (ms[k] || []).map(m => ({ slot: m.slot, name: m.name, amount: Math.max(0, Math.round(Number(m.amount) || 0)), desc: m.desc || '' }));
+      return { attr: cp('attr'), food: cp('food'), photo: cp('photo') };
+    })(),
     exclude: Array.from(exclStore(CITY.id)),
     misc,
     memo: MEMO[CITY.id] || ''
@@ -6010,6 +6280,25 @@ async function loadTrip(id) {
   calcState.stayAuto = false;
   const st = planStore(CITY.id);
   st.attr.clear(); st.food.clear(); st.stay.clear(); st.photo.clear();
+  /* v17: 수기 관광지·식당·사진명소 복원 (예전 저장본은 manual 없음 → 빈 목록) */
+  {
+    const mm = t.manual || {};
+    const restore = k => (Array.isArray(mm[k]) ? mm[k] : []).map(x => ({
+      slot: Math.max(0, Math.round(Number(x && x.slot) || 0)),
+      name: String((x && x.name) || '').slice(0, 40),
+      amount: Math.max(0, Math.round(Number((x && x.amount) || 0))),
+      desc: String((x && x.desc) || '').slice(0, 80)
+    })).filter(x => x.name);
+    MANUAL[CITY.id] = { attr: restore('attr'), food: restore('food'), photo: restore('photo') };
+    ['attr', 'food', 'photo'].forEach(k => {
+      const seen = new Set();
+      MANUAL[CITY.id][k].forEach(m => {
+        if (!m.slot || seen.has(m.slot)) m.slot = ++_manualSlotSeq;
+        seen.add(m.slot);
+        if (m.slot > _manualSlotSeq) _manualSlotSeq = m.slot;
+      });
+    });
+  }
   const clean = (a, len) => (Array.isArray(a) ? a : []).map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < len);
   const p = t.plan || {};
   clean(p.attr, CITY.attractions.length).forEach(i => st.attr.add(i));
@@ -6064,6 +6353,7 @@ async function loadTrip(id) {
   if (planHasAny()) buildCourse(); else { const o = $('#courseOut'); if (o) o.innerHTML = ''; }
   renderStayNotice();
   renderCustomStay();
+  if (typeof renderManualItems === 'function') renderManualItems();
   if (typeof renderDirectMisc === 'function') renderDirectMisc();
   /* v13: 저장해 둔 여행 메모(memo)를 9. 경비 「📝 여행 메모」 입력칸에 복원 */
   if (typeof renderMemoBox === 'function') renderMemoBox();
@@ -6080,7 +6370,7 @@ async function loadTrip(id) {
   updateTripDateUI();
   renderTripList(t.id);
   const when = t.savedAt ? new Date(t.savedAt).toLocaleString('ko-KR') : '';
-  setTripStatus(`📂 「${t.title}」 불러오기 완료${when ? ` (${when} 저장)` : ''} — 제목·날짜·여행지·출발지·여행 교통수단(렌트/기타 금액)·현지 이동 수단·기간·인원·체크항목·수기 숙소·숙소명 입력칸·일정에서 제외·기타경비·기타 경비 직접 입력·자동 계산 설정·예산·메모 복원`, true);
+  setTripStatus(`📂 「${t.title}」 불러오기 완료${when ? ` (${when} 저장)` : ''} — 제목·날짜·여행지·출발지·여행 교통수단(렌트/기타 금액)·현지 이동 수단·기간·인원·체크항목·수기 관광·식당·사진명소·수기 숙소·숙소명 입력칸·일정에서 제외·기타경비·기타 경비 직접 입력·자동 계산 설정·예산·메모 복원`, true);
   showToast(`📂 「${t.title}」 여행을 불러왔습니다.`);
 }
 function deleteTrip() {
