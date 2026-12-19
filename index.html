@@ -1062,7 +1062,95 @@
     .sg-lead{font-size:13.5px;}
     .sg-steps li{font-size:12.5px;padding:10px 11px 10px 38px;}
   }
+
+  /* ================= v21 — 7.일정·코스 코스 지도(GPX) · 실제 기록 비교 ================= */
+  #courseMapBox{margin-top:14px;}
+  #courseMapBox[hidden]{display:none!important;}
+  .cmbox{border:1px solid #cfe6f9;background:linear-gradient(180deg,#fbfdff,#f2f9ff);border-radius:16px;padding:12px 12px 10px;}
+  .cm-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;}
+  .cm-head b{font-size:15px;color:var(--ink);}
+  .cm-sub{font-size:11.5px;font-weight:700;color:var(--ink-3);line-height:1.45;}
+  .cm-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-bottom:8px;}
+  .cm-chip,.cm-btn{appearance:none;border:1px solid #cbdff2;background:#fff;color:var(--ink);border-radius:10px;padding:7px 10px;font:inherit;font-size:12.3px;font-weight:800;cursor:pointer;line-height:1.25;white-space:nowrap;}
+  .cm-chip:hover,.cm-btn:hover{background:#eaf5ff;border-color:#9ccdf0;}
+  .cm-chip.on{background:#dbeafe;border-color:#3b82f6;color:#1d4ed8;}
+  .cm-btn.primary{background:linear-gradient(135deg,#2f8cf0,#1c64d1);border-color:#1a5cc0;color:#fff;}
+  .cm-btn.primary:hover{filter:brightness(1.05);background:linear-gradient(135deg,#2f8cf0,#1c64d1);}
+  .cm-btn.file{display:inline-flex;align-items:center;gap:4px;}
+  .cm-btn[disabled]{opacity:.5;cursor:not-allowed;}
+  .cm-days{display:flex;flex-wrap:wrap;gap:5px;}
+  .cm-days .cm-chip{padding:6px 9px;font-size:12px;}
+  .cm-sel{border:1px solid #cbdff2;background:#fff;color:var(--ink);border-radius:10px;padding:6px 8px;font:inherit;font-size:12.3px;font-weight:800;max-width:100%;}
+  .cm-map{position:relative;width:100%;height:330px;border-radius:13px;overflow:hidden;border:1px solid #b9daf7;background:#dbeeff;}
+  .cm-map .leaflet-container{font:inherit;}
+  .cm-mapnote{font-size:11px;color:var(--ink-3);font-weight:700;margin:5px 2px 8px;line-height:1.45;}
+  .cm-mapnote .warn{color:#b45309;}
+  .cm-pinwrap{background:none;border:0;}
+  .cm-pin{display:flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:#2563eb;color:#fff;font-weight:900;font-size:12.5px;border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.35);cursor:pointer;}
+  .cm-pin.start{border-radius:9px;outline:2px solid #93c5fd;}
+  .cm-pin.off{background:#dc2626!important;}
+  .cm-pin.hit{box-shadow:0 0 0 3px rgba(22,163,74,.5),0 2px 6px rgba(0,0,0,.3);}
+  .cm-pin.miss{border-style:dashed;border-color:#fde68a;}
+  .cm-pin.extra{background:#f97316!important;border-radius:9px;}
+  .cm-pop{font-size:12.5px;line-height:1.45;min-width:150px;}
+  .cm-pop b{display:block;font-size:13.5px;color:#17324a;margin-bottom:2px;}
+  .cm-popm{color:#5b7288;font-weight:700;font-size:11.5px;margin-bottom:6px;}
+  .cm-popbtn{border:1px solid #f2c3b8;background:#fff6f4;color:#a63a2a;border-radius:8px;padding:5px 9px;font:inherit;font-size:11.8px;font-weight:900;cursor:pointer;}
+  .cm-popbtn.restore{border-color:#b6e3ce;background:#f2fbf7;color:#0d6b45;}
+  .cm-wlist{display:grid;gap:6px;}
+  .cm-wrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border:1px solid #d9eaf9;background:#fff;border-radius:11px;padding:7px 9px;font-size:12.6px;font-weight:800;color:var(--ink);}
+  .cm-wrow .cm-wnum{flex:0 0 auto;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2563eb;color:#fff;font-size:11.5px;font-weight:900;}
+  .cm-wrow .cm-wmain{flex:1 1 120px;min-width:0;}
+  .cm-wrow .cm-wname{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cm-wrow .cm-wmeta{display:block;font-size:11px;font-weight:700;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .cm-wrow .cm-acts{display:flex;gap:4px;flex:0 0 auto;flex-wrap:wrap;}
+  .cm-mini{border:1px solid #cbdff2;background:#fff;color:var(--ink-2);border-radius:8px;padding:4px 7px;font:inherit;font-size:11.2px;font-weight:900;cursor:pointer;white-space:nowrap;}
+  .cm-mini.red{color:#b3261e;border-color:#f2c3b8;background:#fff6f4;}
+  .cm-mini.green{color:#0d6b45;border-color:#b6e3ce;background:#f2fbf7;}
+  .cm-mini[disabled]{opacity:.35;cursor:default;}
+  .cm-wrow.removed{background:#fff4f2;border-color:#f2c3b8;color:#9b2c22;}
+  .cm-wrow.removed .cm-wname{text-decoration:line-through;}
+  .cm-wrow.removed .cm-wnum{background:#dc2626;text-decoration:none;}
+  .cm-wrow.start{background:#f4f9ff;border-style:dashed;}
+  .cm-wrow.start .cm-wnum{background:#475569;border-radius:7px;}
+  .cm-empty{font-size:12px;font-weight:700;color:var(--ink-3);padding:6px 2px;line-height:1.5;}
+  .cm-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;}
+  .cm-stat{background:#fff;border:1px solid #d9eaf9;border-radius:11px;padding:8px 5px;text-align:center;min-width:0;}
+  .cm-stat b{display:block;font-size:15px;font-weight:900;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .cm-stat span{display:block;font-size:10.5px;font-weight:800;color:var(--ink-3);}
+  .cm-cmpline{font-size:12px;font-weight:800;color:var(--ink-2);margin:6px 2px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+  .cm-pill{border-radius:999px;padding:2px 8px;font-size:11px;font-weight:900;border:1px solid #d9eaf9;background:#fff;}
+  .cm-pill.ok{color:#166534;border-color:#b6e3ce;background:#f0fbf5;}
+  .cm-pill.miss{color:#9b2c22;border-color:#f2c3b8;background:#fff6f4;}
+  .cm-pill.add{color:#9a5a05;border-color:#f0dfc0;background:#fffaf0;}
+  .cm-cmplist{display:grid;gap:5px;}
+  .cm-crow{display:flex;align-items:center;gap:6px;flex-wrap:wrap;border:1px solid #d9eaf9;background:#fff;border-radius:10px;padding:6px 8px;font-size:12.2px;font-weight:800;color:var(--ink);}
+  .cm-crow.visited{background:#f0fbf5;border-color:#b6e3ce;}
+  .cm-crow.unvisited{background:#fff6f4;border-color:#f2c3b8;}
+  .cm-crow.extra{background:#fffaf0;border-color:#f0dfc0;}
+  .cm-crow .cm-ct{flex:1 1 140px;min-width:0;overflow-wrap:anywhere;}
+  .cm-crow .cm-ctime{font-weight:700;color:var(--ink-3);font-size:11px;}
+  .cm-tag{font-size:10.8px;font-weight:900;border-radius:999px;padding:2px 7px;background:#eef6ff;color:#1d4ed8;white-space:nowrap;}
+  .cm-fb{position:absolute;inset:0;overflow:hidden;background:linear-gradient(160deg,#e5f2ff,#d3f0e3 60%,#e0f2fe);}
+  .cm-fb.sat{background:linear-gradient(160deg,#14342b,#172554 60%,#1e293b);}
+  .cm-fb svg{position:absolute;inset:0;width:100%;height:100%;}
+  .cm-fbpin{position:absolute;transform:translate(-50%,-50%);width:28px;height:28px;border-radius:50%;border:2px solid #fff;color:#fff;font:inherit;font-weight:900;font-size:12px;box-shadow:0 2px 6px rgba(0,0,0,.35);cursor:pointer;padding:0;display:flex;align-items:center;justify-content:center;}
+  .cm-fbpin.start{border-radius:8px;}
+  .cm-fbpin.off{background:#dc2626!important;}
+  .cm-fbpin.extra{border-radius:8px;background:#f97316;}
+  .cm-fbpop{position:absolute;transform:translate(-50%,-130%);z-index:600;background:#fff;border:1px solid #b9daf7;border-radius:10px;padding:7px 9px;box-shadow:0 6px 18px rgba(15,23,42,.22);font-size:12px;min-width:130px;max-width:220px;}
+  .cm-fbnl{left:8px;top:14px;background:rgba(255,255,255,.92);border-radius:8px;padding:3px 8px;font-size:11px;font-weight:800;color:#0f172a;position:absolute;z-index:400;}
+  .cm-fb.sat .cm-fbnl{background:rgba(15,23,42,.72);color:#e2e8f0;}
+  .cm-actual{border-top:1px dashed #c5def3;margin-top:12px;padding-top:12px;}
+  .cm-fileerr{color:#b3261e;font-weight:800;font-size:11.5px;margin:2px 2px 6px;}
+  @media(max-width:520px){
+    .cm-map{height:250px;}
+    .cm-chip,.cm-btn{padding:7px 8px;font-size:11.8px;}
+    .cm-stat b{font-size:13.5px;}
+    .cm-wrow{font-size:12px;}
+  }
 </style>
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
 
 <body>
@@ -1434,6 +1522,7 @@
         <button type="button" class="btn primary" id="buildCourse">여행 코스 만들기</button>
         <button type="button" class="btn ghost sm" id="clearPick">선택 지우기</button>
       </div>
+      <div id="courseMapBox" hidden></div>
       <div id="courseOut" aria-live="polite"></div>
     </div>
   </section>
@@ -1710,6 +1799,7 @@
 <div class="toast" id="toast" role="alert" aria-live="assertive" hidden></div>
 <button class="toTop" id="toTop" type="button" aria-label="맨 위로">↑</button>
 
+<script src="vendor/leaflet/leaflet.js"></script>
 <script>
 
 /* =========================================================
@@ -4108,9 +4198,11 @@ function buildCourse() {
   const ZONE_LABEL = CITY.zoneLabel || {};
   const eff = effectivePlan();
   const atts = checkedAttractions().map(x => attrSpot(x.idx)).filter(Boolean);
-  const foods = checkedFoods();
+  const foods = (typeof courseSortList === 'function') ? courseSortList(checkedFoods(), 'f', x => x.idx) : checkedFoods();
   // 관광명소와 같은 장소의 사진명소는 관광·사진 1개로 통합 → 사진명소로 따로 배치하지 않는다
-  const photos = checkedPhotos().filter(x => !eff.dup.has(x.idx));
+  const photos0 = checkedPhotos().filter(x => !eff.dup.has(x.idx));
+  /* v21 — ▲▼로 바꾼 순서(COURSE_ORDER)는 같은 일차 안에서만 적용한다(사진은 같은 시간대 안에서) */
+  const photos = photos0;
   const nightsN = keyToNights(courseDaysKey);
   const stayAlloc = stayAllocation(nightsN);
   const counts = planCounts();
@@ -4121,6 +4213,8 @@ function buildCourse() {
   if (!totalCount) {
     out.innerHTML = `<div class="note"><b>3~6번 카드의 ☑ 일정 추가</b>를 체크하거나, 위 목록에서 관광지를 고르면 코스가 만들어집니다. (지금 0곳)</div>`;
     window.__courseItems = [];
+    window.__courseStops = [];
+    if (typeof renderCourseMapBox === 'function') renderCourseMapBox();
     return;
   }
   const days = Math.max(1, nightsN + 1);
@@ -4139,6 +4233,8 @@ function buildCourse() {
     const d = (slot === 'pm' && days > 1) ? (i % (days - 1)) : (i % days);
     (photosByDay[d] = photosByDay[d] || []).push({ idx: ph.idx, p: ph.p, slot });
   });
+  /* v21 — ▲▼로 바꾼 사진명소 순서(같은 일차·같은 시간대 안) 적용 */
+  if (typeof courseSortPhotosByDay === 'function') courseSortPhotosByDay(photosByDay);
 
   let perDay, nightLists = [], unplacedAttrs = [];
   if (atts.length) {
@@ -4147,6 +4243,11 @@ function buildCourse() {
     perDay = dist.dayLists; nightLists = dist.nightLists; unplacedAttrs = dist.overflow;
   } else {
     perDay = Array.from({ length: days }, () => []);
+  }
+  /* v21 — ▲▼로 바꾼 관광지 순서(같은 일차 안) 적용 */
+  if (typeof courseSortList === 'function') {
+    perDay = perDay.map(l => courseSortList(l, 'a', s => s.idx));
+    nightLists = nightLists.map(l => courseSortList(l, 'a', s => s.idx));
   }
   const roomsN = Math.ceil(Math.max(1, Math.min(10, Number(calcState.people) || 1)) / 2);
   const ctx = {
@@ -4164,6 +4265,8 @@ function buildCourse() {
   /* 일정에서 제외한 줄 표시 — 타임라인은 그대로 두고 흐리게·취소선으로 보인다 */
   dayRes.forEach(r => r.items.forEach(it => { if (it.exKey) it.ex = isExcluded(it.exKey); }));
   window.__courseItems = dayRes.flatMap(r => r.items);
+  /* v21 — 지도 핀·경유지 목록용 코스 경유지(출발 지점 + 관광·맛집·사진·숙소) */
+  try { window.__courseStops = (typeof buildCourseStops === 'function') ? buildCourseStops(dayRes, ctx) : []; } catch (e) { window.__courseStops = []; }
 
   const attsLive = atts.filter(s => !isExcluded('a' + s.idx));
   const dwell = attsLive.reduce((a, s) => a + (s.dwell || 60), 0);
@@ -4228,6 +4331,7 @@ function buildCourse() {
     </div>`;
   const ri = $('#reportInline');
   if (ri) ri.addEventListener('click', openReport);
+  if (typeof renderCourseMapBox === 'function') renderCourseMapBox();
 }
 
 /* =========================================================
@@ -4454,6 +4558,8 @@ function resetTripStateCore() {
   setV('originInput', '');
   const ae = document.getElementById('cAutoEstimate'); if (ae) ae.checked = false;
   const out = document.getElementById('courseOut'); if (out) out.innerHTML = '';
+  window.__courseStops = [];
+  if (typeof courseResetMapState === 'function') courseResetMapState();
   ['maAttrList', 'maFoodList', 'maPhotoList', 'tripMemoList', 'dmList'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
   /* v19 — 도시가 없는 시작 상태에서는 선택 버튼·안내도 비워 이전 도시의 선택 표시가 남지 않게 한다 */
   ['cNights', 'cStay', 'cTransport', 'topTransportOpts', 'localModeOpts', 'stayNotice', 'localModeSum', 'planBar'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
@@ -4921,7 +5027,9 @@ function attrSpot(idx) {
     const m = manualBySlot('attr', idx);
     if (!m) return null;
     const amt = Math.max(0, Math.round(Number(m.amount) || 0));
-    return { id: 'mattr-' + idx, idx: Number(idx), kind: 'attr', name: m.name, zone: '', dwell: 60, node: null, lat: null, lon: null, hasCoord: false, fee: amt, src: { name: m.name, hours: m.desc || '', desc: m.desc || '', manual: true }, hoursInfo: { open: 0, close: 23 * 60 + 50, isNight: false }, manual: true };
+    /* v21 — 실제 GPS 기록에서 추가한 수기 관광지는 좌표(lat·lon)를 함께 가져 지도·이동구간에도 표시된다 */
+    const mc = (m.lat != null && m.lon != null && isFinite(Number(m.lat)) && isFinite(Number(m.lon))) ? { lat: Number(m.lat), lon: Number(m.lon) } : null;
+    return { id: 'mattr-' + idx, idx: Number(idx), kind: 'attr', name: m.name, zone: mc ? nearestZone(mc) : '', dwell: 60, node: null, lat: mc ? mc.lat : null, lon: mc ? mc.lon : null, hasCoord: !!mc, fee: amt, src: { name: m.name, hours: m.desc || '', desc: m.desc || '', manual: true }, hoursInfo: { open: 0, close: 23 * 60 + 50, isNight: false }, manual: true };
   }
   const a = (CITY.attractions || [])[idx];
   if (!a) return null;
@@ -5609,7 +5717,8 @@ function planSequence() {
     atts.forEach(s => { if (out.indexOf(s) < 0) out.push(s); });
     return out;
   })() : atts;
-  const seq = attOrdered.concat(foods, photos);
+  /* v21 — ▲▼로 바꾼 순서를 현지 이동 구간 계산에도 반영 */
+  const seq = (typeof courseSortSpots === 'function') ? courseSortSpots(attOrdered, foods, photos) : attOrdered.concat(foods, photos);
   if (stay) seq.push(stay);
   return seq;
 }
@@ -6192,6 +6301,7 @@ function renderReport() {
       </dl>
       <div class="small" style="margin-top:8px;font-weight:700;color:var(--ink-2)">${itinHTML}</div>
     </div>
+    ${(typeof courseActualReportHTML === 'function') ? courseActualReportHTML() : ''}
 
     <div class="rp-sec">
       <h4>💰 예산 요약</h4>
@@ -6638,14 +6748,18 @@ function tripSnapshot() {
     /* v17: 3.관광명소·4.맛집·6.사진명소 수기 직접 입력 항목 — 저장·불러오기에 그대로 보존 */
     manual: (function () {
       const ms = (typeof manualStore === 'function') ? manualStore(CITY.id) : { attr: [], food: [], photo: [] };
-      const cp = k => (ms[k] || []).map(m => ({ slot: m.slot, name: m.name, amount: Math.max(0, Math.round(Number(m.amount) || 0)), desc: m.desc || '' }));
+      const cp = k => (ms[k] || []).map(m => Object.assign({ slot: m.slot, name: m.name, amount: Math.max(0, Math.round(Number(m.amount) || 0)), desc: m.desc || '' }, (m.lat != null && m.lon != null) ? { lat: Number(m.lat), lon: Number(m.lon) } : {}));
       return { attr: cp('attr'), food: cp('food'), photo: cp('photo') };
     })(),
     exclude: Array.from(exclStore(CITY.id)),
     misc,
     memo: MEMO[CITY.id] || '',
     /* v18: [+ 메모 추가]로 쌓은 메모 목록 — 저장·불러오기에 함께 보존 */
-    memoList: (typeof memoStore === 'function') ? memoStore(CITY.id).map(x => x.t) : []
+    memoList: (typeof memoStore === 'function') ? memoStore(CITY.id).map(x => x.t) : [],
+    /* v21 — 코스 지도: ▲▼ 순서 · 코스 삭제한 숙소 · 실제 기록(GPX·타임라인) 비교·반영 메타 */
+    courseOrder: (typeof COURSE_ORDER !== 'undefined' && Array.isArray(COURSE_ORDER[CITY.id])) ? COURSE_ORDER[CITY.id].slice() : [],
+    stayRemoved: (typeof STAY_REMOVED !== 'undefined' && STAY_REMOVED[CITY.id]) ? Array.from(STAY_REMOVED[CITY.id]) : [],
+    actualGpx: (typeof actualGpxSnapshot === 'function') ? actualGpxSnapshot() : null
   };
 }
 function defaultTripTitle() {
@@ -6728,7 +6842,8 @@ async function loadTrip(id) {
       slot: Math.max(0, Math.round(Number(x && x.slot) || 0)),
       name: String((x && x.name) || '').slice(0, 40),
       amount: Math.max(0, Math.round(Number((x && x.amount) || 0))),
-      desc: String((x && x.desc) || '').slice(0, 80)
+      desc: String((x && x.desc) || '').slice(0, 80),
+      ...((x && x.lat != null && x.lon != null && isFinite(Number(x.lat)) && isFinite(Number(x.lon))) ? { lat: Number(x.lat), lon: Number(x.lon) } : {})
     })).filter(x => x.name);
     MANUAL[CITY.id] = { attr: restore('attr'), food: restore('food'), photo: restore('photo') };
     ['attr', 'food', 'photo'].forEach(k => {
@@ -6785,6 +6900,8 @@ async function loadTrip(id) {
     };
   }
   currentTripId = t.id;
+  /* v21 — 코스 ▲▼ 순서 · 코스 삭제 숙소 · 실제 기록(GPX/타임라인) 메타 복원 */
+  if (typeof courseRestoreTripExtras === 'function') courseRestoreTripExtras(t);
   courseDaysKey = (calcState.nights === null || calcState.nights === undefined) ? '' : nightsToKey(calcState.nights);
   enforceStayLimit(true);
   const cp = $('#cPeople'); if (cp) cp.value = Number(calcState.people) > 0 ? calcState.people : '';
@@ -6861,6 +6978,1158 @@ function initTrip() {
   updateTripDateUI();
   const arr = tripStoreRead();
   if (arr.length) setTripStatus(`저장된 여행 ${arr.length}개 — 목록에서 골라 📂 불러오기 또는 🗑️ 삭제하세요.`, false);
+}
+
+
+/* =========================================================
+   v21 — 🗺️ 코스 지도 미리보기 · GPX 저장/불러오기 · 구글 타임라인 · 계획 vs 실제 비교
+   ========================================================= */
+const COURSE_ORDER = {};          // cid → ['a1','f0','p2', ...] (경유지 표시 순서 — ▲▼로 바꾼 순서)
+const STAY_REMOVED = {};          // cid → Set(stayIdx) — 목록에서 「코스 삭제」한 숙소(복구용)
+const ACTUAL = {};                // cid → { fileName, kind, importedAt, dateSel, pts, visits, dates, applied, frozenCompare }
+const CM_DAY_COLORS = ['#2563eb', '#059669', '#ea580c', '#7c3aed', '#db2777', '#0891b2', '#4d7c0f', '#b45309'];
+const CM_KIND_LABEL = { start: '출발 지점', attr: '관광', food: '맛집', photo: '사진명소', stay: '숙소' };
+const CM_RADIUS_M = 600;          // 계획 경유지 반경(m) — 실제 GPS 통과/체류 판정
+const cmState = { base: 'normal', day: 'all', fitAll: false, fbOpen: null, map: null, tileNormal: null, tileSat: null, planGroup: null, actualGroup: null, tileErr: 0, err: '' };
+
+function cmDayColor(d) { d = Math.max(0, Number(d) || 0); return CM_DAY_COLORS[d % CM_DAY_COLORS.length]; }
+function cmKindLabel(k) { return CM_KIND_LABEL[k] || '경유지'; }
+function cmPad2(n) { return String(n).padStart(2, '0'); }
+function cmDateKeyMs(ms) { const d = new Date(Number(ms)); return d.getFullYear() + '-' + cmPad2(d.getMonth() + 1) + '-' + cmPad2(d.getDate()); }
+function cmFmtTime(ms) { if (ms == null || !isFinite(ms)) return ''; const d = new Date(Number(ms)); return cmPad2(d.getHours()) + ':' + cmPad2(d.getMinutes()); }
+function cmFmtTimeRange(start, end) {
+  if (start == null || !isFinite(start)) return '';
+  const a = cmFmtTime(start); const b = (end != null && isFinite(end) && cmFmtTime(end) !== a) ? ' ~ ' + cmFmtTime(end) : '';
+  return `<span class="cm-ctime">(${a}${b})</span>`;
+}
+function cmFmtDistKm(km) { if (km == null || !isFinite(km)) return '—'; return (km < 10 ? km.toFixed(2) : km.toFixed(1)) + ' km'; }
+function cmFmtDurSec(sec) {
+  if (sec == null || !isFinite(sec) || !(sec > 0)) return '—';
+  const m = Math.round(sec / 60);
+  if (m < 60) return m + '분';
+  const h = Math.floor(m / 60);
+  return h + '시간' + (m % 60 ? ' ' + (m % 60) + '분' : '');
+}
+function cmFmtWhen(iso) { if (!iso) return ''; try { return new Date(iso).toLocaleString('ko-KR'); } catch (e) { return String(iso); } }
+
+/* ---------- 1) 순서(▲▼) 적용 도우미 ---------- */
+function courseOrderStore(cid) { cid = cid || CITY.id; if (!Array.isArray(COURSE_ORDER[cid])) COURSE_ORDER[cid] = []; return COURSE_ORDER[cid]; }
+function stayRemovedStore(cid) { cid = cid || CITY.id; if (!STAY_REMOVED[cid]) STAY_REMOVED[cid] = new Set(); return STAY_REMOVED[cid]; }
+function courseActualStore(cid) { cid = cid || CITY.id; return ACTUAL[cid] || null; }
+function courseSortList(list, prefix, idxOf) {
+  const arr = COURSE_ORDER[CITY.id];
+  if (!Array.isArray(arr) || !arr.length) return (list || []).slice();
+  return (list || []).map((x, i) => ({ x, i, r: arr.indexOf(prefix + idxOf(x)) }))
+    .sort((a, b) => (a.r < 0 && b.r < 0) ? a.i - b.i : (a.r < 0 ? 1 : (b.r < 0 ? -1 : a.r - b.r)))
+    .map(o => o.x);
+}
+/* planSequence(현지 이동 구간 계산)도 ▲▼ 순서를 따른다 */
+function courseSortSpots(attOrdered, foods, photos) {
+  const a = courseSortList(attOrdered, 'a', s => s.idx);
+  const f = courseSortList(foods, 'f', s => s.idx);
+  const p = courseSortList(photos, 'p', s => s.idx);
+  return a.concat(f, p);
+}
+function courseSortPhotosByDay(photosByDay) {
+  Object.keys(photosByDay || {}).forEach(d => {
+    const arr = photosByDay[d] || [];
+    const am = arr.filter(x => x.slot === 'am'), pm = arr.filter(x => x.slot !== 'am');
+    photosByDay[d] = courseSortList(am, 'p', x => x.idx).concat(courseSortList(pm, 'p', x => x.idx));
+  });
+}
+
+/* ---------- 2) 코스 경유지(지도 핀·목록) 추출 ---------- */
+function buildCourseStops(dayRes, ctx) {
+  const stops = [];
+  const alloc = ctx && ctx.stayAlloc;
+  (dayRes || []).forEach((r, d) => {
+    (r.items || []).forEach(it => {
+      if (it.key === 'arrive') {
+        let lat = null, lon = null;
+        if (d === 0) {
+          try { const sp = (typeof dayStartPoint === 'function') ? dayStartPoint() : null; if (sp && sp.lat != null) { lat = sp.lat; lon = sp.lon; } } catch (e) { }
+        } else {
+          const pn = alloc && alloc.perNight && alloc.perNight[d - 1];
+          if (pn && pn.idx != null && pn.idx >= 0) {
+            try { const sp = itemSpot('stay', pn.idx); if (sp && sp.hasCoord) { lat = sp.lat; lon = sp.lon; } } catch (e) { }
+          }
+        }
+        stops.push({ key: 'start' + d, kind: 'start', day: d, tm: it.tm || '', name: it.tt || '출발', lat, lon, hasCoord: lat != null && lon != null, orderable: false, deletable: false, excluded: false, idx: d, desc: it.td || '' });
+        return;
+      }
+      if (it.exKey && /^[afp]\d+$/.test(it.exKey)) {
+        const kind = it.kind, idx = Number(it.exKey.slice(1));
+        let sp = null; try { sp = itemSpot(kind, idx); } catch (e) { sp = null; }
+        const nm = (sp && sp.name) || String(it.tt || '').replace(/^관광·사진\s*/, '').replace(/\s*사진$/, '');
+        let slot = '';
+        if (kind === 'photo') { const w = String((sp && sp.src && sp.src.when) || ''); slot = /아침|일출|새벽|오전/.test(w) ? 'am' : 'pm'; }
+        stops.push({
+          key: it.exKey, kind, day: d, tm: it.tm || '', name: nm,
+          lat: sp && sp.hasCoord ? sp.lat : null, lon: sp && sp.hasCoord ? sp.lon : null, hasCoord: !!(sp && sp.hasCoord),
+          orderable: true, deletable: true, excluded: !!it.ex, idx, slot, desc: it.td || '', manual: !!(sp && sp.manual)
+        });
+        return;
+      }
+      if (it.kind === 'stay' && it.stayInfo && !it.customStayRow) {
+        const idx = it.stayInfo.idx;
+        let sp = null; try { sp = itemSpot('stay', idx); } catch (e) { sp = null; }
+        stops.push({
+          key: 's' + idx, kind: 'stay', day: d, tm: it.tm || '', name: it.stayInfo.name || it.tt || '숙소',
+          lat: sp && sp.hasCoord ? sp.lat : null, lon: sp && sp.hasCoord ? sp.lon : null, hasCoord: !!(sp && sp.hasCoord),
+          orderable: false, deletable: true, excluded: false, idx, slot: '', desc: it.td || ''
+        });
+      }
+    });
+  });
+  return stops;
+}
+
+/* ---------- 3) GPX · 구글 타임라인 파싱 ---------- */
+function courseTrackStats(pts) {
+  let dist = 0, move = 0, gain = 0, hasTime = false, hasEle = false, refEle = null, minE = Infinity, maxE = -Infinity, firstT = null, lastT = null;
+  const arr = pts || [];
+  for (let i = 0; i < arr.length; i++) {
+    const p = arr[i];
+    if (p.ele != null && isFinite(p.ele)) {
+      hasEle = true; if (p.ele < minE) minE = p.ele; if (p.ele > maxE) maxE = p.ele;
+      if (refEle == null) refEle = p.ele;
+      else if (p.ele - refEle >= 2) { gain += p.ele - refEle; refEle = p.ele; }
+      else if (p.ele < refEle) refEle = p.ele;
+    }
+    if (i) {
+      const q = arr[i - 1];
+      const d = haversine(q.lat, q.lon, p.lat, p.lon) * 1000;
+      dist += d;
+      if (p.t != null && q.t != null && isFinite(p.t) && isFinite(q.t)) {
+        hasTime = true;
+        const dt = (p.t - q.t) / 1000;
+        if (dt > 0 && dt < 1800 && d / dt > 0.3) move += dt;
+      }
+    }
+    if (p.t != null && isFinite(p.t)) { if (firstT == null) firstT = p.t; lastT = p.t; }
+  }
+  return { distKm: dist / 1000, moveSec: hasTime ? move : null, spanSec: (firstT != null && lastT != null) ? (lastT - firstT) / 1000 : null, eleMin: hasEle ? minE : null, eleMax: hasEle ? maxE : null, gain: hasEle ? gain : null, count: arr.length, hasTime, hasEle };
+}
+function courseDownsamplePts(pts, max) {
+  pts = pts || []; max = max || 2500;
+  if (pts.length <= max) return pts.slice();
+  const out = []; const step = (pts.length - 1) / (max - 1);
+  for (let i = 0; i < max; i++) out.push(pts[Math.round(i * step)]);
+  return out;
+}
+function courseDatesOf(pts, visits) {
+  const set = new Set();
+  (pts || []).forEach(p => { if (p.t != null && isFinite(p.t)) set.add(cmDateKeyMs(p.t)); });
+  (visits || []).forEach(v => { if (v.start != null && isFinite(v.start)) set.add(cmDateKeyMs(v.start)); if (v.end != null && isFinite(v.end)) set.add(cmDateKeyMs(v.end)); });
+  return Array.from(set).sort();
+}
+function courseParseGpx(text) {
+  const doc = new DOMParser().parseFromString(String(text || ''), 'application/xml');
+  if (doc.getElementsByTagName('parsererror').length) throw new Error('GPX 파일 형식이 올바르지 않습니다.');
+  const all = tag => Array.from(doc.getElementsByTagNameNS('*', tag));
+  const child = (el, tag) => { const l = el.getElementsByTagNameNS('*', tag); return l && l.length ? l[0] : null; };
+  const num = v => (v == null || String(v).trim() === '') ? null : (isFinite(Number(v)) ? Number(v) : null);
+  const readPt = el => {
+    const te = child(el, 'time');
+    let t = null;
+    if (te && te.textContent) { const ms = Date.parse(String(te.textContent).trim()); if (isFinite(ms)) t = ms; }
+    const e = child(el, 'ele');
+    return { lat: Number(el.getAttribute('lat')), lon: Number(el.getAttribute('lon')), ele: e ? num(String(e.textContent).trim()) : null, t };
+  };
+  const ok = p => isFinite(p.lat) && isFinite(p.lon) && Math.abs(p.lat) <= 90 && Math.abs(p.lon) <= 180;
+  const trkpts = all('trkpt').map(readPt).filter(ok);
+  const rtepts = all('rtept').map(readPt).filter(ok);
+  const wpts = all('wpt').map(el => { const p = readPt(el); const ne = child(el, 'name'); p.name = ne ? String(ne.textContent || '').trim() : ''; return p; }).filter(ok);
+  const main = trkpts.length ? trkpts : (rtepts.length ? rtepts : wpts);
+  const visits = wpts.filter(w => w.name).map(w => ({ name: w.name, lat: w.lat, lon: w.lon, start: w.t, end: w.t }));
+  return { pts: main.map(p => ({ lat: p.lat, lon: p.lon, t: p.t, ele: p.ele })), visits };
+}
+function courseParseLatLng(v) {
+  if (v == null) return null;
+  if (typeof v === 'object') {
+    if (typeof v.latitude === 'number' && typeof v.longitude === 'number') return { lat: v.latitude, lon: v.longitude };
+    if (typeof v.latitudeE7 === 'number' && typeof v.longitudeE7 === 'number') return { lat: v.latitudeE7 / 1e7, lon: v.longitudeE7 / 1e7 };
+    if (typeof v.latE7 === 'number' && typeof v.lngE7 === 'number') return { lat: v.latE7 / 1e7, lon: v.lngE7 / 1e7 };
+    if (typeof v.lat === 'number' && (typeof v.lng === 'number' || typeof v.lon === 'number')) return { lat: v.lat, lon: (v.lng != null ? v.lng : v.lon) };
+    if (typeof v.latLng === 'string') return courseParseLatLng(v.latLng);
+    if (typeof v.LatLng === 'string') return courseParseLatLng(v.LatLng);
+    if (typeof v.geo === 'string') return courseParseLatLng(v.geo);
+    return null;
+  }
+  if (typeof v !== 'string') return null;
+  const s = v.trim().replace(/^geo:/i, '').replace(/[°()]/g, '');
+  const m = s.match(/(-?\d+(?:\.\d+)?)\s*[, ]\s*(-?\d+(?:\.\d+)?)/);
+  if (!m) return null;
+  const lat = Number(m[1]), lon = Number(m[2]);
+  if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+  return { lat, lon };
+}
+function courseParseTimeMs(v) {
+  if (v == null) return null;
+  if (typeof v === 'number') return isFinite(v) ? v : null;
+  const ms = Date.parse(String(v));
+  return isFinite(ms) ? ms : null;
+}
+function courseIsSamsungInternal(data) {
+  /* 삼성 헬스 location_data_internal.json — [{ "elapsed_time": ..., "segment": ..., "start_time": ... }] : 좌표가 없는 구간·시간 정보만 있는 파일 */
+  if (data && !Array.isArray(data) && Array.isArray(data.location_data_internal)) data = data.location_data_internal;
+  if (!Array.isArray(data) || !data.length) return false;
+  return data.every(x => x && typeof x === 'object' && x.latitude == null && x.longitude == null && x.lat == null && x.lng == null &&
+    (x.elapsed_time != null || x.segment != null || x.distance != null));
+}
+function courseParseTimeline(text) {
+  let data;
+  try { data = JSON.parse(String(text || '')); } catch (e) { throw new Error('구글 타임라인·삼성 헬스 JSON 형식이 올바르지 않습니다.'); }
+  if (courseIsSamsungInternal(data)) throw new Error('이 파일은 구간·시간 정보만 들어 있어 좌표가 없습니다. 같은 폴더의 `com.samsung.health.exercise.location_data.json` 파일을 선택해 주세요.');
+  return courseParseTimelineData(data);
+}
+function cmActualKindLabel(kind) {
+  if (kind === 'samsung') return '삼성 헬스 GPS';
+  if (kind === 'timeline') return '구글 타임라인';
+  return 'GPX';
+}
+function courseIsSamsungHealth(data) {
+  if (!Array.isArray(data) || !data.length) return false;
+  return data.every(x => x && typeof x === 'object' &&
+    (x.latitude != null || x.lat != null) && (x.longitude != null || x.lng != null || x.lon != null) &&
+    (x.start_time != null || x.timestamp != null || x.time != null));
+}
+function courseParseSamsungHealth(data) {
+  /* 삼성 헬스 운동 위치 기록(com.samsung.health.exercise.location_data*.json):
+     [{ "start_time": 1767852787000, "latitude": 37.69393486, "longitude": 127.21163759, "version": 2, "altitude"? }, ...] */
+  const out = [];
+  data.forEach(x => {
+    const lat = Number(x.latitude != null ? x.latitude : x.lat);
+    const lon = Number(x.longitude != null ? x.longitude : (x.lng != null ? x.lng : x.lon));
+    if (!isFinite(lat) || !isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180) return;
+    let t = null;
+    if (x.start_time != null) t = Number(x.start_time);
+    else if (x.timestamp != null) t = (typeof x.timestamp === 'number' ? x.timestamp : Date.parse(String(x.timestamp)));
+    else if (x.time != null) t = (typeof x.time === 'number' ? x.time : Date.parse(String(x.time)));
+    if (t != null && !isFinite(t)) t = null;
+    const ele = (x.altitude != null && isFinite(Number(x.altitude))) ? Number(x.altitude) : null;
+    out.push({ lat, lon, t, ele });
+  });
+  out.sort((a, b) => (a.t != null && b.t != null) ? (a.t - b.t) : 0);
+  return { pts: out, visits: [], format: 'samsung' };
+}
+function courseParseTimelineData(data) {
+  if (data && !Array.isArray(data) && Array.isArray(data.location_data)) data = data.location_data;
+  if (courseIsSamsungHealth(data)) return courseParseSamsungHealth(data);
+  const pts = [], visits = [];
+  const addPt = (c, t, ele) => { if (c) pts.push({ lat: c.lat, lon: c.lon, t: (t != null ? t : null), ele: (ele != null && isFinite(ele)) ? Number(ele) : null }); };
+  const segments = Array.isArray(data) ? data : ((data && (data.semanticSegments || data.timelineObjects)) || []);
+  segments.forEach(seg => {
+    if (!seg || typeof seg !== 'object') return;
+    if (Array.isArray(seg.timelinePath)) {
+      seg.timelinePath.forEach(p => {
+        const c = courseParseLatLng(p && (p.point != null ? p.point : (p.latLng != null ? p.latLng : p)));
+        addPt(c, courseParseTimeMs((p && (p.time != null ? p.time : p.timestamp)) || seg.startTime), null);
+      });
+    }
+    if (seg.visit) {
+      const v = seg.visit, vc = v.topCandidate || v.candidate || {}, loc = vc.placeLocation || v.placeLocation || {};
+      const c = courseParseLatLng(loc.latLng != null ? loc.latLng : (vc.latLng != null ? vc.latLng : loc));
+      if (c) visits.push({ name: String(vc.name || loc.name || ''), lat: c.lat, lon: c.lon, start: courseParseTimeMs(seg.startTime), end: courseParseTimeMs(seg.endTime) });
+    }
+    if (seg.activity) {
+      const a = seg.activity;
+      addPt(courseParseLatLng(a.start && (a.start.latLng != null ? a.start.latLng : a.start)), courseParseTimeMs(seg.startTime), null);
+      addPt(courseParseLatLng(a.end && (a.end.latLng != null ? a.end.latLng : a.end)), courseParseTimeMs(seg.endTime), null);
+      if (a.parking && a.parking.location) addPt(courseParseLatLng(a.parking.location.latLng != null ? a.parking.location.latLng : a.parking.location), courseParseTimeMs(a.parking.startTime || seg.endTime), null);
+      if (a.waypointPath && Array.isArray(a.waypointPath.waypoints)) a.waypointPath.waypoints.forEach(w => addPt(courseParseLatLng(w && (w.latLng != null ? w.latLng : w)), courseParseTimeMs(seg.startTime), null));
+    }
+    /* 구형 Takeout 타임라인(timelineObjects) */
+    if (seg.placeVisit) {
+      const pv = seg.placeVisit, loc = pv.location || {};
+      const c = courseParseLatLng(loc);
+      if (c) visits.push({ name: String(loc.name || ''), lat: c.lat, lon: c.lon, start: courseParseTimeMs(pv.duration && pv.duration.startTimestamp), end: courseParseTimeMs(pv.duration && pv.duration.endTimestamp) });
+    }
+    if (seg.activitySegment) {
+      const asg = seg.activitySegment;
+      const st = courseParseTimeMs(asg.duration && asg.duration.startTimestamp), en = courseParseTimeMs(asg.duration && asg.duration.endTimestamp);
+      addPt(courseParseLatLng(asg.startLocation), st, null);
+      addPt(courseParseLatLng(asg.endLocation), en, null);
+      if (asg.simplifiedRawPath && Array.isArray(asg.simplifiedRawPath.points)) asg.simplifiedRawPath.points.forEach(p => addPt(courseParseLatLng(p), courseParseTimeMs(p.timestamp || p.timestampMs), null));
+      if (asg.waypointPath && Array.isArray(asg.waypointPath.waypoints)) asg.waypointPath.waypoints.forEach(w => addPt(courseParseLatLng(w), st, null));
+    }
+    if (seg.parkingEvent && seg.parkingEvent.location) {
+      addPt(courseParseLatLng(seg.parkingEvent.location.latLng != null ? seg.parkingEvent.location.latLng : seg.parkingEvent.location), courseParseTimeMs(seg.parkingEvent.timestamp || seg.startTime), null);
+    }
+  });
+  if (data && !Array.isArray(data)) {
+    (Array.isArray(data.rawSignals) ? data.rawSignals : []).forEach(sig => {
+      const pos = (sig && sig.position) || {};
+      addPt(courseParseLatLng(pos.LatLng != null ? pos.LatLng : (pos.latLng != null ? pos.latLng : pos)), courseParseTimeMs(sig && (sig.timestamp != null ? sig.timestamp : sig.time)), pos.altitudeMeters != null ? Number(pos.altitudeMeters) : null);
+    });
+    (Array.isArray(data.locations) ? data.locations : []).forEach(loc => {
+      const c = courseParseLatLng(loc);
+      addPt(c, courseParseTimeMs(loc && (loc.timestamp != null ? loc.timestamp : loc.timestampMs)), loc && loc.altitude != null ? Number(loc.altitude) : null);
+    });
+  }
+  pts.sort((a, b) => (a.t != null && b.t != null) ? (a.t - b.t) : ((a.t == null && b.t == null) ? 0 : (a.t == null ? 1 : -1)));
+  return { pts, visits, format: 'timeline' };
+}
+function courseActualFiltered(a) {
+  if (!a) return { pts: [], visits: [] };
+  const sel = a.dateSel && a.dateSel !== 'all' ? a.dateSel : 'all';
+  if (sel === 'all') return { pts: a.pts || [], visits: a.visits || [] };
+  return {
+    pts: (a.pts || []).filter(p => p.t != null && isFinite(p.t) && cmDateKeyMs(p.t) === sel),
+    visits: (a.visits || []).filter(v => (v.start != null && cmDateKeyMs(v.start) === sel) || (v.end != null && cmDateKeyMs(v.end) === sel))
+  };
+}
+
+/* ---------- 4) 계획 vs 실제 비교(600m 반경) ---------- */
+function courseCityPlaces(cid) {
+  const out = [];
+  const push = (kind, idx, name, sp) => { if (sp && sp.hasCoord && sp.lat != null && sp.lon != null) out.push({ kind, idx, key: kind.charAt(0) + idx, name, lat: sp.lat, lon: sp.lon }); };
+  (CITY.attractions || []).forEach((a, i) => { try { push('attr', i, a.name, attrSpot(i)); } catch (e) { } });
+  (CITY.foods || []).forEach((f, i) => { if (!f.closedDown) { try { push('food', i, f.name, itemSpot('food', i)); } catch (e) { } } });
+  (CITY.photos || []).forEach((p, i) => { try { push('photo', i, p.name, itemSpot('photo', i)); } catch (e) { } });
+  (CITY.stays || []).forEach((s, i) => { try { push('stay', i, s.name, itemSpot('stay', i)); } catch (e) { } });
+  return out;
+}
+function cmExtraId(x) { return String(x.source || 'dwell') + '|' + Number(x.lat).toFixed(4) + '|' + Number(x.lon).toFixed(4); }
+function cmExtraPlain(x) { return { name: x.name, lat: x.lat, lon: x.lon, start: x.start != null ? x.start : null, end: x.end != null ? x.end : null, source: x.source || 'dwell', match: x.match ? { kind: x.match.kind, idx: x.match.idx, key: x.match.key, name: x.match.name } : null }; }
+function courseClusterExtras(pts, visits, planStops, cid) {
+  const R = CM_RADIUS_M / 1000;
+  const nearPlan = p => planStops.some(s => haversine(p.lat, p.lon, s.lat, s.lon) <= R);
+  const city = courseCityPlaces(cid);
+  const matchCity = (lat, lon, maxKm) => { let best = null, bd = maxKm || 0.3; city.forEach(c => { const d = haversine(lat, lon, c.lat, c.lon); if (d <= bd) { bd = d; best = c; } }); return best; };
+  const extras = [];
+  (visits || []).forEach(v => {
+    if (nearPlan(v)) return;
+    const m = matchCity(v.lat, v.lon, 0.3);
+    extras.push({ name: (m && m.name) ? m.name : (v.name || `타임라인 방문 장소 (${v.lat.toFixed(4)}, ${v.lon.toFixed(4)})`), lat: v.lat, lon: v.lon, start: v.start != null ? v.start : null, end: v.end != null ? v.end : null, match: m ? { kind: m.kind, idx: m.idx, key: m.key, name: m.name } : null, source: 'visit' });
+  });
+  const covered = (lat, lon) => extras.some(x => haversine(lat, lon, x.lat, x.lon) <= 0.32);
+  const cand = (pts || []).filter(p => !nearPlan(p) && !covered(p.lat, p.lon));
+  const clusters = [];
+  let cur = null;
+  const flush = () => { if (cur && cur.pts.length) clusters.push(cur); cur = null; };
+  cand.forEach(p => {
+    if (cur) {
+      const anchor = cur.pts[0];
+      const far = haversine(p.lat, p.lon, anchor.lat, anchor.lon) > 0.25;
+      const gap = (p.t != null && cur.lastT != null) ? (p.t - cur.lastT) > 2 * 3600 * 1000 : false;
+      if (far || gap) flush();
+    }
+    if (!cur) cur = { pts: [], lastT: null };
+    cur.pts.push(p); if (p.t != null) cur.lastT = p.t;
+  });
+  flush();
+  clusters.forEach(c => {
+    if (c.pts.length < 2) return;
+    let mnT = null, mxT = null;
+    c.pts.forEach(p => { if (p.t != null && isFinite(p.t)) { if (mnT == null || p.t < mnT) mnT = p.t; if (mxT == null || p.t > mxT) mxT = p.t; } });
+    const hasTime = mnT != null && mxT != null;
+    const span = hasTime ? (mxT - mnT) : 0;
+    if (hasTime ? span < 10 * 60 * 1000 : c.pts.length < 5) return;
+    let slat = 0, slon = 0; c.pts.forEach(p => { slat += p.lat; slon += p.lon; });
+    const mean = { lat: slat / c.pts.length, lon: slon / c.pts.length };
+    if (extras.some(x => haversine(mean.lat, mean.lon, x.lat, x.lon) <= 0.32)) return;
+    const m = matchCity(mean.lat, mean.lon, 0.3);
+    extras.push({ name: (m && m.name) ? m.name : `좌표 체류지 (${mean.lat.toFixed(4)}, ${mean.lon.toFixed(4)})`, lat: mean.lat, lon: mean.lon, start: hasTime ? mnT : null, end: hasTime ? mxT : null, match: m ? { kind: m.kind, idx: m.idx, key: m.key, name: m.name } : null, source: 'dwell' });
+  });
+  /* 체류지·타임라인 방문이 없는데 실제 기록이 계획 코스와 전혀 다른 지역에서 찍힌 경우(예: 해남 달마고도 GPX) → 기록 지역 전체를 좌표 체류지 1곳으로 알려 준다 */
+  if (!extras.length && (pts || []).length >= 2 && planStops.length) {
+    const farAll = pts.every(p => planStops.every(s => haversine(p.lat, p.lon, s.lat, s.lon) > R));
+    if (farAll) {
+      let slat = 0, slon = 0, mnT = null, mxT = null;
+      pts.forEach(p => { slat += p.lat; slon += p.lon; if (p.t != null && isFinite(p.t)) { if (mnT == null || p.t < mnT) mnT = p.t; if (mxT == null || p.t > mxT) mxT = p.t; } });
+      const mean = { lat: slat / pts.length, lon: slon / pts.length };
+      const m = matchCity(mean.lat, mean.lon, 0.3);
+      extras.push({ name: (m && m.name) ? m.name : `좌표 체류지 (${mean.lat.toFixed(4)}, ${mean.lon.toFixed(4)})`, lat: mean.lat, lon: mean.lon, start: mnT, end: mxT, match: m ? { kind: m.kind, idx: m.idx, key: m.key, name: m.name } : null, source: 'track' });
+    }
+  }
+  return extras;
+}
+function courseAnalyzeActual(cid, actual, stops) {
+  const f = courseActualFiltered(actual);
+  const pts = f.pts || [], visits = f.visits || [];
+  stops = stops || [];
+  const R = CM_RADIUS_M / 1000;
+  const planned = stops.filter(s => s && s.kind !== 'start' && s.hasCoord && !s.excluded && s.lat != null && s.lon != null);
+  const visited = [], unvisited = [];
+  planned.forEach(s => {
+    let hitPts = 0, start = null, end = null;
+    const addT = t => { if (t == null || !isFinite(t)) return; if (start == null || t < start) start = t; if (end == null || t > end) end = t; };
+    pts.forEach(p => { if (haversine(p.lat, p.lon, s.lat, s.lon) <= R) { hitPts++; addT(p.t); } });
+    visits.forEach(v => { if (haversine(v.lat, v.lon, s.lat, s.lon) <= R) { addT(v.start); addT(v.end); } });
+    if (hitPts || (start != null)) visited.push({ key: s.key, name: s.name, day: s.day, start, end, hits: hitPts });
+    else unvisited.push({ key: s.key, name: s.name, day: s.day });
+  });
+  const extras = courseClusterExtras(pts, visits, planned, cid);
+  return { radiusM: CM_RADIUS_M, dateSel: actual.dateSel || 'all', visited, unvisited, extras, stats: courseTrackStats(pts) };
+}
+function cmCompareForUI(a) {
+  if (!a) return null;
+  if (a.applied && a.frozenCompare) return a.frozenCompare;
+  return courseAnalyzeActual(CITY.id, a, window.__courseStops || []);
+}
+
+/* ---------- 5) 실제 기록 저장/복원 (tripSnapshot · loadTrip 연동) ---------- */
+function courseCompareToPlain(cmp) {
+  if (!cmp) return null;
+  return {
+    radiusM: cmp.radiusM, dateSel: cmp.dateSel,
+    visited: (cmp.visited || []).map(x => ({ key: x.key, name: x.name, day: x.day, start: x.start, end: x.end })),
+    unvisited: (cmp.unvisited || []).map(x => ({ key: x.key, name: x.name, day: x.day })),
+    extras: (cmp.extras || []).map(cmExtraPlain)
+  };
+}
+function courseActualRestoreCompare(c) {
+  if (!c || typeof c !== 'object') return null;
+  const vm = x => ({ key: String(x.key || ''), name: String(x.name || ''), day: Number(x.day) || 0, start: x.start != null ? Number(x.start) : null, end: x.end != null ? Number(x.end) : null });
+  return {
+    radiusM: Number(c.radiusM) || CM_RADIUS_M, dateSel: c.dateSel || 'all',
+    visited: (Array.isArray(c.visited) ? c.visited : []).map(vm),
+    unvisited: (Array.isArray(c.unvisited) ? c.unvisited : []).map(x => ({ key: String(x.key || ''), name: String(x.name || ''), day: Number(x.day) || 0 })),
+    extras: (Array.isArray(c.extras) ? c.extras : []).map(x => ({ name: String(x.name || ''), lat: Number(x.lat), lon: Number(x.lon), start: x.start != null ? Number(x.start) : null, end: x.end != null ? Number(x.end) : null, source: x.source || 'dwell', match: x.match && x.match.key ? { kind: x.match.kind, idx: Number(x.match.idx), key: String(x.match.key), name: String(x.match.name || '') } : null }))
+  };
+}
+function actualGpxSnapshot() {
+  if (typeof CITY === 'undefined' || !CITY) return null;
+  const a = courseActualStore(); if (!a) return null;
+  const cmp = (a.applied && a.frozenCompare) ? a.frozenCompare : courseAnalyzeActual(CITY.id, a, window.__courseStops || []);
+  return {
+    fileName: a.fileName || '', kind: a.kind || 'gpx', importedAt: a.importedAt || '', dateSel: a.dateSel || 'all',
+    dates: (a.dates || courseDatesOf(a.pts, a.visits)).slice(),
+    stats: courseTrackStats(courseActualFiltered(a).pts),
+    pts: (a.pts || []).map(p => [Number(Number(p.lat).toFixed(6)), Number(Number(p.lon).toFixed(6)), p.t != null && isFinite(p.t) ? Math.round(p.t) : null, p.ele != null && isFinite(p.ele) ? Number(Number(p.ele).toFixed(1)) : null]),
+    visits: (a.visits || []).map(v => [String(v.name || ''), Number(Number(v.lat).toFixed(6)), Number(Number(v.lon).toFixed(6)), v.start != null && isFinite(v.start) ? Math.round(v.start) : null, v.end != null && isFinite(v.end) ? Math.round(v.end) : null]),
+    compare: courseCompareToPlain(cmp),
+    applied: a.applied ? { at: a.applied.at || '', excluded: (a.applied.excluded || []).map(x => (typeof x === 'string' ? { key: x, name: x } : { key: String(x.key || ''), name: String(x.name || x.key || '') })), added: (a.applied.added || []).map(x => (typeof x === 'string' ? { id: x, name: x } : Object.assign({ id: String(x.id || ''), name: String(x.name || ''), kind: String(x.kind || ''), idx: x.idx != null ? Number(x.idx) : null, manual: !!x.manual }, x.extra ? { extra: cmExtraPlain(x.extra) } : {}))) } : null
+  };
+}
+function courseActualRestore(d) {
+  if (!d || typeof d !== 'object') return null;
+  const pts = (Array.isArray(d.pts) ? d.pts : []).map(p => Array.isArray(p)
+    ? { lat: Number(p[0]), lon: Number(p[1]), t: p[2] != null ? Number(p[2]) : null, ele: p[3] != null ? Number(p[3]) : null }
+    : { lat: Number(p.lat), lon: Number(p.lon), t: p.t != null ? Number(p.t) : null, ele: p.ele != null ? Number(p.ele) : null }).filter(p => isFinite(p.lat) && isFinite(p.lon));
+  const visits = (Array.isArray(d.visits) ? d.visits : []).map(v => Array.isArray(v)
+    ? { name: String(v[0] || ''), lat: Number(v[1]), lon: Number(v[2]), start: v[3] != null ? Number(v[3]) : null, end: v[4] != null ? Number(v[4]) : null }
+    : { name: String(v.name || ''), lat: Number(v.lat), lon: Number(v.lon), start: v.start != null ? Number(v.start) : null, end: v.end != null ? Number(v.end) : null }).filter(v => isFinite(v.lat) && isFinite(v.lon));
+  if (!pts.length && !visits.length) return null;
+  const applied = d.applied ? {
+    at: d.applied.at || '',
+    excluded: (Array.isArray(d.applied.excluded) ? d.applied.excluded : []).map(x => (typeof x === 'string' ? { key: x, name: x } : { key: String(x.key || ''), name: String(x.name || '') })),
+    added: (Array.isArray(d.applied.added) ? d.applied.added : []).map(x => (typeof x === 'string' ? { id: x, name: x } : Object.assign({ id: String(x.id || ''), name: String(x.name || ''), kind: String(x.kind || ''), idx: x.idx != null ? Number(x.idx) : null, manual: !!x.manual }, x.extra ? { extra: { name: String(x.extra.name || ''), lat: Number(x.extra.lat), lon: Number(x.extra.lon), start: x.extra.start != null ? Number(x.extra.start) : null, end: x.extra.end != null ? Number(x.extra.end) : null, source: x.extra.source || 'dwell', match: x.extra.match && x.extra.match.key ? { kind: x.extra.match.kind, idx: Number(x.extra.match.idx), key: String(x.extra.match.key), name: String(x.extra.match.name || '') } : null } } : {})))
+  } : null;
+  return {
+    fileName: d.fileName || '', kind: d.kind || 'gpx', importedAt: d.importedAt || '', dateSel: d.dateSel || 'all',
+    dates: Array.isArray(d.dates) ? d.dates.slice() : courseDatesOf(pts, visits),
+    pts, visits, applied,
+    frozenCompare: (applied && d.compare) ? courseActualRestoreCompare(d.compare) : null
+  };
+}
+function courseRestoreTripExtras(t) {
+  if (typeof CITY === 'undefined' || !CITY) return;
+  const cid = CITY.id;
+  delete COURSE_ORDER[cid];
+  if (t && Array.isArray(t.courseOrder) && t.courseOrder.length) {
+    const ord = t.courseOrder.map(String).filter(k => /^[afps]\d+$/.test(k));
+    if (ord.length) COURSE_ORDER[cid] = ord;
+  }
+  delete STAY_REMOVED[cid];
+  const rs = stayRemovedStore(cid);
+  if (t && Array.isArray(t.stayRemoved)) t.stayRemoved.map(Number).filter(i => Number.isInteger(i) && i >= 0 && i < (CITY.stays || []).length).forEach(i => rs.add(i));
+  delete ACTUAL[cid];
+  if (t && t.actualGpx) { const a = courseActualRestore(t.actualGpx); if (a) ACTUAL[cid] = a; }
+  cmState.day = 'all'; cmState.fitAll = false; cmState.fbOpen = null;
+}
+function courseResetMapState() {
+  try { Object.keys(COURSE_ORDER).forEach(k => delete COURSE_ORDER[k]); } catch (e) { }
+  try { Object.keys(STAY_REMOVED).forEach(k => delete STAY_REMOVED[k]); } catch (e) { }
+  try { Object.keys(ACTUAL).forEach(k => delete ACTUAL[k]); } catch (e) { }
+  cmState.day = 'all'; cmState.fitAll = false; cmState.fbOpen = null; cmState.base = 'normal';
+  const box = document.getElementById('courseMapBox');
+  if (box) { box.hidden = true; box.innerHTML = ''; }
+  cmDestroyMap();
+}
+
+/* ---------- 6) 코스 GPX 1.1 저장 ---------- */
+function cmXmlEsc(s) { return String(s == null ? '' : s).replace(/[<>&'"]/g, c => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' }[c])); }
+function courseBuildGpxXml() {
+  const all = window.__courseStops || [];
+  const live = all.filter(s => !s.excluded && s.hasCoord && s.lat != null && s.lon != null);
+  const title = (typeof currentTripTitle === 'function' && currentTripTitle()) || (CITY.name + ' 여행 코스');
+  const nightsSet = calcState.nights !== null && calcState.nights !== undefined && calcState.nights !== '';
+  const desc = [CITY.name, nightsSet ? nightsLabel(calcState.nights) : '', `계획 경유지 ${live.length}곳`, new Date().toISOString()].filter(Boolean).join(' · ');
+  const escx = cmXmlEsc;
+  let xml = '<?xml version="1.0" encoding="UTF-8"?>\n';
+  xml += '<gpx version="1.1" creator="완벽한 여행" xmlns="http://www.topografix.com/GPX/1/1">\n';
+  xml += `<metadata><name>${escx(title)}</name><desc>${escx(desc)}</desc><time>${new Date().toISOString()}</time></metadata>\n`;
+  live.forEach(s => {
+    xml += `<wpt lat="${Number(s.lat).toFixed(6)}" lon="${Number(s.lon).toFixed(6)}"><name>${escx(s.name)}</name><desc>${escx((s.tm ? s.tm + ' · ' : '') + cmKindLabel(s.kind) + (s.day != null ? ' · ' + (s.day + 1) + '일차' : ''))}</desc><type>${escx(cmKindLabel(s.kind))}</type></wpt>\n`;
+  });
+  xml += `<rte><name>${escx(title)}</name>\n`;
+  live.forEach(s => {
+    xml += `<rtept lat="${Number(s.lat).toFixed(6)}" lon="${Number(s.lon).toFixed(6)}"><name>${escx(s.name)}</name><desc>${escx((s.tm ? s.tm + ' · ' : '') + cmKindLabel(s.kind))}</desc></rtept>\n`;
+  });
+  xml += '</rte>\n';
+  const byDay = {};
+  live.forEach(s => { (byDay[s.day] = byDay[s.day] || []).push(s); });
+  Object.keys(byDay).sort((a, b) => Number(a) - Number(b)).forEach(d => {
+    xml += `<trk><name>${escx(title + ' · ' + (Number(d) + 1) + '일차')}</name><trkseg>\n`;
+    byDay[d].forEach(s => { xml += `<trkpt lat="${Number(s.lat).toFixed(6)}" lon="${Number(s.lon).toFixed(6)}"><name>${escx(s.name)}</name></trkpt>\n`; });
+    xml += '</trkseg></trk>\n';
+  });
+  xml += '</gpx>\n';
+  return xml;
+}
+function cmDownloadCourseGpx() {
+  if (typeof CITY === 'undefined' || !CITY) return;
+  const xml = courseBuildGpxXml();
+  const title = (typeof currentTripTitle === 'function' && currentTripTitle()) || (CITY.name + ' 여행 코스');
+  const base = String(title).replace(/[\\/:*?"<>|]/g, '_').trim();
+  const fname = (/코스$/.test(base) ? base : base + '_코스') + '.gpx';
+  try {
+    const blob = new Blob([xml], { type: 'application/gpx+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = fname; a.style.display = 'none';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => { try { URL.revokeObjectURL(url); } catch (e) { } }, 1500);
+    if (!(window.__cmLastGpxDownload)) window.__cmLastGpxDownload = {};
+    window.__cmLastGpxDownload = { name: fname, xml, at: Date.now() };
+    showToast('📥 코스 GPX를 저장했습니다 — ' + fname);
+  } catch (e) {
+    showToast('❗ GPX 저장에 실패했습니다: ' + (e && e.message ? e.message : e), true);
+  }
+}
+
+/* ---------- 7) 지도(Leaflet + 오프라인 SVG 약도) ---------- */
+function cmDestroyMap() {
+  try { if (cmState.map) { cmState.map.remove(); } } catch (e) { }
+  cmState.map = null; cmState.tileNormal = null; cmState.tileSat = null; cmState.planGroup = null; cmState.actualGroup = null; cmState.tileErr = 0;
+}
+function cmTileErrorCb() {
+  cmState.tileErr = (cmState.tileErr || 0) + 1;
+  if (cmState.tileErr >= 3) {
+    const n = document.getElementById('cmMapNote');
+    if (n) n.innerHTML = '⚠️ <span class="warn">지도 타일을 불러오지 못했습니다(오프라인·연결 차단).</span> 핀·경로·목록은 그대로 사용할 수 있습니다.';
+  }
+}
+function cmProjector(pts) {
+  let minLat = 90, maxLat = -90, minLon = 180, maxLon = -180;
+  (pts || []).forEach(p => { if (p.lat < minLat) minLat = p.lat; if (p.lat > maxLat) maxLat = p.lat; if (p.lon < minLon) minLon = p.lon; if (p.lon > maxLon) maxLon = p.lon; });
+  if (minLat > maxLat) return () => ({ x: 50, y: 50 });
+  const cLat = (minLat + maxLat) / 2, k = Math.cos(cLat * Math.PI / 180) || 1;
+  const w = Math.max((maxLon - minLon) * k, 1e-6), h = Math.max(maxLat - minLat, 1e-6);
+  return p => ({ x: 10 + 80 * (((p.lon - minLon) * k) / w), y: 10 + 80 * ((maxLat - p.lat) / h) });
+}
+function cmSpreadOffsets(stops) {
+  /* 같은 좌표(반올림 4자리)에 겹치는 핀은 보기 편하게 화면 픽셀 기준으로 작은 원형에 흩어 표시한다 — 경로·분석·GPX에는 원래 좌표 사용 */
+  const groups = {};
+  (stops || []).forEach(s => { if (!s.hasCoord || s.lat == null || s.lon == null) return; const k = Number(s.lat).toFixed(4) + ',' + Number(s.lon).toFixed(4); (groups[k] = groups[k] || []).push(s); });
+  const out = {};
+  Object.keys(groups).forEach(k => {
+    const arr = groups[k];
+    if (arr.length === 1) { out[arr[0].key] = { dx: 0, dy: 0 }; return; }
+    const n = arr.length, r = n > 5 ? 22 : 17;
+    arr.forEach((s, i) => { const a = (-Math.PI / 2) + (2 * Math.PI * i) / n; out[s.key] = { dx: Math.round(Math.cos(a) * r), dy: Math.round(Math.sin(a) * r) }; });
+  });
+  return out;
+}
+function cmFallbackHTML(stops, aShow, cmp, numOf, fitAll) {
+  const offOf = cmSpreadOffsets(stops);
+  const planStops = stops.filter(s => s.hasCoord && s.lat != null && s.lon != null);
+  const allPts = planStops.map(s => ({ lat: s.lat, lon: s.lon })).concat((aShow && aShow.pts) ? aShow.pts : []);
+  const basePts = (planStops.length && !fitAll) ? planStops : allPts;
+  const proj = cmProjector(basePts.length ? basePts : [CITY.coords || { lat: 35.8, lon: 127.5 }]);
+  let svg = '';
+  const byDay = {};
+  planStops.forEach(s => { (byDay[s.day] = byDay[s.day] || []).push(s); });
+  Object.keys(byDay).forEach(d => {
+    const ls = byDay[d].filter(s => !s.excluded);
+    if (ls.length < 2) return;
+    const ptsStr = ls.map(s => { const q = proj(s); return q.x.toFixed(2) + ',' + q.y.toFixed(2); }).join(' ');
+    svg += `<polyline points="${ptsStr}" fill="none" stroke="${cmDayColor(Number(d))}" stroke-width="3" stroke-dasharray="8 6" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="cm-plan-line" data-day="${d}" />`;
+  });
+  if (aShow && aShow.pts && aShow.pts.length >= 2) {
+    const step = Math.max(1, Math.floor(aShow.pts.length / 600));
+    const arr = [];
+    for (let i = 0; i < aShow.pts.length; i += step) arr.push(aShow.pts[i]);
+    arr.push(aShow.pts[aShow.pts.length - 1]);
+    svg += `<polyline points="${arr.map(p => { const q = proj(p); return q.x.toFixed(2) + ',' + q.y.toFixed(2); }).join(' ')}" fill="none" stroke="#f97316" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="cm-actual-line" />`;
+  }
+  const hit = new Set(((cmp && cmp.visited) || []).map(v => v.key));
+  const miss = new Set(((cmp && cmp.unvisited) || []).map(v => v.key));
+  let pins = '';
+  planStops.forEach(s => {
+    const q = proj(s);
+    const off = offOf[s.key] || { dx: 0, dy: 0 };
+    const num = numOf[s.key];
+    const col = s.excluded ? '#dc2626' : cmDayColor(s.day);
+    const cls = 'cm-fbpin' + (s.kind === 'start' ? ' start' : '') + (s.excluded ? ' off' : '');
+    pins += `<button type="button" class="${cls}" data-cm-pin="${esc(s.key)}" data-day="${s.day}" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;background:${col};transform:translate(-50%,-50%) translate(${off.dx}px,${off.dy}px)" title="${esc(s.name)}">${s.excluded ? '✕' : num}</button>`;
+    if (cmState.fbOpen === s.key) pins += `<div class="cm-fbpop" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;transform:translate(-50%,-130%) translate(${off.dx}px,${off.dy}px)" data-fbpop="${esc(s.key)}">${cmPopupHTML(s)}</div>`;
+  });
+  if (cmp) cmp.extras.forEach((x, i) => {
+    if (x.lat == null || !isFinite(x.lat)) return;
+    const q = proj(x);
+    pins += `<button type="button" class="cm-fbpin extra" data-cm-pin="extra:${i}" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%" title="${esc(x.name)}">★</button>`;
+    if (cmState.fbOpen === 'extra:' + i) pins += `<div class="cm-fbpop" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%" data-fbpop="extra:${i}"><div class="cm-pop"><b>${esc(x.name)}</b><div class="cm-popm">${x.match ? '도시 장소 매칭 · ' : ''}실제 추가 방문 ${cmFmtTimeRange(x.start, x.end)}</div></div></div>`;
+  });
+  return `<div class="cm-fb${cmState.base === 'sat' ? ' sat' : ''}" id="cmFallback"><div class="cm-fbnl">오프라인 약도${cmState.base === 'sat' ? ' · 위성' : ''}</div><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${svg}</svg>${pins}</div>`;
+}
+function cmPopupHTML(s) {
+  const lab = cmKindLabel(s.kind) + (s.day != null ? ' · ' + (s.day + 1) + '일차' : '');
+  let btn = '';
+  if (s.kind === 'start') btn = '<span class="cm-tag">출발 지점</span>';
+  else if (s.excluded) btn = `<button type="button" class="cm-popbtn restore" data-cm-act="restore" data-cm-key="${esc(s.key)}">↩ 코스 복구</button>`;
+  else if (s.deletable) btn = `<button type="button" class="cm-popbtn" data-cm-act="remove" data-cm-key="${esc(s.key)}">이 코스에서 빼기</button>`;
+  return `<div class="cm-pop" data-pop-key="${esc(s.key)}"><b>${esc(s.name)}</b><div class="cm-popm">${esc((s.tm ? s.tm + ' · ' : '') + lab)}${s.excluded ? ' · 제외됨' : ''}</div>${btn}</div>`;
+}
+function cmFitBoundsFor(map, stops, aShow, fitAll) {
+  if (!map || !window.L) return;
+  const planPts = stops.filter(s => s.hasCoord && s.lat != null && s.lon != null).map(s => [s.lat, s.lon]);
+  const actPts = (aShow && aShow.pts) ? aShow.pts.filter(p => isFinite(p.lat) && isFinite(p.lon)).map(p => [p.lat, p.lon]) : [];
+  let pts = (planPts.length && !fitAll) ? planPts : planPts.concat(actPts);
+  try {
+    if (pts.length >= 2) map.fitBounds(window.L.latLngBounds(pts).pad(0.18), { maxZoom: 15, animate: false });
+    else if (pts.length === 1) map.setView(pts[0], 13);
+    else { const c = CITY.coords || CITY.start || { lat: 35.8, lon: 127.5 }; map.setView([c.lat, c.lon], 11); }
+  } catch (e) { }
+  setTimeout(() => { try { map.invalidateSize(); } catch (e) { } }, 80);
+}
+function cmDrawLeaflet(stops, actual, aShow, cmp, numOf) {
+  const el = document.getElementById('cmMap');
+  if (!el) return;
+  if (!window.L) { el.innerHTML = cmFallbackHTML(stops, aShow, cmp, numOf, cmState.fitAll); return; }
+  const L = window.L;
+  const offOf = cmSpreadOffsets(stops);
+  const map = L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
+  cmState.map = map;
+  const normal = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '&copy; OpenStreetMap contributors' });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: 'Tiles &copy; Esri' });
+  cmState.tileNormal = normal; cmState.tileSat = sat;
+  normal.on('tileerror', cmTileErrorCb); sat.on('tileerror', cmTileErrorCb);
+  (cmState.base === 'sat' ? sat : normal).addTo(map);
+  const planGroup = L.layerGroup().addTo(map);
+  const actualGroup = L.layerGroup().addTo(map);
+  cmState.planGroup = planGroup; cmState.actualGroup = actualGroup;
+  const byDay = {};
+  stops.forEach(s => { if (s.hasCoord && s.lat != null && s.lon != null) (byDay[s.day] = byDay[s.day] || []).push(s); });
+  Object.keys(byDay).forEach(d => {
+    const ls = byDay[d].filter(s => !s.excluded);
+    if (ls.length >= 2) {
+      L.polyline(ls.map(s => [s.lat, s.lon]), { color: cmDayColor(Number(d)), weight: 4, opacity: 0.9, dashArray: '9 7', lineJoin: 'round', className: 'cm-plan-line cm-plan-day-' + d }).addTo(planGroup);
+    }
+  });
+  if (actual && aShow) {
+    const pts = (aShow.pts || []).filter(p => isFinite(p.lat) && isFinite(p.lon));
+    if (pts.length >= 2) L.polyline(pts.map(p => [p.lat, p.lon]), { color: '#f97316', weight: 5, opacity: 0.92, lineJoin: 'round', className: 'cm-actual-line' }).addTo(actualGroup);
+    if (pts.length) {
+      L.circleMarker([pts[0].lat, pts[0].lon], { radius: 6, color: '#16a34a', fillColor: '#ffffff', fillOpacity: 1, weight: 3 }).addTo(actualGroup);
+      L.circleMarker([pts[pts.length - 1].lat, pts[pts.length - 1].lon], { radius: 6, color: '#dc2626', fillColor: '#ffffff', fillOpacity: 1, weight: 3 }).addTo(actualGroup);
+    }
+    if (cmp) cmp.extras.forEach((x, i) => {
+      if (x.lat == null || !isFinite(x.lat) || !isFinite(x.lon)) return;
+      const icon = L.divIcon({ className: 'cm-pinwrap', html: `<div class="cm-pin extra" data-cm-extra-pin="${i}" title="${esc(x.name)}">★</div>`, iconSize: [28, 28], iconAnchor: [14, 14], popupAnchor: [0, -15] });
+      L.marker([x.lat, x.lon], { icon, title: x.name, keyboard: false }).addTo(actualGroup)
+        .bindPopup(`<div class="cm-pop"><b>${esc(x.name)}</b><div class="cm-popm">${x.match ? '도시 장소 매칭 · ' : ''}실제 추가 방문 ${cmFmtTimeRange(x.start, x.end)}</div></div>`, { closeButton: true, autoClose: true, maxWidth: 250 });
+    });
+  }
+  const hit = new Set(((cmp && cmp.visited) || []).map(v => v.key));
+  const miss = new Set(((cmp && cmp.unvisited) || []).map(v => v.key));
+  stops.filter(s => s.hasCoord && s.lat != null && s.lon != null).forEach(s => {
+    const num = numOf[s.key];
+    const col = s.excluded ? '' : cmDayColor(s.day);
+    const cls = 'cm-pin' + (s.kind === 'start' ? ' start' : '') + (s.excluded ? ' off' : '') + (!s.excluded && hit.has(s.key) ? ' hit' : '') + (!s.excluded && miss.has(s.key) ? ' miss' : '');
+    const off = offOf[s.key] || { dx: 0, dy: 0 };
+    const icon = L.divIcon({ className: 'cm-pinwrap', html: `<div class="${cls}" data-cm-pin="${esc(s.key)}" data-day="${s.day}" style="${col ? 'background:' + col + ';' : ''}" title="${esc(s.name)}">${s.excluded ? '✕' : num}</div>`, iconSize: [28, 28], iconAnchor: [14 - off.dx, 14 - off.dy], popupAnchor: [off.dx, off.dy - 16] });
+    const mk = L.marker([s.lat, s.lon], { icon, title: s.name, keyboard: false, riseOnHover: true, zIndexOffset: s.kind === 'start' ? 500 : (s.excluded ? 300 : 0) }).addTo(planGroup);
+    mk.bindPopup(cmPopupHTML(s), { closeButton: true, autoClose: true, maxWidth: 260 });
+  });
+  cmFitBoundsFor(map, stops, aShow, cmState.fitAll);
+}
+/* ---------- 8) 비교 결과 반영 도우미 ---------- */
+function cmFindStop(key) { return (window.__courseStops || []).find(s => s.key === key) || null; }
+function cmOrderPeers(s, stops) {
+  if (!s || !s.orderable) return [];
+  return (stops || window.__courseStops || []).filter(x => x.orderable && x.day === s.day && x.kind === s.kind && (s.kind !== 'photo' || x.slot === s.slot));
+}
+function cmRecomputeAfterExcl() {
+  computeCost();
+  if (typeof buildCourse === 'function' && typeof planHasAny === 'function' && planHasAny()) buildCourse();
+  else if (typeof renderCourseMapBox === 'function') renderCourseMapBox();
+  if (typeof renderPlanBar === 'function') renderPlanBar();
+  if (typeof syncChkDOM === 'function') syncChkDOM();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+}
+function cmRemoveStop(key) {
+  key = String(key || '');
+  let ok = false;
+  if (/^s(\d+)$/.test(key)) {
+    const idx = Number(key.slice(1));
+    const st = planStore();
+    if (st.stay.has(idx)) {
+      stayRemovedStore().add(idx);
+      setPlan('stay', idx, false);
+      ok = true;
+    }
+  } else if (/^[afp]\d+$/.test(key)) {
+    if (!isExcluded(key)) { setExcluded(key, true); cmRecomputeAfterExcl(); ok = true; }
+  }
+  if (ok) {
+    const a = courseActualStore();
+    if (a) { if (a.applied && !a.applied.at) a.applied.at = new Date().toISOString(); a.frozenCompare = null; }
+    renderCourseMapBox();
+    if (!($('#reportModal') || {}).hidden) renderReport();
+    showToast('🗑️ 코스에서 뺐습니다 — 일정·9. 경비·보고서에 바로 반영했습니다. 「현재 여행 저장」을 누르면 함께 저장됩니다.');
+  }
+  return ok;
+}
+function cmRestoreStop(key) {
+  key = String(key || '');
+  let ok = false;
+  if (/^s(\d+)$/.test(key)) {
+    const idx = Number(key.slice(1));
+    const rs = stayRemovedStore(); rs.delete(idx);
+    setPlan('stay', idx, true);
+    if (planStore().stay.has(idx)) ok = true; else rs.add(idx);
+  } else if (/^[afp]\d+$/.test(key)) {
+    if (isExcluded(key)) { setExcluded(key, false); cmRecomputeAfterExcl(); ok = true; }
+  }
+  const a = courseActualStore();
+  if (a) {
+    if (a.applied && ok) a.applied.excluded = (a.applied.excluded || []).filter(x => (x && x.key ? x.key : x) !== key);
+    a.frozenCompare = null;
+  }
+  renderCourseMapBox();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+  if (ok) showToast('↩ 코스에 복구했습니다 — 일정·9. 경비·보고서에 바로 반영했습니다.');
+  return ok;
+}
+function cmMoveStop(key, dir) {
+  const allStops = window.__courseStops || [];
+  const cur = allStops.find(s => s.key === key);
+  if (!cur || !cur.orderable) return;
+  const peers = cmOrderPeers(cur, allStops);
+  const pi = peers.findIndex(x => x.key === key);
+  const nb = peers[pi + dir];
+  if (pi < 0 || !nb) { showToast('같은 일차의 같은 종류 경유지 안에서만 순서를 바꿀 수 있습니다.', true); return; }
+  const prevOrder = Array.isArray(COURSE_ORDER[CITY.id]) ? COURSE_ORDER[CITY.id].slice() : null;
+  const orderable = allStops.filter(s => s.orderable).map(s => s.key);
+  const ia = orderable.indexOf(key), ib = orderable.indexOf(nb.key);
+  if (ia < 0 || ib < 0) return;
+  const tmp = orderable[ia]; orderable[ia] = orderable[ib]; orderable[ib] = tmp;
+  COURSE_ORDER[CITY.id] = orderable;
+  cmRecomputeAfterExcl();
+  const present = new Set((window.__courseItems || []).map(i => i.exKey).filter(Boolean));
+  const missing = allStops.filter(s => s.orderable && !present.has(s.key));
+  if (missing.length) {
+    if (prevOrder) COURSE_ORDER[CITY.id] = prevOrder; else delete COURSE_ORDER[CITY.id];
+    cmRecomputeAfterExcl();
+    showToast('⚠️ 이 순서로는 운영시간·일정 한도 안에 들어가지 않아 순서를 되돌렸습니다.', true);
+    return;
+  }
+  showToast(`↕️ ${cur.name}의 순서를 바꿨습니다 — 일정·지도에 바로 반영했습니다.`);
+}
+function cmAddMatchToPlan(match, silent) {
+  if (!match || !match.key) return false;
+  const st = planStore();
+  if (match.kind === 'stay') {
+    if (st.stay.has(match.idx)) return false;
+    const nights = Math.max(0, Number(calcState.nights) || 0);
+    if (nights <= 0 || st.stay.size >= nights) return false;
+    st.stay.add(match.idx); return true;
+  }
+  if (match.kind !== 'attr' && match.kind !== 'food' && match.kind !== 'photo') return false;
+  if (match.kind === 'food' && CITY.foods[match.idx] && CITY.foods[match.idx].closedDown) return false;
+  if (st[match.kind].has(match.idx)) return false;
+  st[match.kind].add(match.idx);
+  if (match.kind === 'attr') picks = st.attr;
+  return true;
+}
+function cmExtraPlaceName(x) {
+  const nm = String(x.name || '').trim();
+  if (!nm || nm.indexOf('좌표 체류지') === 0 || nm.indexOf('타임라인 방문 장소') === 0) return `실제 체류지 (${Number(x.lat).toFixed(3)}, ${Number(x.lon).toFixed(3)})`.slice(0, 40);
+  return ('실제 방문 · ' + nm).slice(0, 40);
+}
+function cmAddManualPlace(name, lat, lon, desc, silent) {
+  if (typeof MANUAL === 'undefined') return null;
+  const m = { slot: ++_manualSlotSeq, name: String(name || '').slice(0, 40), amount: 0, desc: String(desc || '').slice(0, 80), lat: Number(Number(lat).toFixed(6)), lon: Number(Number(lon).toFixed(6)) };
+  manualListOf('attr').push(m);
+  if (!silent) {
+    if (typeof renderManualItems === 'function') renderManualItems();
+    if (typeof refreshPlanUI === 'function') refreshPlanUI();
+  }
+  return m;
+}
+function cmApplyExtraRecord(a, id, info) {
+  if (!a.applied) a.applied = { at: new Date().toISOString(), excluded: [], added: [] };
+  if (!a.applied.at) a.applied.at = new Date().toISOString();
+  if (!(a.applied.added || []).some(x => (x && x.id ? x.id : x) === id)) a.applied.added.push(Object.assign({ id }, info || {}));
+  if (!(a.applied.excluded || []).length && !(a.applied.added || []).length) a.applied.at = new Date().toISOString();
+  a.frozenCompare = null;
+}
+function cmAddExtra(idx) {
+  const a = courseActualStore(); if (!a) return;
+  const cmp = courseAnalyzeActual(CITY.id, a, window.__courseStops || []);
+  const x = cmp.extras[Number(idx)]; if (!x) return;
+  const id = cmExtraId(x);
+  const m = x.match;
+  let rec = null;
+  if (m && m.key && isExcluded(m.key)) { const stop = cmFindStop(m.key); setExcluded(m.key, false); cmRecomputeAfterExcl(); }
+  if (m && ['attr', 'food', 'photo', 'stay'].includes(m.kind)) {
+    if (m.kind === 'stay') { setPlan('stay', m.idx, true); if (!planStore().stay.has(m.idx)) { showToast('⚠️ 숙소는 기간(박수)만큼만 선택할 수 있어 일정에 추가하지 못했습니다.', true); return; } rec = { id, name: m.name, kind: m.kind, idx: m.idx, manual: false }; }
+    else if (planStore()[m.kind].has(m.idx)) { rec = { id, name: m.name, kind: m.kind, idx: m.idx, manual: false }; }
+    else {
+      setPlan(m.kind, m.idx, true);
+      if (planStore()[m.kind].has(m.idx)) rec = { id, name: m.name, kind: m.kind, idx: m.idx, manual: false };
+      else { showToast('⚠️ 일정에 추가하지 못했습니다.', true); return; }
+    }
+  } else {
+    const mm = cmAddManualPlace(cmExtraPlaceName(x), x.lat, x.lon, `실제 GPS 기록에서 추가 · ${x.start != null ? cmFmtTime(x.start) + '~' + cmFmtTime(x.end) : '시간 정보 없음'}`);
+    if (!mm) return;
+    rec = { id, name: x.name, kind: 'manual', idx: null, manual: true };
+    if (typeof renderManualItems === 'function') renderManualItems();
+    if (typeof refreshPlanUI === 'function') refreshPlanUI();
+  }
+  cmApplyExtraRecord(a, id, { name: rec.name, kind: rec.kind, idx: rec.idx, manual: rec.manual, extra: cmExtraPlain(x) });
+  renderCourseMapBox();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+  showToast(`➕ 「${rec.name}」을(를) 일정에 추가했습니다 — 일정·9. 경비·보고서에 반영했습니다.`);
+}
+function cmRemoveUnvisited(key) {
+  key = String(key || '');
+  const a = courseActualStore();
+  const cmp = a ? courseAnalyzeActual(CITY.id, a, window.__courseStops || []) : null;
+  const u = cmp ? cmp.unvisited.find(v => v.key === key) : null;
+  if (!a) return;
+  if (a.applied) a.applied.excluded = (a.applied.excluded || []).filter(x => (x && x.key ? x.key : x) !== key);
+  if (!a.applied) a.applied = { at: new Date().toISOString(), excluded: [], added: [] };
+  if (!a.applied.at) a.applied.at = new Date().toISOString();
+  a.applied.excluded.push({ key, name: (u && u.name) || (cmFindStop(key) || {}).name || key });
+  a.frozenCompare = null;
+  cmRemoveStop(key);
+}
+function cmApplyAllActual() {
+  const a = courseActualStore();
+  if (!a) { showToast('먼저 GPX·구글 타임라인 파일을 불러와 주세요.', true); return; }
+  const stops = window.__courseStops || [];
+  const cmp = courseAnalyzeActual(CITY.id, a, stops);
+  const prev = a.applied || { excluded: [], added: [] };
+  const applied = { at: new Date().toISOString(), excluded: (prev.excluded || []).slice(), added: (prev.added || []).slice() };
+  const exKeys = new Set(applied.excluded.map(x => (x && x.key ? x.key : x)));
+  const addIds = new Set(applied.added.map(x => (x && x.id ? x.id : x)));
+  const stayRemovedNow = [];
+  cmp.unvisited.forEach(u => {
+    if (/^s(\d+)$/.test(u.key)) {
+      const idx = Number(u.key.slice(1));
+      if (planStore().stay.has(idx)) stayRemovedNow.push(idx);
+    } else if (/^[afp]\d+$/.test(u.key)) {
+      setExcluded(u.key, true);
+    }
+    if (!exKeys.has(u.key)) { applied.excluded.push({ key: u.key, name: u.name }); exKeys.add(u.key); }
+  });
+  cmp.extras.forEach(x => {
+    const id = cmExtraId(x);
+    if (addIds.has(id)) return;
+    const m = x.match;
+    if (m && m.key && isExcluded(m.key)) setExcluded(m.key, false);
+    let rec = null;
+    if (m && ['attr', 'food', 'photo', 'stay'].includes(m.kind)) {
+      const added = cmAddMatchToPlan(m);
+      if (added || planStore()[m.kind].has(m.idx)) rec = { id, name: m.name, kind: m.kind, idx: m.idx, manual: false };
+      else if (m.kind === 'stay') rec = null;
+    }
+    if (!rec && !(m && ['attr', 'food', 'photo', 'stay'].includes(m.kind) && planStore()[m.kind].has(m.idx))) {
+      const mm = cmAddManualPlace(cmExtraPlaceName(x), x.lat, x.lon, `실제 GPS 기록에서 추가 · ${x.start != null ? cmFmtTime(x.start) + '~' + cmFmtTime(x.end) : '시간 정보 없음'}`, true);
+      if (mm) rec = { id, name: x.name, kind: 'manual', idx: null, manual: true };
+      else if (!(m && planStore()[m.kind] && planStore()[m.kind].has(m.idx))) rec = { id, name: x.name, kind: 'record', idx: null, manual: false };
+    } else if (!rec) rec = { id, name: x.name, kind: m.kind, idx: m.idx, manual: false };
+    if (rec) { applied.added.push(rec); addIds.add(id); }
+  });
+  stayRemovedNow.forEach(idx => { stayRemovedStore().add(idx); setPlan('stay', idx, false); });
+  /* 추가 방문 기록에 원래 감지 정보(extra)를 붙여 두면 반영 후에도 비교 목록에 「추가됨 ✓」로 남는다 */
+  applied.added = applied.added.map(rec => {
+    if (rec && rec.extra) return rec;
+    const hit = cmp.extras.find(x => cmExtraId(x) === rec.id);
+    return hit ? Object.assign({}, rec, { extra: cmExtraPlain(hit) }) : rec;
+  });
+  const extrasAll = (cmp.extras || []).slice();
+  applied.added.forEach(rec => { if (rec && rec.extra && !extrasAll.some(x => cmExtraId(x) === rec.id)) { const e = rec.extra; extrasAll.push({ name: e.name, lat: e.lat, lon: e.lon, start: e.start, end: e.end, source: e.source || 'dwell', match: e.match || null }); } });
+  a.applied = applied;
+  a.frozenCompare = Object.assign({}, cmp, { extras: extrasAll });
+  picks = planStore().attr;
+  if (typeof renderManualItems === 'function') renderManualItems();
+  if (typeof refreshPlanUI === 'function') refreshPlanUI(); else computeCost();
+  if (typeof renderCustomStay === 'function') renderCustomStay();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+  renderCourseMapBox();
+  if (typeof saveTrip === 'function') saveTrip();
+  showToast('✅ 실제 다녀온 일정으로 반영·저장했습니다 — 미방문 장소는 빼고, 실제 추가 방문지는 더했습니다.');
+}
+async function cmImportFile(file, kind) {
+  if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return; }
+  cmState.err = '';
+  try {
+    const text = await file.text();
+    const isJson = kind === 'timeline' || /\.json$/i.test(file.name || '');
+    const res = isJson ? courseParseTimeline(text) : courseParseGpx(text);
+    if (!res || (!res.pts.length && !res.visits.length)) throw new Error(kind === 'timeline' ? 'JSON에서 경로·방문 기록을 찾지 못했습니다(구글 타임라인 semanticSegments·timelineObjects · 삼성 헬스 location_data).' : 'GPX에서 경로 지점(trkpt·rtept·wpt)을 찾지 못했습니다.');
+    const pts = courseDownsamplePts(res.pts, 2500);
+    const dates = courseDatesOf(pts, res.visits || []);
+    cmState.err = '';
+    ACTUAL[CITY.id] = { fileName: file.name || '', kind: res.format || (isJson ? 'timeline' : 'gpx'), importedAt: new Date().toISOString(), dateSel: 'all', pts, visits: res.visits || [], dates, applied: null, frozenCompare: null };
+    cmState.day = 'all'; cmState.fitAll = false; cmState.fbOpen = null;
+    renderCourseMapBox();
+    const st = courseTrackStats(pts);
+    showToast(`📡 ${file.name} 불러오기 완료(${cmActualKindLabel(ACTUAL[CITY.id].kind)}) — 경로 ${pts.length}지점 · 방문 ${(res.visits || []).length}건 · 실제 이동거리 ${cmFmtDistKm(st.distKm)}`);
+  } catch (err) {
+    const msg = (err && err.message) ? err.message : '파일을 읽지 못했습니다.';
+    showToast('❗ ' + msg, true);
+    cmState.err = msg;
+    renderCourseMapBox();
+  }
+}
+function cmClearActual() {
+  delete ACTUAL[CITY.id];
+  cmState.fitAll = false; cmState.fbOpen = null;
+  renderCourseMapBox();
+  showToast('🗑️ 실제 기록을 지웠습니다.');
+}
+
+/* ---------- 9) #courseMapBox 그리기 ---------- */
+function cmWayListHTML(stops, allStops, numOf) {
+  let h = '';
+  stops.forEach(s => {
+    const num = numOf[s.key];
+    const meta = `${s.tm ? s.tm + ' · ' : ''}${cmKindLabel(s.kind)}${s.day != null ? ' · ' + (s.day + 1) + '일차' : ''}${s.excluded ? ' · 제외됨' : ''}`;
+    let acts = '';
+    if (s.kind === 'start') acts = '<span class="cm-tag">출발 지점</span>';
+    else {
+      if (s.orderable) {
+        const peers = cmOrderPeers(s, allStops);
+        const pi = peers.findIndex(x => x.key === s.key);
+        const upDis = pi <= 0 ? ' disabled' : '', dnDis = (pi < 0 || pi >= peers.length - 1) ? ' disabled' : '';
+        acts += `<button type="button" class="cm-mini" data-cm-act="move-up" data-cm-key="${esc(s.key)}" aria-label="${esc(s.name)} 위로 이동"${upDis}>▲</button>`;
+        acts += `<button type="button" class="cm-mini" data-cm-act="move-down" data-cm-key="${esc(s.key)}" aria-label="${esc(s.name)} 아래로 이동"${dnDis}>▼</button>`;
+      }
+      if (s.excluded) acts += `<button type="button" class="cm-mini green" data-cm-act="restore" data-cm-key="${esc(s.key)}">복구</button>`;
+      else if (s.deletable) acts += `<button type="button" class="cm-mini red" data-cm-act="remove" data-cm-key="${esc(s.key)}">코스 삭제</button>`;
+    }
+    h += `<div class="cm-wrow${s.excluded ? ' removed' : ''}${s.kind === 'start' ? ' start' : ''}" data-stop-key="${esc(s.key)}" data-stop-kind="${s.kind}" data-day="${s.day}">
+      <span class="cm-wnum" style="background:${s.excluded ? '#dc2626' : (s.kind === 'start' ? '#475569' : cmDayColor(s.day))}">${s.excluded ? '✕' : (num != null ? num : '·')}</span>
+      <span class="cm-wmain"><span class="cm-wname">${esc(s.name)}</span><span class="cm-wmeta">${esc(meta)}</span></span>
+      <span class="cm-acts">${acts}</span></div>`;
+  });
+  Array.from(stayRemovedStore()).forEach(idx => {
+    const s = (CITY.stays || [])[idx]; if (!s) return;
+    h += `<div class="cm-wrow removed" data-stop-key="s${idx}" data-stop-kind="stay"><span class="cm-wnum" style="background:#dc2626">✕</span><span class="cm-wmain"><span class="cm-wname">${esc(s.name)}</span><span class="cm-wmeta">숙소 · 코스에서 제외됨</span></span><span class="cm-acts"><button type="button" class="cm-mini green" data-cm-act="restore" data-cm-key="s${idx}">복구</button></span></div>`;
+  });
+  return h;
+}
+function cmCompareHTML(cmp, actual) {
+  if (!cmp) return '';
+  const exKeys = new Set(((actual.applied && actual.applied.excluded) || []).map(x => (x && x.key ? x.key : x)));
+  const addIds = new Set(((actual.applied && actual.applied.added) || []).map(x => (x && x.id ? x.id : x)));
+  let h = `<div class="cm-cmpline"><b>📊 계획 vs 실제 비교</b>
+    <span class="cm-pill ok">✅ 계획대로 ${cmp.visited.length}곳</span>
+    <span class="cm-pill miss">➖ 미방문 ${cmp.unvisited.length}곳</span>
+    <span class="cm-pill add">➕ 실제 추가 ${cmp.extras.length}곳</span>
+    <span class="cm-sub">경유지 반경 ${cmp.radiusM}m 기준${cmp.dateSel && cmp.dateSel !== 'all' ? ' · ' + esc(cmp.dateSel) + ' 기록' : ''}</span></div>`;
+  h += '<div class="cm-cmplist">';
+  (cmp.visited || []).forEach(v => {
+    h += `<div class="cm-crow visited" data-cmp="visited" data-cmp-key="${esc(v.key)}"><span>✅</span><span class="cm-ct"><b>계획대로 방문:</b> ${esc(v.name)} ${cmFmtTimeRange(v.start, v.end)}</span><span class="cm-tag">유지</span></div>`;
+  });
+  (cmp.unvisited || []).forEach(u => {
+    const done = exKeys.has(u.key);
+    const s = cmFindStop(u.key);
+    const canDel = s ? s.deletable : true;
+    h += `<div class="cm-crow unvisited" data-cmp="unvisited" data-cmp-key="${esc(u.key)}"><span>➖</span><span class="cm-ct"><b>미방문 감지:</b> ${esc(u.name)}</span>${done ? '<span class="cm-tag" style="background:#e8f8ef;color:#0d6b45">제외됨 ✓</span>' : (canDel ? `<button type="button" class="cm-mini red" data-cm-act="remove-unvisited" data-cm-key="${esc(u.key)}">실제 일정에서 빼기</button>` : '<span class="cm-tag">유지</span>')}</div>`;
+  });
+  (cmp.extras || []).forEach((x, i) => {
+    const id = cmExtraId(x);
+    const done = addIds.has(id);
+    const m = x.match;
+    let mk = null;
+    if (m && m.key) {
+      const st = planStore();
+      const isStay = /^s(\d+)$/.test(m.key);
+      const isChecked = isStay ? st.stay.has(Number(m.key.slice(1))) : (st[m.kind] && st[m.kind].has(m.idx));
+      const isExcl = isExcluded(m.key);
+      mk = { ...m, checked: !!isChecked, excluded: isExcl };
+    }
+    let act = '';
+    if (done) act = '<span class="cm-tag" style="background:#e8f8ef;color:#0d6b45">추가됨 ✓</span>';
+    else if (mk && mk.checked && !mk.excluded) act = '<span class="cm-tag">이미 일정에 있음</span>';
+    else if (mk && mk.excluded) act = `<button type="button" class="cm-mini green" data-cm-act="restore" data-cm-key="${esc(mk.key)}">일정에 복구</button>`;
+    else act = `<button type="button" class="cm-mini" data-cm-act="add-extra" data-cm-extra="${i}">일정에 추가</button>`;
+    h += `<div class="cm-crow extra" data-cmp="extra" data-cmp-extra="${i}"><span>➕</span><span class="cm-ct"><b>실제 추가 들른 곳:</b> ${esc(x.name)} ${cmFmtTimeRange(x.start, x.end)}${mk ? ' <span class="cm-tag">도시 장소 매칭</span>' : ''}</span>${act}</div>`;
+  });
+  h += '</div>';
+  return h;
+}
+function renderCourseMapBox() {
+  const box = document.getElementById('courseMapBox');
+  if (!box) return;
+  if (typeof CITY === 'undefined' || !CITY) { box.hidden = true; box.innerHTML = ''; cmDestroyMap(); return; }
+  const st = planStore();
+  const rs = stayRemovedStore();
+  Array.from(rs).forEach(i => { if (st.stay.has(i)) rs.delete(i); });
+  const allStops = window.__courseStops || [];
+  const actual = courseActualStore();
+  if (!allStops.length && !actual) { box.hidden = true; box.innerHTML = ''; cmDestroyMap(); return; }
+  cmBindBox(box);
+  cmDestroyMap();
+  box.hidden = false;
+
+  const hasStops = allStops.length > 0;
+  const days = Array.from(new Set(allStops.map(s => s.day))).sort((a, b) => a - b);
+  if (cmState.day !== 'all' && !days.includes(Number(cmState.day))) cmState.day = 'all';
+  const stops = allStops.filter(s => cmState.day === 'all' || String(s.day) === String(cmState.day));
+  const numOf = {}; let __n = 0; allStops.forEach(s => { if (s.hasCoord && s.lat != null && s.lon != null) numOf[s.key] = ++__n; });
+  const aShow = actual ? courseActualFiltered(actual) : null;
+  const cmp = actual ? cmCompareForUI(actual) : null;
+  const stA = aShow ? courseTrackStats(aShow.pts) : null;
+
+  const dayChips = hasStops ? `<button type="button" class="cm-chip${cmState.day === 'all' ? ' on' : ''}" data-cm-day="all" aria-pressed="${cmState.day === 'all'}">전체</button>` +
+    days.map(d => `<button type="button" class="cm-chip${String(cmState.day) === String(d) ? ' on' : ''}" data-cm-day="${d}" aria-pressed="${String(cmState.day) === String(d)}">${d + 1}일차</button>`).join('') : '';
+
+  let actualHTML = '';
+  if (!actual) {
+    actualHTML = `<div class="cm-empty">📂 GPX 파일이나 📍 구글 타임라인(.json) 파일을 불러오면 실제 이동 경로를 계획 코스와 겹쳐 보여 주고, 계획대로 방문·미방문·실제 추가 방문을 비교해 드립니다.</div>`;
+  } else {
+    const dateOpts = `<option value="all">전체 날짜${actual.dates && actual.dates.length ? ` (${actual.dates.length}일)` : ''}</option>` +
+      (actual.dates || []).map(d => `<option value="${esc(d)}"${actual.dateSel === d ? ' selected' : ''}>${esc(d)}</option>`).join('');
+    actualHTML = `
+      <div class="cm-cmpline"><span class="cm-pill">📄 ${esc(actual.fileName || '실제 기록')}</span><span class="cm-pill">${actual.kind === 'samsung' ? '⌚ 삼성 헬스 GPS' : (actual.kind === 'timeline' ? '📍 구글 타임라인' : '📂 GPX')}</span>${actual.dateSel && actual.dateSel !== 'all' ? `<span class="cm-pill">📅 ${esc(actual.dateSel)}</span>` : ''}<span class="cm-pill">경로 ${stA.count}지점</span></div>
+      <div class="cm-stats">
+        <div class="cm-stat" data-cm-stat="dist"><b>${cmFmtDistKm(stA.distKm)}</b><span>실제 이동거리</span></div>
+        <div class="cm-stat" data-cm-stat="dur"><b>${cmFmtDurSec(stA.moveSec)}</b><span>실제 이동시간</span></div>
+        <div class="cm-stat" data-cm-stat="ele"><b>${stA.eleMin != null ? Math.round(stA.eleMin) + '~' + Math.round(stA.eleMax) + 'm' : '—'}</b><span>고도${stA.gain != null ? ' · 상승 +' + Math.round(stA.gain) + 'm' : ' 정보 없음'}</span></div>
+      </div>
+      ${cmCompareHTML(cmp, actual)}
+      <div class="cm-toolbar" style="margin-top:8px">
+        <button type="button" class="cm-btn primary" id="cmApplyActual" data-cm-act="apply-actual">✅ 실제 다녀온 일정으로 반영·저장</button>
+        <span class="cm-sub" id="cmApplyNote">${actual.applied ? '반영·저장됨 · ' + esc(cmFmtWhen(actual.applied.at)) : '미방문 장소는 빼고 실제 추가 방문지는 더해 일정·9. 경비·보고서에 반영하고 저장합니다'}</span>
+      </div>`;
+  }
+
+  box.innerHTML = `
+    <div class="cmbox" id="cmMainBox">
+      <div class="cm-head"><b>🗺️ 코스 지도 · GPX · 실제 기록 비교</b><span class="cm-sub">번호 핀 = 들르는 순서 · 일차별 색 점선 = 계획 경로 · 핀을 눌러 「이 코스에서 빼기」</span></div>
+      ${hasStops ? `<div class="cm-toolbar">
+        <button type="button" class="cm-chip${cmState.base === 'normal' ? ' on' : ''}" id="cmBaseNormal" data-cm-base="normal" aria-pressed="${cmState.base === 'normal'}">🗺️ 일반지도</button>
+        <button type="button" class="cm-chip${cmState.base === 'sat' ? ' on' : ''}" id="cmBaseSat" data-cm-base="sat" aria-pressed="${cmState.base === 'sat'}">🛰️ 위성지도</button>
+        <button type="button" class="cm-chip" id="cmFit" data-cm-fit="1">⛶ 전체 보기</button>
+        <span class="cm-days" role="group" aria-label="일차별 보기">${dayChips}</span>
+        <button type="button" class="cm-btn primary" id="cmGpxSave" data-cm-act="gpx-save">📥 코스 GPX 저장 (.gpx)</button>
+      </div>` : ''}
+      <div id="cmMap" class="cm-map" role="application" aria-label="여행 코스 지도"></div>
+      <div class="cm-mapnote" id="cmMapNote">지도 © OpenStreetMap contributors · 위성 © Esri — 타일은 인터넷 연결이 필요합니다. 연결이 막히면 오프라인 약도로 표시합니다. 같은 좌표에 겹치는 핀은 보기 편하게 조금씩 흩어 표시합니다.</div>
+      ${hasStops ? `<div class="cm-wlist" id="cmWayList">${cmWayListHTML(stops, allStops, numOf)}</div>` : `<div class="cm-empty">7. 일정·코스에서 「여행 코스 만들기」를 누르면 계획 코스가 지도에 표시됩니다.</div>`}
+      <div class="cm-actual" id="cmActualBox">
+        <div class="cm-head"><b>📡 여행 후 — 실제 기록 불러오기 · 계획 vs 실제 비교</b></div>
+        <div class="cm-toolbar">
+          <label class="cm-btn file" for="cmGpxFile">📂 GPX 불러오기 (.gpx)</label>
+          <input type="file" id="cmGpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
+          <label class="cm-btn file" for="cmTlFile">📍 구글 타임라인 (.json)</label>
+          <input type="file" id="cmTlFile" accept=".json,application/json" hidden>
+          ${actual ? `<select id="cmActualDate" class="cm-sel" aria-label="실제 기록 날짜 선택">${`<option value="all">전체 날짜</option>` + (actual.dates || []).map(d => `<option value="${esc(d)}"${actual.dateSel === d ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select><button type="button" class="cm-btn" id="cmActualClear" data-cm-act="actual-clear">🗑️ 실제 기록 지우기</button>` : ''}
+        </div>
+        <div class="cm-sub" style="margin:-2px 2px 6px">.gpx · 구글 타임라인 .json(semanticSegments·timelineObjects) · 삼성 헬스 운동 location_data .json 자동 인식 <span style="color:#8a97a5">(좌표 없는 location_data_internal .json은 안내 후 location_data .json을 고르게 합니다)</span></div>
+        <div class="cm-fileerr" id="cmActualErr">${cmState.err ? '⚠️ ' + esc(cmState.err) : ''}</div>
+        ${actualHTML}
+      </div>
+    </div>`;
+
+  cmDrawLeaflet(stops, actual, aShow, cmp, numOf);
+
+  window.__cmCompare = cmp ? {
+    radiusM: cmp.radiusM, dateSel: cmp.dateSel,
+    visited: (cmp.visited || []).map(v => ({ key: v.key, name: v.name, day: v.day, start: v.start, end: v.end })),
+    unvisited: (cmp.unvisited || []).map(u => ({ key: u.key, name: u.name, day: u.day })),
+    extras: (cmp.extras || []).map(x => ({ name: x.name, lat: x.lat, lon: x.lon, start: x.start, end: x.end, match: x.match ? { kind: x.match.kind, idx: x.match.idx, key: x.match.key, name: x.match.name } : null, source: x.source }))
+  } : null;
+  window.__cmInfo = { hasStops, leaflet: !!window.L, base: cmState.base, day: cmState.day, fitAll: cmState.fitAll, stopCount: allStops.length, shown: stops.map(s => s.key), actual: actual ? { fileName: actual.fileName, kind: actual.kind, dateSel: actual.dateSel, dates: (actual.dates || []).slice(), stats: stA } : null };
+}
+function cmBindBox(box) {
+  if (box.__cmBound) return;
+  box.__cmBound = true;
+  box.addEventListener('click', e => {
+    const t = e.target.closest('[data-cm-act],[data-cm-base],[data-cm-day],[data-cm-fit],[data-cm-pin]');
+    if (!t || !box.contains(t)) return;
+    if (t.dataset.cmBase) { cmSetBase(t.dataset.cmBase); return; }
+    if (t.dataset.cmDay !== undefined) { cmState.day = t.dataset.cmDay; cmState.fitAll = false; cmState.fbOpen = null; renderCourseMapBox(); return; }
+    if (t.dataset.cmFit) { cmState.fitAll = true; cmState.fbOpen = null; renderCourseMapBox(); return; }
+    if (t.dataset.cmPin !== undefined) {
+      if (!window.L || !cmState.map) {
+        const k = t.dataset.cmPin;
+        if (k.indexOf('extra:') === 0) { cmState.fbOpen = cmState.fbOpen === k ? null : k; }
+        else cmState.fbOpen = cmState.fbOpen === k ? null : k;
+        renderCourseMapBox();
+      }
+      return;
+    }
+    const act = t.dataset.cmAct;
+    if (!act) return;
+    if (act === 'remove') { cmRemoveStop(t.dataset.cmKey); }
+    else if (act === 'restore') { cmRestoreStop(t.dataset.cmKey); }
+    else if (act === 'move-up') { cmMoveStop(t.dataset.cmKey, -1); }
+    else if (act === 'move-down') { cmMoveStop(t.dataset.cmKey, 1); }
+    else if (act === 'gpx-save') { cmDownloadCourseGpx(); }
+    else if (act === 'actual-clear') { cmClearActual(); }
+    else if (act === 'add-extra') { cmAddExtra(t.dataset.cmExtra); }
+    else if (act === 'remove-unvisited') { cmRemoveUnvisited(t.dataset.cmKey); }
+    else if (act === 'apply-actual') { cmApplyAllActual(); }
+  });
+  box.addEventListener('change', e => {
+    const inp = e.target;
+    if (!inp) return;
+    if (inp.id === 'cmGpxFile') { const f = inp.files && inp.files[0]; if (f) { cmImportFile(f, 'gpx'); } inp.value = ''; }
+    else if (inp.id === 'cmTlFile') { const f = inp.files && inp.files[0]; if (f) { cmImportFile(f, 'timeline'); } inp.value = ''; }
+    else if (inp.id === 'cmActualDate') { const a = courseActualStore(); if (a) { a.dateSel = inp.value || 'all'; cmState.fitAll = false; cmState.fbOpen = null; renderCourseMapBox(); } }
+  });
+}
+function cmSetBase(base) {
+  cmState.base = base === 'sat' ? 'sat' : 'normal';
+  if (cmState.map && cmState.tileNormal && cmState.tileSat) {
+    const map = cmState.map;
+    try {
+      if (cmState.base === 'sat') { if (map.hasLayer(cmState.tileNormal)) map.removeLayer(cmState.tileNormal); if (!map.hasLayer(cmState.tileSat)) cmState.tileSat.addTo(map); }
+      else { if (map.hasLayer(cmState.tileSat)) map.removeLayer(cmState.tileSat); if (!map.hasLayer(cmState.tileNormal)) cmState.tileNormal.addTo(map); }
+    } catch (e) { }
+    const bn = document.getElementById('cmBaseNormal'), bs = document.getElementById('cmBaseSat');
+    if (bn) { bn.classList.toggle('on', cmState.base === 'normal'); bn.setAttribute('aria-pressed', String(cmState.base === 'normal')); }
+    if (bs) { bs.classList.toggle('on', cmState.base === 'sat'); bs.setAttribute('aria-pressed', String(cmState.base === 'sat')); }
+    if (window.__cmInfo) window.__cmInfo.base = cmState.base;
+    return;
+  }
+  if (!window.L) renderCourseMapBox();
+}
+
+/* ---------- 10) 최종 여행 보고서 — 실제 기록 비교 섹션 ---------- */
+function courseActualReportHTML() {
+  if (typeof CITY === 'undefined' || !CITY) return '';
+  const a = courseActualStore(CITY.id); if (!a) return '';
+  const f = courseActualFiltered(a);
+  const st = courseTrackStats(f.pts);
+  const cmp = cmCompareForUI(a);
+  const applied = a.applied;
+  let h = `<div class="rp-sec rp-actual" id="rpActual"><h4>📡 실제 여행 기록 비교 (GPX · 구글 타임라인)</h4><dl class="rp-kv">`;
+  h += `<dt>기록 파일</dt><dd>${esc(a.fileName || '—')} (${cmActualKindLabel(a.kind)}${a.kind !== 'gpx' ? ' JSON' : ''})${a.dateSel && a.dateSel !== 'all' ? ' · 날짜 ' + esc(a.dateSel) : ''}</dd>`;
+  h += `<dt>실제 이동거리</dt><dd><b>${cmFmtDistKm(st.distKm)}</b> (${st.count}지점)</dd>`;
+  h += `<dt>실제 이동시간</dt><dd>${cmFmtDurSec(st.moveSec)}${st.spanSec != null ? ` · 전체 기록 ${cmFmtDurSec(st.spanSec)}` : ''}</dd>`;
+  h += `<dt>고도</dt><dd>${st.eleMin != null ? `${Math.round(st.eleMin)}m ~ ${Math.round(st.eleMax)}m · 상승 +${Math.round(st.gain)}m` : '고도 정보 없음'}</dd>`;
+  if (cmp) {
+    h += `<dt>계획대로 방문</dt><dd>${cmp.visited.length ? cmp.visited.map(v => esc(v.name) + (v.start != null ? ` (${cmFmtTime(v.start)}~${cmFmtTime(v.end)})` : '')).join(', ') + ` — ${cmp.visited.length}곳` : '없음'}</dd>`;
+    h += `<dt>미방문 감지</dt><dd>${cmp.unvisited.length ? cmp.unvisited.map(u => esc(u.name)).join(', ') + ` — ${cmp.unvisited.length}곳` : '없음'}</dd>`;
+    h += `<dt>실제 추가 방문</dt><dd>${cmp.extras.length ? cmp.extras.map(x => esc(x.name) + (x.start != null ? ` (${cmFmtTime(x.start)}~${cmFmtTime(x.end)})` : '')).join(', ') + ` — ${cmp.extras.length}곳` : '없음'}</dd>`;
+  }
+  if (applied) {
+    const ex = (applied.excluded || []).map(x => esc(typeof x === 'string' ? x : (x.name || x.key || ''))).filter(Boolean);
+    const ad = (applied.added || []).map(x => esc(typeof x === 'string' ? x : (x.name || x.id || ''))).filter(Boolean);
+    h += `<dt>일정 반영 내역</dt><dd>${esc(cmFmtWhen(applied.at))}${applied.at ? ' — ' : ''}미방문 제외 ${ex.length}곳${ex.length ? ' (' + ex.join(', ') + ')' : ''} · 실제 방문 추가 ${ad.length}곳${ad.length ? ' (' + ad.join(', ') + ')' : ''}</dd>`;
+  }
+  h += `</dl></div>`;
+  return h;
 }
 
 </script>
