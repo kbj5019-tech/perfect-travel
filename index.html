@@ -11665,6 +11665,7 @@ async function tgOnFilesPicked(fileList) {
       await tgStorePut(scope, next);
       TG_CACHE[scope] = next;
       if (TG.scope === scope) { TG.items = next; TG.loaded = true; renderTripGalleryGrid(); }
+      try { await tripGallerySyncMeta(); } catch (e) { }
       showToast(`🖼️ 사진 ${added.length}장을 갤러리에 추가했습니다.${fail ? ` (${fail}장 실패)` : ''}`);
     } else {
       showToast('❗ 사진을 추가하지 못했습니다. 이미지 파일인지 확인해 주세요.', true);
@@ -11748,6 +11749,7 @@ async function tgSaveEdit() {
     if (TG.scope === scope) TG.items = next;
     tgCloseEdit();
     renderTripGalleryGrid();
+    try { await tripGallerySyncMeta(); } catch (e) { }
     showToast(txt ? '✏️ 캡션/메모를 저장했습니다.' : '✏️ 캡션/메모를 비웠습니다.');
   } catch (e) {
     showToast('❗ ' + ((e && e.message) ? e.message : '캡션/메모를 저장하지 못했습니다.'), true);
@@ -11767,6 +11769,7 @@ async function tgDeletePhoto(id) {
     if (TG.scope === scope) TG.items = next;
     renderTripGalleryGrid();
     if (TG.lightbox) { if (!next.length) closeTripLightbox(); else renderTripLightbox(); }
+    try { await tripGallerySyncMeta(); } catch (e) { }
     showToast('🗑️ 사진 1장을 삭제했습니다.');
   } catch (e) {
     showToast('❗ ' + ((e && e.message) ? e.message : '사진을 삭제하지 못했습니다.'), true);
@@ -11782,6 +11785,7 @@ async function tgClearAllPhotos() {
     TG.items = [];
     closeTripLightbox();
     renderTripGalleryGrid();
+    try { await tripGallerySyncMeta(); } catch (e) { }
     showToast('🗑️ 갤러리 사진을 모두 삭제했습니다.');
   } catch (e) {
     showToast('❗ ' + ((e && e.message) ? e.message : '사진을 삭제하지 못했습니다.'), true);
@@ -11809,6 +11813,22 @@ function tripGalleryCitiesOfSnap(snap) {
   if (snap && Array.isArray(snap.segments)) snap.segments.forEach(s => { if (s && s.city) out.push(s.city); });
   if (snap && snap.city) out.push(snap.city);
   return Array.from(new Set(out.filter(Boolean)));
+}
+async function tripGallerySyncMeta() {
+  /* 저장된 여행(currentTripId)의 갤러리 메타(키·건수)를 지금 IndexedDB 상태에 맞춰 자동 동기화 — 사진 데이터는 넣지 않는다 */
+  try {
+    if (typeof currentTripId === 'undefined' || !currentTripId) return;
+    if (typeof tripStoreRead !== 'function') return;
+    const arr = tripStoreRead();
+    if (!Array.isArray(arr)) return;
+    const idx = arr.findIndex(t => t && t.id === currentTripId);
+    if (idx < 0) return;
+    const meta = await tripGalleryMeta(currentTripId);
+    if (JSON.stringify(arr[idx].gallery || null) === JSON.stringify(meta)) return;
+    arr[idx] = Object.assign({}, arr[idx], { gallery: meta });
+    if (typeof tripStoreWrite === 'function') await tripStoreWrite(arr);
+    if (typeof renderTripList === 'function') renderTripList(currentTripId);
+  } catch (e) { }
 }
 async function tripGalleryOnSave(snap, prevTripId) {
   if (!snap) return;
