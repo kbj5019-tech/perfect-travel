@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>완벽한 여행 — 기본정보·날씨·관광명소·맛집·숙박·사진명소·일정·교통·경비</title>
-<meta name="description" content="완벽한 여행 — 대한민국 24개 시·군(6개 권역: 수도권·강원·충청·전라·경상·제주) 여행 준비: 기본정보→날씨→관광명소→맛집→숙박→사진명소→일정·코스→교통→경비 9단계. 여행 교통수단·일정 추가 체크·숙박비·입장료·대중교통비·기타경비 자동 합산, 예산 사용률, 최종 여행 보고서 인쇄까지.">
+<title>완벽한 여행 — 기본정보·날씨·관광명소·맛집·숙박·사진명소·교통·일정·경비</title>
+<meta name="description" content="완벽한 여행 — 대한민국 24개 시·군(6개 권역: 수도권·강원·충청·전라·경상·제주) 여행 준비: 기본정보→날씨→관광명소→맛집→숙박→사진명소→교통→일정·코스→경비 9단계. 여행 교통수단·일정 추가 체크·숙박비·입장료·대중교통비·기타경비 자동 합산, 예산 사용률, 최종 여행 보고서 인쇄까지.">
 <style>
   :root{
     --sky-50:#f4fbff;
@@ -253,7 +253,7 @@
   tbody tr:nth-child(even){background:#fbfdff;}
   td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;}
   caption{caption-side:top;text-align:left;padding:0 0 8px;font-size:12.5px;color:var(--ink-3);}
-  /* ---------- route picker (8번) ---------- */
+  /* ---------- route picker (7번) ---------- */
   .route-picker{background:linear-gradient(180deg,#fbfdff,#f2f9ff);border:1px solid #cfe6f9;border-radius:14px;padding:12px;margin-bottom:12px;}
   .rp-row{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:8px;align-items:end;}
   .rp-field label{display:block;font-size:11.5px;font-weight:900;color:var(--ink-3);margin-bottom:4px;}
@@ -655,7 +655,7 @@
   .catrow .cb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8fc8f0,#3b8ed6);}
   .catrow .cv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:900;}
 
-  /* 7. 일정에 담은 목록 */
+  /* 8. 일정에 담은 목록 */
   .planbar{border:1px solid #cfe6f9;background:#f8fcff;border-radius:14px;padding:11px;margin-bottom:12px;display:grid;gap:8px;}
   .pb-head{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px;font-weight:900;color:var(--sky-700);}
   .pb-head .cnt{font-size:12px;color:var(--ink-3);font-weight:800;}
@@ -943,7 +943,7 @@
   .customstay.locked .cs-name,.customstay.locked .cs-money{background:#eef2f6;color:#56626e;cursor:not-allowed;}
   .customstay.locked .cs-head .small{color:#8a5a00;font-weight:800;}
   .customstay.locked .btn[disabled]{opacity:.45;cursor:not-allowed;}
-  /* v15 — 7.일정·코스 '코스 만들기' 버튼 확대: 크고 눈에 띄는 둥근 사각형 파란 버튼 */
+  /* v15 — 8.일정·코스 '코스 만들기' 버튼 확대: 크고 눈에 띄는 둥근 사각형 파란 버튼 */
   #buildCourse.btn.primary{
     padding:12px 26px;min-height:48px;font-size:16px;font-weight:800;line-height:1.2;
     border-radius:12px;background:linear-gradient(135deg,#2f8cf0,#1c64d1);border:1px solid #1a5cc0;
@@ -1063,7 +1063,7 @@
     .sg-steps li{font-size:12.5px;padding:10px 11px 10px 38px;}
   }
 
-  /* ================= v21 — 7.일정·코스 코스 지도(GPX) · 실제 기록 비교 ================= */
+  /* ================= v21 — 8.일정·코스 코스 지도(GPX) · 실제 기록 비교 ================= */
   #courseMapBox{margin-top:14px;}
   #courseMapBox[hidden]{display:none!important;}
   .cmbox{border:1px solid #cfe6f9;background:linear-gradient(180deg,#fbfdff,#f2f9ff);border-radius:16px;padding:12px 12px 10px;}
@@ -1164,7 +1164,7 @@
     .cm-fsbar{padding:5px;}
   }
 
-  /* ================= v23 — 7. 일정·코스 상단 일차별 일정 시작·마감 시간 ================= */
+  /* ================= v23 — 8. 일정·코스 상단 일차별 일정 시작·마감 시간 ================= */
   .day-times{border:1px solid #c7e2fb;background:linear-gradient(180deg,#f6fbff,#ecf6ff);border-radius:13px;padding:9px 11px 10px;margin:8px 0 4px;}
   .day-times[hidden]{display:none;}
   .day-times .dt-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 9px;margin-bottom:7px;}
@@ -1485,7 +1485,7 @@
     </div>
     <ol class="sg-steps">
       <li data-n="1" id="sgStep1"><b>출발지 선택</b> — 위 <b>출발지</b> 드롭다운이나 빠른 선택에서 출발지를 고르세요. 여행지를 고르면 왕복 거리·시간·교통비가 바로 계산됩니다.</li>
-      <li data-n="2" id="sgStep2"><b>여행지 선택</b> — 위 <b>여행지</b>에서 권역을 고른 뒤 시·군을 선택하면 그 도시의 관광명소·맛집·숙박·사진명소·일정·교통·경비 자료를 불러옵니다.</li>
+      <li data-n="2" id="sgStep2"><b>여행지 선택</b> — 위 <b>여행지</b>에서 권역을 고른 뒤 시·군을 선택하면 그 도시의 관광명소·맛집·숙박·사진명소·교통·일정·경비 자료를 불러옵니다.</li>
       <li data-n="3" id="sgStep3"><b>모든 입력은 빈 상태로 시작</b> — 여행 제목·날짜·인원·기간·교통수단·숙소 등급·체크 항목·예산·메모는 아무것도 선택되지 않은 상태입니다. 직접 고르고 체크한 만큼만 경비에 반영됩니다.</li>
       <li data-n="4" id="sgStep4"><b>저장된 여행 불러오기</b> — 예전에 저장해 둔 여행은 여행지를 고르지 않아도 위 <b>📂 저장된 여행 목록</b>에서 골라 <b>📂 불러오기</b>로 바로 열 수 있습니다.</li>
     </ol>
@@ -1557,10 +1557,10 @@
       <span class="badge type" id="attrCount">총 0곳</span>
     </div>
     <p class="sec-desc" id="s2desc">대표 명소와 숨은 명소를 역사·문화·자연으로 나눠 봅니다. 사진·입장료·운영시간과 함께 <b>경주문화관광</b> 버튼을 누르면 그 명소 이름으로 경주문화관광 통합검색이 바로 열립니다.</p>
-    <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>7. 일정·코스</b>의 목록과 타임라인, <b>9. 경비</b>의 입장료에 자동으로 반영됩니다.</p>
+    <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>8. 일정·코스</b>의 목록과 타임라인, <b>9. 경비</b>의 입장료에 자동으로 반영됩니다.</p>
     <!-- v17: 3. 관광명소 수기 직접 입력 (항상 열림 · 체크 항목과 함께 반영) -->
     <div class="customstay boxed manualadd" id="manualAttr" data-manual-kind="attr">
-      <div class="cs-head"><b>✍️ 관광지 직접 입력</b><span class="small muted">목록에 없는 관광지를 이름·1인 금액·설명으로 적어 <b>[+ 등록]</b>하면 체크한 항목과 함께 7. 일정·9. 경비(입장료)·보고서에 반영됩니다</span></div>
+      <div class="cs-head"><b>✍️ 관광지 직접 입력</b><span class="small muted">목록에 없는 관광지를 이름·1인 금액·설명으로 적어 <b>[+ 등록]</b>하면 체크한 항목과 함께 8. 일정·9. 경비(입장료)·보고서에 반영됩니다</span></div>
       <div class="cs-row">
         <span class="cs-field">
           <label class="cs-lbl" for="maAttrName">관광지명</label>
@@ -1599,10 +1599,10 @@
       <span class="badge type" id="foodCount">총 0곳</span>
     </div>
     <p class="sec-desc" id="s3desc">경주 향토음식과 실제로 찾는 식당을 가격대별로 봅니다. 카드의 <b>음식 사진은 좌우로 넘겨</b> 볼 수 있고, 카드를 누르면 <b>매장 소개·원산지·메뉴·리뷰·매장 힌트</b>가 담긴 작은 창이 열립니다.</p>
-    <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>7. 일정·코스</b>에 식사 일정으로 들어가고, <b>9. 경비</b>의 식비에 예상 금액이 반영됩니다.</p>
+    <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>8. 일정·코스</b>에 식사 일정으로 들어가고, <b>9. 경비</b>의 식비에 예상 금액이 반영됩니다.</p>
     <!-- v17: 4. 맛집 수기 직접 입력 -->
     <div class="customstay boxed manualadd" id="manualFood" data-manual-kind="food">
-      <div class="cs-head"><b>✍️ 식당 직접 입력</b><span class="small muted">목록에 없는 식당을 이름·1인 금액으로 적어 <b>[+ 등록]</b>하면 체크한 항목과 함께 7. 일정·9. 경비(식비)·보고서에 반영됩니다</span></div>
+      <div class="cs-head"><b>✍️ 식당 직접 입력</b><span class="small muted">목록에 없는 식당을 이름·1인 금액으로 적어 <b>[+ 등록]</b>하면 체크한 항목과 함께 8. 일정·9. 경비(식비)·보고서에 반영됩니다</span></div>
       <div class="cs-row">
         <span class="cs-field">
           <label class="cs-lbl" for="maFoodName">식당명</label>
@@ -1637,10 +1637,10 @@
       <span class="badge type" id="stayBadge">1박·2인 1실 기준</span>
     </div>
     <p class="sec-desc" id="s4desc">숙소 사진을 누르면 좌우 넘김 갤러리 창이 열려 실제 숙소 사진을 넘겨 볼 수 있습니다. <b>야놀자 검색</b> 버튼은 그 숙소 이름으로 야놀자 검색을 엽니다.</p>
-    <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>숙박 종류 · 1박 금액 · 총 숙박비</b>가 <b>9. 경비</b>와 <b>7. 일정·코스</b> 타임라인 숙소 줄에 자동으로 들어갑니다. <b>박수에 맞춰</b> 선택할 수 있습니다 — 당일 0곳 · 1박 1곳 · 2박 최대 2곳(3박 이상은 박수만큼).</p>
+    <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>숙박 종류 · 1박 금액 · 총 숙박비</b>가 <b>9. 경비</b>와 <b>8. 일정·코스</b> 타임라인 숙소 줄에 자동으로 들어갑니다. <b>박수에 맞춰</b> 선택할 수 있습니다 — 당일 0곳 · 1박 1곳 · 2박 최대 2곳(3박 이상은 박수만큼).</p>
     <!-- 5. 숙박 상단 — 목록에 없는 숙소를 직접 입력해 등록(9. 경비와 동일한 상태로 연동) -->
     <div class="customstay boxed" id="customStay5">
-      <div class="cs-head"><b>✍️ 숙소 직접 입력 (기타)</b><span class="small muted">목록에 없는 숙소(직접 예약·에어비앤비 등)는 숙소명·총 금액을 입력하는 즉시 체크한 숙소 대신 7. 일정·9. 경비·보고서에 「기타」로 반영됩니다</span></div>
+      <div class="cs-head"><b>✍️ 숙소 직접 입력 (기타)</b><span class="small muted">목록에 없는 숙소(직접 예약·에어비앤비 등)는 숙소명·총 금액을 입력하는 즉시 체크한 숙소 대신 8. 일정·9. 경비·보고서에 「기타」로 반영됩니다</span></div>
       <div class="cs-row">
         <span class="cs-field">
           <label class="cs-lbl" for="csName5">숙소명</label>
@@ -1675,10 +1675,10 @@
       <span class="badge type" id="sunBadge">일출·일몰</span>
     </div>
     <p class="sec-desc" id="s8desc">인생샷 스팟과 일출·일몰·야경 시간대입니다. 사진을 누르면 좌우 넘김 갤러리 창이 열립니다.</p>
-    <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>7. 일정·코스</b>에 촬영 시간대(야경·일몰 등)에 맞춰 자동으로 들어갑니다.</p>
+    <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>8. 일정·코스</b>에 촬영 시간대(야경·일몰 등)에 맞춰 자동으로 들어갑니다.</p>
     <!-- v17: 6. 사진명소 수기 직접 입력 -->
     <div class="customstay boxed manualadd" id="manualPhoto" data-manual-kind="photo">
-      <div class="cs-head"><b>✍️ 사진촬영 기타장소 직접 입력</b><span class="small muted">목록에 없는 사진 촬영 장소를 이름·1인 금액·설명으로 적어 <b>[+ 등록]</b>하면 체크한 항목과 함께 7. 일정·9. 경비(입장료)·보고서에 반영됩니다</span></div>
+      <div class="cs-head"><b>✍️ 사진촬영 기타장소 직접 입력</b><span class="small muted">목록에 없는 사진 촬영 장소를 이름·1인 금액·설명으로 적어 <b>[+ 등록]</b>하면 체크한 항목과 함께 8. 일정·9. 경비(입장료)·보고서에 반영됩니다</span></div>
       <div class="cs-row">
         <span class="cs-field">
           <label class="cs-lbl" for="maPhotoName">장소명</label>
@@ -1704,36 +1704,10 @@
     <div class="note" id="s8note"><b>촬영 팁</b> — 해가 진 뒤 <b>20~40분(블루아워)</b>이 야경 사진의 정답입니다.</div>
   </section>
 
-  <!-- 7: 일정·코스 -->
-  <section class="card" id="s7" aria-labelledby="s7t">
-    <div class="sec-head">
-      <h2 class="sec-title" id="s7t"><span class="sec-num">7</span> 추천 일정 &amp; 코스 만들기</h2>
-      <span class="badge type">당일 · 1박2일 · 2박3일</span>
-    </div>
-    <p class="sec-desc" id="s9desc">3~6번에서 <b>☑ 일정 추가</b>로 체크한 항목이 아래 목록과 타임라인에 그대로 들어옵니다. 가고 싶은 곳을 2곳 이상 골라 기간을 정하면 고른 곳을 <b>모두 경유</b>하는 맞춤 코스를 만들어 드립니다.</p>
-
-    <div class="planbar" id="planBar" aria-live="polite"></div>
-
-    <div class="course" id="courseBuilder">
-      <h4>🧭 내 코스 만들기 <span class="pick-count" id="pickCount">0곳 선택</span></h4>
-      <div id="dayTimes" class="day-times" aria-label="일차별 일정 시작·마감 시간" hidden></div>
-      <p class="small muted" id="s9pickHint" style="margin:2px 0 6px">관광지를 눌러 선택하세요. 3번 관광명소 카드의 ☑ 일정 추가와 같은 목록입니다.</p>
-      <div class="pick-grid" id="pickGrid" role="group" aria-label="관광지 다중 선택"></div>
-      <div class="filters" style="margin-top:12px">
-        <span class="label">기간</span>
-        <div id="courseDays" role="group" aria-label="코스 기간"></div>
-        <button type="button" class="btn primary" id="buildCourse">여행 코스 만들기</button>
-        <button type="button" class="btn ghost sm" id="clearPick">선택 지우기</button>
-      </div>
-      <div id="courseMapBox" hidden></div>
-      <div id="courseOut" aria-live="polite"></div>
-    </div>
-  </section>
-
-  <!-- 8: 교통 -->
+  <!-- 7: 교통 -->
   <section class="card" id="s8" aria-labelledby="s8t">
     <div class="sec-head">
-      <h2 class="sec-title" id="s8t"><span class="sec-num">8</span> 교통 및 이동 정보</h2>
+      <h2 class="sec-title" id="s8t"><span class="sec-num">7</span> 교통 및 이동 정보</h2>
       <span class="badge type">2026년 기준 요금</span>
     </div>
     <p class="sec-desc" id="s5desc">경주의 관문은 <b>경주역(KTX·SRT)</b>과 <b>시내의 고속·시외버스터미널</b>입니다. 기차역은 시내 밖(건천읍)이라 버스로 20~25분을 잡아야 합니다.</p>
@@ -1779,6 +1753,32 @@
       </table>
     </div>
     <div class="note" id="taxiNote"><b>택시 주의</b> — 경주 택시 기본요금은 2026년 2월부터 <b>4,500원(1.7km)</b>입니다.</div>
+  </section>
+
+  <!-- 8: 일정·코스 -->
+  <section class="card" id="s7" aria-labelledby="s7t">
+    <div class="sec-head">
+      <h2 class="sec-title" id="s7t"><span class="sec-num">8</span> 추천 일정 &amp; 코스 만들기</h2>
+      <span class="badge type">당일 · 1박2일 · 2박3일</span>
+    </div>
+    <p class="sec-desc" id="s9desc">3~6번에서 <b>☑ 일정 추가</b>로 체크한 항목이 아래 목록과 타임라인에 그대로 들어옵니다. 가고 싶은 곳을 2곳 이상 골라 기간을 정하면 고른 곳을 <b>모두 경유</b>하는 맞춤 코스를 만들어 드립니다.</p>
+
+    <div class="planbar" id="planBar" aria-live="polite"></div>
+
+    <div class="course" id="courseBuilder">
+      <h4>🧭 내 코스 만들기 <span class="pick-count" id="pickCount">0곳 선택</span></h4>
+      <div id="dayTimes" class="day-times" aria-label="일차별 일정 시작·마감 시간" hidden></div>
+      <p class="small muted" id="s9pickHint" style="margin:2px 0 6px">관광지를 눌러 선택하세요. 3번 관광명소 카드의 ☑ 일정 추가와 같은 목록입니다.</p>
+      <div class="pick-grid" id="pickGrid" role="group" aria-label="관광지 다중 선택"></div>
+      <div class="filters" style="margin-top:12px">
+        <span class="label">기간</span>
+        <div id="courseDays" role="group" aria-label="코스 기간"></div>
+        <button type="button" class="btn primary" id="buildCourse">여행 코스 만들기</button>
+        <button type="button" class="btn ghost sm" id="clearPick">선택 지우기</button>
+      </div>
+      <div id="courseMapBox" hidden></div>
+      <div id="courseOut" aria-live="polite"></div>
+    </div>
   </section>
 
   <!-- 9: 경비 -->
@@ -1850,7 +1850,7 @@
           <div class="staygroup" id="stayGroup9">
             <div class="seg" id="cStay" role="group" aria-label="숙소 등급"></div>
             <div class="customstay" id="customStay9">
-              <div class="cs-head"><b>✍️ 숙소명 · 총 금액 직접 입력</b><span class="small muted">입력하는 즉시 숙소 등급 「기타」가 자동 선택되어 7. 일정·9. 경비·보고서에 반영됩니다</span></div>
+              <div class="cs-head"><b>✍️ 숙소명 · 총 금액 직접 입력</b><span class="small muted">입력하는 즉시 숙소 등급 「기타」가 자동 선택되어 8. 일정·9. 경비·보고서에 반영됩니다</span></div>
               <div class="cs-row">
                 <span class="cs-field">
                   <label class="cs-lbl" for="csName9">숙소명</label>
@@ -3888,7 +3888,7 @@ function computeCost() {
       si.innerHTML = `🏨 <b>당일 일정(0박)</b> · 숙박비 <b>0원</b> <span class="small muted">(숙박이 필요한 일정이면 기간을 1박 2일 이상으로 바꾸세요)</span>`;
     } else if (isCustomStay && stayRows.length) {
       const cs = customStay();
-      si.innerHTML = `🏨 기타·직접 입력 숙소 「<b>${esc(stayRows[0].name)}</b>」 · ${nights}박 총 <b>${won(stayTotal)}</b> (1박 ${won(stayRows[0].price)}) <span class="small muted">— 체크한 숙소 ${checkedStays().length}곳 대신 반영 · 7. 일정 숙소 체크인 줄·보고서에 그대로 나옵니다</span>`;
+      si.innerHTML = `🏨 기타·직접 입력 숙소 「<b>${esc(stayRows[0].name)}</b>」 · ${nights}박 총 <b>${won(stayTotal)}</b> (1박 ${won(stayRows[0].price)}) <span class="small muted">— 체크한 숙소 ${checkedStays().length}곳 대신 반영 · 8. 일정 숙소 체크인 줄·보고서에 그대로 나옵니다</span>`;
     } else if (stayRows.length) {
       const top = stayRows.length > 1 ? `선택 숙소 ${stayRows.length}곳` : `선택 숙소 「${esc(stayRows[0].name)}」`;
       si.innerHTML = `🏨 ${top} · ` + stayRows.map(sr => `<b>${esc(sr.name)}</b> ${esc(sr.type)} · 1박 ${won(sr.price)} × ${sr.nights}박 = <b>${won(sr.amt)}</b>`).join(' / ')
@@ -4084,7 +4084,7 @@ function renderSavingTips() {
 }
 
 /* =========================================================
-   섹션 7 — 일정·코스 (☑ 일정 추가 자동 반영)
+   섹션 8 — 일정·코스 (☑ 일정 추가 자동 반영)
    ========================================================= */
 let picks = new Set();   // 관광명소 체크 = 코스 선택 (setCity에서 planStore().attr로 연결)
 let courseDaysKey = 'day';
@@ -4257,7 +4257,7 @@ function legMinFor(km, mode) {
   return busMinutes(km);
 }
 /* =========================================================
-   v23 — 일차별 일정 시작·마감 시간 (7. 일정·코스 「🧭 내 코스 만들기」 상단 입력)
+   v23 — 일차별 일정 시작·마감 시간 (8. 일정·코스 「🧭 내 코스 만들기」 상단 입력)
    · DAY_TIMES[도시] = { 0: {start:'HH:MM', end:'HH:MM'}, ... } — 사용자가 바꾼 값만 저장
    · 비어 있으면 기본값: 1일차 시작 09:00 · 2일차~ 시작 08:30(아침 이른 권역 07:00) · 마감 17:00
    · 첫 일정(1일차 도착 / 2일차~ 전날 숙소 출발)은 그날 시작시간에,
@@ -5057,8 +5057,8 @@ const SECTIONS = [
   { id: 's4', n: '4', t: '맛집', e: '🍜' },
   { id: 's5', n: '5', t: '숙박', e: '🏨' },
   { id: 's6', n: '6', t: '사진명소', e: '📸' },
-  { id: 's7', n: '7', t: '일정·코스', e: '🗓️' },
-  { id: 's8', n: '8', t: '교통', e: '🚄' },
+  { id: 's8', n: '7', t: '교통', e: '🚄' },
+  { id: 's7', n: '8', t: '일정·코스', e: '🗓️' },
   { id: 's9', n: '9', t: '경비', e: '💰' }
 ];
 function renderNav() {
@@ -5135,8 +5135,8 @@ const SEC_TITLES = [
   ['s4t', '4', '현지 음식 및 맛집', '현지 음식 및 맛집'],
   ['s5t', '5', '숙박 정보', '숙박 정보'],
   ['s6t', '6', '사진 촬영 명소', '사진 촬영 명소'],
-  ['s7t', '7', '추천 일정 & 코스 만들기', '추천 일정 & 코스 만들기'],
-  ['s8t', '8', '교통 · 이동 안내', '교통 및 이동 정보'],
+  ['s8t', '7', '교통 · 이동 안내', '교통 및 이동 정보'],
+  ['s7t', '8', '추천 일정 & 코스 만들기', '추천 일정 & 코스 만들기'],
   ['s9t', '9', '여행 경비 & 자동 계산기', '여행 경비 & 자동 계산기']
 ];
 function updateSectionTitles() {
@@ -5171,7 +5171,7 @@ function applyCityTexts() {
   set('foot1', t.footer1);
   set('foot2', `${t.footer2 ? '' : '<b>안내</b> — '}요금과 운영시간은 바뀔 수 있습니다. 방문 전 지도 앱과 공식 안내를 한 번 더 확인하세요. 실시간 날씨는 Open-Meteo 무료 API(${CITY.name} ${CITY.coords.lat}N, ${CITY.coords.lon}E)를 브라우저에서 직접 호출하며, 통신이 막히면 안내 문구로 대체됩니다.`);
   set('foot3', t.footer3); set('foot4', t.footer4);
-  document.title = `완벽한 여행 · ${CITY.emoji} ${CITY.name} — 기본정보·날씨·관광명소·맛집·숙박·사진명소·일정·교통·경비`;
+  document.title = `완벽한 여행 · ${CITY.emoji} ${CITY.name} — 기본정보·날씨·관광명소·맛집·숙박·사진명소·교통·일정·경비`;
   const ci = $('#cityIcon');
   if (ci) ci.textContent = CITY.emoji || '🏛️';
   updateSectionTitles();
@@ -5656,7 +5656,7 @@ function renderStayNotice() {
   } else if (cs) {
     html += `<div class="stay-ok" role="status">✅ <b>${nights}박 일정 · 기타·직접 입력 숙소 「${esc(cs.name)}」</b> — ${nights}박 총 <b>${won(customStayTotal())}</b> (1박 ${won(cs.perNight)}) · 체크한 숙소 ${sel.length}곳 대신 이 숙소로 계산합니다. <span class="small">(숙소 등급을 다른 등급으로 고르거나 체크한 숙소를 다시 체크하거나 [해제]를 누르면 그 기준으로 돌아갑니다)</span></div>`;
   } else if (!sel.length) {
-    html += `<div class="stay-empty" role="status">⚠️ <b>${esc(stayEmptyMessage(nights))}</b> <span class="small">— 5. 숙박에서 ☑ 일정 추가로 고르거나 위 <b>숙소 직접 입력</b>에 숙소명·금액을 적으면 입력하는 즉시 7. 일정 타임라인과 9. 경비 숙박비에 자동 반영됩니다.</span></div>`;
+    html += `<div class="stay-empty" role="status">⚠️ <b>${esc(stayEmptyMessage(nights))}</b> <span class="small">— 5. 숙박에서 ☑ 일정 추가로 고르거나 위 <b>숙소 직접 입력</b>에 숙소명·금액을 적으면 입력하는 즉시 8. 일정 타임라인과 9. 경비 숙박비에 자동 반영됩니다.</span></div>`;
   } else {
     const alloc = stayAllocation(nights);
     html += `<div class="stay-ok" role="status">✅ <b>${nights}박 일정 · 숙소 ${sel.length}/${nights}곳 선택됨</b> — ${alloc.stays.map(st => `「${esc(st.s.name)}」 ${st.nights}박 (1박 ${won(st.price)} × ${st.nights} = ${won(st.price * st.nights)})`).join(' / ')}${sel.length > 1 ? ' <span class="small">— 각 일차의 마지막 관광·맛집 위치에서 가장 가까운 숙소에 배정합니다.</span>' : ''}</div>`;
@@ -6118,7 +6118,7 @@ function customStayTotal(cid) {
   const st = customStay(cid); if (!st) return 0;
   return customStayNightsTotal(st, Math.max(0, Number(calcState.nights) || 0));
 }
-/* 7. 일정·코스에 만들 내용이 있는지 — 체크 항목 또는 수기 숙소(기타·직접 입력) */
+/* 8. 일정·코스에 만들 내용이 있는지 — 체크 항목 또는 수기 숙소(기타·직접 입력) */
 function planHasAny(cid) {
   cid = cid || CITY.id;
   if (planCounts(cid).total > 0) return true;
@@ -6143,7 +6143,7 @@ function csReadInputs() {
   return { typedName, total };
 }
 /* 입력하는 즉시 반영 — 숙소 등급 「기타」 자동 선택 + 입력한 숙소명(비어 있으면 '기타 숙소')·금액을 수기 숙소로 적용.
-   여행 교통수단 「기타」 입력칸과 같은 UX( [숙소 등록]을 누르지 않아도 7. 일정·9. 경비·보고서에 곧바로 들어간다 ). */
+   여행 교통수단 「기타」 입력칸과 같은 UX( [숙소 등록]을 누르지 않아도 8. 일정·9. 경비·보고서에 곧바로 들어간다 ). */
 function applyCustomStayFromInputs(opts) {
   opts = opts || {};
   /* v12: 직접 입력 숙소가 우선 — 등급 직접 선택/자동 선택 상태를 비운다 */
@@ -6251,7 +6251,7 @@ function registerCustomStay(panel) {
   csSyncPanels(panel);
   refreshStayRelated();
   renderCustomStay();
-  showToast(`✍️ 기타 숙소 「${name}」 ${nights}박 총 ${won(total)} 등록됨 — 7. 일정·9. 경비·보고서에 그대로 반영됩니다.`);
+  showToast(`✍️ 기타 숙소 「${name}」 ${nights}박 총 ${won(total)} 등록됨 — 8. 일정·9. 경비·보고서에 그대로 반영됩니다.`);
   return true;
 }
 function releaseCustomStay(panel) {
@@ -6324,7 +6324,7 @@ function renderCustomStay() {
       if (active && on) {
         p.status.className = 'cs-status on';
         p.status.textContent = dirty
-          ? `✅ 바로 반영 중 — 「${st.name}」 ${nights}박 총 ${won(totalNow)} (1박 ${won(st.perNight)}) · 기타·직접 입력으로 7. 일정·9. 경비·보고서에 즉시 들어갑니다.`
+          ? `✅ 바로 반영 중 — 「${st.name}」 ${nights}박 총 ${won(totalNow)} (1박 ${won(st.perNight)}) · 기타·직접 입력으로 8. 일정·9. 경비·보고서에 즉시 들어갑니다.`
           : `✅ 「${st.name}」 ${nights}박 총 ${won(totalNow)} 등록됨 — 체크한 숙소 ${checkedStays().length}곳 대신 이 숙소로 계산합니다.`;
       } else if (active && !on) {
         p.status.className = 'cs-status';
@@ -6521,7 +6521,7 @@ function localMoveCost(n, nights, days) {
   let total = 0, walkN = 0, busN = 0, kmSum = 0;
   const kmOf = l => (l.known ? l.km : LOCAL_CFG.taxiDefaultKm);
   legs.forEach(l => { kmSum += kmOf(l); if (l.known && l.km <= LOCAL_CFG.legsWalkKm) walkN++; else busN++; });
-  if (!legs.length) return { total: 0, rows, legs: 0, mode: localMode, note: '7. 일정·코스에서 ☑ 일정 추가로 항목을 체크하면 구간별 현지 이동비가 자동 계산됩니다.' };
+  if (!legs.length) return { total: 0, rows, legs: 0, mode: localMode, note: '8. 일정·코스에서 ☑ 일정 추가로 항목을 체크하면 구간별 현지 이동비가 자동 계산됩니다.' };
   /* v19 — 현지 이동 수단 미선택 · 인원 미선택이면 이동비 0원 */
   if (!localMode) return { total: 0, rows, legs: legs.length, walkN, busN, kmSum: Math.round(kmSum), mode: '', note: '현지 이동 수단을 고르면 구간별 이동비가 계산됩니다.' };
   if (!(n > 0)) return { total: 0, rows, legs: legs.length, walkN, busN, kmSum: Math.round(kmSum), mode: localMode, note: '인원을 정하면 현지 이동비가 계산됩니다.' };
@@ -6855,7 +6855,7 @@ function bindDirectMisc() {
 }
 
 /* ---------------------------------------------------------
-   6) 7번: 체크한 일정 목록
+   6) 8번: 체크한 일정 목록
    --------------------------------------------------------- */
 function renderPlanBar() {
   const bar = $('#planBar');
@@ -6886,7 +6886,7 @@ function renderPlanBar() {
   checkedPhotos().filter(x => !eff.dup.has(x.idx)).forEach(x => chips.push(`<span class="pb-chip${offCls('p' + x.idx)}${x.manual ? ' manual' : ''}"><em>${x.manual ? '✍️ 사진·수기' : '사진'}</em><span class="tx">${esc(x.p.name)}</span>${offTag('p' + x.idx)}<button type="button" data-unplan="photo" data-idx="${x.idx}" aria-label="${esc(x.p.name)} ${x.manual ? '삭제' : '일정에서 빼기'}">✕</button></span>`));
   const cntTxt = `${active.total}곳 (관광 ${active.attr} · 맛집 ${active.food} · 숙박 ${active.stay} · 사진 ${active.photo}${active.merged ? ` · 관광·사진 통합 ${active.merged}` : ''})${active.off ? ` · 일정에서 제외 ${active.off}곳` : ''}`;
   const mergedNote = counts.merged ? `<div class="small muted" style="font-weight:700">🔗 관광명소와 사진명소가 같은 장소 ${counts.merged}곳은 <b>관광·사진 1개 항목</b>으로 합쳐 표시·계산합니다(이동 구간·입장료 1회).</div>` : '';
-  const exNote = active.off ? `<div class="small" style="font-weight:800;color:#a63a2a">— 일정에서 제외 ${active.off}곳은 입장료·식비·이동비·기타경비와 보고서에서 빠집니다(7. 일정 타임라인의 체크로 다시 넣을 수 있습니다).</div>` : '';
+  const exNote = active.off ? `<div class="small" style="font-weight:800;color:#a63a2a">— 일정에서 제외 ${active.off}곳은 입장료·식비·이동비·기타경비와 보고서에서 빠집니다(8. 일정 타임라인의 체크로 다시 넣을 수 있습니다).</div>` : '';
   const stayWarn = (nights > 0 && !checkedStays().length && !cs) ? `<div class="pb-warn" role="status" data-stay-empty="1">⚠️ ${esc(stayEmptyMessage(nights))}</div>` : '';
   bar.innerHTML = `<div class="pb-head">☑ 일정에 담은 항목 <span class="cnt">${cntTxt}</span></div>
     ${chips.length ? `<div class="pb-chips">${chips.join('')}</div>` : `<div class="pb-empty">아직 담은 항목이 없습니다. 3. 관광명소 · 4. 맛집 · 5. 숙박 · 6. 사진명소 카드의 <b>☑ 일정 추가</b>를 체크해 보세요.</div>`}
@@ -7047,7 +7047,7 @@ function renderReport() {
   const itinHTML = dayNums.length ? dayNums.map(d => {
     const list = items.filter(i => i.day === d);
     return `<div style="margin-top:6px"><b>${rep.days > 1 ? (d + 1) + '일차' : '당일'}</b> — ${list.map(i => esc(i.tt)).join(' → ')}</div>`;
-  }).join('') : '<div class="small muted">7. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>';
+  }).join('') : '<div class="small muted">8. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>';
   const rows = reportRows(rep);
   /* v13: 여행 메모는 9. 경비 「📝 여행 메모」에서만 입력하고, 보고서에는 읽기 전용으로 그대로 보여 준다 */
   const memo = (typeof memoReportText === 'function') ? memoReportText(CITY.id) : String(MEMO[CITY.id] || '');
@@ -7140,7 +7140,7 @@ document.addEventListener('input', e => {
 /* =========================================================
    v17 — 3.관광명소 · 4.맛집 · 6.사진명소 수기 직접 입력
    · 입력칸은 항상 열려 있다(잠금 없음 — "항상 열어두고 추가될 수 있게").
-   · [+ 등록]한 수기 항목은 체크한 카드 항목과 함께 7.일정·9.경비·보고서·저장/불러오기에 반영된다.
+   · [+ 등록]한 수기 항목은 체크한 카드 항목과 함께 8.일정·9.경비·보고서·저장/불러오기에 반영된다.
    · 내부적으로는 가상 인덱스(MANUAL_BASE + slot)로 카드 항목과 같은 흐름을 탄다.
    ========================================================= */
 const MANUAL = {};              // cid → { attr:[], food:[], photo:[] }
@@ -7212,10 +7212,10 @@ function renderManualItems() {
       const desc = m.desc ? `<span class="ma-desc-tx">${esc(m.desc)}</span>` : '';
       html += `<div class="ma-item" data-manual-item="${kind}:${idx}"><span class="ma-tag">✍️ 수기</span><span class="ma-nm">${esc(m.name)}</span>${desc}<span class="ma-amt">${amt > 0 ? won(amt) + ' <span class="ma-per">/ 1인</span>' : '무료'}</span><button type="button" class="ma-del" data-madel="${kind}:${idx}" aria-label="${esc(m.name)} 삭제">삭제</button></div>`;
     });
-    if (!html) html = `<div class="ma-empty">아직 직접 입력한 ${MANUAL_KIND_LABEL[kind]}가 없습니다. 위 칸에 적고 [+ 등록]을 누르면 체크한 항목과 함께 7. 일정·9. 경비·보고서에 반영됩니다.</div>`;
+    if (!html) html = `<div class="ma-empty">아직 직접 입력한 ${MANUAL_KIND_LABEL[kind]}가 없습니다. 위 칸에 적고 [+ 등록]을 누르면 체크한 항목과 함께 8. 일정·9. 경비·보고서에 반영됩니다.</div>`;
     listEl.innerHTML = html;
     const sum = list.reduce((a, x) => a + (Number(x.amount) || 0), 0);
-    if (list.length) manualStatus(kind, `✅ 직접 입력 ${MANUAL_KIND_LABEL[kind]} ${list.length}곳 · 1인 합계 ${won(sum)} — 체크한 항목과 함께 7. 일정·9. 경비·보고서에 반영됩니다`, 'on');
+    if (list.length) manualStatus(kind, `✅ 직접 입력 ${MANUAL_KIND_LABEL[kind]} ${list.length}곳 · 1인 합계 ${won(sum)} — 체크한 항목과 함께 8. 일정·9. 경비·보고서에 반영됩니다`, 'on');
     else manualStatus(kind, `✍️ 직접 입력한 ${MANUAL_KIND_LABEL[kind]}가 없습니다 — 위 칸에 적고 [+ 등록]을 누르면 체크한 항목과 함께 반영됩니다`, '');
   });
 }
@@ -7245,7 +7245,7 @@ function addManual(kind) {
   if (nameEl) nameEl.focus();
   refreshManualRelated();
   const list = manualListOf(kind);
-  showToast(`✍️ ${MANUAL_KIND_LABEL[kind]} 「${name}」${amount ? ' ' + won(amount) : ''} 등록 — 7. 일정·9. 경비·보고서에 함께 반영했습니다.`);
+  showToast(`✍️ ${MANUAL_KIND_LABEL[kind]} 「${name}」${amount ? ' ' + won(amount) : ''} 등록 — 8. 일정·9. 경비·보고서에 함께 반영했습니다.`);
   return true;
 }
 function removeManual(kind, idx) {
@@ -7569,7 +7569,7 @@ function tripSnapshot() {
     /* v24 — 다도시 구간 배열(도시별 독립 상태 전체) + 현재 선택 구간 */
     segments: (typeof segSnapshotAll === 'function') ? segSnapshotAll() : null,
     segActive: (typeof segActive !== 'undefined') ? segActive : 0,
-    /* v25 — 9. 경비에서 펼쳐 둔 구간 상세(드롭다운) · 7. 일정 보기 전환 상태까지 그대로 저장 */
+    /* v25 — 9. 경비에서 펼쳐 둔 구간 상세(드롭다운) · 8. 일정 보기 전환 상태까지 그대로 저장 */
     segOpen: (typeof TS_SEG_OPEN !== 'undefined') ? Array.from(TS_SEG_OPEN) : [],
     multiItinView: (window.__multiItinView === 'cur') ? 'cur' : 'all'
   };
@@ -8889,7 +8889,7 @@ function renderCourseMapBox() {
       <div id="cmAllBox" class="cm-allbox" hidden></div>
       <div class="cm-fsbar" id="cmFsBar" aria-hidden="true"><span class="cm-fslabel">🗺️ 코스 지도 전체화면</span><button type="button" class="cm-btn primary" id="cmFsClose" data-cm-fs="close">✕ 지도 전체화면 닫기</button></div>
       <div class="cm-mapnote" id="cmMapNote">${cmTileNoteHTML(cmState.preferCartoNormal ? '기본 지도(Esri World Street Map) 타일 오류로 CartoDB Voyager로 자동 전환됨' : '')}</div>
-      ${hasStops ? '' : `<div class="cm-empty">7. 일정·코스에서 「여행 코스 만들기」를 누르면 계획 코스가 지도에 표시됩니다.</div>`}
+      ${hasStops ? '' : `<div class="cm-empty">8. 일정·코스에서 「여행 코스 만들기」를 누르면 계획 코스가 지도에 표시됩니다.</div>`}
       <div class="cm-actual" id="cmActualBox">
         <div class="cm-head"><b>📡 여행 후 — 실제 기록 불러오기 · 계획 vs 실제 비교</b></div>
         <div class="cm-toolbar">
@@ -9465,7 +9465,7 @@ async function loadTripMulti(t) {
   const activeIdx = Math.max(0, Math.min(segsIn.length - 1, Math.round(Number(t.segActive) || 0)));
   SEGMENTS.length = 0; segsIn.forEach(s => SEGMENTS.push({ cityId: s.city, nights: s.nights }));
   segActive = activeIdx;
-  /* v25 — 저장해 둔 9. 경비 구간 상세 펼침 상태·7. 일정 보기 전환 복원 */
+  /* v25 — 저장해 둔 9. 경비 구간 상세 펼침 상태·8. 일정 보기 전환 복원 */
   try {
     if (typeof TS_SEG_OPEN !== 'undefined') {
       TS_SEG_OPEN.clear();
@@ -9923,7 +9923,7 @@ function renderReportMulti(rep) {
     list.forEach(it => { if (it.seg !== curSeg) { if (buf.length) parts.push(buf); curSeg = it.seg; buf = []; } buf.push(it); });
     if (buf.length) parts.push(buf);
     return `<div style="margin-top:6px" data-rp-day="${d + 1}"><b>${daysTot > 1 ? (d + 1) + '일차' : '당일'}</b> — ${parts.map(p => `<span class="rp-segpart" data-rp-seg="${p[0].seg}"><em style="font-style:normal;color:#1c5f9e;font-weight:900">[${esc(p[0].city)}]</em> ${p.map(i => esc(i.tt)).join(' → ')}</span>`).join(' → ')}</div>`;
-  }).join('') : '<div class="small muted">7. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>';
+  }).join('') : '<div class="small muted">8. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>';
 
   /* v25 — 구간별 일정 요약 리스트 (거제 일정 요약 + 통영 일정 요약: 일차별 이어진 코스) */
   const segItinHTML = SEGMENTS.map((s, i) => {
@@ -9933,7 +9933,7 @@ function renderReportMulti(rep) {
     const dHTML = dnums.length ? dnums.map(d => {
       const ls = its.filter(it => it.day === d);
       return `<div class="rp-sd" data-rp-segday="${i}:${d + 1}"><b>${d + 1}일차</b> — ${ls.map(it => esc(it.tt + (it.tm ? ` (${it.tm})` : ''))).join(' <span class="mi-arrow">→</span> ')}</div>`;
-    }).join('') : `<div class="rp-sd small muted">7. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>`;
+    }).join('') : `<div class="rp-sd small muted">8. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>`;
     return `<div class="rp-segl" data-rp-seglist="${i}"><h5>${i + 1}구간 ${esc(nm)} (${segNightsShort(s.nights)}) 일정 요약 리스트</h5>${dHTML}</div>`;
   }).join('');
 
@@ -10348,14 +10348,14 @@ function multiRenderOriginJeju() {
     os.innerHTML = `<div class="os-row">${chips.join('')}</div>`;
   }
   const note = document.getElementById('originNote');
-  if (note) note.textContent = `현재 ${mv.curIdx + 1}구간 「${mv.curName}」은 ${oName ? oName + '에서 바로 오는 길이 아니라 ' : ''}이전 구간 「${mv.fromCityName}」에서 이동하는 구간입니다. ` + (mv.isLast ? `마지막 구간이라 8. 교통의 「귀가 ${mv.curName} → ${oName || '출발지'} (편도)」 안내도 함께 표시합니다. ` : '') + (isCross ? `제주 구간 카페리는 실제 요금 기준으로 차량 선적+여객 승선료+육로 유류·통행료·항해(뱃시간)를 나누어 반영합니다(추정). ` : '') + '전체 교통비는 9. 경비 합산 리스트에 출발·구간 이동·귀가로 나누어 반영됩니다.';
+  if (note) note.textContent = `현재 ${mv.curIdx + 1}구간 「${mv.curName}」은 ${oName ? oName + '에서 바로 오는 길이 아니라 ' : ''}이전 구간 「${mv.fromCityName}」에서 이동하는 구간입니다. ` + (mv.isLast ? `마지막 구간이라 7. 교통의 「귀가 ${mv.curName} → ${oName || '출발지'} (편도)」 안내도 함께 표시합니다. ` : '') + (isCross ? `제주 구간 카페리는 실제 요금 기준으로 차량 선적+여객 승선료+육로 유류·통행료·항해(뱃시간)를 나누어 반영합니다(추정). ` : '') + '전체 교통비는 9. 경비 합산 리스트에 출발·구간 이동·귀가로 나누어 반영됩니다.';
   const fl = document.getElementById('fromLabel'); if (fl) fl.textContent = `— 이전 구간 ${mv.fromCityName} → ${mv.curName} 기준`;
   const cl = document.getElementById('calcOriginLabel'); if (cl) cl.textContent = `(2구간 이동 ${mv.fromCityName} → ${mv.curName}${mv.isLast && oName ? ' · 귀가 ' + mv.curName + ' → ' + oName + ' (편도)' : ''})`;
   const clTop = document.getElementById('topOriginLabel'); if (clTop) clTop.textContent = `(이전 구간 ${mv.fromCityName} → ${mv.curName}${mv.isLast && oName ? ' · 귀가 ' + mv.curName + ' → ' + oName + ' (편도)' : ''})`;
   const hfc = document.getElementById('heroFromChip'); if (hfc) hfc.innerHTML = `🔁 <b>${esc(mv.fromCityName)}</b> → <b>${esc(mv.curName)}</b> ${esc(minsTxt)}`;
 }
 
-/* ---------------- 제주 포함 다도시 — 8. 교통 타일 ---------------- */
+/* ---------------- 제주 포함 다도시 — 7. 교통 타일 ---------------- */
 function jejuFirstCityTileHTML() {
   if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return null;
   if (segActive !== 0 || CITY.id !== 'jeju') return null;
@@ -10683,7 +10683,7 @@ function multiReturnSummaryTextBase() {
   else detail = `${esc(r.rail.kind || 'KTX')} ${esc(r.rail.text)}${r.rail.fare ? ' · 편도 ' + won(r.rail.fare) : ''} (${r.rail.est ? '추정' : '일반실 기준'})`;
   return `🏠 귀가 ${esc(c.name)} → ${esc(o.name)} (편도) · ${detail}`;
 }
-/* 상단 요약(rbLine·originSummary·originNote) · 여행 교통수단 라벨 · 8. 교통 첫 카드 */
+/* 상단 요약(rbLine·originSummary·originNote) · 여행 교통수단 라벨 · 7. 교통 첫 카드 */
 function multiRenderOriginBase() {
   if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return;
   const o = (typeof origin !== 'undefined') ? origin : null;
@@ -10757,7 +10757,7 @@ function multiRenderOriginBase() {
     os.innerHTML = `<div class="os-row">${chips.join('')}</div>`;
   }
   const note = document.getElementById('originNote');
-  if (note) note.textContent = `현재 ${mv.curIdx + 1}구간 「${mv.curName}」은 ${oName ? esc(oName) + '에서 바로 오는 길이 아니라 ' : ''}이전 구간 「${mv.fromCityName}」에서 이동하는 구간입니다. ` + (mv.isLast ? `마지막 구간이라 8. 교통의 「귀가 ${mv.curName} → ${oName || '출발지'} (편도)」 안내도 함께 표시합니다. ` : '') + '전체 교통비는 9. 경비 합산 리스트에 출발·구간 이동·귀가로 나누어 반영됩니다.';
+  if (note) note.textContent = `현재 ${mv.curIdx + 1}구간 「${mv.curName}」은 ${oName ? esc(oName) + '에서 바로 오는 길이 아니라 ' : ''}이전 구간 「${mv.fromCityName}」에서 이동하는 구간입니다. ` + (mv.isLast ? `마지막 구간이라 7. 교통의 「귀가 ${mv.curName} → ${oName || '출발지'} (편도)」 안내도 함께 표시합니다. ` : '') + '전체 교통비는 9. 경비 합산 리스트에 출발·구간 이동·귀가로 나누어 반영됩니다.';
   const fl = document.getElementById('fromLabel'); if (fl) fl.textContent = `— 이전 구간 ${mv.fromCityName} → ${mv.curName} 기준`;
   const cl = document.getElementById('calcOriginLabel'); if (cl) cl.textContent = `(2구간 이동 ${mv.fromCityName} → ${mv.curName}${mv.isLast && oName ? ' · 귀가 ' + mv.curName + ' → ' + oName + ' (편도)' : ''})`;
   const clTop = document.getElementById('topOriginLabel'); if (clTop) clTop.textContent = `(이전 구간 ${mv.fromCityName} → ${mv.curName}${mv.isLast && oName ? ' · 귀가 ' + mv.curName + ' → ' + oName + ' (편도)' : ''})`;
@@ -10947,7 +10947,7 @@ function multiBudgetRep(rep) {
     groups: { transport: c.transport, stay: c.stay, food: c.food, admission: c.admission, local: c.local, misc: c.misc }
   };
 }
-/* 합산 계산으로 SEG_LAST(이전 구간 마지막 숙소)가 채워진 뒤 상단 요약·8. 교통 카드를 한 번 더 맞춘다 */
+/* 합산 계산으로 SEG_LAST(이전 구간 마지막 숙소)가 채워진 뒤 상단 요약·7. 교통 카드를 한 번 더 맞춘다 */
 function multiRefreshRouteViews() {
   if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) { window.__v25RouteKey = ''; return; }
   const mv = multiSegMoveInfo();
@@ -10965,7 +10965,7 @@ function multiRefreshRouteViews() {
   try { if (typeof updateCarTripLines === 'function' && window.__cost) updateCarTripLines(window.__cost.carLine, window.__cost.isSelf, calcState.transport); } catch (e) { }
 }
 
-/* ---------------- (4) 7. 일정·코스 — 전체 이어진 일정 / 현재 구간만 ---------------- */
+/* ---------------- (4) 8. 일정·코스 — 전체 이어진 일정 / 현재 구간만 ---------------- */
 function renderMultiItinBlockHTML() {
   if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return '';
   const view = (window.__multiItinView === 'cur') ? 'cur' : 'all';
