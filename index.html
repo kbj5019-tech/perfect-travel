@@ -1243,6 +1243,73 @@
     .cm-allbox .cm-map{height:320px;}
   }
 
+  /* ================= v25 — 구간 경비 드롭다운 · 합산 경비 리스트 · 전체 일정 · 보고서 ================= */
+  .trip-summary .ts-segwrap{display:grid;gap:0;}
+  .trip-summary .ts-seghead{width:100%;display:flex;justify-content:space-between;align-items:baseline;gap:8px;cursor:pointer;font:inherit;font-size:13px;font-weight:800;color:var(--ink-2);text-align:left;padding:5px 8px;background:#fff;border:1px solid #d5e9fa;border-radius:9px;border-left:4px solid #2f79c0;}
+  .trip-summary .ts-seghead:hover{background:#eef7ff;border-color:#8fc1ee;}
+  .trip-summary .ts-seghead[aria-expanded="true"]{background:#eef7ff;border-color:#8fc1ee;border-left-color:var(--sky-600);}
+  .trip-summary .ts-seghead:focus-visible{outline:2px solid var(--sky-500);outline-offset:2px;}
+  .trip-summary .ts-seghead > span:first-child{min-width:0;overflow-wrap:anywhere;}
+  .trip-summary .ts-caret{display:inline-block;width:12px;color:var(--sky-600);font-weight:900;}
+  .trip-summary .ts-segdetail{margin:4px 0 4px 8px;padding:8px 10px;border:1px solid #cfe4f7;border-left:3px solid #7fb8e8;border-radius:10px;background:#fbfdff;display:grid;gap:6px;}
+  .trip-summary .ts-segdetail[hidden]{display:none;}
+  .trip-summary .ts-cat{display:grid;gap:2px;}
+  .trip-summary .ts-cat-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12.5px;font-weight:900;color:#1c5f9e;}
+  .trip-summary .ts-cat-h span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .trip-summary .ts-cat.zero .ts-cat-h{color:var(--ink-3);}
+  .trip-summary .ts-cat-items{margin:0;padding:0 0 0 12px;list-style:none;display:grid;gap:2px;}
+  .trip-summary .ts-cat-items li{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;font-weight:700;color:var(--ink-2);}
+  .trip-summary .ts-cat-items li .nm{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;}
+  .trip-summary .ts-cat-items li .note{color:var(--ink-3);font-weight:700;}
+  .trip-summary .ts-cat-items li .amt{flex:0 0 auto;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:800;}
+  .trip-summary .ts-segsub{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:2px;padding-top:5px;border-top:1px dashed #b8d8f5;font-size:12.5px;font-weight:900;color:var(--ink);}
+  .trip-summary .ts-segsub span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .trip-summary .ts-sumlist{margin-top:7px;padding:8px 9px;border:1px solid #c7e2fb;border-radius:10px;background:#fff;display:grid;gap:3px;}
+  .trip-summary .ts-sumlist h4{margin:0 0 3px;font-size:12.5px;font-weight:900;color:var(--sky-700);}
+  .trip-summary .ts-sumlist .ts-row{padding:3px 6px;border:0;background:transparent;font-size:12.5px;}
+  .trip-summary .ts-sumlist .ts-row.grand{border-top:1px dashed #a9cdea;border-radius:0;margin-top:2px;padding-top:5px;font-weight:900;color:var(--ink);}
+  .trip-summary .ts-sumlist .ts-row .muted{font-weight:700;}
+  .mi-box{margin:10px 0 12px;padding:9px 11px;border:1px solid #b8d8f5;border-radius:12px;background:linear-gradient(180deg,#f8fbff,#eef7ff);}
+  .mi-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-bottom:5px;}
+  .mi-head b{font-size:13px;color:var(--ink);}
+  .mi-toggle{display:inline-flex;gap:4px;margin-left:auto;}
+  .mi-tbtn{border:1px solid #b8d8f5;background:#fff;color:#22415e;border-radius:999px;padding:3px 9px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;}
+  .mi-tbtn.on{background:var(--sky-600);border-color:var(--sky-600);color:#fff;}
+  .mi-days{display:grid;gap:5px;}
+  .mi-day{background:#fff;border:1px solid #d5e9fa;border-radius:9px;padding:5px 8px;}
+  .mi-day .mi-dh{font-size:12.5px;font-weight:900;color:var(--sky-700);margin-bottom:2px;}
+  .mi-day .mi-list{font-size:12.5px;font-weight:700;color:var(--ink-2);line-height:1.6;overflow-wrap:anywhere;}
+  .mi-segpart{display:inline;}
+  .mi-seg{display:inline-block;margin-right:4px;padding:0 5px;border-radius:6px;font-size:11.5px;font-weight:900;color:#fff;background:#2563eb;vertical-align:1px;}
+  .mi-seg.s1{background:#059669;} .mi-seg.s2{background:#7c3aed;} .mi-seg.s3{background:#ea580c;} .mi-seg.s4{background:#db2777;} .mi-seg.s5{background:#0891b2;}
+  .mi-item{white-space:normal;}
+  .mi-item b{font-variant-numeric:tabular-nums;color:var(--sky-700);}
+  .mi-arrow{color:var(--sky-400);margin:0 2px;}
+  .rp-segcost-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(225px,1fr));gap:8px;}
+  .rp-segcost{border:1px solid #cfe4f7;border-radius:10px;padding:7px 9px;background:#fff;}
+  .rp-segcost h5,.rp-sumcost h5{margin:0 0 5px;font-size:12.8px;font-weight:900;color:#1c5f9e;}
+  .rp-mini{width:100%;border-collapse:collapse;font-size:12.2px;table-layout:fixed;}
+  .rp-mini td{padding:3px 2px;border-bottom:1px dashed #e3f0fb;vertical-align:top;word-break:break-word;font-weight:700;}
+  .rp-mini td.num{width:38%;text-align:right;white-space:nowrap;font-weight:900;font-variant-numeric:tabular-nums;}
+  .rp-mini tr.grand td{font-weight:900;color:var(--ink);border-bottom:0;border-top:1.5px solid #a9cdea;}
+  .rp-sumcost{margin-top:9px;border:1px solid #b8d8f5;border-radius:11px;padding:8px 10px;background:linear-gradient(180deg,#f7fbff,#eef7ff);}
+  .rp-segitin{display:grid;gap:6px;margin-top:2px;}
+  .rp-segl{border:1px solid #d5e9fa;border-radius:10px;padding:7px 9px;background:#fff;}
+  .rp-segl h5{margin:0 0 4px;font-size:12.8px;font-weight:900;color:#1c5f9e;}
+  .rp-segl .rp-sd{margin-top:3px;font-size:12.4px;font-weight:700;color:var(--ink-2);line-height:1.55;overflow-wrap:anywhere;}
+  .rp-segl .rp-sd b{color:var(--ink);}
+  .rp-segitinsegs{margin-top:6px;display:grid;gap:4px;}
+  .rp-segpartrow{font-size:12.4px;font-weight:700;color:var(--ink-2);line-height:1.55;overflow-wrap:anywhere;}
+  @media(max-width:520px){
+    .trip-summary .ts-seghead{font-size:12px;}
+    .trip-summary .ts-cat-h{font-size:12px;}
+    .trip-summary .ts-cat-items li{font-size:11.5px;}
+    .mi-head b{font-size:12.5px;}
+    .mi-tbtn{font-size:11.5px;padding:3px 8px;}
+    .rp-segcost-grid{grid-template-columns:1fr;}
+    .rp-mini{font-size:11.6px;}
+  }
+
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -2892,6 +2959,7 @@ function renderOrigin() {
     const fl0 = $('#fromLabel'); if (fl0) fl0.textContent = '— 출발지 미선택';
     const cl0 = $('#calcOriginLabel'); if (cl0) cl0.textContent = '(출발지 미선택)';
     const ct0 = $('#topOriginLabel'); if (ct0) ct0.textContent = '(출발지 미선택)';
+    if (typeof multiRenderOrigin === 'function') multiRenderOrigin();
     return;
   }
   const r = getRoute(origin) || getRoute(ORIGINS[0]);
@@ -2922,6 +2990,7 @@ function renderOrigin() {
   const fl = $('#fromLabel'); if (fl) fl.textContent = isSelf ? `— ${CITY.name} 현지 출발` : `— ${origin.name} 기준`;
   const cl = $('#calcOriginLabel'); if (cl) cl.textContent = `(${origin.name} → ${CITY.name})`;
   const clTop = $('#topOriginLabel'); if (clTop) clTop.textContent = `(${origin.name} → ${CITY.name})`;
+  if (typeof multiRenderOrigin === 'function') multiRenderOrigin();
 }
 $('#originChips').addEventListener('click', e => {
   const b = e.target.closest('[data-origin]'); if (!b) return;
@@ -3012,7 +3081,8 @@ function incomingTileHTML(x) {
 }
 function renderTransport() {
   if (!$('#transportIn')) return;
-  $('#transportIn').innerHTML = fromTileHTML() + CITY.transport.incoming.map(incomingTileHTML).join('');
+  const __multiIn = (typeof multiTransportInHTML === 'function') ? multiTransportInHTML() : null;
+  $('#transportIn').innerHTML = (__multiIn != null) ? __multiIn : (fromTileHTML() + CITY.transport.incoming.map(incomingTileHTML).join(''));
   $('#transportLocal').innerHTML = CITY.transport.local.map(x => `
     <div class="tile">
       <h4>${esc(x.t)}</h4>
@@ -3316,7 +3386,7 @@ function renderCalcControls() {
   /* v20 — 여행 교통수단과 현지 이동 수단은 따로 독립 선택 (서로 덮어쓰지 않는다) */
   if (!tcur) tmsg = '— 미선택';
   else if (/기타/.test(tcur)) tmsg = '— 직접 입력한 금액을 교통비로 반영';
-  else tmsg = `— 왕복 교통비 기준 · 현지 이동: ${localMode || '미선택'}(따로 선택)`;
+  else tmsg = (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1) ? `— 다도시 여행: 여행 교통수단은 전체 합산에 1회 반영 · 현지 이동: ${localMode || '미선택'}(따로 선택)` : `— 왕복 교통비 기준 · 현지 이동: ${localMode || '미선택'}(따로 선택)`;
   const tl = $('#transportLink'); if (tl) tl.textContent = tmsg;
   const ttl = $('#topTransportLink'); if (ttl) ttl.textContent = tmsg;
   ['#cTransportOtherWrap', '#topTransportOtherWrap'].forEach(s => {
@@ -3332,6 +3402,13 @@ function carTripLine(o, r) {
   return `${o.name} → ${CITY.name} (왕복 주행거리: ${Math.round(r.dist * 2)}km, 유류비: ${won(r.car.fuel * 2)}, 통행료: ${won(r.car.toll * 2)})`;
 }
 function updateCarTripLines(carLine, isSelf, tSel) {
+  if (typeof multiTopCarLineHTML === 'function') {
+    const mh = multiTopCarLineHTML();
+    if (mh !== null) {
+      ['#topCarLine', '#cCarLine'].forEach(s => { const el = $(s); if (el) { el.innerHTML = mh; el.classList.toggle('self', !!isSelf); } });
+      return;
+    }
+  }
   const selfMsg = `${CITY.name} 현지 출발 — 왕복 교통비 0원 (아래 현지 이동비만 반영)`;
   const html = isSelf ? `🏠 ${esc(selfMsg)}`
     : ((tSel === '자가용' && carLine) ? `🚗 자가용 ${esc(carLine)} <span class="small muted">(추정 · 4인 1대 기준)</span>` : '');
@@ -3424,6 +3501,11 @@ function computeCost() {
     transportPer = r.rail.fare * 2;
     transportLabel = `${tl} 왕복 (${o.name}→${CITY.name})`;
     transportNote = `${o.name} 출발 ${tl} 왕복 ${won(r.rail.fare * 2)} (${r.rail.est ? '추정' : '일반실 기준'})`;
+  }
+
+  if (typeof multiAdjustTransport === 'function') {
+    const __mAdj = multiAdjustTransport({ transportLabel, transportNote, carLine, o, r, tSel, isSelf });
+    if (__mAdj) { transportLabel = __mAdj.transportLabel; transportNote = __mAdj.transportNote; carLine = __mAdj.carLine; }
   }
 
   /* 2) 숙박 — 박수별로 선택한 숙소를 배정(1박 1곳 / 2박 최대 2곳 / N박 최대 N곳).
@@ -4678,6 +4760,7 @@ function buildCourse() {
   out.innerHTML = `
     <div class="course" style="margin-top:14px">
       <h4>🗺️ 맞춤 일정·코스 <span class="badge rep">${totalCount}곳 담김</span> <span class="badge type">${esc(courseDaysLabel(courseDaysKey))}</span></h4>
+      ${(typeof renderMultiItinBlockHTML === 'function' && !window.__silentCourse) ? renderMultiItinBlockHTML() : ''}
       <p class="small muted" style="margin:2px 0 0">관광 ${counts.attr} · 맛집 ${counts.food} · 숙박 ${stayCount} · 사진명소 ${counts.photo}${counts.merged ? ` (관광·사진 중복 ${counts.merged}곳은 1개로 통합)` : ''}를 지나도록 ${zonesUsed.length ? `<b>${zonesUsed.join(' → ')}</b> 순서로 ` : ''}묶었습니다. 이동 시간은 <b>${esc(localMode)}</b> 기준이며, 일차별 <b>시작·마감 시간</b>(기본 1일차 09:00 · 2일차~ 08:30 · 마감 17:00)에 맞춰 배분합니다.</p>
       <div class="course-summary">
         <span class="cs-chip">관람 합계 <b>${mins(dwell)}</b></span>
@@ -6569,6 +6652,7 @@ function renderBudgetQuick() {
 function updateBudget(rep) {
   const bar = $('#budgetBar'), usage = $('#budgetUsage'), kpis = $('#budgetKpis'), cats = $('#budgetCats'), wrap = $('#budgetBarWrap');
   if (!bar || !usage) return;
+  if (typeof multiBudgetRep === 'function') { const __mb = multiBudgetRep(rep); if (__mb) rep = __mb; }
   const budget = budgetOf();
   const total = rep ? rep.total : 0;
   const n = rep ? rep.n : 1;
@@ -7023,15 +7107,46 @@ const TRIP_STORE_KEY = 'kr_travel_guide_trips_v1';
 let currentTripId = null;
 
 function tripStoreRead() {
+  /* v25 — localStorage 가 가득 차 IndexedDB 로 폴백 저장한 목록이 더 최신이면 그 사본을 쓴다 */
+  if (window.__tripBackend === 'idb' && Array.isArray(window.__idbTrips)) { try { return JSON.parse(JSON.stringify(window.__idbTrips)); } catch (e) { return window.__idbTrips.slice(); } }
   try {
     const raw = localStorage.getItem(TRIP_STORE_KEY);
     const arr = raw ? JSON.parse(raw) : [];
     return Array.isArray(arr) ? arr : [];
-  } catch (e) { return []; }
+  } catch (e) { return (Array.isArray(window.__idbTrips) ? window.__idbTrips.slice() : []); }
 }
-function tripStoreWrite(arr) {
-  try { localStorage.setItem(TRIP_STORE_KEY, JSON.stringify(arr)); return true; }
-  catch (e) { setTripStatus('저장 공간에 기록하지 못했습니다: ' + (e && e.message ? e.message : e), false); return false; }
+/* v25 — 저장: ① localStorage → ② 기존 저장본 경량 압축 재시도 → ③ IndexedDB(kr_travel_guide_trips_idb) 자동 폴백.
+   성공하면 저장 방식('ls' | 'ls-compact' | 'idb')을, 끝내 실패하면 false 를 돌려준다. */
+async function tripStoreWrite(arr) {
+  let json = '';
+  try { json = JSON.stringify(arr); } catch (e) { json = ''; }
+  if (json) {
+    try {
+      localStorage.setItem(TRIP_STORE_KEY, json);
+      window.__tripBackend = 'ls'; window.__idbTrips = null;
+      if (typeof idbTripsSave === 'function') { try { idbTripsSave(JSON.parse(json), false).catch(() => { }); } catch (e) { } }
+      return 'ls';
+    } catch (e1) { /* 용량 초과 등 — 아래에서 경량 압축·IndexedDB 폴백 시도 */ }
+  }
+  /* 1차 — 좌표(120점 내외)·중복 필드를 경량화해 다시 시도 */
+  try {
+    const slim = JSON.parse(json || JSON.stringify(arr));
+    if (typeof compactTripsArray === 'function') compactTripsArray(slim);
+    localStorage.setItem(TRIP_STORE_KEY, JSON.stringify(slim));
+    if (Array.isArray(arr)) { arr.length = 0; slim.forEach(t => arr.push(t)); }
+    window.__tripBackend = 'ls'; window.__idbTrips = null;
+    if (typeof idbTripsSave === 'function') { try { idbTripsSave(slim, false).catch(() => { }); } catch (e) { } }
+    return 'ls-compact';
+  } catch (e2) { }
+  /* 2차 — IndexedDB 자동 폴백 */
+  if (typeof idbTripsSave === 'function') {
+    try {
+      const ok = await idbTripsSave(arr, true);
+      if (ok) { window.__idbTrips = arr; window.__tripBackend = 'idb'; return 'idb'; }
+    } catch (e3) { }
+  }
+  setTripStatus('저장 공간에 기록하지 못했습니다: ' + (e2 && e2.message ? e2.message : (e1 && e1.message ? e1.message : '저장 실패')), false);
+  return false;
 }
 function setTripStatus(msg, ok) {
   const el = $('#tripStatus'); if (!el) return;
@@ -7180,7 +7295,10 @@ function tripSnapshot() {
     actualGpx: (typeof actualGpxSnapshot === 'function') ? actualGpxSnapshot() : null,
     /* v24 — 다도시 구간 배열(도시별 독립 상태 전체) + 현재 선택 구간 */
     segments: (typeof segSnapshotAll === 'function') ? segSnapshotAll() : null,
-    segActive: (typeof segActive !== 'undefined') ? segActive : 0
+    segActive: (typeof segActive !== 'undefined') ? segActive : 0,
+    /* v25 — 9. 경비에서 펼쳐 둔 구간 상세(드롭다운) · 7. 일정 보기 전환 상태까지 그대로 저장 */
+    segOpen: (typeof TS_SEG_OPEN !== 'undefined') ? Array.from(TS_SEG_OPEN) : [],
+    multiItinView: (window.__multiItinView === 'cur') ? 'cur' : 'all'
   };
 }
 function defaultTripTitle() {
@@ -7202,9 +7320,11 @@ function renderTripList(selectedId) {
   const has = arr.length > 0;
   ['#tripLoad', '#tripDelete'].forEach(s => { const b = $(s); if (b) b.disabled = !has; });
 }
-function saveTrip() {
+async function saveTrip() {
   if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return; }
   const snap = tripSnapshot();
+  /* v25 — 저장 스냅샷을 경량 구조로: actualGpx 좌표 120점 내외 + 다도시 최상위 중복 복사본 제거 */
+  if (typeof compactTripForStorage === 'function') compactTripForStorage(snap);
   if (!snap.title) {
     snap.title = defaultTripTitle();
     const ti = $('#tripTitle'); if (ti) ti.value = snap.title;
@@ -7214,10 +7334,12 @@ function saveTrip() {
   if (idx < 0) idx = arr.findIndex(t => (t.title || '') === snap.title && t.city === snap.city);
   if (idx >= 0) { snap.id = arr[idx].id; arr[idx] = snap; }
   else arr.push(snap);
-  if (!tripStoreWrite(arr)) return;
+  const savedMode = await tripStoreWrite(arr);
+  if (!savedMode) return;
   currentTripId = snap.id;
   renderTripList(snap.id);
-  setTripStatus(`💾 「${snap.title}」 저장 완료 — 저장된 여행 ${arr.length}개 (${new Date(snap.savedAt).toLocaleTimeString('ko-KR')})`, true);
+  const modeNote = (savedMode === 'idb') ? ' · 브라우저 저장소(IndexedDB)에 안전하게 보관' : (savedMode === 'ls-compact' ? ' · 오래된 좌표를 경량화해 저장' : '');
+  setTripStatus(`💾 「${snap.title}」 저장 완료 — 저장된 여행 ${arr.length}개 (${new Date(snap.savedAt).toLocaleTimeString('ko-KR')})${modeNote}`, true);
   showToast(`💾 「${snap.title}」 여행을 저장했습니다.`);
 }
 async function loadTrip(id) {
@@ -7364,7 +7486,7 @@ async function loadTrip(id) {
   setTripStatus(`📂 「${t.title}」 불러오기 완료${when ? ` (${when} 저장)` : ''} — 제목·날짜·여행지·출발지·여행 교통수단(렌트/기타 금액)·현지 이동 수단·기간·인원·체크항목·수기 관광·식당·사진명소·수기 숙소·숙소명 입력칸·일정에서 제외·일차별 시작/마감 시간·기타경비·기타 경비 직접 입력·자동 계산 설정·예산·메모(추가한 메모 목록 포함) 복원`, true);
   showToast(`📂 「${t.title}」 여행을 불러왔습니다.`);
 }
-function deleteTrip() {
+async function deleteTrip() {
   const sel = $('#tripList');
   const id = sel ? sel.value : '';
   const arr = tripStoreRead();
@@ -7373,7 +7495,8 @@ function deleteTrip() {
   const ok = window.confirm(`「${t.title}」 저장 여행을 목록에서 삭제할까요?\n(지금 화면의 여행 내용은 그대로 남고, 저장 목록에서만 지웁니다.)`);
   if (!ok) return;
   const next = arr.filter(x => x.id !== id);
-  tripStoreWrite(next);
+  const _w = await tripStoreWrite(next);
+  if (!_w) return;
   if (currentTripId === id) currentTripId = null;
   renderTripList('');
   setTripStatus(`🗑️ 「${t.title}」을(를) 저장 목록에서 삭제했습니다. (남은 저장 ${next.length}개)`, true);
@@ -7408,6 +7531,7 @@ function initTrip() {
   updateTripDateUI();
   const arr = tripStoreRead();
   if (arr.length) setTripStatus(`저장된 여행 ${arr.length}개 — 목록에서 골라 📂 불러오기 또는 🗑️ 삭제하세요.`, false);
+  if (typeof tripBootStorageV25 === 'function') { try { tripBootStorageV25(); } catch (e) { } }
 }
 
 
@@ -7848,7 +7972,16 @@ function actualGpxSnapshot() {
     fileName: a.fileName || '', kind: a.kind || 'gpx', importedAt: a.importedAt || '', dateSel: a.dateSel || 'all',
     dates: (a.dates || courseDatesOf(a.pts, a.visits)).slice(),
     stats: courseTrackStats(courseActualFiltered(a).pts),
-    pts: (a.pts || []).map(p => [Number(Number(p.lat).toFixed(6)), Number(Number(p.lon).toFixed(6)), p.t != null && isFinite(p.t) ? Math.round(p.t) : null, p.ele != null && isFinite(p.ele) ? Number(Number(p.ele).toFixed(1)) : null]),
+    /* v25 — 저장 스냅샷은 지도·비교 표시용으로 120점 내외만 남긴다(좌표 5자리 · 고도 제외 → 수 KB) */
+    pts: (function () {
+      const all = a.pts || [];
+      const mk = p => [Number(Number(p.lat).toFixed(5)), Number(Number(p.lon).toFixed(5)), p.t != null && isFinite(p.t) ? Math.round(p.t) : null];
+      if (all.length <= 120) return all.map(mk);
+      const N = 120, step = (all.length - 1) / (N - 1), out = [];
+      for (let i = 0; i < N; i++) out.push(mk(all[Math.round(i * step)]));
+      return out;
+    })(),
+    ptsTotal: (a.pts || []).length,
     visits: (a.visits || []).map(v => [String(v.name || ''), Number(Number(v.lat).toFixed(6)), Number(Number(v.lon).toFixed(6)), v.start != null && isFinite(v.start) ? Math.round(v.start) : null, v.end != null && isFinite(v.end) ? Math.round(v.end) : null]),
     compare: courseCompareToPlain(cmp),
     applied: a.applied ? { at: a.applied.at || '', excluded: (a.applied.excluded || []).map(x => (typeof x === 'string' ? { key: x, name: x } : { key: String(x.key || ''), name: String(x.name || x.key || '') })), added: (a.applied.added || []).map(x => (typeof x === 'string' ? { id: x, name: x } : Object.assign({ id: String(x.id || ''), name: String(x.name || ''), kind: String(x.kind || ''), idx: x.idx != null ? Number(x.idx) : null, manual: !!x.manual }, x.extra ? { extra: cmExtraPlain(x.extra) } : {}))) } : null
@@ -8742,6 +8875,8 @@ function segResetForCity(id, nights) {
   SEGMENTS.length = 0;
   SEGMENTS.push({ cityId: id, nights: (nights === undefined ? null : nights) });
   segActive = 0;
+  try { if (typeof TS_SEG_OPEN !== 'undefined') TS_SEG_OPEN.clear(); } catch (e) { }
+  window.__multiItinView = 'all';
   if (typeof renderSegBar === 'function') renderSegBar();
 }
 function segResetAll() {
@@ -8752,6 +8887,8 @@ function segResetAll() {
   try { Object.keys(SEG_ITEMS).forEach(k => delete SEG_ITEMS[k]); } catch (e) {}
   try { Object.keys(SEG_LAST).forEach(k => delete SEG_LAST[k]); } catch (e) {}
   window.__cmAllOn = false; window.__tripSummary = { multi: false };
+  try { if (typeof TS_SEG_OPEN !== 'undefined') TS_SEG_OPEN.clear(); } catch (e) { }
+  window.__multiItinView = 'all';
   if (typeof renderSegBar === 'function') renderSegBar();
   const box = document.getElementById('tripSummary'); if (box) { box.hidden = true; box.innerHTML = ''; }
 }
@@ -9050,6 +9187,14 @@ async function loadTripMulti(t) {
   const activeIdx = Math.max(0, Math.min(segsIn.length - 1, Math.round(Number(t.segActive) || 0)));
   SEGMENTS.length = 0; segsIn.forEach(s => SEGMENTS.push({ cityId: s.city, nights: s.nights }));
   segActive = activeIdx;
+  /* v25 — 저장해 둔 9. 경비 구간 상세 펼침 상태·7. 일정 보기 전환 복원 */
+  try {
+    if (typeof TS_SEG_OPEN !== 'undefined') {
+      TS_SEG_OPEN.clear();
+      (Array.isArray(t.segOpen) ? t.segOpen : []).forEach(k => { const n = Number(k); if (Number.isInteger(n) && n >= 0 && n < SEGMENTS.length) TS_SEG_OPEN.add(n); });
+    }
+  } catch (e) { }
+  window.__multiItinView = (t.multiItinView === 'cur') ? 'cur' : 'all';
   const activeCity = SEGMENTS[activeIdx].cityId;
   _tripLoading = true;
   fillCityOptions(REGION_OF[activeCity], activeCity);
@@ -9232,10 +9377,13 @@ function cmDownloadAllGpx() {
 function tripTransportSummary() {
   if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1) return null;
   const tSel = String(calcState.transport || '');
-  if (!tSel) return { amount: 0, label: '여행 교통수단 미선택 — 9. 경비에서 여행 교통수단을 고르면 함께 계산됩니다' };
-  if (tSel === '기타') { const amt = Math.max(0, Math.round(Number(calcState.transportOther) || 0)); return { amount: amt, label: '기타·직접 입력 (전체 1회)' }; }
+  if (!tSel) return { amount: 0, label: '여행 교통수단 미선택 — 9. 경비에서 여행 교통수단을 고르면 함께 계산됩니다', legs: [] };
+  if (tSel === '기타') {
+    const amt = Math.max(0, Math.round(Number(calcState.transportOther) || 0));
+    return { amount: amt, label: '기타·직접 입력 (전체 1회)', legs: [{ kind: 'other', title: '🚄 여행 교통수단 (기타·직접 입력)', detail: '전체 1회', amount: amt }] };
+  }
   const o = origin;
-  if (!o) return { amount: 0, label: '출발지 미선택' };
+  if (!o) return { amount: 0, label: '출발지 미선택', legs: [] };
   const n = Math.max(0, Math.round(Number(calcState.people) || 0));
   const nEff = n > 0 ? n : 1;
   const cars = Math.max(1, Math.ceil(nEff / 4));
@@ -9244,26 +9392,59 @@ function tripTransportSummary() {
   const routeFor = C => { const prev = CITY; CITY = C; let r = null; try { r = getRoute(o) || null; } catch (e) { } finally { CITY = prev; } return r; };
   const r1 = routeFor(firstCity), rN = routeFor(lastCity);
   const oName = o.name || '출발지';
+  const fName = firstCity ? firstCity.name : segCityName(SEGMENTS[0].cityId);
+  const lName = lastCity ? lastCity.name : segCityName(SEGMENTS[SEGMENTS.length - 1].cityId);
+  /* v25 — 서울→거제(편도 출발) + 구간 이동 + 통영→서울(편도 귀가) 로 나누어 표시(이중 계산 0) */
   if (/^렌트/.test(tSel)) {
     const rent = LOCAL_CFG.rentPerDay * Math.max(1, days) * cars;
-    const one = (r1 && rN) ? ((r1.car.toll + r1.car.fuel) + (rN.car.toll + rN.car.fuel)) * cars : 0;
-    const amt = (n > 0 || true) ? rent + one : 0;
-    return { amount: amt, label: `렌터카 ${days}일 × ${cars}대(${won(rent)}) + 편도 통행료·유류(${won(one)}) · ${oName}→${firstCity.name} / ${lastCity.name}→${oName}` };
+    const outC = r1 ? (r1.car.toll + r1.car.fuel) * cars : 0;
+    const backC = rN ? (rN.car.toll + rN.car.fuel) * cars : 0;
+    const amt = rent + outC + backC;
+    const legs = [
+      { kind: 'rent', title: `🔑 렌터카 ${Math.max(1, days)}일 × ${cars}대`, detail: `일일 ${won(LOCAL_CFG.rentPerDay)} × ${Math.max(1, days)}일 × ${cars}대`, amount: rent },
+      { kind: 'out', title: `🚗 ${oName} → ${fName} (출발 · 편도)`, detail: r1 ? `자가용 · 통행료 ${won(r1.car.toll)} · 유류 ${won(r1.car.fuel)}${cars > 1 ? ` × ${cars}대` : ''} · 약 ${tstrJS(r1.car.time)} · ${r1.dist}km` : '', amount: outC },
+      { kind: 'back', title: `🏠 ${lName} → ${oName} (귀가 · 편도)`, detail: rN ? `자가용 · 통행료 ${won(rN.car.toll)} · 유류 ${won(rN.car.fuel)}${cars > 1 ? ` × ${cars}대` : ''} · 약 ${tstrJS(rN.car.time)} · ${rN.dist}km` : '', amount: backC }
+    ];
+    return { amount: amt, label: `렌터카 ${Math.max(1, days)}일 × ${cars}대(${won(rent)}) + ${oName}→${fName} 편도 ${won(outC)} + ${lName}→${oName} 귀가 편도 ${won(backC)}`, legs };
   }
   if (tSel === '자가용') {
-    const one = (r1 && rN) ? ((r1.car.toll + r1.car.fuel) + (rN.car.toll + rN.car.fuel)) * cars : 0;
+    const outC = r1 ? (r1.car.toll + r1.car.fuel) * cars : 0;
+    const backC = rN ? (rN.car.toll + rN.car.fuel) * cars : 0;
+    const one = outC + backC;
     const amt = n > 0 ? Math.round(one / nEff) * n : 0;
-    return { amount: amt, label: `자가용 편도 왕복 · ${oName}→${firstCity.name} / ${lastCity.name}→${oName} · 통행료·유류 ${won(one)}${cars > 1 ? ` (${cars}대)` : ''}` };
+    const outAmt = n > 0 ? Math.min(amt, Math.round(outC / nEff) * n) : 0;
+    const backAmt = amt - outAmt;
+    const legs = [
+      { kind: 'out', title: `🚗 ${oName} → ${fName} (출발 · 편도)`, detail: r1 ? `자가용 · 통행료 ${won(r1.car.toll)} · 유류 ${won(r1.car.fuel)}${cars > 1 ? ` × ${cars}대` : ''} · 약 ${tstrJS(r1.car.time)} · ${r1.dist}km` : '', amount: outAmt },
+      { kind: 'back', title: `🏠 ${lName} → ${oName} (귀가 · 편도)`, detail: rN ? `자가용 · 통행료 ${won(rN.car.toll)} · 유류 ${won(rN.car.fuel)}${cars > 1 ? ` × ${cars}대` : ''} · 약 ${tstrJS(rN.car.time)} · ${rN.dist}km` : '', amount: backAmt }
+    ];
+    return { amount: amt, label: `자가용 편도 ${oName}→${fName} ${won(outAmt)} + ${lName}→${oName} 귀가 편도 ${won(backAmt)} · 통행료·유류 ${won(one)}${cars > 1 ? ` (${cars}대)` : ''}`, legs };
   }
   if (tSel === '고속버스') {
     const f1 = (r1 && r1.bus) ? r1.bus.fare : 0, fN = (rN && rN.bus) ? rN.bus.fare : 0;
-    return { amount: n > 0 ? (f1 + fN) * n : 0, label: `고속·시외버스 편도 · ${oName}→${firstCity.name} ${won(f1)} + ${lastCity.name}→${oName} ${won(fN)} × ${n}명` };
+    const outAmt = n > 0 ? f1 * n : 0, backAmt = n > 0 ? fN * n : 0;
+    return {
+      amount: outAmt + backAmt, label: `고속·시외버스 편도 ${oName}→${fName} ${won(f1)} + ${lName}→${oName} ${won(fN)} × ${n}명`,
+      legs: [
+        { kind: 'out', title: `🚌 ${oName} → ${fName} (출발 · 편도)`, detail: `고속·시외버스 1인 ${won(f1)}${(r1 && r1.bus && r1.bus.est) ? ' (추정)' : ' (일반석 기준)'} × ${n}명`, amount: outAmt },
+        { kind: 'back', title: `🏠 ${lName} → ${oName} (귀가 · 편도)`, detail: `고속·시외버스 1인 ${won(fN)}${(rN && rN.bus && rN.bus.est) ? ' (추정)' : ' (일반석 기준)'} × ${n}명`, amount: backAmt }
+      ]
+    };
   }
   const isAir = firstCity.id === 'jeju' || lastCity.id === 'jeju';
   const kind = isAir ? '항공' : ((r1 && r1.rail && r1.rail.kind) || 'KTX');
   const f1 = (r1 && r1.rail) ? r1.rail.fare : 0, fN = (rN && rN.rail) ? rN.rail.fare : 0;
-  return { amount: n > 0 ? (f1 + fN) * n : 0, label: `${kind} 편도 · ${oName}→${firstCity.name} ${won(f1)} + ${lastCity.name}→${oName} ${won(fN)} × ${n}명` };
+  const outAmt = n > 0 ? f1 * n : 0, backAmt = n > 0 ? fN * n : 0;
+  const ic = isAir ? '✈️' : '🚄';
+  return {
+    amount: outAmt + backAmt, label: `${kind} 편도 ${oName}→${fName} ${won(f1)} + ${lName}→${oName} ${won(fN)} × ${n}명`,
+    legs: [
+      { kind: 'out', title: `${ic} ${oName} → ${fName} (출발 · 편도)`, detail: `${kind} 1인 ${won(f1)}${(r1 && r1.rail && r1.rail.est) ? ' (추정)' : ' (일반실 기준)'} × ${n}명`, amount: outAmt },
+      { kind: 'back', title: `🏠 ${lName} → ${oName} (귀가 · 편도)`, detail: `${kind} 1인 ${won(fN)}${(rN && rN.rail && rN.rail.est) ? ' (추정)' : ' (일반실 기준)'} × ${n}명`, amount: backAmt }
+    ]
+  };
 }
+
 function tripCostSummary() {
   if (typeof CITY === 'undefined' || !CITY) return;
   if (typeof SEGMENTS === 'undefined' || !SEGMENTS.length) { renderTripSummary(); if (typeof updateNavBadges === 'function') updateNavBadges(); return; }
@@ -9297,7 +9478,39 @@ function tripCostSummary() {
   _tripSumSkip = false;
   SEG_COST[CITY.id] = window.__cost;
   renderTripSummary();
+  if (typeof updateBudget === 'function') updateBudget(window.__cost);
+  if (typeof multiRefreshRouteViews === 'function') multiRefreshRouteViews();
   if (typeof updateNavBadges === 'function') updateNavBadges();
+}
+function segDetailHTML(r) {
+  const c = SEG_COST[r.city];
+  if (!c) return `<div class="small muted" style="font-weight:800">이 구간 경비를 계산하는 중입니다.</div>`;
+  const rr = reportRows(Object.assign({}, c, { transportLabel: c.transportLabel || '', transportNote: c.transportNote || '' }));
+  const ORDER = [
+    ['숙박', '🏨', '숙박비'],
+    ['식비', '🍽️', '식비'],
+    ['입장료', '🎟️', '관광 입장료'],
+    ['현지 이동', '🚌', '현지 이동비'],
+    ['기타경비', '🧾', '일정별 기타경비'],
+    ['기타경비 (직접 추가)', '✍️', '직접 입력 기타경비']
+  ];
+  let h = '';
+  ORDER.forEach(([cat, ic, nm]) => {
+    const items = rr.filter(x => x.cat === cat);
+    const amt = items.reduce((a, x) => a + (Number(x.amt) || 0), 0);
+    h += `<div class="ts-cat${amt ? '' : ' zero'}" data-ts-cat="${esc(cat)}">` +
+      `<div class="ts-cat-h"><span>${ic} ${nm}</span><span>${won(amt)}</span></div>`;
+    if (items.length) {
+      h += `<ul class="ts-cat-items">` + items.map(x => `<li><span class="nm">${esc(x.label || '')}${x.note ? ` <span class="note">· ${esc(x.note)}</span>` : ''}</span><span class="amt">${won(x.amt || 0)}</span></li>`).join('') + `</ul>`;
+    } else {
+      const zeroMsg = cat === '숙박' ? '숙소 미선택 — 0원' : (cat === '식비' ? '체크한 맛집 없음 — 0원' : (cat === '입장료' ? '체크한 관광지 없음 — 0원' : '입력 없음 — 0원'));
+      h += `<ul class="ts-cat-items"><li><span class="nm">${zeroMsg}</span><span class="amt">0원</span></li></ul>`;
+    }
+    h += `</div>`;
+  });
+  const n = c.n || 0;
+  h += `<div class="ts-segsub"><span>${r.i + 1}. ${esc(r.name)} 구간 합계${n > 0 ? ` (1인당 ${won(Math.round(r.total / Math.max(1, n)))})` : ''}</span><span>${won(r.total)}</span></div>`;
+  return h;
 }
 function renderTripSummary() {
   const box = document.getElementById('tripSummary'); if (!box) return;
@@ -9335,18 +9548,60 @@ function renderTripSummary() {
   const budget = budgetOf();
   const left = budget - total;
   const pct = budget ? Math.round((total / budget) * 1000) / 10 : null;
+  /* v25 — 합산 경비 리스트: 숙박·식비·입장료·현지이동·기타경비 합계 + 교통 합계(여행 교통수단 + 도시 간 이동) */
+  const cats = { stay: 0, food: 0, admission: 0, local: 0, misc: 0 };
+  rows.forEach(r => {
+    const c = SEG_COST[r.city]; if (c && c.groups) {
+      cats.stay += c.groups.stay || 0; cats.food += c.groups.food || 0; cats.admission += c.groups.admission || 0;
+      cats.local += c.groups.local || 0; cats.misc += c.groups.misc || 0;
+    }
+  });
+  cats.transport = transportAmount + transSum; cats.transportAmount = transportAmount; cats.transSum = transSum;
   window.__tripSummary = {
     multi: true, activeSeg: segActive, people: n, peopleSet: n > 0, nights: totalN, days: daysTot,
     segments: rows.map(r => Object.assign({}, r, { perPerson: n > 0 ? Math.round(r.total / n) : 0 })),
     transfers, transport: tr, sumSeg, transSum, transportAmount, total,
+    cats, legs: (tr && tr.legs) ? tr.legs : [],
+    open: Array.from(TS_SEG_OPEN),
     perPerson: n > 0 ? Math.round(total / n) : 0, budget, left, pct: pct === null ? null : pct
   };
   let h = `<h3>🧳 전체 여행 합산 경비 <span class="small muted" style="font-weight:800">— ${SEGMENTS.length}개 구간 · ${nightsLabel(totalN)} · ${n > 0 ? n + '명' : '인원 미선택'}</span></h3><div class="ts-rows">`;
   h += `<div class="ts-row" data-ts="route"><span>🧭 ${esc(routeOverviewText())}</span><span class="amt"></span></div>`;
-  rows.forEach(r => { h += `<div class="ts-row seg" data-ts="seg-${r.i}"><span>${r.i + 1}. ${esc(r.name)} (${segNightsShort(r.nights)}) <span class="small muted">구간 경비</span></span><span class="amt">${won(r.total)}</span></div>`; });
-  if (tr) h += `<div class="ts-row" data-ts="transport"><span>🚄 여행 교통수단 <span class="small muted">${esc(tr.label)}</span></span><span class="amt">${won(tr.amount)}</span></div>`;
+  /* v25 — 구간별 경비 행 = 클릭하면 상세 경비 리스트가 아래로 펼쳐지는 드롭다운 */
+  rows.forEach(r => {
+    const open = TS_SEG_OPEN.has(r.i);
+    h += `<div class="ts-segwrap" data-ts-segwrap="${r.i}">` +
+      `<button type="button" class="ts-row seg ts-seghead" data-ts-seg-toggle="${r.i}" aria-expanded="${open ? 'true' : 'false'}" aria-controls="tsSegPanel${r.i}" title="${esc(r.name)} 구간 상세 경비 ${open ? '접기' : '펼치기'}">` +
+      `<span><span class="ts-caret" aria-hidden="true">${open ? '▾' : '▸'}</span> ${r.i + 1}. ${esc(r.name)} (${segNightsShort(r.nights)}) <span class="small muted">구간 경비 · ${open ? '눌러서 접기' : '눌러서 상세 보기'}</span></span>` +
+      `<span class="amt">${won(r.total)}</span></button>` +
+      `<div class="ts-segdetail" id="tsSegPanel${r.i}" data-ts-seg-panel="${r.i}"${open ? '' : ' hidden'}>${segDetailHTML(r)}</div>` +
+      `</div>`;
+  });
+  /* 출발·렌터카 행 → 도시 간 이동 → 귀가 행 (서울→거제 편도 + 거제→통영 + 통영→서울 편도) */
+  if (tr && tr.legs && tr.legs.length) {
+    tr.legs.filter(l => l.kind === 'rent' || l.kind === 'out' || l.kind === 'other').forEach(l => {
+      h += `<div class="ts-row" data-ts="leg-${l.kind}"><span>${esc(l.title)} <span class="small muted">${esc(l.detail || '')}</span></span><span class="amt">${won(l.amount)}</span></div>`;
+    });
+  } else if (tr) {
+    h += `<div class="ts-row" data-ts="transport"><span>🚄 여행 교통수단 <span class="small muted">${esc(tr.label)}</span></span><span class="amt">${won(tr.amount)}</span></div>`;
+  }
   transfers.forEach((x, i) => { h += `<div class="ts-row" data-ts="transfer-${i}"><span>🔁 도시 간 이동 ${esc(x.fromCity)} → ${esc(x.toCity)} <span class="small muted">${esc(x.from)} → ${esc(x.to)}${x.km ? ' · ' + esc(x.label) : ''}</span></span><span class="amt">${won(x.cost)}</span></div>`; });
-  h += `</div><div class="ts-total"><span>전체 합산 총 지출${n > 0 ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</span><span data-ts-total="1">${won(total)}</span></div>`;
+  if (tr && tr.legs && tr.legs.length) {
+    tr.legs.filter(l => l.kind === 'back').forEach(l => {
+      h += `<div class="ts-row" data-ts="leg-back"><span>${esc(l.title)} <span class="small muted">${esc(l.detail || '')}</span></span><span class="amt">${won(l.amount)}</span></div>`;
+    });
+  }
+  h += `</div>`;
+  /* v25 — 합산 경비 리스트 (숙박·식비·입장료·현지이동·기타경비·교통 합계 → 총 지출) */
+  h += `<div class="ts-sumlist" data-ts-sumlist="1"><h4>📊 합산 경비 리스트 — ${SEGMENTS.length}개 구간 + 교통</h4>`;
+  h += `<div class="ts-row" data-ts-sum="transport"><span>🚄 교통 합계 <span class="small muted">여행 교통수단 ${won(transportAmount)} + 도시 간 이동 ${won(transSum)}</span></span><span class="amt">${won(cats.transport)}</span></div>`;
+  h += `<div class="ts-row" data-ts-sum="stay"><span>🏨 숙박 합계</span><span class="amt">${won(cats.stay)}</span></div>`;
+  h += `<div class="ts-row" data-ts-sum="food"><span>🍽️ 식비 합계</span><span class="amt">${won(cats.food)}</span></div>`;
+  h += `<div class="ts-row" data-ts-sum="admission"><span>🎟️ 입장료 합계</span><span class="amt">${won(cats.admission)}</span></div>`;
+  h += `<div class="ts-row" data-ts-sum="local"><span>🚌 현지 이동 합계</span><span class="amt">${won(cats.local)}</span></div>`;
+  h += `<div class="ts-row" data-ts-sum="misc"><span>🧾 기타경비 합계</span><span class="amt">${won(cats.misc)}</span></div>`;
+  h += `<div class="ts-row grand" data-ts-sum="total"><span>💰 총 지출 (합산)</span><span class="amt">${won(total)}</span></div></div>`;
+  h += `<div class="ts-total"><span>전체 합산 총 지출${n > 0 ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</span><span data-ts-total="1">${won(total)}</span></div>`;
   if (budget) {
     h += `<div class="ts-budget" id="tsBudget">🎯 전체 예산 ${won(budget)} · 사용률 ${pct}% — ${left >= 0 ? `<span class="pos">남은 예산 ${won(left)}</span>` : `<span class="neg">예산 초과! ${won(-left)} 모자람</span>`}</div>`;
   } else {
@@ -9379,13 +9634,69 @@ function renderReportMulti(rep) {
     if (buf.length) parts.push(buf);
     return `<div style="margin-top:6px" data-rp-day="${d + 1}"><b>${daysTot > 1 ? (d + 1) + '일차' : '당일'}</b> — ${parts.map(p => `<span class="rp-segpart" data-rp-seg="${p[0].seg}"><em style="font-style:normal;color:#1c5f9e;font-weight:900">[${esc(p[0].city)}]</em> ${p.map(i => esc(i.tt)).join(' → ')}</span>`).join(' → ')}</div>`;
   }).join('') : '<div class="small muted">7. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>';
+
+  /* v25 — 구간별 일정 요약 리스트 (거제 일정 요약 + 통영 일정 요약: 일차별 이어진 코스) */
+  const segItinHTML = SEGMENTS.map((s, i) => {
+    const nm = segCityName(s.cityId);
+    const its = (SEG_ITEMS[s.cityId] || []).filter(it => !it.ex);
+    const dnums = Array.from(new Set(its.map(it => it.day))).sort((a, b) => a - b);
+    const dHTML = dnums.length ? dnums.map(d => {
+      const ls = its.filter(it => it.day === d);
+      return `<div class="rp-sd" data-rp-segday="${i}:${d + 1}"><b>${d + 1}일차</b> — ${ls.map(it => esc(it.tt + (it.tm ? ` (${it.tm})` : ''))).join(' <span class="mi-arrow">→</span> ')}</div>`;
+    }).join('') : `<div class="rp-sd small muted">7. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>`;
+    return `<div class="rp-segl" data-rp-seglist="${i}"><h5>${i + 1}구간 ${esc(nm)} (${segNightsShort(s.nights)}) 일정 요약 리스트</h5>${dHTML}</div>`;
+  }).join('');
+
+  /* v25 — 구간별 요약 경비 리스트 */
+  const segCosts = SEGMENTS.map((s, i) => {
+    const nm = segCityName(s.cityId); const c = SEG_COST[s.cityId]; if (!c) return '';
+    const g = c.groups || {};
+    return `<div class="rp-segcost" data-rp-segcost="${i}">
+      <h5>${i + 1}구간 ${esc(nm)} (${segNightsShort(s.nights)}) 요약 경비 — ${won(c.total)}</h5>
+      <table class="rp-mini"><tbody>
+        <tr><td>🏨 숙박비</td><td class="num">${won(g.stay || 0)}</td></tr>
+        <tr><td>🍽️ 식비</td><td class="num">${won(g.food || 0)}</td></tr>
+        <tr><td>🎟️ 관광 입장료</td><td class="num">${won(g.admission || 0)}</td></tr>
+        <tr><td>🚌 현지 이동비</td><td class="num">${won(g.local || 0)}</td></tr>
+        <tr><td>🧾 기타경비</td><td class="num">${won(g.misc || 0)}</td></tr>
+        <tr class="grand"><td>${i + 1}구간 합계</td><td class="num">${won(c.total)}</td></tr>
+      </tbody></table>
+    </div>`;
+  }).join('');
+  /* v25 — 합산 요약 경비 리스트 (최종 예산 대비 합산 금액 · 잔액/초과) */
+  let cats = ts.cats;
+  if (!cats) {
+    cats = { stay: 0, food: 0, admission: 0, local: 0, misc: 0 };
+    SEGMENTS.forEach(s => { const c = SEG_COST[s.cityId]; if (c && c.groups) { ['stay', 'food', 'admission', 'local', 'misc'].forEach(k => { cats[k] += c.groups[k] || 0; }); } });
+    cats.transport = ts.transportAmount + ts.transSum;
+  }
+  const sumListHTML = `<div class="rp-sumcost" data-rp-sumcost="1">
+      <h5>🧮 합산 요약 경비 리스트 (${SEGMENTS.length}개 구간 + 교통) — 최종 예산 대비</h5>
+      <table class="rp-mini"><tbody>
+        <tr><td>🚄 교통 합계 <span class="small muted">여행 교통수단 ${won(ts.transportAmount)} + 도시 간 이동 ${won(ts.transSum)}</span></td><td class="num">${won(ts.transportAmount + ts.transSum)}</td></tr>
+        <tr><td>🏨 숙박 합계</td><td class="num">${won(cats.stay)}</td></tr>
+        <tr><td>🍽️ 식비 합계</td><td class="num">${won(cats.food)}</td></tr>
+        <tr><td>🎟️ 입장료 합계</td><td class="num">${won(cats.admission)}</td></tr>
+        <tr><td>🚌 현지 이동 합계</td><td class="num">${won(cats.local)}</td></tr>
+        <tr><td>🧾 기타경비 합계</td><td class="num">${won(cats.misc)}</td></tr>
+        <tr class="grand"><td>전체 합산 총 지출${peopleSetR ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</td><td class="num">${won(total)}</td></tr>
+        <tr><td>🎯 최종 예산</td><td class="num">${budget ? won(budget) : '미입력'}</td></tr>
+        <tr class="grand"><td>${budget && left < 0 ? '예산 초과 금액' : '예산 잔액 (남은 예산)'}${budget ? ` · 사용률 ${pct}%` : ''}</td><td class="num" style="color:${budget ? (left >= 0 ? '#1f8a5b' : '#c0392b') : 'inherit'}">${budget ? (left >= 0 ? won(left) : '-' + won(-left)) : '—'}</td></tr>
+      </tbody></table>
+    </div>`;
+
   const rows = [];
   const tr = ts.transport;
-  if (tr) rows.push({ cat: '여행 교통수단', label: tr.label, amt: tr.amount, note: '전체 여행 1회 반영 · 왕복 편도' });
-  ts.transfers.forEach(x => rows.push({ cat: '도시 간 이동', label: `${x.fromCity} → ${x.toCity} (${x.from} → ${x.to})`, amt: x.cost, note: x.km ? `${x.label}` : '' }));
+  if (tr && tr.legs && tr.legs.length) {
+    tr.legs.forEach(l => rows.push({ cat: '여행 교통수단', label: l.title, amt: l.amount, note: l.detail || '' }));
+  } else if (tr) {
+    rows.push({ cat: '여행 교통수단', label: tr.label, amt: tr.amount, note: '전체 여행 1회 반영 · 출발·귀가 편도' });
+  }
+  ts.transfers.forEach(x => rows.push({ cat: '도시 간 이동', label: `${x.fromCity} → ${x.toCity} (${x.from} → ${x.to})`, amt: x.cost, note: x.km ? `${x.label} · 통행료 미포함(유류 기준 추정)` : '' }));
   SEGMENTS.forEach((s, i) => {
     const nm = segCityName(s.cityId);
     const c = SEG_COST[s.cityId]; if (!c) return;
+    rows.push({ cat: (i + 1) + '구간 ' + nm, label: `${i + 1}구간 ${nm} 경비 합계`, amt: c.total, note: `${segNightsShort(s.nights)} · 구간 합계` });
     reportRows(Object.assign({}, c, { transportLabel: '여행 교통수단 — 전체 합산에 1회 반영', transportNote: '' }))
       .filter(r => !(r.cat === '교통' && !r.amt))
       .forEach(r => rows.push({ cat: (i + 1) + '구간 ' + nm + ' · ' + r.cat, label: r.label, amt: r.amt, note: r.note }));
@@ -9413,7 +9724,7 @@ function renderReportMulti(rep) {
         <dt>여행 날짜</dt><dd>${dateLine ? esc(dateLine) : '미지정 — ' + nightsTxt}</dd>
         <dt>여행 경로</dt><dd><b>${esc(routeTxt)}</b></dd>
         <dt>여행 구간</dt><dd>${ts.segments.map(x => `${x.i + 1}. ${esc(x.name)} (${segNightsShort(x.nights)})`).join(' → ')}</dd>
-        <dt>출발지</dt><dd>${origin ? esc(origin.name) + ' → ' + esc(ts.segments[0].name) + ' … ' + esc(ts.segments[ts.segments.length - 1].name) + ' → ' + esc(origin.name) + ' (귀가)' : '미선택'}</dd>
+        <dt>출발지</dt><dd>${origin ? esc(origin.name) + ' → ' + esc(ts.segments[0].name) + ' (편도) … ' + esc(ts.segments[ts.segments.length - 1].name) + ' → ' + esc(origin.name) + ' (귀가 편도)' : '미선택'}</dd>
         <dt>여행 일정</dt><dd>${nightsTxt} · ${daysTot}일 · ${SEGMENTS.length}개 구간</dd>
         <dt>인원수</dt><dd>${peopleSetR ? n + '명' : '미선택'}</dd>
         <dt>여행 교통수단 (전체 공통)</dt><dd>${esc(calcState.transport || '미선택')}${tr ? ` — ${esc(tr.label)}` : ''}</dd>
@@ -9421,6 +9732,11 @@ function renderReportMulti(rep) {
         <dt>선택 코스</dt><dd>관광 ${countsAll.attr} · 맛집 ${countsAll.food} · 숙박 ${countsAll.stay} · 사진명소 ${countsAll.photo} (총 ${countsAll.total}곳${countsAll.merged ? ` · 관광·사진 중복 통합 ${countsAll.merged}곳` : ''}${countsAll.off ? ` · 일정에서 제외 ${countsAll.off}곳` : ''})</dd>
       </dl>
       <div class="small" style="margin-top:8px;font-weight:700;color:var(--ink-2)" id="rpItinMulti">${itinHTML}</div>
+    </div>
+
+    <div class="rp-sec" data-rp-segitin="1">
+      <h4>🗓️ 구간별 일정 요약 리스트</h4>
+      <div class="rp-segitin">${segItinHTML}</div>
     </div>
     ${actualHTMLs}
 
@@ -9430,13 +9746,19 @@ function renderReportMulti(rep) {
         <dt>총 예산</dt><dd>${budget ? won(budget) : '미입력'}</dd>
         <dt>전체 합산 총 지출</dt><dd><b>${won(total)}</b>${peopleSetR ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</dd>
         <dt>구간별 경비 합계</dt><dd>${ts.segments.map(x => `${esc(x.name)} ${won(x.total)}`).join(' · ')}</dd>
-        <dt>여행 교통수단 (왕복)</dt><dd>${won(ts.transportAmount)}${tr ? ` — ${esc(tr.label)}` : ''}</dd>
+        <dt>여행 교통수단 (출발·귀가 편도)</dt><dd>${won(ts.transportAmount)}${tr ? ` — ${esc(tr.label)}` : ''}</dd>
         <dt>도시 간 이동</dt><dd>${won(ts.transSum)}${ts.transfers.map(x => ` — ${esc(x.fromCity)}→${esc(x.toCity)} ${won(x.cost)}${x.km ? ` (약 ${x.km.toFixed(1)}km·약 ${mins(x.min)})` : ''}`).join(' / ')}</dd>
         <dt>${budget && left < 0 ? '모자란 예산' : '남은 예산'}</dt>
         <dd class="${budget ? (left >= 0 ? 'pos' : 'neg') : ''}" style="font-weight:900;color:${budget ? (left >= 0 ? '#1f8a5b' : '#c0392b') : 'inherit'}">${budget ? (left >= 0 ? won(left) : '-' + won(-left)) : '—'}</dd>
         <dt>예산 사용률</dt><dd>${pct === null ? '—' : pct + '%'}</dd>
         <dt>1일 평균</dt><dd>${won(Math.round(total / Math.max(1, daysTot)))}</dd>
       </dl>
+    </div>
+
+    <div class="rp-sec" data-rp-segcosts="1">
+      <h4>💰 구간별 요약 경비 리스트 → 합산 요약 경비 리스트</h4>
+      <div class="rp-segcost-grid">${segCosts}</div>
+      ${sumListHTML}
     </div>
 
     <div class="rp-sec" style="padding-bottom:4px">
@@ -9457,7 +9779,12 @@ function renderReportMulti(rep) {
       <h4>📝 여행 메모</h4>
       <div class="rp-memo-view${memoShow ? '' : ' empty'}" id="rpMemoView" aria-label="여행 메모(읽기 전용)" aria-readonly="true">${memoShow ? esc(memoShow) : '작성된 여행 메모가 없습니다.'}</div>
     </div>`;
-  window.__reportInfo = { multi: true, segCount: SEGMENTS.length, dayCount: dayNums.length, itemCount: items.length, rowCount: rows.length, total, left: budget ? left : null, pct, route: routeTxt };
+  window.__reportInfo = {
+    multi: true, segCount: SEGMENTS.length, dayCount: dayNums.length, itemCount: items.length, rowCount: rows.length,
+    total, left: budget ? left : null, pct, route: routeTxt, cats,
+    segItin: SEGMENTS.map(s => (SEG_ITEMS[s.cityId] || []).filter(i => !i.ex).length),
+    segCosts: SEGMENTS.map(s => (SEG_COST[s.cityId] ? SEG_COST[s.cityId].total : null))
+  };
 }
 
 /* ---------------- 이벤트 바인딩 (구간 탭 · 전체 펼치기) ---------------- */
@@ -9486,6 +9813,514 @@ function renderReportMulti(rep) {
   }
   const nt = document.getElementById('navExpandToggle');
   if (nt) nt.addEventListener('click', () => { if (typeof toggleNavExpand === 'function') toggleNavExpand(); });
+})();
+
+/* =========================================================
+   v25 — 구간 경비 드롭다운 · 합산 경비 리스트 · 이전 구간 → 현재 구간 이동
+         · 전체 이어진 일정 · 저장 경량화/IndexedDB 폴백
+   ========================================================= */
+const TS_SEG_OPEN = new Set();       // 9. 경비 합산 카드에서 펼쳐 둔 구간 인덱스(드롭다운)
+const TRIP_STORE_IDB_NAME = 'kr_travel_guide_trips_idb';
+const TRIP_STORE_GPX_MAX = 120;      // 저장 스냅샷에 남기는 actualGpx 좌표 상한(지도 표시용)
+window.__multiItinView = (window.__multiItinView === 'cur') ? 'cur' : 'all';
+
+/* ---------------- (3) 이전 구간 → 현재 구간 이동 정보 ---------------- */
+function multiSegMoveInfo() {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return null;
+  if (segActive <= 0) return null;
+  const prev = SEGMENTS[segActive - 1], cur = SEGMENTS[segActive];
+  if (!prev || !cur) return null;
+  const pC = CITIES[prev.cityId] || {}, cC = CITIES[cur.cityId] || {};
+  const lp = (typeof SEG_LAST !== 'undefined') ? SEG_LAST[prev.cityId] : null;
+  const pa = (lp && lp.lat != null && lp.lon != null) ? { lat: lp.lat, lon: lp.lon, name: lp.name, fallback: !!lp.fallback }
+    : ((pC.coords || pC.start) ? { lat: (pC.coords || pC.start).lat, lon: (pC.coords || pC.start).lon, name: (pC.name || segCityName(prev.cityId)) + ' 대표 거점', fallback: true } : null);
+  const cb = (cC.coords || cC.start) ? { lat: (cC.coords || cC.start).lat, lon: (cC.coords || cC.start).lon } : null;
+  let km = 0;
+  if (pa && cb) km = roadKm(pa, cb);
+  const info = km > 0 ? segTransferInfo(km) : null;
+  const isLast = segActive === SEGMENTS.length - 1;
+  const prevName = segCityName(prev.cityId), curName = segCityName(cur.cityId);
+  return {
+    prevIdx: segActive - 1, curIdx: segActive, prevCityId: prev.cityId, curCityId: cur.cityId,
+    prevName, curName, fromCityName: prevName, fromName: pa ? pa.name : (prevName + ' 대표 거점'),
+    toName: curName, km, info, isLast,
+    originName: (typeof origin !== 'undefined' && origin) ? origin.name : ''
+  };
+}
+function multiReturnInfo() {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return null;
+  if (segActive !== SEGMENTS.length - 1) return null;
+  if (typeof origin === 'undefined' || !origin) return null;
+  let r = null; try { r = getRoute(origin) || null; } catch (e) { r = null; }
+  if (!r) return null;
+  const tSel = String(calcState.transport || '');
+  let kind = 'rail';
+  if (tSel === '자가용' || /^렌트/.test(tSel) || tSel === '') kind = 'car';
+  else if (tSel === '고속버스') kind = 'bus';
+  else if (tSel === '기타') kind = 'etc';
+  else kind = 'rail';
+  return { kind, route: r, o: origin, city: CITY };
+}
+function multiReturnSummaryText() {
+  const ri = multiReturnInfo(); if (!ri) return '';
+  const r = ri.route, o = ri.o, c = ri.city;
+  let detail = '';
+  if (ri.kind === 'car') detail = `자가용 약 ${tstrJS(r.car.time)} · 편도 ${Math.round(r.dist)}km · 통행료 ${won(r.car.toll)} · 유류 ${won(r.car.fuel)} (편도·추정)`;
+  else if (ri.kind === 'bus') detail = `고속·시외버스 ${esc(r.bus.text)} · 편도 ${won(r.bus.fare)} (${r.bus.est ? '추정' : '일반석 기준'})`;
+  else if (ri.kind === 'etc') detail = `편도 약 ${Math.round(r.dist)}km`;
+  else detail = `${esc(r.rail.kind || 'KTX')} ${esc(r.rail.text)}${r.rail.fare ? ' · 편도 ' + won(r.rail.fare) : ''} (${r.rail.est ? '추정' : '일반실 기준'})`;
+  return `🏠 귀가 ${esc(c.name)} → ${esc(o.name)} (편도) · ${detail}`;
+}
+/* 상단 요약(rbLine·originSummary·originNote) · 여행 교통수단 라벨 · 8. 교통 첫 카드 */
+function multiRenderOrigin() {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return;
+  const o = (typeof origin !== 'undefined') ? origin : null;
+  const oName = o ? o.name : '';
+  const lastNm = segCityName(SEGMENTS[SEGMENTS.length - 1].cityId);
+  const firstNm = segCityName(SEGMENTS[0].cityId);
+  if (segActive <= 0) {
+    if (!o || o.id === CITY.id) return;
+    const r = getRoute(o) || null; if (!r) return;
+    const firstC = CITY, isJeju = firstC.id === 'jeju';
+    const best = minOf(r);
+    const rb = document.getElementById('rbLine');
+    if (rb) {
+      rb.innerHTML = `<span class="rb-mins">${isJeju ? '✈️' : '🚄'} ${mins(best)}</span>` +
+        `<span class="badge ${o.est || r.rail.est ? 'est' : 'rep'}">${(o.est || r.rail.est) ? '추정값' : '확인값'}</span>` +
+        `<span class="badge type">1구간 출발 · 편도</span>` +
+        `<span class="small muted" style="font-weight:700">${esc(oName)} → ${esc(firstC.name)} · ${esc(r.rail.text)} · 거리 약 ${r.dist}km · <b>귀가는 마지막 구간 ${esc(lastNm)}에서</b></span>`;
+    }
+    const os = document.getElementById('originSummary');
+    if (os) {
+      const chips = [];
+      if (isJeju) {
+        chips.push(`<span class="os-chip">✈️ 항공 <em>${esc(r.rail.text)}</em> · <em>${won(r.rail.fare)}</em> (편도)</span>`);
+        if (r.ferry) chips.push(`<span class="os-chip">🚢 여객선 <em>${esc(r.ferry.text)}</em> · <em>${won(r.ferry.fare)}</em> (편도)</span>`);
+      } else {
+        if (!/버스/.test(r.rail.kind || '')) chips.push(`<span class="os-chip">🚄 기차 <em>${esc(r.rail.text)} · ${won(r.rail.fare)}</em> (편도)</span>`);
+        chips.push(`<span class="os-chip">🚌 버스 <em>${esc(r.bus.text)} · ${won(r.bus.fare)}</em> (편도)</span>`);
+        chips.push(`<span class="os-chip">🚗 자가용 <em>약 ${tstrJS(r.car.time)}</em> · 편도 ${r.dist}km · 통행료 ${won(r.car.toll)} · 유류 ${won(r.car.fuel)}</span>`);
+      }
+      chips.push(`<span class="os-chip">📏 거리 <em>약 ${r.dist}km</em> (편도)</span>`);
+      os.innerHTML = `<div class="os-row">${chips.join('')}</div>`;
+    }
+    const note = document.getElementById('originNote');
+    if (note) note.textContent = `다도시 여행 ${SEGMENTS.length}개 구간 — 1구간 「${firstC.name}」까지는 출발지에서 가는 편도 구간이고, 마지막 구간 「${lastNm}」에서 출발지로 귀가합니다. 전체 교통비는 9. 경비 합산 리스트에 출발·구간 이동·귀가로 나누어 반영됩니다.`;
+    const fl = document.getElementById('fromLabel'); if (fl) fl.textContent = `— 출발지 ${oName} → ${firstC.name} (1구간 · 편도)`;
+    const cl = document.getElementById('calcOriginLabel'); if (cl) cl.textContent = `(출발 ${oName} → ${firstC.name} · 귀가 ${lastNm} → ${oName})`;
+    const clTop = document.getElementById('topOriginLabel'); if (clTop) clTop.textContent = `(출발 ${oName} → ${firstC.name} … 귀가 ${lastNm} → ${oName})`;
+    const hfc = document.getElementById('heroFromChip'); if (hfc) hfc.innerHTML = `${isJeju ? '✈️' : '🚄'} <b>${esc(oName)}</b> → <b>${esc(firstC.name)}</b> ${mins(best)}`;
+    return;
+  }
+  const mv = multiSegMoveInfo(); if (!mv) return;
+  const isCar = mv.info && mv.info.mode === 'car';
+  const tIcon = isCar ? '🚗' : '🚌';
+  const minsTxt = mv.info ? `약 ${mins(mv.info.min)}` : '이동 거리 계산 불가';
+  const kmTxt = mv.km ? `약 ${mv.km.toFixed(1)}km` : '';
+  const costTxt = mv.info ? (isCar ? `유류 약 ${won(mv.info.cost)} (통행료 미포함)` : `1인 약 ${won(mv.info.perPerson || 0)} · ${mv.info.label}`) : '';
+  const rb = document.getElementById('rbLine');
+  if (rb) {
+    let rbh = `<span class="rb-mins">${tIcon} ${esc(minsTxt)}</span>` +
+      `<span class="badge est">구간 이동</span>` +
+      `<span class="badge type">${mv.curIdx + 1}구간 · 이전 구간에서 이동</span>` +
+      `<span class="small muted" style="font-weight:700">${esc(mv.fromCityName)} → ${esc(mv.curName)}${mv.km ? ' · ' + kmTxt : ''}${costTxt ? ' · ' + esc(costTxt) : ''}${mv.isLast && oName ? ` · <b>귀가 ${esc(mv.curName)} → ${esc(oName)} (편도)</b>` : ''}</span>`;
+    if (mv.isLast && oName) rbh += `<div class="small muted" style="margin-top:4px;font-weight:800">${multiReturnSummaryText()}</div>`;
+    rb.innerHTML = rbh;
+  }
+  const os = document.getElementById('originSummary');
+  if (os) {
+    const chips = [];
+    chips.push(`<span class="os-chip">🔁 <em>${esc(mv.fromCityName)} → ${esc(mv.curName)}</em> · ${esc(tIcon)} ${esc(minsTxt)}${mv.km ? ' · ' + kmTxt : ''}</span>`);
+    if (mv.info && isCar) chips.push(`<span class="os-chip">🚗 자가용 <em>유류 약 ${won(mv.info.cost)}</em> <span class="small muted">(통행료 미포함·추정)</span></span>`);
+    else if (mv.info) chips.push(`<span class="os-chip">🚌 버스 <em>1인 약 ${won(mv.info.perPerson || 0)}</em> · ${esc(mv.info.label)}</span>`);
+    if (mv.isLast && oName) {
+      const ri = multiReturnInfo();
+      if (ri) {
+        const r = ri.route;
+        const back = ri.kind === 'car' ? `자가용 약 ${tstrJS(r.car.time)} · 편도 ${Math.round(r.dist)}km · 통행료 ${won(r.car.toll)} · 유류 ${won(r.car.fuel)}`
+          : (ri.kind === 'bus' ? `고속·시외버스 편도 ${won(r.bus.fare)}` : (ri.kind === 'etc' ? `편도 약 ${Math.round(r.dist)}km` : `${esc(r.rail.kind || 'KTX')} 편도 ${won(r.rail.fare)}`));
+        chips.push(`<span class="os-chip" data-os-return="1">🏠 귀가 <em>${esc(mv.curName)} → ${esc(oName)} (편도)</em> · ${esc(back)}</span>`);
+      }
+    }
+    os.innerHTML = `<div class="os-row">${chips.join('')}</div>`;
+  }
+  const note = document.getElementById('originNote');
+  if (note) note.textContent = `현재 ${mv.curIdx + 1}구간 「${mv.curName}」은 ${oName ? esc(oName) + '에서 바로 오는 길이 아니라 ' : ''}이전 구간 「${mv.fromCityName}」에서 이동하는 구간입니다. ` + (mv.isLast ? `마지막 구간이라 8. 교통의 「귀가 ${mv.curName} → ${oName || '출발지'} (편도)」 안내도 함께 표시합니다. ` : '') + '전체 교통비는 9. 경비 합산 리스트에 출발·구간 이동·귀가로 나누어 반영됩니다.';
+  const fl = document.getElementById('fromLabel'); if (fl) fl.textContent = `— 이전 구간 ${mv.fromCityName} → ${mv.curName} 기준`;
+  const cl = document.getElementById('calcOriginLabel'); if (cl) cl.textContent = `(2구간 이동 ${mv.fromCityName} → ${mv.curName}${mv.isLast && oName ? ' · 귀가 ' + mv.curName + ' → ' + oName + ' (편도)' : ''})`;
+  const clTop = document.getElementById('topOriginLabel'); if (clTop) clTop.textContent = `(이전 구간 ${mv.fromCityName} → ${mv.curName}${mv.isLast && oName ? ' · 귀가 ' + mv.curName + ' → ' + oName + ' (편도)' : ''})`;
+  const hfc = document.getElementById('heroFromChip'); if (hfc) hfc.innerHTML = `🔁 <b>${esc(mv.fromCityName)}</b> → <b>${esc(mv.curName)}</b> ${esc(minsTxt)}`;
+}
+function multiFirstCityTileHTML() {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return null;
+  if (segActive !== 0) return null;
+  const o = (typeof origin !== 'undefined') ? origin : null;
+  if (!o || o.id === CITY.id) return null;
+  const r = getRoute(o) || getRoute(ORIGINS[0]); if (!r) return null;
+  const oName = o.name || '출발지';
+  const isJeju = CITY.id === 'jeju';
+  const lastNm = segCityName(SEGMENTS[SEGMENTS.length - 1].cityId);
+  let rows = '', buttons = '';
+  if (isJeju) {
+    rows = `<div><b>항공</b> — ${esc(r.rail.text)} · 편도 ${won(r.rail.fare)}</div>` +
+      (r.ferry ? `<div><b>여객선</b> — ${esc(r.ferry.text)} · 편도 ${won(r.ferry.fare)}</div>` : '') +
+      `<div><b>자가용(차량 선적)</b> — ${esc(r.ferry ? r.ferry.port + '항 출발 여객선' : '여객선')}, 차량 선적비는 선사 예약 화면에서 확인(별도)</div>`;
+    buttons = `<a class="btn primary" href="https://www.jejuair.net" target="_blank" rel="noopener">✈️ 제주항공</a><a class="btn" href="https://www.koreanair.com" target="_blank" rel="noopener">대한항공</a><a class="btn" href="https://www.seaworldexpress.co.kr" target="_blank" rel="noopener">🚢 씨월드고속훼리</a>`;
+  } else {
+    const railIsBus = /버스/.test(r.rail.kind || '');
+    rows = (!railIsBus ? `<div><b>${esc(r.rail.kind || 'KTX')}</b> — ${esc(r.rail.text)}${r.rail.fare ? ' · 편도 ' + won(r.rail.fare) : ''}</div>` : '') +
+      `<div><b>버스</b> — ${esc(r.bus.text)} · 편도 ${won(r.bus.fare)}</div>` +
+      `<div><b>자가용</b> — 약 ${tstrJS(r.car.time)} · 편도 ${Math.round(r.dist)}km · 통행료 ${won(r.car.toll)} · 유류 ${won(r.car.fuel)}</div>`;
+    buttons = `<a class="btn primary" href="https://www.korail.com/ticket/search/general" target="_blank" rel="noopener">🚄 코레일·KTX 예매</a><a class="btn" href="https://www.kobus.co.kr/main.do" target="_blank" rel="noopener">🚌 고속버스 예매</a>`;
+  }
+  return `<div class="tile" style="border-color:#bcdcf7;background:linear-gradient(180deg,#f2faff,#e8f5ff)" data-transport="seg-first">
+    <h4>🚩 ${esc(oName)} → ${esc(CITY.name)} <span class="badge type">1구간 출발 · 편도</span></h4>
+    <div class="rows" style="display:grid;gap:6px;font-size:13.2px">${rows}</div>
+    <div class="actions" style="margin-top:9px">${buttons}</div>
+    <p class="small" style="margin:7px 0 0;color:var(--sky-700);font-weight:800">💡 다도시 여행 — 이 구간은 출발지에서 1구간 「${esc(CITY.name)}」까지 가는 편도입니다. 귀가는 마지막 구간 「${esc(lastNm)}」에서 출발지로 돌아옵니다.</p>
+    ${(o.est || r.rail.est) ? '<p class="small" style="margin:7px 0 0;color:#8a3a5b;font-weight:800">※ ‘추정값’ — 예매처에서 실제 요금·시간을 확인하세요.</p>' : ''}
+  </div>`;
+}
+function multiTransportInHTML() {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return null;
+  if (segActive <= 0) {
+    const t0 = multiFirstCityTileHTML();
+    if (t0 === null) return null;
+    return t0 + CITY.transport.incoming.map(incomingTileHTML).join('');
+  }
+  const mv = multiSegMoveInfo(); if (!mv) return null;
+  const oName = (typeof origin !== 'undefined' && origin) ? origin.name : '';
+  const isCar = mv.info && mv.info.mode === 'car';
+  const est = '<p class="small" style="margin:7px 0 0;color:#8a3a5b;font-weight:800">※ ‘추정값’ — 실제 유류비·통행료·요금은 이동 경로와 교통 상황에 따라 달라질 수 있습니다.</p>';
+  let rows = '';
+  if (mv.km && mv.info) {
+    const busFare = Math.max(1200, Math.round(mv.km * 75 / 100) * 100);
+    const busMin = Math.round(mv.km / 70 * 60 + 15);
+    if (isCar) rows += `<div><b>자가용</b> — 약 ${tstrJS(mv.info.min)} · 약 ${mv.km.toFixed(1)}km · 유류 약 ${won(mv.info.cost)} <span class="small muted">(통행료 미포함 · 추정)</span></div>`;
+    rows += `<div><b>고속·시외버스(추정)</b> — 약 ${tstrJS(mv.info.mode === 'transit' ? mv.info.min : busMin)} · 1인 약 ${won(busFare)}</div>`;
+    rows += `<div><b>거리</b> — 약 ${mv.km.toFixed(1)}km (도로 기준 추정) · ${esc(mv.fromName)} → ${esc(mv.toName)}</div>`;
+  } else {
+    rows += `<div>이전 구간과 현재 구간의 좌표를 찾지 못해 이동 거리를 계산할 수 없습니다.</div>`;
+  }
+  let h = `<div class="tile" style="border-color:#bcdcf7;background:linear-gradient(180deg,#f2faff,#e8f5ff)" data-transport="seg-move">
+    <h4>🔁 ${esc(mv.fromCityName)} → ${esc(mv.curName)} <span class="badge type">${mv.curIdx + 1}구간 이동 · 이전 구간에서 이동</span></h4>
+    <div class="rows" style="display:grid;gap:6px;font-size:13.2px">${rows}</div>
+    <div class="actions" style="margin-top:9px"><a class="btn" href="${mapUrl(mv.fromCityName + ' ' + mv.curName + ' 버스')}" target="_blank" rel="noopener">🚌 버스 시간표 검색</a></div>
+    ${est}
+  </div>`;
+  if (mv.isLast && oName) {
+    const ri = multiReturnInfo();
+    if (ri) {
+      const r = ri.route;
+      let rr = '';
+      if (r.car) rr += `<div><b>자가용</b> — 약 ${tstrJS(r.car.time)} · 편도 ${Math.round(r.dist)}km · 통행료 ${won(r.car.toll)} · 유류 ${won(r.car.fuel)} <span class="small muted">(편도·추정)</span></div>`;
+      if (CITY.id === 'jeju') {
+        if (r.rail) rr += `<div><b>항공</b> — ${esc(r.rail.text)} · 편도 ${won(r.rail.fare)}</div>`;
+      } else {
+        rr += `<div><b>버스</b> — ${esc(r.bus.text)} · 편도 ${won(r.bus.fare)} (${r.bus.est ? '추정' : '일반석 기준'})</div>`;
+        if (r.rail && r.rail.fare > 0 && !/버스/.test(r.rail.kind || '')) rr += `<div><b>${esc(r.rail.kind || 'KTX')}</b> — ${esc(r.rail.text)} · 편도 ${won(r.rail.fare)} (${r.rail.est ? '추정' : '일반실 기준'})</div>`;
+      }
+      h += `<div class="tile" style="border-color:#f0d9a8;background:linear-gradient(180deg,#fffdf5,#fff7e6)" data-transport="return-home">
+        <h4>🏠 귀가 — ${esc(CITY.name)} → ${esc(oName)} <span class="badge type">마지막 구간 · 편도 귀가</span></h4>
+        <div class="rows" style="display:grid;gap:6px;font-size:13.2px">${rr}<div><b>거리</b> — 편도 약 ${Math.round(r.dist)}km</div></div>
+        <div class="actions" style="margin-top:9px">${CITY.id === 'jeju' ? '' : `<a class="btn" href="https://www.korail.com/ticket/search/general" target="_blank" rel="noopener">🚄 코레일·KTX 예매</a><a class="btn" href="https://www.kobus.co.kr/main.do" target="_blank" rel="noopener">🚌 고속버스 예매</a>`}</div>
+        <p class="small" style="margin-top:8px;color:#7a5a05;font-weight:700">💡 마지막 구간에서 원래 출발지로 돌아가는 편도 귀가 안내입니다. 9. 경비 합산 리스트의 「귀가 편도」에 포함됩니다.</p>
+      </div>`;
+    }
+  }
+  return h;
+}
+function multiAdjustTransport(x) {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return null;
+  const tSel = String(x.tSel || '');
+  const o = x.o, oName = o ? o.name : '';
+  const firstCity = CITIES[SEGMENTS[0].cityId], lastCity = CITIES[SEGMENTS[SEGMENTS.length - 1].cityId];
+  const lastNm = segCityName(SEGMENTS[SEGMENTS.length - 1].cityId);
+  let label = x.transportLabel, note = x.transportNote, carLine = x.carLine;
+  if (segActive <= 0) {
+    if (!o || !tSel || tSel === '기타' || x.isSelf || !x.r) return { transportLabel: label, transportNote: note, carLine };
+    const r1 = x.r, isJeju = CITY.id === 'jeju';
+    if (tSel === '자가용') {
+      label = `자가용 출발 ${oName} → ${CITY.name} (편도) — 전체 합산에 1회 반영`;
+      carLine = `${oName} → ${CITY.name} (출발 편도 · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)}) · 귀가는 마지막 구간 ${lastNm}에서`;
+      note = `${oName} → ${CITY.name} 출발 편도(자가용): 약 ${tstrJS(r1.car.time)} · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)} (추정). 귀가는 마지막 구간(${lastNm})에서 출발지로 돌아오며, 전체 교통비는 9. 경비 합산 리스트에 출발·구간 이동·귀가로 나누어 반영합니다.`;
+    } else if (/^렌트/.test(tSel)) {
+      label = `렌터카 출발 ${oName} → ${CITY.name} (편도) — 전체 합산에 1회 반영`;
+      carLine = `${oName} → ${CITY.name} (출발 편도 · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)}) · 귀가는 마지막 구간 ${lastNm}에서`;
+      note = `${oName} → ${CITY.name} 출발 편도(렌터카): 약 ${tstrJS(r1.car.time)} · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)} (추정). 전체 교통비는 9. 경비 합산 리스트에 반영합니다.`;
+    } else if (tSel === '고속버스') {
+      label = `고속·시외버스 출발 ${oName} → ${CITY.name} (편도) — 전체 합산에 1회 반영`;
+      carLine = `${oName} → ${CITY.name} (출발 편도 · 1인 ${won(r1.bus.fare)}) · 귀가는 마지막 구간 ${lastNm}에서`;
+      note = `${oName} → ${CITY.name} 출발 편도(고속·시외버스): 1인 ${won(r1.bus.fare)} (${r1.bus.est ? '추정' : '일반석 기준'}). 전체 교통비는 9. 경비 합산 리스트에 반영합니다.`;
+    } else {
+      const kind = isJeju ? '항공' : (r1.rail.kind || 'KTX');
+      const fare = r1.rail ? r1.rail.fare : 0;
+      label = `${kind} 출발 ${oName} → ${CITY.name} (편도) — 전체 합산에 1회 반영`;
+      carLine = `${oName} → ${CITY.name} (출발 편도 · 1인 ${won(fare)}) · 귀가는 마지막 구간 ${lastNm}에서`;
+      note = `${oName} → ${CITY.name} 출발 편도(${kind}): 1인 ${won(fare)} (${r1.rail.est ? '추정' : '일반실 기준'}). 전체 교통비는 9. 경비 합산 리스트에 반영합니다.`;
+    }
+    return { transportLabel: label, transportNote: note, carLine };
+  }
+  const mv = multiSegMoveInfo(); if (!mv) return null;
+  const isLast = mv.isLast;
+  const isCarLike = tSel === '자가용' || /^렌트/.test(tSel);
+  label = `${mv.curIdx + 1}구간 이동 ${mv.fromCityName} → ${mv.curName}` + (isLast && oName ? ` + 귀가 ${mv.curName} → ${oName} (편도)` : '') + ' — 전체 합산에 1회 반영';
+  const parts = [];
+  if (mv.info) {
+    parts.push(`${mv.fromCityName} → ${mv.curName} 구간 이동: ${mv.info.label}${mv.info.mode === 'car' ? ' (자가용 유류 기준 · 통행료 미포함 추정)' : ''}`);
+  } else parts.push(`${mv.fromCityName} → ${mv.curName} 구간 이동 거리 계산 불가`);
+  if (isLast && oName && o) {
+    let rN = null; const pc = CITY;
+    if (lastCity) { CITY = lastCity; try { rN = getRoute(o); } catch (e) { rN = null; } finally { CITY = pc; } }
+    if (rN) {
+      if (isCarLike) parts.push(`귀가 ${mv.curName} → ${oName} (편도·자가용): 약 ${tstrJS(rN.car.time)} · ${Math.round(rN.dist)}km · 유류 ${won(rN.car.fuel)} · 통행료 ${won(rN.car.toll)} (추정)`);
+      else if (tSel === '고속버스') parts.push(`귀가 ${mv.curName} → ${oName} (편도·고속버스): 1인 ${won(rN.bus.fare)}`);
+      else if (tSel && tSel !== '기타') parts.push(`귀가 ${mv.curName} → ${oName} (편도·${rN.rail.kind || 'KTX'}): 1인 ${won(rN.rail.fare)}`);
+      else parts.push(`귀가 ${mv.curName} → ${oName} (편도 약 ${Math.round(rN.dist)}km)`);
+    }
+  }
+  note = parts.join(' · ') + '. 전체 교통비는 위 「전체 여행 합산 경비」에 출발·구간 이동·귀가로 나누어 반영합니다.';
+  if (isCarLike) {
+    carLine = `${mv.fromCityName} → ${mv.curName} 구간 이동 (약 ${mv.km ? mv.km.toFixed(1) + 'km · 약 ' + mins(mv.info ? mv.info.min : 0) + ' · 유류 약 ' + won(mv.info ? mv.info.cost : 0) : '거리 미계산'}, 통행료 미포함)` + (isLast && oName ? ` · 귀가 ${mv.curName} → ${oName} (편도) 유류·통행료 별도` : '');
+  } else {
+    carLine = `${mv.fromCityName} → ${mv.curName} 구간 이동: ${mv.info ? mv.info.label : '거리 계산 불가'}` + (isLast && oName ? ` · 귀가 ${mv.curName} → ${oName} (편도)` : '');
+  }
+  return { transportLabel: label, transportNote: note, carLine };
+}
+function multiTopCarLineHTML() {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return null;
+  const tSel = String(calcState.transport || '');
+  const o = (typeof origin !== 'undefined') ? origin : null;
+  const oName = o ? o.name : '';
+  const lastNm = segCityName(SEGMENTS[SEGMENTS.length - 1].cityId);
+  if (segActive <= 0) {
+    if (!o || o.id === CITY.id) return '';
+    let r1 = null; try { r1 = getRoute(o) || null; } catch (e) { r1 = null; }
+    if (!r1) return '';
+    const carLike = tSel === '자가용' || /^렌트/.test(tSel);
+    if (carLike) return `🚗 ${tSel === '자가용' ? '자가용' : '렌터카'} ${esc(oName)} → ${esc(CITY.name)} (출발 편도 · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)}) <span class="small muted">(추정 · 귀가는 마지막 구간 ${esc(lastNm)}에서)</span>`;
+    if (tSel === '고속버스') return `🚌 고속·시외버스 ${esc(oName)} → ${esc(CITY.name)} (출발 편도 · 1인 ${won(r1.bus.fare)}) <span class="small muted">(추정 · 귀가는 마지막 구간 ${esc(lastNm)}에서)</span>`;
+    if (tSel === '기타' || !tSel) return '';
+    return `🚄 ${esc(r1.rail.kind || 'KTX')} ${esc(oName)} → ${esc(CITY.name)} (출발 편도 · 1인 ${won(r1.rail.fare)}) <span class="small muted">(추정 · 귀가는 마지막 구간 ${esc(lastNm)}에서)</span>`;
+  }
+  const mv = multiSegMoveInfo(); if (!mv) return null;
+  const isCar = mv.info && mv.info.mode === 'car';
+  let h = '';
+  if (mv.info) {
+    h += (isCar ? '🚗 자가용 ' : '🚌 대중교통 ') + `${esc(mv.fromCityName)} → ${esc(mv.curName)} 구간 이동 (약 ${mv.km.toFixed(1)}km · 약 ${mins(mv.info.min)} · ${isCar ? '유류 약 ' + won(mv.info.cost) + ' · 통행료 미포함' : '1인 약 ' + won(mv.info.perPerson || 0)})`;
+  } else {
+    h += `🔁 ${esc(mv.fromCityName)} → ${esc(mv.curName)} 구간 이동 (거리 계산 불가)`;
+  }
+  if (mv.isLast && oName) {
+    const ri = multiReturnInfo();
+    if (ri && ri.route) {
+      const r = ri.route;
+      if (isCar) h += ` · 🏠 귀가 ${esc(mv.curName)} → ${esc(oName)} (편도 · ${Math.round(r.dist)}km · 유류 ${won(r.car.fuel)} · 통행료 ${won(r.car.toll)})`;
+      else if (tSel === '고속버스') h += ` · 🏠 귀가 ${esc(mv.curName)} → ${esc(oName)} (편도 · 1인 ${won(r.bus.fare)})`;
+      else if (tSel && tSel !== '기타') h += ` · 🏠 귀가 ${esc(mv.curName)} → ${esc(oName)} (편도 · 1인 ${won(r.rail.fare)})`;
+      else h += ` · 🏠 귀가 ${esc(mv.curName)} → ${esc(oName)} (편도)`;
+    }
+  }
+  h += ` <span class="small muted">(추정 · ${isCar ? '차량 ' + Math.max(1, Math.ceil(Math.max(1, Number(calcState.people) || 1) / 4)) + '대 기준' : '구간 이동'} · 9. 경비 합산에 반영)</span>`;
+  return h;
+}
+function multiBudgetRep(rep) {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return null;
+  const ts = window.__tripSummary;
+  if (!ts || !ts.multi || !ts.cats) return null;
+  const c = ts.cats;
+  return {
+    total: ts.total, n: ts.people || 0, days: ts.days, nights: ts.nights,
+    peopleSet: !!ts.peopleSet, personSet: !!ts.peopleSet,
+    groups: { transport: c.transport, stay: c.stay, food: c.food, admission: c.admission, local: c.local, misc: c.misc }
+  };
+}
+/* 합산 계산으로 SEG_LAST(이전 구간 마지막 숙소)가 채워진 뒤 상단 요약·8. 교통 카드를 한 번 더 맞춘다 */
+function multiRefreshRouteViews() {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) { window.__v25RouteKey = ''; return; }
+  const mv = multiSegMoveInfo();
+  const key = mv ? [SEGMENTS.length, segActive, mv.curCityId, mv.fromName, mv.km.toFixed(2), mv.info ? mv.info.cost : 0].join('|')
+    : ['seg0', SEGMENTS.length, segActive, CITY.id, (typeof origin !== 'undefined' && origin) ? origin.name : '', String(calcState.transport || '')].join('|');
+  if (window.__v25RouteKey === key) return;
+  window.__v25RouteKey = key;
+  try { if (typeof multiRenderOrigin === 'function') multiRenderOrigin(); } catch (e) { }
+  try {
+    const tIn = document.getElementById('transportIn');
+    if (tIn && typeof multiTransportInHTML === 'function') { const mh = multiTransportInHTML(); if (mh != null) tIn.innerHTML = mh; }
+  } catch (e) { }
+  try { if (typeof renderCalcControls === 'function') renderCalcControls(); } catch (e) { }
+  try { if (typeof updateCarTripLines === 'function' && window.__cost) updateCarTripLines(window.__cost.carLine, window.__cost.isSelf, calcState.transport); } catch (e) { }
+}
+
+/* ---------------- (4) 7. 일정·코스 — 전체 이어진 일정 / 현재 구간만 ---------------- */
+function renderMultiItinBlockHTML() {
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1 || typeof CITY === 'undefined' || !CITY) return '';
+  const view = (window.__multiItinView === 'cur') ? 'cur' : 'all';
+  const totalN = segTotalNights() || 0;
+  let h = `<div class="mi-box" id="multiItinBox" data-mi-view-now="${view}">`;
+  h += `<div class="mi-head"><b>🧭 전체 이어진 일정</b><span class="small muted">${esc(routeOverviewText())} · ${nightsLabel(totalN)}</span>`;
+  h += `<span class="mi-toggle" role="group" aria-label="전체 일정 보기 전환">` +
+    `<button type="button" class="mi-tbtn${view === 'all' ? ' on' : ''}" data-mi-view="all" aria-pressed="${view === 'all'}">전체 이어진 일정</button>` +
+    `<button type="button" class="mi-tbtn${view === 'cur' ? ' on' : ''}" data-mi-view="cur" aria-pressed="${view === 'cur'}">현재 구간만</button>` +
+    `</span></div>`;
+  if (view === 'cur') {
+    h += `<div class="small muted" style="font-weight:800">현재 ${segActive + 1}구간 「${esc(CITY.name)}」 일정만 아래에 표시합니다. 「전체 이어진 일정」을 누르면 ${SEGMENTS.length}개 구간을 이어서 볼 수 있습니다.</div></div>`;
+    return h;
+  }
+  /* 현재 구간의 최신 일정은 window.__courseItems, 다른 구간은 SEG_ITEMS 캐시(없으면 계산) */
+  if (Array.isArray(window.__courseItems)) SEG_ITEMS[CITY.id] = window.__courseItems.slice();
+  const segItems = SEGMENTS.map((s) => {
+    if (s.cityId === CITY.id) return (Array.isArray(window.__courseItems) ? window.__courseItems : (SEG_ITEMS[s.cityId] || []));
+    if (!SEG_ITEMS[s.cityId] && typeof captureSegStops === 'function') { try { captureSegStops(s.cityId); } catch (e) { } }
+    return SEG_ITEMS[s.cityId] || [];
+  });
+  const all = []; let offset = 0;
+  SEGMENTS.forEach((s, i) => {
+    (segItems[i] || []).filter(it => !it.ex).forEach(it => all.push({ gday: offset + it.day, seg: i, city: segCityName(s.cityId), it }));
+    offset += Math.max(0, Number(s.nights) || 0);
+  });
+  const dayNums = Array.from(new Set(all.map(x => x.gday))).sort((a, b) => a - b);
+  if (!dayNums.length) {
+    h += `<div class="small muted" style="font-weight:800">각 구간에서 ☑ 일정 추가·코스 만들기를 하면 ${SEGMENTS.length}개 구간을 이은 전체 일정이 여기에 표시됩니다.</div>`;
+  } else {
+    h += `<div class="mi-days" id="multiItinDays">` + dayNums.map(d => {
+      const list = all.filter(x => x.gday === d);
+      const parts = []; let curSeg = null, buf = [];
+      list.forEach(x => { if (x.seg !== curSeg) { if (buf.length) parts.push(buf); curSeg = x.seg; buf = []; } buf.push(x); });
+      if (buf.length) parts.push(buf);
+      const segNames = Array.from(new Set(parts.map(p => p[0].seg)));
+      const title = `${(totalN + 1) > 1 ? (d + 1) + '일차' : '당일'} · ${segNames.map(si => `${si + 1}구간 ${esc(segCityName(SEGMENTS[si].cityId))}`).join(' → ')}`;
+      return `<div class="mi-day" data-mi-day="${d + 1}"><div class="mi-dh">${title}</div><div class="mi-list">` +
+        parts.map(p => `<span class="mi-segpart" data-mi-seg="${p[0].seg}"><span class="mi-seg s${p[0].seg % 6}">${p[0].seg + 1}. ${esc(p[0].city)}</span>` +
+          p.map(x => `<span class="mi-item"><b>${esc(x.it.tm || '')}</b> ${esc(x.it.tt || '')}</span>`).join(`<span class="mi-arrow"> → </span>`) + `</span>`).join(` <span class="mi-arrow">→</span> `) +
+        `</div></div>`;
+    }).join('') + `</div>`;
+  }
+  h += `</div>`;
+  return h;
+}
+
+/* ---------------- (2) 저장 용량 경량화 + IndexedDB 자동 폴백 ---------------- */
+function slimActualGpxStored(a) {
+  if (!a || typeof a !== 'object') return a;
+  const pts = Array.isArray(a.pts) ? a.pts : [];
+  const mk = p => {
+    if (Array.isArray(p)) { const la = Number(p[0]), lo = Number(p[1]); if (!isFinite(la) || !isFinite(lo)) return null; return [Number(la.toFixed(5)), Number(lo.toFixed(5)), (p[2] != null && isFinite(Number(p[2]))) ? Math.round(Number(p[2])) : null]; }
+    if (p && typeof p === 'object') { const la = Number(p.lat), lo = Number(p.lon); if (!isFinite(la) || !isFinite(lo)) return null; return [Number(la.toFixed(5)), Number(lo.toFixed(5)), (p.t != null && isFinite(Number(p.t))) ? Math.round(Number(p.t)) : null]; }
+    return null;
+  };
+  let out = pts.map(mk).filter(Boolean);
+  if (out.length > TRIP_STORE_GPX_MAX) {
+    const N = TRIP_STORE_GPX_MAX, step = (out.length - 1) / (N - 1), res = [];
+    for (let i = 0; i < N; i++) res.push(out[Math.round(i * step)]);
+    if (a.ptsTotal == null) a.ptsTotal = out.length;
+    a.ptsSlim = true;
+    out = res;
+  }
+  a.pts = out;
+  if (Array.isArray(a.visits)) a.visits = a.visits.map(v => Array.isArray(v)
+    ? [String(v[0] || '').slice(0, 60), Number(Number(v[1]).toFixed(5)), Number(Number(v[2]).toFixed(5)), (v[3] != null && isFinite(Number(v[3]))) ? Math.round(Number(v[3])) : null, (v[4] != null && isFinite(Number(v[4]))) ? Math.round(Number(v[4])) : null]
+    : v);
+  return a;
+}
+function compactTripForStorage(t) {
+  if (!t || typeof t !== 'object') return t;
+  if (t.actualGpx) t.actualGpx = slimActualGpxStored(t.actualGpx);
+  if (Array.isArray(t.segments)) t.segments.forEach(s => { if (s && s.actualGpx) s.actualGpx = slimActualGpxStored(s.actualGpx); });
+  if (Array.isArray(t.segments) && t.segments.length > 1) {
+    /* 다도시 저장본은 segments 안에 전체 상태가 있으므로 최상위 중복 복사본은 뺀다 */
+    ['plan', 'manual', 'directMisc', 'customStay', 'stayInput', 'exclude', 'misc', 'memo', 'memoList', 'courseOrder', 'stayRemoved', 'stayRemovedDay', 'dayTimes', 'actualGpx'].forEach(k => { try { delete t[k]; } catch (e) { } });
+  }
+  return t;
+}
+function compactTripsArray(arr) {
+  if (!Array.isArray(arr)) return arr;
+  arr.forEach(t => { try { compactTripForStorage(t); } catch (e) { } });
+  return arr;
+}
+function tripIdbOpen() {
+  return new Promise((resolve, reject) => {
+    try {
+      if (typeof indexedDB === 'undefined' || !indexedDB) return reject(new Error('IndexedDB 사용 불가'));
+      const req = indexedDB.open(TRIP_STORE_IDB_NAME, 1);
+      req.onupgradeneeded = () => { const db = req.result; if (!db.objectStoreNames.contains('trips')) db.createObjectStore('trips'); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IndexedDB 열기 실패'));
+      req.onblocked = () => reject(new Error('IndexedDB 차단됨'));
+    } catch (e) { reject(e); }
+  });
+}
+async function idbTripsSave(arr, fallback) {
+  const db = await tripIdbOpen();
+  return new Promise((resolve, reject) => {
+    try {
+      const tx = db.transaction('trips', 'readwrite');
+      tx.objectStore('trips').put({ updatedAt: new Date().toISOString(), fallback: !!fallback, arr: arr }, 'all');
+      tx.oncomplete = () => { try { db.close(); } catch (e) { } resolve(true); };
+      tx.onerror = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 저장 실패')); };
+      tx.onabort = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 저장 중단')); };
+    } catch (e) { try { db.close(); } catch (e2) { } reject(e); }
+  });
+}
+async function idbTripsLoad() {
+  const db = await tripIdbOpen();
+  return new Promise((resolve) => {
+    try {
+      const tx = db.transaction('trips', 'readonly');
+      const rq = tx.objectStore('trips').get('all');
+      rq.onsuccess = () => { try { db.close(); } catch (e) { } resolve(rq.result || null); };
+      rq.onerror = () => { try { db.close(); } catch (e) { } resolve(null); };
+    } catch (e) { try { db.close(); } catch (e2) { } resolve(null); }
+  });
+}
+async function tripBootStorageV25() {
+  /* 1) localStorage 에 이미 커진 여행 저장본이 있으면 좌표를 120점 내외로 경량화해 공간을 확보한다 */
+  try {
+    const raw = localStorage.getItem(TRIP_STORE_KEY);
+    if (raw && raw.length > 300000) {
+      const arr = JSON.parse(raw);
+      if (Array.isArray(arr)) {
+        compactTripsArray(arr);
+        try { localStorage.setItem(TRIP_STORE_KEY, JSON.stringify(arr)); window.__tripStoreCompacted = true; } catch (e) { }
+        if (typeof renderTripList === 'function') renderTripList();
+      }
+    }
+  } catch (e) { }
+  /* 2) 용량 초과로 IndexedDB 에 폴백 저장한 사본이 localStorage 보다 최신이면 그 목록을 쓴다 */
+  try {
+    const saved = await idbTripsLoad();
+    if (saved && saved.fallback && Array.isArray(saved.arr)) {
+      let lsArr = []; try { lsArr = JSON.parse(localStorage.getItem(TRIP_STORE_KEY) || '[]'); } catch (e) { lsArr = []; }
+      const lsTime = Array.isArray(lsArr) ? lsArr.reduce((m, t) => Math.max(m, Date.parse(t && t.savedAt) || 0), 0) : 0;
+      const idbTime = Date.parse(saved.updatedAt) || 0;
+      if (idbTime > lsTime) {
+        window.__idbTrips = saved.arr;
+        window.__tripBackend = 'idb';
+        if (typeof renderTripList === 'function') renderTripList();
+        if (saved.arr.length) setTripStatus(`저장된 여행 ${saved.arr.length}개 (브라우저 저장소 IndexedDB에서 불러옴) — 목록에서 골라 📂 불러오기 또는 🗑️ 삭제하세요.`, false);
+      }
+    }
+  } catch (e) { }
+}
+
+/* ---------------- v25 이벤트 바인딩 ---------------- */
+(function initV25Bindings() {
+  const box = document.getElementById('tripSummary');
+  if (box) box.addEventListener('click', e => {
+    const b = e.target.closest('[data-ts-seg-toggle]'); if (!b) return;
+    const i = Number(b.dataset.tsSegToggle);
+    if (!Number.isInteger(i)) return;
+    if (TS_SEG_OPEN.has(i)) TS_SEG_OPEN.delete(i); else TS_SEG_OPEN.add(i);
+    renderTripSummary();
+  });
+  document.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-mi-view]') : null;
+    if (!b) return;
+    const v = (b.dataset.miView === 'cur') ? 'cur' : 'all';
+    if (window.__multiItinView === v) return;
+    window.__multiItinView = v;
+    if (typeof buildCourse === 'function') { try { buildCourse(); } catch (err) { } }
+  });
 })();
 
 
