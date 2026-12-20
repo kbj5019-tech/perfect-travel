@@ -1310,6 +1310,26 @@
     .rp-mini{font-size:11.6px;}
   }
 
+
+  /* ================= v26 — 섹션 제목 도시명 · 보고서 구간별 요약 경비 금액 잘림 수정 ================= */
+  .rp-segcost-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;}
+  .rp-segcost{min-width:0;max-width:100%;}
+  .rp-sumcost{min-width:0;max-width:100%;}
+  .rp-mini{min-width:0;max-width:100%;}
+  .rp-segcost h5{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px;}
+  .rp-segcost h5 .rp-segname{min-width:0;overflow-wrap:anywhere;}
+  .rp-segcost h5 .rp-segtot{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink);}
+  .rp-costlist{display:grid;gap:0;min-width:0;}
+  .rp-costrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-width:0;padding:3px 2px;border-bottom:1px dashed #e3f0fb;font-size:12.2px;font-weight:700;color:var(--ink-2);}
+  .rp-costrow:last-child{border-bottom:0;}
+  .rp-costrow .lbl{min-width:0;flex:1 1 auto;overflow-wrap:anywhere;}
+  .rp-costrow .amt{flex:0 0 auto;white-space:nowrap;text-align:right;font-weight:900;font-variant-numeric:tabular-nums;color:var(--ink);}
+  .rp-costrow.grand{border-bottom:0;border-top:1.5px solid #a9cdea;margin-top:1px;padding-top:5px;font-weight:900;color:var(--ink);}
+  @media(max-width:520px){
+    .rp-segcost-grid{grid-template-columns:minmax(0,1fr);}
+    .rp-costrow{font-size:11.8px;}
+  }
+
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -4887,6 +4907,30 @@ document.addEventListener('error', e => {
 /* =========================================================
    도시 전환 · 시작
    ========================================================= */
+/* v26 — 1~9단계 섹션 카드 제목에 현재 선택(활성) 도시명 표시 */
+const SEC_TITLES = [
+  ['s1t', '1', '기본 정보', '여행지 기본 정보'],
+  ['s2t', '2', '실시간 날씨', '날씨와 여행 적기'],
+  ['s3t', '3', '주요 관광명소', '주요 관광명소'],
+  ['s4t', '4', '현지 음식 및 맛집', '현지 음식 및 맛집'],
+  ['s5t', '5', '숙박 정보', '숙박 정보'],
+  ['s6t', '6', '사진 촬영 명소', '사진 촬영 명소'],
+  ['s7t', '7', '추천 일정 & 코스 만들기', '추천 일정 & 코스 만들기'],
+  ['s8t', '8', '교통 · 이동 안내', '교통 및 이동 정보'],
+  ['s9t', '9', '여행 경비 & 자동 계산기', '여행 경비 & 자동 계산기']
+];
+function updateSectionTitles() {
+  const nm = (typeof CITY !== 'undefined' && CITY && CITY.name) ? CITY.name : '';
+  const out = [];
+  SEC_TITLES.forEach(([id, n, withCity, plain]) => {
+    const el = document.getElementById(id);
+    const text = nm ? `${nm} ${withCity}` : plain;
+    if (el) el.innerHTML = `<span class="sec-num">${n}</span> ${esc(text)}`;
+    out.push({ id, n, city: nm, title: el ? el.innerText.replace(/\s+/g, ' ').trim() : `${n} ${text}` });
+  });
+  window.__sectionTitles = out;
+  return out;
+}
 function applyCityTexts() {
   const t = CITY.texts || {};
   const set = (id, html) => { const el = document.getElementById(id); if (el && html !== undefined) el.innerHTML = html; };
@@ -4910,6 +4954,7 @@ function applyCityTexts() {
   document.title = `완벽한 여행 · ${CITY.emoji} ${CITY.name} — 기본정보·날씨·관광명소·맛집·숙박·사진명소·일정·교통·경비`;
   const ci = $('#cityIcon');
   if (ci) ci.textContent = CITY.emoji || '🏛️';
+  updateSectionTitles();
 }
 let _cityReqSeq = 0;
 const _cityLoading = {};
@@ -5049,6 +5094,7 @@ function resetTripStateForCityChange(newId) {
 function updateStartGuide() {
   const noCity = (typeof CITY === 'undefined' || !CITY);
   document.body.classList.toggle('no-city', noCity);
+  if (typeof updateSectionTitles === 'function') updateSectionTitles();
   const ts = document.getElementById('tripSave'); if (ts) ts.disabled = noCity;
   const sg = document.getElementById('startGuide');
   if (!noCity || !sg) return;
@@ -9647,20 +9693,21 @@ function renderReportMulti(rep) {
     return `<div class="rp-segl" data-rp-seglist="${i}"><h5>${i + 1}구간 ${esc(nm)} (${segNightsShort(s.nights)}) 일정 요약 리스트</h5>${dHTML}</div>`;
   }).join('');
 
-  /* v25 — 구간별 요약 경비 리스트 */
+  /* v26 — 구간별 요약 경비 리스트 (표 대신 flex 행 — 좁은 화면에서도 금액이 절대 잘리지 않는다) */
   const segCosts = SEGMENTS.map((s, i) => {
     const nm = segCityName(s.cityId); const c = SEG_COST[s.cityId]; if (!c) return '';
     const g = c.groups || {};
+    const rowV26 = (cls, lbl, amt) => `<div class="rp-costrow${cls ? ' ' + cls : ''}"><span class="lbl">${lbl}</span><span class="amt">${won(amt || 0)}</span></div>`;
     return `<div class="rp-segcost" data-rp-segcost="${i}">
-      <h5>${i + 1}구간 ${esc(nm)} (${segNightsShort(s.nights)}) 요약 경비 — ${won(c.total)}</h5>
-      <table class="rp-mini"><tbody>
-        <tr><td>🏨 숙박비</td><td class="num">${won(g.stay || 0)}</td></tr>
-        <tr><td>🍽️ 식비</td><td class="num">${won(g.food || 0)}</td></tr>
-        <tr><td>🎟️ 관광 입장료</td><td class="num">${won(g.admission || 0)}</td></tr>
-        <tr><td>🚌 현지 이동비</td><td class="num">${won(g.local || 0)}</td></tr>
-        <tr><td>🧾 기타경비</td><td class="num">${won(g.misc || 0)}</td></tr>
-        <tr class="grand"><td>${i + 1}구간 합계</td><td class="num">${won(c.total)}</td></tr>
-      </tbody></table>
+      <h5><span class="rp-segname">${i + 1}구간 ${esc(nm)} (${segNightsShort(s.nights)}) 요약 경비</span><span class="rp-segtot">— ${won(c.total)}</span></h5>
+      <div class="rp-costlist" data-rp-costlist="${i}">
+        ${rowV26('', '🏨 숙박비', g.stay)}
+        ${rowV26('', '🍽️ 식비', g.food)}
+        ${rowV26('', '🎟️ 관광 입장료', g.admission)}
+        ${rowV26('', '🚌 현지 이동비', g.local)}
+        ${rowV26('', '🧾 기타경비', g.misc)}
+        ${rowV26('grand', `${i + 1}구간 합계`, c.total)}
+      </div>
     </div>`;
   }).join('');
   /* v25 — 합산 요약 경비 리스트 (최종 예산 대비 합산 금액 · 잔액/초과) */
