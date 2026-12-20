@@ -1446,6 +1446,25 @@
   .stay-short-warn{color:#dc2626;font-weight:700;font-size:12.5px;line-height:1.5;margin:0 0 6px;overflow-wrap:anywhere;}
   .stay-short-warn[hidden]{display:none!important;}
 
+
+  /* ================= v31 — 상단 메뉴 바 오른쪽 고정 💾 저장 버튼 + 즉시 피드백 토스트 ================= */
+  .quick-row .quick-right{display:flex;align-items:center;gap:6px;flex:0 0 auto;position:sticky;right:0;z-index:4;}
+  .navsave{flex:0 0 auto;white-space:nowrap;border:1px solid #0e6b43;background:linear-gradient(135deg,#17915a,#0e6b43);color:#fff;border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;line-height:1.2;box-shadow:0 3px 9px rgba(14,107,67,.25);}
+  .navsave:hover{filter:brightness(1.07);}
+  .navsave:active{transform:translateY(1px);}
+  .navsave:focus-visible{outline:2px solid #7ad3a5;outline-offset:2px;}
+  .navsave:disabled{opacity:.7;cursor:wait;}
+  .navsave.saved{background:#0a5233;border-color:#0a5233;box-shadow:0 4px 12px rgba(10,82,51,.35);}
+  .nav-save-toast{position:fixed;left:50%;top:62px;transform:translate(-50%,-8px);z-index:130;max-width:min(92vw,440px);background:#0e6b43;color:#fff;font-size:13.5px;font-weight:900;line-height:1.45;padding:10px 16px;border-radius:14px;box-shadow:0 10px 26px rgba(14,107,67,.34);text-align:center;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;overflow-wrap:anywhere;word-break:break-word;}
+  .nav-save-toast.show{opacity:1;transform:translate(-50%,0);}
+  .nav-save-toast[hidden]{display:none!important;}
+  @media(max-width:520px){
+    .quick-row .quick-right{gap:5px;}
+    .navsave{font-size:11px;padding:5px 9px;}
+    .quick-inner{padding:8px 10px;}
+    .nav-save-toast{top:66px;font-size:12.8px;padding:9px 13px;}
+  }
+
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -1587,9 +1606,15 @@
 <nav class="quick" aria-label="빠른 이동">
   <div class="quick-row">
     <div class="quick-inner" id="quickNav"></div>
-    <button type="button" class="navtoggle" id="navExpandToggle" aria-pressed="false" title="1~9단계를 한꺼번에 펼쳐 봅니다">전체 펼치기</button>
+    <!-- v31: 오른쪽 고정 그룹 — 💾 저장(항상 표시) + 전체 펼치기 -->
+    <div class="quick-right" id="quickRight">
+      <button type="button" class="navsave" id="navSaveBtn" aria-label="현재 여행 저장" title="현재 여행 저장 — 9. 경비의 「현재 여행 저장」과 같은 저장(IndexedDB 포함)">💾 저장</button>
+      <button type="button" class="navtoggle" id="navExpandToggle" aria-pressed="false" title="1~9단계를 한꺼번에 펼쳐 봅니다">전체 펼치기</button>
+    </div>
   </div>
 </nav>
+<!-- v31: 💾 저장 고정 버튼 즉시 피드백 토스트(화면 상단 고정) -->
+<div class="nav-save-toast" id="navSaveToast" role="status" aria-live="polite" hidden></div>
 
 <main class="wrap" id="main">
 
@@ -5289,6 +5314,45 @@ $('#quickNav').addEventListener('click', e => {
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   setActive(b.dataset.target);
 });
+
+/* v31 — 상단 고정 💾 저장 버튼: 기존 「현재 여행 저장」(#tripSave · #reportSave)과 완전히 같은 saveTrip() 실행
+   · 화면 어느 섹션(5. 숙박·8. 일정 등)에 있어도 버튼 근처(화면 상단)에 ✅ "{제목}" 저장 완료 토스트를 즉시 표시 */
+let _navSaveToastTimer = 0, _navSaveToastHide = 0, _navSaveBtnTimer = 0;
+function showNavSaveToast(title) {
+  const el = $('#navSaveToast');
+  const msg = '✅ "' + String(title || '') + '" 저장 완료';
+  window.__navSaveToast = { msg, title: String(title || ''), at: Date.now() };
+  const btn = $('#navSaveBtn');
+  if (btn) { btn.classList.add('saved'); clearTimeout(_navSaveBtnTimer); _navSaveBtnTimer = setTimeout(() => btn.classList.remove('saved'), 1300); }
+  if (!el) { if (typeof showToast === 'function') showToast(msg); return; }
+  clearTimeout(_navSaveToastTimer); clearTimeout(_navSaveToastHide);
+  el.textContent = msg;
+  el.hidden = false;
+  el.classList.remove('show');
+  void el.offsetWidth;
+  el.classList.add('show');
+  _navSaveToastTimer = setTimeout(() => {
+    el.classList.remove('show');
+    _navSaveToastHide = setTimeout(() => { el.hidden = true; }, 220);
+  }, 3000);
+}
+async function navSaveClick() {
+  if (typeof CITY === 'undefined' || !CITY) return null;
+  if (typeof saveTrip !== 'function') return null;
+  const btn = $('#navSaveBtn');
+  if (btn) btn.disabled = true;
+  let saved = null;
+  try { saved = await saveTrip(); } finally { if (btn) btn.disabled = false; }
+  if (saved && saved.title) showNavSaveToast(saved.title);
+  return saved;
+}
+(function bindNavSave() {
+  const btn = document.getElementById('navSaveBtn');
+  if (btn && !btn.dataset.bound) {
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', navSaveClick);
+  }
+})();
 let activeId = 's1';
 function setActive(id) {
   if (!id) return;
@@ -7990,7 +8054,7 @@ function renderTripList(selectedId) {
   ['#tripLoad', '#tripDelete'].forEach(s => { const b = $(s); if (b) b.disabled = !has; });
 }
 async function saveTrip() {
-  if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return; }
+  if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return null; }
   const snap = tripSnapshot();
   /* v25 — 저장 스냅샷을 경량 구조로: actualGpx 좌표 120점 내외 + 다도시 최상위 중복 복사본 제거 */
   if (typeof compactTripForStorage === 'function') compactTripForStorage(snap);
@@ -8006,13 +8070,14 @@ async function saveTrip() {
   /* v29 — 갤러리(IndexedDB) 연동: 새 여행이면 draft 사진을 trip:<id> 로 이어 주고, 저장본에는 갤러리 키·건수 메타만 기록 */
   if (typeof tripGalleryOnSave === 'function') { try { await tripGalleryOnSave(snap, currentTripId); } catch (e) { } }
   const savedMode = await tripStoreWrite(arr);
-  if (!savedMode) return;
+  if (!savedMode) return null;
   currentTripId = snap.id;
   if (typeof tripGalleryRefresh === 'function') { try { tripGalleryRefresh(); } catch (e) { } }
   renderTripList(snap.id);
   const modeNote = (savedMode === 'idb') ? ' · 브라우저 저장소(IndexedDB)에 안전하게 보관' : (savedMode === 'ls-compact' ? ' · 오래된 좌표를 경량화해 저장' : '');
   setTripStatus(`💾 「${snap.title}」 저장 완료 — 저장된 여행 ${arr.length}개 (${new Date(snap.savedAt).toLocaleTimeString('ko-KR')})${modeNote}`, true);
   showToast(`💾 「${snap.title}」 여행을 저장했습니다.`);
+  return snap;
 }
 async function loadTrip(id) {
   const arr = tripStoreRead();
