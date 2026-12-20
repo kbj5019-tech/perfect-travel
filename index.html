@@ -1347,6 +1347,88 @@
     .nights-step .nights-now{font-size:11.6px;min-width:72px;}
   }
 
+
+  /* ================= v29 — 🏠 메인화면 버튼 · 🖼️ 내 여행 갤러리(IndexedDB) ================= */
+  .tabbtn-home{
+    flex:0 0 auto;border:1px solid #b9daf7;background:#f0f8ff;color:var(--sky-700);
+    padding:9px 13px;border-radius:999px;font-size:13.5px;font-weight:900;cursor:pointer;
+    display:inline-flex;align-items:center;gap:5px;transition:.15s ease;white-space:nowrap;
+  }
+  .tabbtn-home:hover{background:#e1f0ff;border-color:var(--sky-400);}
+  .tabbtn-home:active{transform:translateY(1px);}
+  .tabbtn-home:focus-visible{outline:2px solid var(--sky-400);outline-offset:2px;}
+  .quick-inner .tabbtn-home{position:sticky;left:0;z-index:3;margin-right:2px;box-shadow:4px 0 9px -5px rgba(35,105,160,.30);}
+  @media(min-width:900px){
+    .quick-inner{gap:6px;}
+    .quick-inner .tabbtn,.quick-inner .tabbtn-home{padding:9px 10px;font-size:12.8px;}
+  }
+  /* ---- 🖼️ 내 여행 갤러리 (도시 요약 배지 아래 · 상단 탭 바 바로 위) ---- */
+  section.trip-gallery{max-width:1120px;margin:12px auto 0;padding:0 16px;}
+  section.trip-gallery[hidden]{display:none!important;}
+  body.no-city section.trip-gallery{display:none!important;}
+  .tg-inner{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow-sm);padding:12px 14px;}
+  .tg-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+  .tg-head{display:flex;align-items:center;gap:7px;min-width:0;}
+  .tg-emoji{font-size:19px;line-height:1;}
+  .tg-title{margin:0;font-size:16.5px;letter-spacing:-.01em;color:var(--ink);}
+  .tg-count{font-size:12px;font-weight:800;color:var(--sky-700);background:#eaf5ff;border:1px solid #bcdcf7;border-radius:999px;padding:2px 9px;white-space:nowrap;}
+  .tg-count[hidden]{display:none;}
+  .tg-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .tg-actions .btn{padding:8px 12px;font-size:12.5px;border-radius:11px;font-weight:800;cursor:pointer;}
+  .tg-actions .btn[hidden]{display:none;}
+  .tg-actions .btn[disabled]{opacity:.6;cursor:wait;}
+  .tg-actions .tg-clearbtn{color:#a8382b;border-color:#f0c6bf;background:#fff7f5;}
+  .tg-actions .tg-clearbtn:hover{background:#ffefec;border-color:#e3a79e;}
+  .tg-hint{margin:6px 2px 0;font-size:12px;color:var(--ink-3);font-weight:700;line-height:1.45;}
+  .tg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:10px;}
+  .tg-grid[hidden]{display:none!important;}
+  .tg-item{position:relative;margin:0;border:1px solid #d6e9fa;border-radius:13px;background:#f7fcff;overflow:hidden;min-width:0;}
+  .tg-thumbbtn{display:block;width:100%;aspect-ratio:4/3;padding:0;border:0;background:#dbeeff;cursor:zoom-in;overflow:hidden;}
+  .tg-thumbbtn img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .18s ease;}
+  .tg-thumbbtn:hover img{transform:scale(1.04);}
+  .tg-thumbbtn:focus-visible{outline:3px solid var(--sky-400);outline-offset:-3px;}
+  .tg-x{position:absolute;top:6px;right:6px;width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.85);background:rgba(15,32,48,.72);color:#fff;font-size:14px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3);padding:0;}
+  .tg-x:hover{background:#c0392b;}
+  .tg-cap{display:flex;align-items:center;gap:5px;padding:6px 7px 7px;min-height:34px;}
+  .tg-captext{flex:1 1 auto;min-width:0;font-size:12px;font-weight:700;color:var(--ink-2);line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;overflow-wrap:anywhere;}
+  .tg-captext.empty{color:#93a7ba;font-weight:600;}
+  .tg-editbtn{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:1px solid #cfe3f6;background:#fff;font-size:12.5px;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;}
+  .tg-editbtn:hover{background:#e8f4ff;border-color:#9ccdf0;}
+  /* 크게 보기(라이트박스) */
+  .tg-modal{z-index:97;padding:10px;}
+  .tg-modal .bd{background:rgba(5,18,32,.86);}
+  .tg-lpanel{width:min(820px,100%);}
+  .tg-lhead{padding:10px 14px 9px;}
+  .tg-lx{flex:0 0 auto;}
+  .tg-lstage img{max-height:62vh;}
+  .tg-lcap{padding:9px 14px;background:#0e2233;color:#e6f1fa;font-size:13px;font-weight:700;line-height:1.5;text-align:center;border-top:1px solid rgba(255,255,255,.07);word-break:break-word;overflow-wrap:anywhere;}
+  .tg-lcap.empty{color:#8fb0c8;font-weight:600;}
+  .tg-lfoot{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;padding:9px 12px 12px;background:#122a3d;border-top:1px solid rgba(255,255,255,.06);}
+  .tg-lfoot .btn{padding:7px 12px;font-size:12.3px;border-radius:10px;font-weight:800;cursor:pointer;}
+  .tg-lfoot .tg-danger{color:#ffb4a8;border-color:rgba(255,180,168,.4);background:rgba(192,57,43,.18);}
+  .tg-lfoot .tg-danger:hover{background:rgba(192,57,43,.34);}
+  /* 캡션/메모 수정 */
+  .tg-editmodal{z-index:98;}
+  .tg-editmodal .bd{background:rgba(5,18,32,.72);}
+  .tg-epanel{position:relative;width:min(440px,100%);background:#fff;color:var(--ink);border-radius:16px;padding:16px 16px 14px;box-shadow:0 22px 60px rgba(10,30,50,.4);}
+  .tg-epanel h3{margin:0 0 4px;font-size:16px;}
+  .tg-epanel textarea{width:100%;margin-top:8px;padding:10px 11px;border:1.5px solid #c9e1f6;border-radius:11px;font:inherit;font-size:13.5px;line-height:1.5;resize:vertical;min-height:78px;background:#f8fcff;color:var(--ink);}
+  .tg-epanel textarea:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .tg-eactions{display:flex;justify-content:flex-end;gap:6px;margin-top:10px;}
+  .tg-eactions .btn{padding:8px 14px;font-size:13px;border-radius:10px;font-weight:800;cursor:pointer;}
+  @media(max-width:520px){
+    section.trip-gallery{margin-top:10px;padding:0 10px;}
+    .tg-inner{padding:10px 11px;border-radius:14px;}
+    .tg-title{font-size:15px;}
+    .tg-emoji{font-size:17px;}
+    .tg-actions .btn{padding:7px 10px;font-size:12px;}
+    .tg-grid{grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:8px;}
+    .tg-cap{padding:5px 6px 6px;min-height:30px;}
+    .tg-captext{font-size:11.3px;}
+    .tg-lcap{font-size:12px;padding:8px 10px;}
+    .tg-lhead{padding:9px 11px 8px;}
+  }
+
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -1464,6 +1546,26 @@
     </div>
   </div>
 </header>
+
+<!-- v29: 🖼️ 내 여행 갤러리 — 도시 요약 배지 아래 · 상단 탭 바(#quickNav) 바로 위 (IndexedDB 영구 저장) -->
+<section class="trip-gallery" id="tripGallery" aria-labelledby="tgTitle" hidden>
+  <div class="tg-inner">
+    <div class="tg-bar">
+      <div class="tg-head">
+        <span class="tg-emoji" aria-hidden="true">🖼️</span>
+        <h2 class="tg-title" id="tgTitle">갤러리</h2>
+        <span class="tg-count" id="tgCount" hidden></span>
+      </div>
+      <div class="tg-actions">
+        <button type="button" class="btn primary tg-addbtn" id="tgAddBtn">+ 사진 등록 / 수정</button>
+        <button type="button" class="btn tg-clearbtn" id="tgClearBtn" hidden>🗑️ 전체 삭제</button>
+      </div>
+    </div>
+    <p class="tg-hint" id="tgHint">내 파일 → 완벽한여행 갤러리 폴더에서 사진을 선택해 추가할 수 있습니다</p>
+    <input type="file" id="tgFile" class="tg-file" accept="image/*" multiple hidden>
+    <div class="tg-grid" id="tgGrid" style="display:none" hidden></div>
+  </div>
+</section>
 
 <nav class="quick" aria-label="빠른 이동">
   <div class="quick-row">
@@ -2005,6 +2107,43 @@
     <div class="rp-actions">
       <button type="button" class="btn primary" id="rpPrint">🖨️ 인쇄하기</button>
       <button type="button" class="btn" id="rpClose2">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- v29: 🖼️ 내 여행 갤러리 — 크게 보기(라이트박스) -->
+<div class="modal tg-modal" id="tgLightbox" hidden>
+  <div class="bd" data-tg-close="1"></div>
+  <div class="gpanel tg-lpanel" role="dialog" aria-modal="true" aria-labelledby="tgLTitle">
+    <div class="ghead tg-lhead">
+      <div><h3 id="tgLTitle">🖼️ 내 사진 크게 보기</h3><div class="small tg-lsub" id="tgLSub"></div></div>
+      <button type="button" class="x" id="tgLClose" data-tg-act="close" aria-label="사진 크게 보기 닫기">✕</button>
+    </div>
+    <div class="gstage tg-lstage" id="tgLStage">
+      <img id="tgLImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="">
+      <button type="button" class="gnav prev" id="tgLPrev" data-tg-act="prev" aria-label="이전 사진">‹</button>
+      <button type="button" class="gnav next" id="tgLNext" data-tg-act="next" aria-label="다음 사진">›</button>
+      <div class="gcount" id="tgLCount" aria-live="polite">1 / 1</div>
+    </div>
+    <div class="tg-lcap" id="tgLCap"></div>
+    <div class="tg-lfoot">
+      <button type="button" class="btn" id="tgLEdit" data-tg-act="edit">✏️ 캡션/메모 수정</button>
+      <button type="button" class="btn tg-danger" id="tgLDel" data-tg-act="del">🗑️ 이 사진 삭제</button>
+    </div>
+  </div>
+</div>
+
+<!-- v29: 🖼️ 내 여행 갤러리 — 캡션/메모 수정 -->
+<div class="modal tg-editmodal" id="tgEditModal" hidden>
+  <div class="bd" data-tg-editclose="1"></div>
+  <div class="tg-epanel" role="dialog" aria-modal="true" aria-labelledby="tgETitle">
+    <h3 id="tgETitle">✏️ 캡션/메모 수정</h3>
+    <div class="small muted" id="tgESub"></div>
+    <label class="sr-only" for="tgEText">사진 캡션/메모</label>
+    <textarea id="tgEText" maxlength="200" rows="3" placeholder="예: 해돋이 보며 찍은 사진 · 불국사 앞에서"></textarea>
+    <div class="tg-eactions">
+      <button type="button" class="btn tg-ghost" id="tgECancel" data-tg-edit-act="cancel">취소</button>
+      <button type="button" class="btn primary" id="tgESave" data-tg-edit-act="save">저장</button>
     </div>
   </div>
 </div>
@@ -5064,7 +5203,9 @@ const SECTIONS = [
 function renderNav() {
   const nav = $('#quickNav');
   if (!nav) return;
-  nav.innerHTML = SECTIONS.map(s =>
+  /* v29 — 맨 앞에 🏠 메인화면 버튼(1~9 번호·순서 유지). .tabbtn 클래스를 주지 않아 기존 탭 전환 로직과 분리 */
+  const homeBtn = `<button type="button" class="tabbtn-home" id="navHomeBtn" data-nav-home="1" aria-label="메인화면(맨 위 완벽한 여행 헤더·내 여행)으로 이동" title="맨 위 메인화면으로 이동"><span aria-hidden="true">🏠</span> 메인화면</button>`;
+  nav.innerHTML = homeBtn + SECTIONS.map(s =>
     `<button type="button" class="tabbtn" data-target="${s.id}" aria-current="false" role="tab"><span class="n">${s.n}</span>${s.e} ${s.t}<span class="tab-badge" data-navbadge="${s.id}" hidden></span></button>`
   ).join('');
   if (typeof updateNavBadges === 'function') updateNavBadges();
@@ -5086,7 +5227,10 @@ function setActive(id) {
   const btn = $('#quickNav .tabbtn[data-target="' + id + '"]');
   const nav = $('#quickNav');
   if (btn && nav) {
-    const target = btn.offsetLeft - (nav.clientWidth - btn.offsetWidth) / 2;
+    /* v29 — 맨 앞 🏠 메인화면(스크롤 시 왼쪽 고정) 폭만큼 비켜서 활성 탭이 보이는 영역 가운데에 오도록 */
+    const hb = nav.querySelector('.tabbtn-home');
+    const off = (hb && nav.scrollWidth > nav.clientWidth + 2) ? (hb.offsetWidth + 6) : 0;
+    const target = btn.offsetLeft - (nav.clientWidth + off - btn.offsetWidth) / 2;
     if (Math.abs(target - nav.scrollLeft) > 24) nav.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
   }
 }
@@ -5175,6 +5319,7 @@ function applyCityTexts() {
   const ci = $('#cityIcon');
   if (ci) ci.textContent = CITY.emoji || '🏛️';
   updateSectionTitles();
+  if (typeof tripGalleryRefresh === 'function') tripGalleryRefresh();
 }
 let _cityReqSeq = 0;
 const _cityLoading = {};
@@ -7607,9 +7752,12 @@ async function saveTrip() {
   if (idx < 0) idx = arr.findIndex(t => (t.title || '') === snap.title && t.city === snap.city);
   if (idx >= 0) { snap.id = arr[idx].id; arr[idx] = snap; }
   else arr.push(snap);
+  /* v29 — 갤러리(IndexedDB) 연동: 새 여행이면 draft 사진을 trip:<id> 로 이어 주고, 저장본에는 갤러리 키·건수 메타만 기록 */
+  if (typeof tripGalleryOnSave === 'function') { try { await tripGalleryOnSave(snap, currentTripId); } catch (e) { } }
   const savedMode = await tripStoreWrite(arr);
   if (!savedMode) return;
   currentTripId = snap.id;
+  if (typeof tripGalleryRefresh === 'function') { try { tripGalleryRefresh(); } catch (e) { } }
   renderTripList(snap.id);
   const modeNote = (savedMode === 'idb') ? ' · 브라우저 저장소(IndexedDB)에 안전하게 보관' : (savedMode === 'ls-compact' ? ' · 오래된 좌표를 경량화해 저장' : '');
   setTripStatus(`💾 「${snap.title}」 저장 완료 — 저장된 여행 ${arr.length}개 (${new Date(snap.savedAt).toLocaleTimeString('ko-KR')})${modeNote}`, true);
@@ -7720,6 +7868,7 @@ async function loadTrip(id) {
     };
   }
   currentTripId = t.id;
+  if (typeof tripGalleryRefresh === 'function') { try { tripGalleryRefresh(); } catch (e) { } }
   /* v21 — 코스 ▲▼ 순서 · 코스 삭제 숙소 · 실제 기록(GPX/타임라인) 메타 복원 */
   if (typeof courseRestoreTripExtras === 'function') courseRestoreTripExtras(t);
   courseDaysKey = (calcState.nights === null || calcState.nights === undefined) ? '' : nightsToKey(calcState.nights);
@@ -7765,12 +7914,21 @@ async function deleteTrip() {
   const arr = tripStoreRead();
   const t = arr.find(x => x.id === id);
   if (!t) { setTripStatus('삭제할 여행을 목록에서 선택해 주세요.', false); showToast('삭제할 여행을 목록에서 선택해 주세요.', true); return; }
-  const ok = window.confirm(`「${t.title}」 저장 여행을 목록에서 삭제할까요?\n(지금 화면의 여행 내용은 그대로 남고, 저장 목록에서만 지웁니다.)`);
+  /* v29 — 이 여행에 연결된 갤러리 사진도 함께 정리됨을 확인 창에 안내 */
+  let _tgDelInfo = null;
+  if (typeof tripGalleryCountForTrip === 'function') { try { _tgDelInfo = await tripGalleryCountForTrip(id); } catch (e) { _tgDelInfo = null; } }
+  const _tgDelNote = (_tgDelInfo && _tgDelInfo.total) ? `\n이 여행에 연결된 갤러리 사진 ${_tgDelInfo.total}장도 함께 삭제됩니다.` : '';
+  const ok = window.confirm(`「${t.title}」 저장 여행을 목록에서 삭제할까요?\n(지금 화면의 여행 내용은 그대로 남고, 저장 목록에서만 지웁니다.)${_tgDelNote}`);
   if (!ok) return;
   const next = arr.filter(x => x.id !== id);
   const _w = await tripStoreWrite(next);
   if (!_w) return;
-  if (currentTripId === id) currentTripId = null;
+  /* v29 — 저장된 여행을 지우면 연결된 갤러리(IndexedDB trip:<id>|도시)도 함께 정리한다 */
+  if (typeof tripGalleryOnDeleteTrip === 'function') { try { await tripGalleryOnDeleteTrip(id); } catch (e) { } }
+  if (currentTripId === id) {
+    currentTripId = null;
+    if (typeof tripGalleryRefresh === 'function') { try { tripGalleryRefresh(); } catch (e) { } }
+  }
   renderTripList('');
   setTripStatus(`🗑️ 「${t.title}」을(를) 저장 목록에서 삭제했습니다. (남은 저장 ${next.length}개)`, true);
   showToast('🗑️ 저장된 여행을 목록에서 삭제했습니다.');
@@ -9506,6 +9664,7 @@ async function loadTripMulti(t) {
   picks = planStore(CITY.id).attr;
   courseDaysKey = (calcState.nights === null || calcState.nights === undefined) ? '' : nightsToKey(calcState.nights);
   currentTripId = t.id;
+  if (typeof tripGalleryRefresh === 'function') { try { tripGalleryRefresh(); } catch (e) { } }
   enforceStayLimit(true);
   const cp = $('#cPeople'); if (cp) cp.value = calcState.people > 0 ? calcState.people : '';
   renderOrigin(); renderTransport(); initRoute();
@@ -11133,6 +11292,652 @@ async function tripBootStorageV25() {
     if (window.__multiItinView === v) return;
     window.__multiItinView = v;
     if (typeof buildCourse === 'function') { try { buildCourse(); } catch (err) { } }
+  });
+})();
+
+
+/* =========================================================
+   v29 — 🏠 메인화면 버튼 이동 · 🖼️ 내 여행 갤러리 (IndexedDB 영구 저장)
+   ========================================================= */
+const TG_DB = 'kr_travel_guide_gallery_idb';
+const TG_STORE = 'scopes';
+const TG_MAX_SIDE = 1200;      // 긴 변 최대 1200px 로 축소
+const TG_JPEG_Q = 0.82;        // JPEG 품질 0.82
+const TG_LS_PREFIX = 'kr_travel_guide_gallery_ls_v1:';
+const TG_CACHE = {};           // scope → items[] (메모리 캐시)
+const TG = { scope: '', items: [], loaded: false, seq: 0, lightbox: false, lightIdx: 0, editingId: null, busy: false, idbBlocked: false };
+
+function tgNewId() {
+  return 'tg-' + Date.now().toString(36) + '-' + Math.floor(Math.random() * 1e6).toString(36);
+}
+function tgDataBytes(data) {
+  const s = String(data || ''); const i = s.indexOf(',');
+  return i < 0 ? s.length : Math.round((s.length - i - 1) * 3 / 4);
+}
+function tgCaptionOf(it) { return (it && it.caption) ? String(it.caption).trim() : ''; }
+function tgIsIdbFatal(e) {
+  const n = (e && e.name) ? String(e.name) : '';
+  const m = String((e && e.message) ? e.message : (e || ''));
+  return n === 'SecurityError' || n === 'InvalidStateError' || n === 'NotSupportedError' || /불가|차단|blocked|denied|not supported/i.test(m);
+}
+
+/* ---------- scope 키: 현재 여행(trip:<id> | draft) + 도시(구간) ---------- */
+function tripGalleryBase(tripId) {
+  const id = (tripId === undefined) ? (typeof currentTripId !== 'undefined' ? currentTripId : null) : tripId;
+  return id ? ('trip:' + id) : 'draft';
+}
+function tripGalleryScope(cityId) {
+  const cid = cityId || ((typeof CITY !== 'undefined' && CITY) ? CITY.id : '');
+  return cid ? (tripGalleryBase() + '|' + cid) : '';
+}
+
+/* ---------- IndexedDB (kr_travel_guide_gallery_idb · store: scopes) ---------- */
+function tgIdbOpen() {
+  return new Promise((resolve, reject) => {
+    try {
+      if (typeof indexedDB === 'undefined' || !indexedDB) return reject(new Error('IndexedDB 사용 불가'));
+      const req = indexedDB.open(TG_DB, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains(TG_STORE)) db.createObjectStore(TG_STORE, { keyPath: 'scope' });
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error || new Error('IndexedDB 열기 실패'));
+      req.onblocked = () => reject(new Error('IndexedDB 차단됨'));
+    } catch (e) { reject(e); }
+  });
+}
+function tgIdbGet(scope) {
+  return new Promise((resolve, reject) => {
+    tgIdbOpen().then(db => {
+      try {
+        const tx = db.transaction(TG_STORE, 'readonly');
+        const rq = tx.objectStore(TG_STORE).get(scope);
+        rq.onsuccess = () => { try { db.close(); } catch (e) { } resolve(rq.result || null); };
+        rq.onerror = () => { try { db.close(); } catch (e) { } reject(rq.error || new Error('IndexedDB 읽기 실패')); };
+      } catch (e) { try { db.close(); } catch (e2) { } reject(e); }
+    }, reject);
+  });
+}
+function tgIdbPut(scope, items) {
+  return new Promise((resolve, reject) => {
+    tgIdbOpen().then(db => {
+      try {
+        const tx = db.transaction(TG_STORE, 'readwrite');
+        tx.objectStore(TG_STORE).put({ scope: scope, items: items, updatedAt: new Date().toISOString() });
+        tx.oncomplete = () => { try { db.close(); } catch (e) { } resolve(true); };
+        tx.onerror = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 저장 실패')); };
+        tx.onabort = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 저장 중단')); };
+      } catch (e) { try { db.close(); } catch (e2) { } reject(e); }
+    }, reject);
+  });
+}
+function tgIdbDel(scope) {
+  return new Promise((resolve, reject) => {
+    tgIdbOpen().then(db => {
+      try {
+        const tx = db.transaction(TG_STORE, 'readwrite');
+        tx.objectStore(TG_STORE).delete(scope);
+        tx.oncomplete = () => { try { db.close(); } catch (e) { } resolve(true); };
+        tx.onerror = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 삭제 실패')); };
+        tx.onabort = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 삭제 중단')); };
+      } catch (e) { try { db.close(); } catch (e2) { } reject(e); }
+    }, reject);
+  });
+}
+function tgIdbAll() {
+  return new Promise((resolve, reject) => {
+    tgIdbOpen().then(db => {
+      try {
+        const tx = db.transaction(TG_STORE, 'readonly');
+        const rq = tx.objectStore(TG_STORE).getAll();
+        rq.onsuccess = () => { try { db.close(); } catch (e) { } resolve(Array.isArray(rq.result) ? rq.result : []); };
+        rq.onerror = () => { try { db.close(); } catch (e) { } reject(rq.error || new Error('IndexedDB 목록 실패')); };
+      } catch (e) { try { db.close(); } catch (e2) { } reject(e); }
+    }, reject);
+  });
+}
+function tgIdbRekey(oldBase, newBase, cities) {
+  /* oldBase|도시 → newBase|도시 로 갤러리 레코드의 키를 옮긴다 (새 여행 저장 시 · cities 가 있으면 그 도시만) */
+  if (oldBase === newBase) return Promise.resolve(0);
+  return tgIdbAll().then(all => {
+    const from = oldBase + '|', to = newBase + '|';
+    const only = (Array.isArray(cities) && cities.length) ? cities : null;
+    const hits = (all || []).filter(r => r && typeof r.scope === 'string' && r.scope.indexOf(from) === 0 && (!only || only.indexOf(r.scope.slice(from.length)) >= 0));
+    if (!hits.length) return 0;
+    return new Promise((resolve, reject) => {
+      tgIdbOpen().then(db => {
+        try {
+          const tx = db.transaction(TG_STORE, 'readwrite');
+          const st = tx.objectStore(TG_STORE);
+          hits.forEach(r => {
+            const ns = to + r.scope.slice(from.length);
+            st.put({ scope: ns, items: r.items || [], updatedAt: r.updatedAt || new Date().toISOString() });
+            st.delete(r.scope);
+            const cached = TG_CACHE[r.scope];
+            if (cached) { delete TG_CACHE[r.scope]; TG_CACHE[ns] = cached; }
+          });
+          tx.oncomplete = () => { try { db.close(); } catch (e) { } resolve(hits.length); };
+          tx.onerror = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 이동 실패')); };
+          tx.onabort = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 이동 중단')); };
+        } catch (e) { try { db.close(); } catch (e2) { } reject(e); }
+      }, reject);
+    });
+  });
+}
+function tgIdbDeleteBase(base) {
+  /* base|도시 scope 를 모두 삭제 (저장된 여행 삭제 시 연결된 갤러리 정리) */
+  return tgIdbAll().then(all => {
+    const pre = base + '|';
+    const hits = (all || []).filter(r => r && typeof r.scope === 'string' && r.scope.indexOf(pre) === 0);
+    if (!hits.length) return 0;
+    return new Promise((resolve, reject) => {
+      tgIdbOpen().then(db => {
+        try {
+          const tx = db.transaction(TG_STORE, 'readwrite');
+          const st = tx.objectStore(TG_STORE);
+          hits.forEach(r => st.delete(r.scope));
+          tx.oncomplete = () => { try { db.close(); } catch (e) { } resolve(hits.length); };
+          tx.onerror = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 정리 실패')); };
+          tx.onabort = () => { try { db.close(); } catch (e) { } reject(tx.error || new Error('IndexedDB 정리 중단')); };
+        } catch (e) { try { db.close(); } catch (e2) { } reject(e); }
+      }, reject);
+    });
+  });
+}
+
+/* ---------- localStorage 폴백 (IndexedDB 자체를 쓸 수 없을 때만) ---------- */
+function tgLsKey(scope) { return TG_LS_PREFIX + scope; }
+function tgLsRead(scope) {
+  try { const raw = localStorage.getItem(tgLsKey(scope)); const o = raw ? JSON.parse(raw) : null; return (o && Array.isArray(o.items)) ? o : null; } catch (e) { return null; }
+}
+function tgLsWrite(scope, items) {
+  try { localStorage.setItem(tgLsKey(scope), JSON.stringify({ scope: scope, items: items, updatedAt: new Date().toISOString() })); return true; } catch (e) { return false; }
+}
+function tgLsDel(scope) { try { localStorage.removeItem(tgLsKey(scope)); } catch (e) { } }
+function tgLsAll() {
+  const out = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.indexOf(TG_LS_PREFIX) === 0) { const rec = tgLsRead(k.slice(TG_LS_PREFIX.length)); if (rec) out.push(rec); }
+    }
+  } catch (e) { }
+  return out;
+}
+function tgLsRekey(oldBase, newBase, cities) {
+  if (oldBase === newBase) return 0;
+  const from = oldBase + '|', to = newBase + '|';
+  const only = (Array.isArray(cities) && cities.length) ? cities : null;
+  let n = 0;
+  tgLsAll().forEach(rec => {
+    if (typeof rec.scope !== 'string' || rec.scope.indexOf(from) !== 0) return;
+    const cid = rec.scope.slice(from.length);
+    if (only && only.indexOf(cid) < 0) return;
+    if (tgLsWrite(to + cid, rec.items || [])) { tgLsDel(rec.scope); n++; }
+  });
+  return n;
+}
+function tgLsDeleteBase(base) {
+  const pre = base + '|';
+  let n = 0;
+  tgLsAll().forEach(rec => { if (typeof rec.scope === 'string' && rec.scope.indexOf(pre) === 0) { tgLsDel(rec.scope); n++; } });
+  return n;
+}
+
+/* ---------- 저장소 공통 ---------- */
+async function tgStoreGet(scope) {
+  if (!TG.idbBlocked) {
+    try { return await tgIdbGet(scope); }
+    catch (e) { if (!tgIsIdbFatal(e)) return null; TG.idbBlocked = true; }
+  }
+  return tgLsRead(scope);
+}
+async function tgStorePut(scope, items) {
+  if (!TG.idbBlocked) {
+    try { await tgIdbPut(scope, items); return 'idb'; }
+    catch (e) { if (!tgIsIdbFatal(e)) throw e; TG.idbBlocked = true; }
+  }
+  if (tgLsWrite(scope, items)) return 'ls';
+  throw new Error('저장 공간이 부족해 사진을 저장하지 못했습니다. 사진을 지우고 다시 시도해 주세요.');
+}
+async function tgStoreDel(scope) {
+  if (!TG.idbBlocked) {
+    try { await tgIdbDel(scope); return true; }
+    catch (e) { if (!tgIsIdbFatal(e)) throw e; TG.idbBlocked = true; }
+  }
+  tgLsDel(scope); return true;
+}
+async function tgStoreAll() {
+  if (!TG.idbBlocked) {
+    try { return await tgIdbAll(); }
+    catch (e) { if (!tgIsIdbFatal(e)) return []; TG.idbBlocked = true; }
+  }
+  return tgLsAll();
+}
+async function tgStoreRekey(oldBase, newBase, cities) {
+  if (!TG.idbBlocked) {
+    try { return await tgIdbRekey(oldBase, newBase, cities); }
+    catch (e) { if (!tgIsIdbFatal(e)) return 0; TG.idbBlocked = true; }
+  }
+  return tgLsRekey(oldBase, newBase, cities);
+}
+async function tgStoreDeleteBase(base) {
+  if (!TG.idbBlocked) {
+    try { return await tgIdbDeleteBase(base); }
+    catch (e) { if (!tgIsIdbFatal(e)) return 0; TG.idbBlocked = true; }
+  }
+  return tgLsDeleteBase(base);
+}
+
+/* ---------- 현재 scope 갤러리 불러오기·표시 ---------- */
+function tgPublishState() {
+  const info = {
+    db: TG_DB, store: TG_STORE, scope: TG.scope, loaded: !!TG.loaded,
+    count: (TG.items || []).length, backend: TG.idbBlocked ? 'localStorage' : 'indexedDB',
+    items: (TG.items || []).map(x => ({ id: x.id, caption: x.caption || '', w: x.w || 0, h: x.h || 0, bytes: x.bytes || 0, name: x.name || '' }))
+  };
+  window.__tripGallery = info;
+  return info;
+}
+async function tripGalleryRefresh() {
+  const sec = document.getElementById('tripGallery');
+  if (!sec) return;
+  const hasCity = (typeof CITY !== 'undefined' && !!CITY);
+  if (!hasCity) { sec.hidden = true; TG.loaded = false; TG.items = []; return; }
+  const scope = tripGalleryScope();
+  if (!scope) { sec.hidden = true; return; }
+  sec.hidden = false;
+  TG.scope = scope;
+  TG.loaded = false;
+  const mySeq = ++TG.seq;
+  /* 캐시가 있으면 먼저 바로 보여 주고, IndexedDB 에서 최신본을 다시 읽는다 */
+  if (TG_CACHE[scope]) { TG.items = TG_CACHE[scope]; renderTripGalleryGrid(); }
+  else { TG.items = []; renderTripGalleryGrid(); }
+  let rec = null;
+  try { rec = await tgStoreGet(scope); } catch (e) { rec = null; }
+  if (mySeq !== TG.seq) return;
+  const items = (rec && Array.isArray(rec.items)) ? rec.items : [];
+  TG.items = items;
+  TG_CACHE[scope] = items;
+  TG.loaded = true;
+  renderTripGalleryGrid();
+}
+
+function renderTripGalleryGrid() {
+  const items = TG.items || [];
+  const has = items.length > 0;
+  const grid = document.getElementById('tgGrid');
+  if (grid) {
+    grid.style.display = has ? '' : 'none';
+    grid.hidden = !has;
+    grid.innerHTML = items.map((it, i) => {
+      const cap = tgCaptionOf(it);
+      const alt = cap || ('여행 사진 ' + (i + 1));
+      return `<figure class="tg-item" data-tg-id="${esc(it.id)}">` +
+        `<button type="button" class="tg-thumbbtn" data-tg-act="open" data-id="${esc(it.id)}" aria-label="${i + 1}번째 사진 크게 보기">` +
+        `<img src="${it.data}" alt="${esc(alt)}" loading="lazy"></button>` +
+        `<button type="button" class="tg-x" data-tg-act="del" data-id="${esc(it.id)}" aria-label="${i + 1}번째 사진 삭제" title="사진 삭제">✕</button>` +
+        `<figcaption class="tg-cap"><span class="tg-captext${cap ? '' : ' empty'}">${esc(cap || '캡션/메모 없음')}</span>` +
+        `<button type="button" class="tg-editbtn" data-tg-act="edit" data-id="${esc(it.id)}" aria-label="${i + 1}번째 사진 캡션/메모 수정" title="캡션/메모 수정">✏️</button></figcaption>` +
+        `</figure>`;
+    }).join('');
+  }
+  const count = document.getElementById('tgCount');
+  if (count) { count.textContent = has ? ('사진 ' + items.length + '장') : ''; count.hidden = !has; }
+  const clear = document.getElementById('tgClearBtn');
+  if (clear) clear.hidden = !has;
+  tgPublishState();
+  if (TG.lightbox) renderTripLightbox();
+}
+
+/* ---------- 사진 불러오기 · 캔버스 압축(긴 변 1200px JPEG) ---------- */
+function tgLoadImageEl(file) {
+  return new Promise((resolve, reject) => {
+    let url = '';
+    try { url = URL.createObjectURL(file); } catch (e) { return reject(e); }
+    const img = new Image();
+    img.onload = () => resolve({ el: img, w: img.naturalWidth || img.width, h: img.naturalHeight || img.height, done: () => { try { URL.revokeObjectURL(url); } catch (e) { } } });
+    img.onerror = () => { try { URL.revokeObjectURL(url); } catch (e) { } reject(new Error('이미지 파일을 읽지 못했습니다')); };
+    img.src = url;
+  });
+}
+async function tgCompressFile(file) {
+  let el = null, w = 0, h = 0, bmp = null, done = () => { };
+  try {
+    if (typeof createImageBitmap === 'function') {
+      bmp = await createImageBitmap(file, { imageOrientation: 'from-image' });
+      el = bmp; w = bmp.width; h = bmp.height;
+      done = () => { try { bmp.close(); } catch (e) { } };
+    }
+  } catch (e) { bmp = null; el = null; }
+  if (!el) {
+    const r = await tgLoadImageEl(file);
+    el = r.el; w = r.w; h = r.h; done = r.done;
+  }
+  if (!w || !h) { try { done(); } catch (e) { } throw new Error('이미지 크기를 읽지 못했습니다'); }
+  let out;
+  try {
+    const scale = Math.min(1, TG_MAX_SIDE / Math.max(w, h));
+    const cw = Math.max(1, Math.round(w * scale)), ch = Math.max(1, Math.round(h * scale));
+    const cv = document.createElement('canvas');
+    cv.width = cw; cv.height = ch;
+    const ctx = cv.getContext('2d');
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, cw, ch);
+    ctx.drawImage(el, 0, 0, cw, ch);
+    const data = cv.toDataURL('image/jpeg', TG_JPEG_Q);
+    if (!/^data:image\/jpeg/i.test(data)) throw new Error('사진을 저장 형식으로 변환하지 못했습니다');
+    out = { data: data, w: cw, h: ch, bytes: tgDataBytes(data) };
+  } finally { try { done(); } catch (e) { } }
+  return out;
+}
+
+async function tgOnFilesPicked(fileList) {
+  if (TG.busy) return;
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const imgs = files.filter(f => (f.type && /^image\//i.test(f.type)) || /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif|svg)$/i.test(f.name || ''));
+  if (!imgs.length) { showToast('❗ 이미지 파일만 등록할 수 있습니다.', true); return; }
+  const city0 = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+  if (!city0) { showToast('여행지를 먼저 선택해 주세요.', true); return; }
+  const base0 = tripGalleryBase();
+  TG.busy = true;
+  const addBtn = document.getElementById('tgAddBtn');
+  if (addBtn) addBtn.disabled = true;
+  try {
+    const added = [];
+    let fail = 0;
+    for (let k = 0; k < imgs.length; k++) {
+      if (addBtn) addBtn.textContent = `사진 변환 중… (${k + 1}/${imgs.length})`;
+      try {
+        const c = await tgCompressFile(imgs[k]);
+        added.push({ id: tgNewId(), data: c.data, caption: '', name: String(imgs[k].name || '').slice(0, 80), w: c.w, h: c.h, bytes: c.bytes, addedAt: new Date().toISOString() });
+      } catch (e) { fail++; }
+    }
+    /* 변환하는 동안 저장 등으로 여행 키가 바뀌었으면 현재 키 기준으로 저장 */
+    const baseNow = tripGalleryBase();
+    const scope = (baseNow === base0 ? base0 : baseNow) + '|' + city0;
+    if (added.length) {
+      let rec = null;
+      try { rec = await tgStoreGet(scope); } catch (e) { rec = null; }
+      const cur = (rec && Array.isArray(rec.items)) ? rec.items.slice() : [];
+      const next = cur.concat(added);
+      await tgStorePut(scope, next);
+      TG_CACHE[scope] = next;
+      if (TG.scope === scope) { TG.items = next; TG.loaded = true; renderTripGalleryGrid(); }
+      showToast(`🖼️ 사진 ${added.length}장을 갤러리에 추가했습니다.${fail ? ` (${fail}장 실패)` : ''}`);
+    } else {
+      showToast('❗ 사진을 추가하지 못했습니다. 이미지 파일인지 확인해 주세요.', true);
+    }
+  } catch (e) {
+    showToast('❗ ' + ((e && e.message) ? e.message : '사진을 저장하지 못했습니다.'), true);
+  } finally {
+    TG.busy = false;
+    if (addBtn) { addBtn.disabled = false; addBtn.textContent = '+ 사진 등록 / 수정'; }
+    const fi = document.getElementById('tgFile'); if (fi) { try { fi.value = ''; } catch (e) { } }
+  }
+}
+
+/* ---------- 라이트박스(크게 보기) ---------- */
+function renderTripLightbox() {
+  const items = TG.items || [];
+  if (!items.length) { closeTripLightbox(); return; }
+  TG.lightIdx = ((TG.lightIdx % items.length) + items.length) % items.length;
+  const i = TG.lightIdx, it = items[i];
+  const img = document.getElementById('tgLImg');
+  if (img) { img.src = it.data; img.alt = tgCaptionOf(it) || ('여행 사진 ' + (i + 1)); }
+  const cnt = document.getElementById('tgLCount'); if (cnt) cnt.textContent = `${i + 1} / ${items.length}`;
+  const sub = document.getElementById('tgLSub');
+  if (sub) sub.textContent = `${it.w || '?'}×${it.h || '?'}${it.bytes ? ' · 약 ' + Math.max(1, Math.round(it.bytes / 1024)) + 'KB' : ''}${it.name ? ' · ' + it.name : ''}`;
+  const cap = document.getElementById('tgLCap');
+  if (cap) { const c = tgCaptionOf(it); cap.textContent = c || '캡션/메모가 없습니다 — 「✏️ 캡션/메모 수정」으로 추가할 수 있습니다.'; cap.classList.toggle('empty', !c); }
+  const prev = document.getElementById('tgLPrev'), next = document.getElementById('tgLNext');
+  if (prev) { prev.disabled = items.length <= 1; prev.style.display = items.length > 1 ? '' : 'none'; }
+  if (next) { next.disabled = items.length <= 1; next.style.display = items.length > 1 ? '' : 'none'; }
+  const eb = document.getElementById('tgLEdit'), db = document.getElementById('tgLDel');
+  if (eb) eb.setAttribute('data-id', it.id);
+  if (db) db.setAttribute('data-id', it.id);
+}
+function openTripLightbox(id) {
+  const i = (TG.items || []).findIndex(x => x.id === id);
+  if (i < 0) return;
+  TG.lightIdx = i; TG.lightbox = true;
+  const m = document.getElementById('tgLightbox'); if (!m) return;
+  m.hidden = false;
+  document.body.style.overflow = 'hidden';
+  renderTripLightbox();
+  const x = document.getElementById('tgLClose'); if (x) { try { x.focus(); } catch (e) { } }
+}
+function stepTripLightbox(d) { if (!TG.lightbox) return; TG.lightIdx += d; renderTripLightbox(); }
+function closeTripLightbox() {
+  if (!TG.lightbox) return;
+  TG.lightbox = false;
+  const m = document.getElementById('tgLightbox'); if (m) m.hidden = true;
+  if (!document.querySelector('.modal:not([hidden])')) document.body.style.overflow = '';
+}
+
+/* ---------- 캡션/메모 수정 ---------- */
+function tgOpenEdit(id) {
+  const it = (TG.items || []).find(x => x.id === id);
+  if (!it) return;
+  TG.editingId = id;
+  const m = document.getElementById('tgEditModal'); if (!m) return;
+  const ta = document.getElementById('tgEText'); if (ta) ta.value = it.caption || '';
+  const sub = document.getElementById('tgESub');
+  if (sub) sub.textContent = `${it.w || '?'}×${it.h || '?'}${it.bytes ? ' · 약 ' + Math.max(1, Math.round(it.bytes / 1024)) + 'KB' : ''}${it.name ? ' · ' + it.name : ''}`;
+  m.hidden = false;
+  document.body.style.overflow = 'hidden';
+  setTimeout(() => { try { if (ta) ta.focus(); } catch (e) { } }, 30);
+}
+function tgCloseEdit() {
+  TG.editingId = null;
+  const m = document.getElementById('tgEditModal'); if (m) m.hidden = true;
+  if (TG.lightbox) return;
+  if (!document.querySelector('.modal:not([hidden])')) document.body.style.overflow = '';
+}
+async function tgSaveEdit() {
+  const id = TG.editingId;
+  if (!id) { tgCloseEdit(); return; }
+  const ta = document.getElementById('tgEText');
+  const txt = String((ta && ta.value) || '').replace(/\s+/g, ' ').trim().slice(0, 200);
+  const scope = TG.scope;
+  const next = (TG.items || []).map(x => x.id === id ? Object.assign({}, x, { caption: txt, editedAt: new Date().toISOString() }) : x);
+  try {
+    await tgStorePut(scope, next);
+    TG_CACHE[scope] = next;
+    if (TG.scope === scope) TG.items = next;
+    tgCloseEdit();
+    renderTripGalleryGrid();
+    showToast(txt ? '✏️ 캡션/메모를 저장했습니다.' : '✏️ 캡션/메모를 비웠습니다.');
+  } catch (e) {
+    showToast('❗ ' + ((e && e.message) ? e.message : '캡션/메모를 저장하지 못했습니다.'), true);
+  }
+}
+
+/* ---------- 개별 삭제 · 전체 삭제 ---------- */
+async function tgDeletePhoto(id) {
+  const it = (TG.items || []).find(x => x.id === id);
+  if (!it) return;
+  if (!window.confirm('이 사진을 갤러리에서 삭제할까요?')) return;
+  const scope = TG.scope;
+  const next = (TG.items || []).filter(x => x.id !== id);
+  try {
+    if (next.length) await tgStorePut(scope, next); else await tgStoreDel(scope);
+    TG_CACHE[scope] = next;
+    if (TG.scope === scope) TG.items = next;
+    renderTripGalleryGrid();
+    if (TG.lightbox) { if (!next.length) closeTripLightbox(); else renderTripLightbox(); }
+    showToast('🗑️ 사진 1장을 삭제했습니다.');
+  } catch (e) {
+    showToast('❗ ' + ((e && e.message) ? e.message : '사진을 삭제하지 못했습니다.'), true);
+  }
+}
+async function tgClearAllPhotos() {
+  const n = (TG.items || []).length;
+  if (!n) return;
+  if (!window.confirm(`갤러리 사진 ${n}장을 모두 삭제할까요?`)) return;
+  try {
+    await tgStoreDel(TG.scope);
+    TG_CACHE[TG.scope] = [];
+    TG.items = [];
+    closeTripLightbox();
+    renderTripGalleryGrid();
+    showToast('🗑️ 갤러리 사진을 모두 삭제했습니다.');
+  } catch (e) {
+    showToast('❗ ' + ((e && e.message) ? e.message : '사진을 삭제하지 못했습니다.'), true);
+  }
+}
+
+/* ---------- 저장된 여행과 등록 연동 (키 이동 + 키·건수 메타만 localStorage 스냅샷에 기록) ---------- */
+async function tripGalleryMeta(tripId) {
+  const base = 'trip:' + tripId;
+  const out = { db: TG_DB, base: base, scopes: {}, total: 0 };
+  const add = (scope, items) => {
+    if (!scope || scope.indexOf(base + '|') !== 0 || !Array.isArray(items) || !items.length) return;
+    const cid = scope.slice(base.length + 1);
+    out.scopes[cid] = { count: items.length };
+    out.total += items.length;
+  };
+  let recs = [];
+  try { recs = await tgStoreAll(); } catch (e) { recs = []; }
+  (recs || []).forEach(r => { if (r && r.scope) add(r.scope, r.items); });
+  Object.keys(TG_CACHE).forEach(s => { const cid = s.slice(base.length + 1); if (s.indexOf(base + '|') === 0 && !out.scopes[cid]) add(s, TG_CACHE[s]); });
+  return out;
+}
+function tripGalleryCitiesOfSnap(snap) {
+  const out = [];
+  if (snap && Array.isArray(snap.segments)) snap.segments.forEach(s => { if (s && s.city) out.push(s.city); });
+  if (snap && snap.city) out.push(snap.city);
+  return Array.from(new Set(out.filter(Boolean)));
+}
+async function tripGalleryOnSave(snap, prevTripId) {
+  if (!snap) return;
+  const oldBase = prevTripId ? ('trip:' + prevTripId) : 'draft';
+  const newBase = 'trip:' + snap.id;
+  /* 새 여행 저장이면 draft 갤러리 중 이 여행의 도시(구간) 사진만 trip:<id> 로 이어 준다 (다른 여행·도시 draft 는 그대로) */
+  if (oldBase !== newBase) { try { await tgStoreRekey(oldBase, newBase, tripGalleryCitiesOfSnap(snap)); } catch (e) { } }
+  /* 현재 화면의 갤러리 scope 도 새 키로 맞춰 둔다 */
+  if (TG.scope) {
+    const cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+    if (cid && TG.scope.indexOf(oldBase + '|') === 0) TG.scope = newBase + '|' + cid;
+  }
+  try { snap.gallery = await tripGalleryMeta(snap.id); } catch (e) { snap.gallery = { db: TG_DB, base: newBase, scopes: {}, total: 0 }; }
+}
+async function tripGalleryCountForTrip(tripId) {
+  /* 저장된 여행 삭제 확인 창 안내용 — 연결된 갤러리 사진 수 */
+  const base = 'trip:' + tripId;
+  const out = { base: base, scopes: {}, total: 0 };
+  let recs = [];
+  try { recs = await tgStoreAll(); } catch (e) { recs = []; }
+  (recs || []).forEach(r => {
+    if (!r || typeof r.scope !== 'string' || r.scope.indexOf(base + '|') !== 0 || !Array.isArray(r.items) || !r.items.length) return;
+    out.scopes[r.scope.slice(base.length + 1)] = r.items.length;
+    out.total += r.items.length;
+  });
+  return out;
+}
+async function tripGalleryOnDeleteTrip(tripId) {
+  /* 저장된 여행(현재 여행이든 목록의 다른 여행이든) 삭제 시 연결된 갤러리 레코드를 깨끗이 정리 */
+  if (!tripId) return 0;
+  const base = 'trip:' + tripId;
+  let n = 0;
+  try { n = await tgStoreDeleteBase(base); } catch (e) { n = 0; }
+  Object.keys(TG_CACHE).forEach(s => { if (s.indexOf(base + '|') === 0) delete TG_CACHE[s]; });
+  return n;
+}
+
+/* ---------- 🏠 메인화면 버튼: 맨 위(완벽한 여행 헤더·내 여행 저장 영역)로 이동 ---------- */
+function goMainScreenTop() {
+  try {
+    if (document.body.classList.contains('nav-tab-mode') && typeof SECTIONS !== 'undefined' && SECTIONS.length) {
+      const first = SECTIONS[0].id;
+      if (typeof activeId !== 'undefined') activeId = first;
+      if (typeof applyNavTab === 'function') applyNavTab();
+      if (typeof setActive === 'function') setActive(first);
+      if (typeof updateNavBadges === 'function') updateNavBadges();
+    }
+  } catch (e) { }
+  try { window.__lastHomeClick = Date.now(); } catch (e) { }
+  try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { try { window.scrollTo(0, 0); } catch (e2) { } }
+}
+
+/* ---------- v29 이벤트 바인딩 ---------- */
+(function initV29Bindings() {
+  const file = document.getElementById('tgFile');
+  const addBtn = document.getElementById('tgAddBtn');
+  if (addBtn && file) addBtn.addEventListener('click', () => { try { file.value = ''; } catch (e) { } file.click(); });
+  if (file) file.addEventListener('change', e => { tgOnFilesPicked(e.target ? e.target.files : null); });
+
+  const grid = document.getElementById('tgGrid');
+  if (grid) grid.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-tg-act]') : null;
+    if (!b) return;
+    const id = b.getAttribute('data-id');
+    const act = b.getAttribute('data-tg-act');
+    if (act === 'open') { e.preventDefault(); openTripLightbox(id); }
+    else if (act === 'del') { e.preventDefault(); e.stopPropagation(); tgDeletePhoto(id); }
+    else if (act === 'edit') { e.preventDefault(); e.stopPropagation(); tgOpenEdit(id); }
+  });
+  const clearBtn = document.getElementById('tgClearBtn');
+  if (clearBtn) clearBtn.addEventListener('click', tgClearAllPhotos);
+
+  const lb = document.getElementById('tgLightbox');
+  if (lb) lb.addEventListener('click', e => {
+    if (e.target && e.target.closest && e.target.closest('[data-tg-close]')) { closeTripLightbox(); return; }
+    const b = e.target && e.target.closest ? e.target.closest('[data-tg-act]') : null;
+    if (!b) return;
+    const act = b.getAttribute('data-tg-act');
+    if (act === 'prev') { e.preventDefault(); stepTripLightbox(-1); }
+    else if (act === 'next') { e.preventDefault(); stepTripLightbox(1); }
+    else if (act === 'close') { e.preventDefault(); closeTripLightbox(); }
+    else if (act === 'edit') { e.preventDefault(); tgOpenEdit(b.getAttribute('data-id')); }
+    else if (act === 'del') { e.preventDefault(); tgDeletePhoto(b.getAttribute('data-id')); }
+  });
+  const stage = document.getElementById('tgLStage');
+  if (stage) {
+    let tgsx = null, tgsy = null;
+    stage.addEventListener('touchstart', e => { if (e.touches.length === 1) { tgsx = e.touches[0].clientX; tgsy = e.touches[0].clientY; } }, { passive: true });
+    stage.addEventListener('touchend', e => {
+      if (tgsx === null) return;
+      const t = e.changedTouches && e.changedTouches[0];
+      if (t) {
+        const dx = t.clientX - tgsx, dy = t.clientY - tgsy;
+        if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy)) stepTripLightbox(dx < 0 ? 1 : -1);
+      }
+      tgsx = null; tgsy = null;
+    }, { passive: true });
+  }
+
+  const em = document.getElementById('tgEditModal');
+  if (em) em.addEventListener('click', e => {
+    if (e.target && e.target.closest && e.target.closest('[data-tg-editclose]')) { tgCloseEdit(); return; }
+    const b = e.target && e.target.closest ? e.target.closest('[data-tg-edit-act]') : null;
+    if (!b) return;
+    if (b.getAttribute('data-tg-edit-act') === 'save') tgSaveEdit();
+    else tgCloseEdit();
+  });
+  const ta = document.getElementById('tgEText');
+  if (ta) ta.addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); tgSaveEdit(); } });
+
+  const nav = document.getElementById('quickNav');
+  if (nav) nav.addEventListener('click', e => {
+    const b = e.target && e.target.closest ? e.target.closest('#navHomeBtn') : null;
+    if (!b) return;
+    e.preventDefault();
+    goMainScreenTop();
+  });
+
+  document.addEventListener('keydown', e => {
+    const emOpen = !!(em && !em.hidden);
+    if (e.key === 'Escape') {
+      if (emOpen) { tgCloseEdit(); return; }
+      if (TG.lightbox) { closeTripLightbox(); return; }
+      return;
+    }
+    if (TG.lightbox && !emOpen) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); stepTripLightbox(-1); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); stepTripLightbox(1); }
+    }
   });
 })();
 
