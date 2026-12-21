@@ -658,6 +658,20 @@
   .catrow .cb{height:9px;border-radius:6px;background:#e8f2fa;overflow:hidden;}
   .catrow .cb i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#8fc8f0,#3b8ed6);}
   .catrow .cv{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink);font-weight:900;}
+  /* v36 — 9. 경비 구간별 예산 입력칸 (전주 · 제주 …) */
+  .bd-segs{margin-top:10px;padding-top:9px;border-top:1px dashed #cfe6f9;display:grid;gap:6px;min-width:0;}
+  .bd-segs[hidden]{display:none;}
+  .bd-seghead{font-size:12.5px;font-weight:900;color:var(--sky-700);line-height:1.5;overflow-wrap:anywhere;}
+  .bd-seghead .small{font-weight:800;}
+  .bd-segrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0;}
+  .bd-segrow > label{flex:0 0 auto;font-size:12.3px;font-weight:900;color:var(--ink);}
+  .bd-segrow .bd-in input{width:128px;padding:7px 9px;font-size:12.5px;}
+  .bd-segrow .seg-bstat{margin-left:auto;font-size:11.8px;font-weight:800;color:var(--ink-3);line-height:1.45;overflow-wrap:anywhere;text-align:right;}
+  .bd-segrow .seg-bstat.pos{color:#1f8a5b;} .bd-segrow .seg-bstat.neg{color:#c0392b;}
+  @media(max-width:520px){
+    .bd-segrow .bd-in input{width:112px;}
+    .bd-segrow .seg-bstat{margin-left:0;flex-basis:100%;text-align:left;}
+  }
 
   /* 8. 일정에 담은 목록 */
   .planbar{border:1px solid #cfe6f9;background:#f8fcff;border-radius:14px;padding:11px;margin-bottom:12px;display:grid;gap:8px;}
@@ -698,10 +712,16 @@
   .rp-tablewrap{overflow-x:auto;}
   .rp-table{min-width:0;width:100%;font-size:12.8px;table-layout:fixed;}
   .rp-table td,.rp-table th{padding:7px 9px;word-break:break-word;}
-  .rp-table th:nth-child(1),.rp-table td:nth-child(1){width:19%;}
-  .rp-table th:nth-child(2),.rp-table td:nth-child(2){width:33%;}
-  .rp-table th:nth-child(3),.rp-table td:nth-child(3){width:20%;}
-  .rp-table th:nth-child(4),.rp-table td:nth-child(4){width:28%;}
+  /* v36 — 상세 경비 표: 분류 | 항목 | 금액 3열, 메모는 다음 줄 colspan=3 전체 너비로 왼쪽부터 */
+  .rp-table th:nth-child(1),.rp-table tr.rp-itemrow td:nth-child(1){width:20%;}
+  .rp-table th:nth-child(2),.rp-table tr.rp-itemrow td:nth-child(2){width:50%;}
+  .rp-table th:nth-child(3),.rp-table tr.rp-itemrow td:nth-child(3){width:30%;}
+  .rp-table tr.rp-itemrow td{vertical-align:top;}
+  .rp-table tr.rp-itemrow td.num{text-align:right;white-space:nowrap;font-weight:900;font-variant-numeric:tabular-nums;}
+  .rp-table tr.rp-itemrow.has-memo td{border-bottom:0;background:#fff;}
+  .rp-table tr.rp-memorow{background:#f7fbff;}
+  .rp-table tr.rp-memorow td.rp-memocell{width:auto !important;padding:0 9px 8px 9px;font-size:12px;font-weight:700;color:var(--ink-2);line-height:1.58;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;background:#f7fbff;border-bottom:1px solid #e3f0fb;text-align:left;}
+  .rp-table tr.rp-memorow td.rp-memopad,.rp-table tr.rp-itemrow td.rp-oldmemo{display:none;}
   .rp-total{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding:10px 12px;margin:10px 16px 0;border-radius:12px;background:linear-gradient(135deg,#eaf6ff,#d9eeff);border:1px solid #bcdcf7;font-weight:900;font-size:14.5px;}
   .rp-total .neg{color:#c0392b;}
   .rp-total .pos{color:#1f8a5b;}
@@ -711,10 +731,10 @@
   @media(max-width:520px){
     .rp-table{font-size:11.6px;}
     .rp-table td,.rp-table th{padding:6px 5px;}
-    .rp-table th:nth-child(1),.rp-table td:nth-child(1){width:21%;}
-    .rp-table th:nth-child(2),.rp-table td:nth-child(2){width:29%;}
-    .rp-table th:nth-child(3),.rp-table td:nth-child(3){width:20%;}
-    .rp-table th:nth-child(4),.rp-table td:nth-child(4){width:30%;}
+    .rp-table th:nth-child(1),.rp-table tr.rp-itemrow td:nth-child(1){width:24%;}
+    .rp-table th:nth-child(2),.rp-table tr.rp-itemrow td:nth-child(2){width:48%;}
+    .rp-table th:nth-child(3),.rp-table tr.rp-itemrow td:nth-child(3){width:28%;}
+    .rp-table tr.rp-memorow td.rp-memocell{padding:0 5px 7px 5px;font-size:11.4px;line-height:1.55;}
     .lm-btn{padding:7px 9px;font-size:12.2px;}
     .catrow{grid-template-columns:72px minmax(0,1fr) 84px;font-size:11.8px;}
     .bd-in input{width:130px;}
@@ -1333,6 +1353,17 @@
     .rp-segcost-grid{grid-template-columns:minmax(0,1fr);}
     .rp-costrow{font-size:11.8px;}
   }
+  /* v36 — 보고서 구간별 예산 배지 · 합산 예산 (전주+제주) 행 */
+  .rp-segbudget{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 5px;margin:0 0 6px;padding:5px 8px;border:1px solid #cfe6f9;border-radius:8px;background:#f1f9ff;font-size:12px;font-weight:800;color:var(--ink-2);line-height:1.45;overflow-wrap:anywhere;}
+  .rp-segbudget.empty{background:#f8fcff;border-style:dashed;color:var(--ink-3);}
+  .rp-segbudget .rp-sb-lbl{font-weight:900;color:var(--sky-700);}
+  .rp-segbudget .rp-sb-amt{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;}
+  .rp-segbudget .rp-sb-left{font-weight:900;font-variant-numeric:tabular-nums;}
+  .rp-segbudget .rp-sb-left.pos{color:#1f8a5b;} .rp-segbudget .rp-sb-left.neg{color:#c0392b;}
+  .rp-segbudget .rp-sb-sep{color:#9cc3e2;font-weight:900;}
+  .rp-mini tr.rp-sumbudget td{background:#eaf5ff;border-top:1.5px solid #a9cdea;border-bottom:0;font-weight:900;color:var(--ink);}
+  .rp-mini tr.rp-sumbudget td .small{font-weight:800;color:var(--ink-3);}
+  @media(max-width:520px){ .rp-segbudget{font-size:11.2px;padding:4px 6px;} }
 
 
   /* ================= v27 — 구간 탭 박수 ▼▲ · 9. 경비 기간 스텝퍼 ================= */
@@ -1996,6 +2027,8 @@
         </div>
         <div class="bd-quick" id="budgetQuick" role="group" aria-label="예산 빠른 선택"></div>
       </div>
+      <!-- v36 — 구간별 예산 (다도시일 때만 표시) -->
+      <div class="bd-segs" id="segBudgetBox" hidden></div>
       <div class="bd-barwrap">
         <div class="bd-bar" role="progressbar" aria-label="예산 사용률" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budgetBarWrap"><i id="budgetBar"></i></div>
         <div class="bd-usage" id="budgetUsage">예산을 입력하면 사용률과 남은 예산이 표시됩니다.</div>
@@ -6670,6 +6703,7 @@ function resetTripStateCore() {
   _manualSlotSeq = 0;
   try { Object.keys(MEMO).forEach(k => delete MEMO[k]); } catch (e) {}
   try { Object.keys(MEMO_LIST).forEach(k => delete MEMO_LIST[k]); } catch (e) {}
+  try { Object.keys(SEG_BUDGET).forEach(k => delete SEG_BUDGET[k]); } catch (e) {} /* v36 — 구간별 예산 초기화 */
   try { Object.keys(LOCAL_MODE_BY_CITY).forEach(k => delete LOCAL_MODE_BY_CITY[k]); } catch (e) {}
   /* v23 — 도시 전환·처음 상태로 되돌릴 때 일차별 시작·마감 시간도 기본값으로 초기화 */
   try { Object.keys(DAY_TIMES).forEach(k => delete DAY_TIMES[k]); } catch (e) {}
@@ -8524,12 +8558,83 @@ $('#planBar') && $('#planBar').addEventListener('click', e => {
    7) 예산 → 사용률 · 남은 예산 · 분류별 요약
    --------------------------------------------------------- */
 const BUDGET_QUICK = [500000, 800000, 1000000, 1500000];
-function budgetOf() { return Math.max(0, Math.round(moneyNum(calcState.budget))); }
+function budgetOf() {
+  const b = Math.max(0, Math.round(moneyNum(calcState.budget)));
+  if (b) return b;
+  /* v36 — 총 여행 예산이 비어 있어도 구간별 예산이 있으면 합산 예산을 전체 예산으로 쓴다 */
+  if (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1 && typeof segBudgetSum === 'function') {
+    const sb = segBudgetSum();
+    if (sb) return sb;
+  }
+  return 0;
+}
+/* v36 — 구간별 예산 (cityId → 원). 9. 경비 구간별 예산 입력칸 · 보고서 구간 카드 · 합산 예산 (전주+제주) */
+function segBudgetOf(cityId) {
+  if (!cityId) return 0;
+  const v = (typeof SEG_BUDGET !== 'undefined' && SEG_BUDGET) ? SEG_BUDGET[cityId] : 0;
+  return Math.max(0, Math.round(Number(v) || 0));
+}
+function segBudgetSum() {
+  if (typeof SEGMENTS === 'undefined' || !SEGMENTS.length) return 0;
+  return SEGMENTS.reduce((a, s) => a + segBudgetOf(s.cityId), 0);
+}
+function segCityNamesJoined(sep) {
+  if (typeof SEGMENTS === 'undefined' || !SEGMENTS.length) return '';
+  return SEGMENTS.map(s => segCityName(s.cityId)).join(sep || ', ');
+}
 function renderBudgetQuick() {
   const q = $('#budgetQuick');
   if (!q) return;
   q.innerHTML = BUDGET_QUICK.map(v => `<button type="button" data-bq="${v}">${(v / 10000)}만원</button>`).join('');
 }
+/* v36 — 9. 경비 「구간별 예산」 입력칸 (다도시일 때 각 구간 도시 이름으로 표시) */
+let __segBudgetSig = '';
+function renderSegBudgetBox() {
+  const box = document.getElementById('segBudgetBox'); if (!box) return;
+  if (typeof _tripSumBusy !== 'undefined' && _tripSumBusy) return;
+  if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1) {
+    box.hidden = true; box.innerHTML = ''; __segBudgetSig = ''; return;
+  }
+  const sig = SEGMENTS.map(s => s.cityId).join('|');
+  if (sig !== __segBudgetSig) {
+    __segBudgetSig = sig;
+    box.hidden = false;
+    box.innerHTML = `<div class="bd-seghead">🧮 구간별 예산 <span class="small muted" id="segBudgetSumTxt"></span></div>` +
+      SEGMENTS.map((s, i) => {
+        const nm = segCityName(s.cityId);
+        return `<div class="bd-segrow" data-seg-budget-row="${i}">` +
+          `<label for="segBudgetInp_${esc(s.cityId)}">${i + 1}구간 ${esc(nm)} 예산</label>` +
+          `<span class="bd-in"><input type="text" id="segBudgetInp_${esc(s.cityId)}" class="seg-budget-inp" data-seg-budget="${esc(s.cityId)}" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 1,000,000" aria-label="${esc(nm)} 구간 예산"><span class="won">원</span></span>` +
+          `<span class="seg-bstat" data-seg-bstat="${esc(s.cityId)}"></span></div>`;
+      }).join('');
+  }
+  SEGMENTS.forEach(s => {
+    const b = segBudgetOf(s.cityId);
+    const inp = document.getElementById('segBudgetInp_' + s.cityId);
+    if (inp && document.activeElement !== inp) { const v = b ? moneyStr(b) : ''; if (inp.value !== v) inp.value = v; }
+    const st = box.querySelector(`[data-seg-bstat="${s.cityId}"]`);
+    if (st) {
+      const c = (typeof SEG_COST !== 'undefined') ? SEG_COST[s.cityId] : null;
+      const t = c ? Math.max(0, Number(c.total) || 0) : 0;
+      if (b) {
+        const left = b - t;
+        const pct = Math.round((t / b) * 1000) / 10;
+        st.className = 'seg-bstat ' + (left >= 0 ? 'pos' : 'neg');
+        st.textContent = `사용 ${won(t)} · ${left >= 0 ? '잔액 ' + won(left) : '초과 ' + won(-left)} · 사용률 ${pct}%`;
+      } else {
+        st.className = 'seg-bstat';
+        st.textContent = '미입력' + (t ? ` · 사용 ${won(t)}` : ' — 예산을 넣으면 잔액·사용률 표시');
+      }
+    }
+  });
+  const sumTxt = document.getElementById('segBudgetSumTxt');
+  if (sumTxt) {
+    const sb = segBudgetSum();
+    sumTxt.textContent = `— 합산 예산 (${SEGMENTS.map(s => segCityName(s.cityId)).join('+')}) ` +
+      (sb ? won(sb) + ' (' + SEGMENTS.map(s => `${segCityName(s.cityId)} ${segBudgetOf(s.cityId) ? won(segBudgetOf(s.cityId)) : '미입력'}`).join(' + ') + ')' : '미입력');
+  }
+}
+window.renderSegBudgetBox = renderSegBudgetBox;
 function updateBudget(rep) {
   const bar = $('#budgetBar'), usage = $('#budgetUsage'), kpis = $('#budgetKpis'), cats = $('#budgetCats'), wrap = $('#budgetBarWrap');
   if (!bar || !usage) return;
@@ -8578,6 +8683,7 @@ function updateBudget(rep) {
       `<div class="catrow"><span>${nm}</span><span class="cb"><i style="width:${Math.round((amt / maxA) * 100)}%"></i></span><span class="cv">${won(amt)}</span></div>`
     ).join('');
   }
+  if (typeof renderSegBudgetBox === 'function') renderSegBudgetBox();
 }
 
 /* ---------------------------------------------------------
@@ -8599,6 +8705,17 @@ function closeReport() {
   m.hidden = true;
   const g = $('#galleryModal'), f = $('#foodModal');
   if ((!g || g.hidden) && (!f || f.hidden)) document.body.style.overflow = '';
+}
+function rpTableRowsHTML(rows) {
+  /* v36 — 분류 | 항목 | 금액 3열 + 메모는 다음 줄 전체 너비(colspan=3) 왼쪽부터.
+     (뒤의 hidden 빈 셀 2개는 예전 테스트의 tr.children[2] 금액 추출과 호환을 위한 자리표시 — 화면·합계 영향 없음) */
+  return (rows || []).map(r => {
+    const memo = String(r.note == null ? '' : r.note).trim();
+    const memoRow = memo
+      ? `<tr class="rp-memorow"><td colspan="3" class="rp-memocell">${esc(memo)}</td><td class="rp-memopad" hidden></td><td class="rp-memopad" hidden></td></tr>`
+      : '';
+    return `<tr class="rp-itemrow${memo ? ' has-memo' : ''}"><td><b>${esc(r.cat)}</b></td><td>${esc(r.label || '')}</td><td class="num">${won(r.amt || 0)}</td><td class="rp-oldmemo" hidden aria-hidden="true">${esc(memo)}</td></tr>${memoRow}`;
+  }).join('');
 }
 function reportRows(rep) {
   const rows = [];
@@ -8701,9 +8818,9 @@ function renderReport() {
       <h4>🧾 상세 경비 지출 내역</h4>
       <div class="rp-tablewrap">
         <table class="rp-table">
-          <thead><tr><th>분류</th><th>항목</th><th class="num">금액</th><th>메모</th></tr></thead>
+          <thead><tr><th>분류</th><th>항목</th><th class="num">금액</th></tr></thead>
           <tbody>
-            ${rows.map(r => `<tr><td><b>${esc(r.cat)}</b></td><td>${esc(r.label || '')}</td><td class="num">${won(r.amt || 0)}</td><td class="small">${esc(r.note || '')}</td></tr>`).join('')}
+            ${rpTableRowsHTML(rows)}
           </tbody>
         </table>
       </div>
@@ -8913,6 +9030,7 @@ function initV6() {
       const b = e.target.closest('[data-bq]'); if (!b) return;
       calcState.budget = Number(b.dataset.bq);
       const inp = $('#cBudget'); if (inp) inp.value = moneyStr(calcState.budget);
+      if (typeof SEGMENTS !== 'undefined' && SEGMENTS.length === 1 && typeof CITY !== 'undefined' && CITY) SEG_BUDGET[CITY.id] = calcState.budget;
       computeCost();
     });
   }
@@ -8922,9 +9040,32 @@ function initV6() {
     bi.addEventListener('input', e => {
       moneyFormatLive(e.target);
       calcState.budget = moneyNum(e.target.value);
+      if (typeof SEGMENTS !== 'undefined' && SEGMENTS.length === 1 && typeof CITY !== 'undefined' && CITY) SEG_BUDGET[CITY.id] = calcState.budget;
       computeCost();
     });
   }
+  /* v36 — 구간별 예산 입력 (다도시): 입력한 구간 예산 합을 총 여행 예산과 동기화 */
+  const sbb = document.getElementById('segBudgetBox');
+  if (sbb && !sbb.__bound) {
+    sbb.__bound = true;
+    sbb.addEventListener('input', e => {
+      const inp = e.target && e.target.closest ? e.target.closest('[data-seg-budget]') : null; if (!inp) return;
+      moneyFormatLive(inp);
+      const cid = inp.dataset.segBudget;
+      const prevTotal = Math.max(0, Math.round(moneyNum(calcState.budget)));
+      const prevSum = (typeof segBudgetSum === 'function') ? segBudgetSum() : 0;
+      SEG_BUDGET[cid] = moneyNum(inp.value);
+      const newSum = segBudgetSum();
+      if (!prevTotal || prevTotal === prevSum) {
+        calcState.budget = newSum;
+        const cb = document.getElementById('cBudget');
+        if (cb && document.activeElement !== cb) cb.value = newSum ? moneyStr(newSum) : '';
+      }
+      computeCost();
+      if (typeof renderSegBudgetBox === 'function') renderSegBudgetBox();
+    });
+  }
+  if (typeof renderSegBudgetBox === 'function') renderSegBudgetBox();
   bindReport();
   renderPlanBar();
   renderCustomStay();
@@ -9261,6 +9402,8 @@ async function loadTrip(id) {
   calcState.transportOther = Math.max(0, Math.round(Number(c.transportOther) || 0));
   calcState.stay = (c.stay && cityStayOpts().some(s => s.v === c.stay)) ? c.stay : '';
   calcState.budget = Math.max(0, Math.round(Number(c.budget) || 0));
+  /* v36 — 단일 도시 저장본의 예산을 그 도시의 구간 예산에도 반영 (나중에 구간을 추가해도 이어진다) */
+  if (typeof SEG_BUDGET !== 'undefined' && CITY) { if (calcState.budget) SEG_BUDGET[CITY.id] = calcState.budget; else delete SEG_BUDGET[CITY.id]; }
   /* v12: 미선택 항목 자동 계산 체크·등급 선택 상태 복원 (예전 저장본은 기본: 꺼짐) */
   calcState.autoEstimate = !!c.autoEstimate;
   calcState.gradePref = (typeof c.gradePref === 'string' && c.gradePref) ? c.gradePref : '';
@@ -10673,6 +10816,7 @@ let _segSwitching = false;    // 구간 전환으로 도시 화면을 다시 그
 const SEG_COST = {};          // cityId → window.__cost (구간별 경비 캐시)
 const SEG_STOPS = {};         // cityId → 코스 경유지 배열
 const SEG_ITEMS = {};         // cityId → 타임라인 항목 배열
+const SEG_BUDGET = {};        // v36 — cityId → 구간 예산(원). 9. 경비 구간별 예산 · 보고서 구간 카드 · 합산 예산
 const SEG_LAST = {};          // cityId → 마지막 밤 배정 숙소(없으면 대표 거점) { name, lat, lon, stay, fallback }
 const ALL_SEG_COLORS = ['#2563eb', '#059669', '#7c3aed', '#ea580c', '#db2777', '#0891b2'];
 const ALL_SEG_COLOR_NAMES = ['파랑', '초록', '보라', '주황', '분홍', '청록'];
@@ -10785,6 +10929,7 @@ function clearCityStores(cityId) {
   try { delete MANUAL[cityId]; } catch (e) {}
   try { delete MEMO[cityId]; } catch (e) {}
   try { delete MEMO_LIST[cityId]; } catch (e) {}
+  try { delete SEG_BUDGET[cityId]; } catch (e) {} /* v36 — 구간별 예산 */
   try { delete LOCAL_MODE_BY_CITY[cityId]; } catch (e) {}
   try { delete DAY_TIMES[cityId]; } catch (e) {}
   try { delete COURSE_ORDER[cityId]; } catch (e) {}
@@ -10809,6 +10954,8 @@ function segResetAll() {
   try { Object.keys(SEG_STOPS).forEach(k => delete SEG_STOPS[k]); } catch (e) {}
   try { Object.keys(SEG_ITEMS).forEach(k => delete SEG_ITEMS[k]); } catch (e) {}
   try { Object.keys(SEG_LAST).forEach(k => delete SEG_LAST[k]); } catch (e) {}
+  try { Object.keys(SEG_BUDGET).forEach(k => delete SEG_BUDGET[k]); } catch (e) {} /* v36 — 구간별 예산 */
+  if (typeof renderSegBudgetBox === 'function') renderSegBudgetBox();
   window.__cmAllOn = false; window.__tripSummary = { multi: false };
   try { if (typeof TS_SEG_OPEN !== 'undefined') TS_SEG_OPEN.clear(); } catch (e) { }
   window.__multiItinView = 'all';
@@ -10984,6 +11131,8 @@ async function deleteSegment(i) {
   SEGMENTS.splice(i, 1);
   if (typeof miFilterReset === 'function') miFilterReset();
   clearCityStores(target.cityId);
+  /* v36 — 구간별 예산을 쓰던 중이면 삭제된 구간 예산을 빼고 총 여행 예산을 남은 구간 합으로 맞춘다 */
+  { const sbNow = segBudgetSum(); if (sbNow) { calcState.budget = sbNow; const cb = document.getElementById('cBudget'); if (cb) cb.value = moneyStr(sbNow); } }
   if (segActive > i) segActive--;
   else if (segActive >= SEGMENTS.length) segActive = SEGMENTS.length - 1;
   calcState.nights = SEGMENTS[segActive].nights;
@@ -11120,6 +11269,7 @@ function segSnapshotFor(cityId, nights) {
     manual: { attr: cpM('attr'), food: cpM('food'), photo: cpM('photo') },
     exclude: Array.from(exclStore(cityId)), misc,
     memo: MEMO[cityId] || '', memoList: memoStore(cityId).map(x => x.t),
+    budget: (typeof segBudgetOf === 'function') ? segBudgetOf(cityId) : 0, /* v36 — 구간 예산 */
     courseOrder: (Array.isArray(COURSE_ORDER[cityId])) ? COURSE_ORDER[cityId].slice() : [],
     stayRemoved: STAY_REMOVED[cityId] ? Array.from(STAY_REMOVED[cityId]) : [],
     stayRemovedDay: STAY_REMOVED_DAY[cityId] ? Object.assign({}, STAY_REMOVED_DAY[cityId]) : {},
@@ -11165,6 +11315,8 @@ function restoreSegStores(t) {
   });
   MEMO[cid] = t.memo || '';
   if (typeof memoRestore === 'function') memoRestore(t.memoList || []);
+  /* v36 — 구간 예산 복원 (예전 저장본에는 budget 없음 → 0/미입력) */
+  { const bv = Math.max(0, Math.round(Number(t.budget) || 0)); if (bv) SEG_BUDGET[cid] = bv; else delete SEG_BUDGET[cid]; }
   const dm = t.directMisc || {};
   DIRECT_MISC[cid] = {
     items: (Array.isArray(dm.items) ? dm.items : []).map(x => ({ id: String((x && x.id) || ('dm' + (++_dmSeq))), t: String((x && x.t) || '').slice(0, 40), a: Math.max(0, Math.round(Number((x && x.a) || 0))) })).filter(x => x.a > 0 || x.t),
@@ -11583,7 +11735,8 @@ function renderTripSummary() {
     transfers, transport: tr, sumSeg, transSum, transportAmount, total,
     cats, legs: (tr && tr.legs) ? tr.legs : [],
     open: Array.from(TS_SEG_OPEN),
-    perPerson: n > 0 ? Math.round(total / n) : 0, budget, left, pct: pct === null ? null : pct
+    perPerson: n > 0 ? Math.round(total / n) : 0, budget, left, pct: pct === null ? null : pct,
+    segBudgets: rows.map(r => segBudgetOf(r.city)), segBudgetSum: segBudgetSum()
   };
   let h = `<h3>🧳 전체 여행 합산 경비 <span class="small muted" style="font-weight:800">— ${SEGMENTS.length}개 구간 · ${nightsLabel(totalN)} · ${n > 0 ? n + '명' : '인원 미선택'}</span></h3><div class="ts-rows">`;
   h += `<div class="ts-row" data-ts="route"><span>🧭 ${esc(routeOverviewText())}</span><span class="amt"></span></div>`;
@@ -11613,7 +11766,7 @@ function renderTripSummary() {
   }
   h += `</div>`;
   /* v25 — 합산 경비 리스트 (숙박·식비·입장료·현지이동·기타경비·교통 합계 → 총 지출) */
-  h += `<div class="ts-sumlist" data-ts-sumlist="1"><h4>📊 합산 경비 리스트 — ${SEGMENTS.length}개 구간 + 교통</h4>`;
+  h += `<div class="ts-sumlist" data-ts-sumlist="1"><h4>📊 합산 경비 리스트 (${esc(segCityNamesJoined(', '))} + 교통)</h4>`;
   h += `<div class="ts-row" data-ts-sum="transport"><span>🚄 교통 합계 <span class="small muted">여행 교통수단 ${won(transportAmount)} + 도시 간 이동 ${won(transSum)}</span></span><span class="amt">${won(cats.transport)}</span></div>`;
   h += `<div class="ts-row" data-ts-sum="stay"><span>🏨 숙박 합계</span><span class="amt">${won(cats.stay)}</span></div>`;
   h += `<div class="ts-row" data-ts-sum="food"><span>🍽️ 식비 합계</span><span class="amt">${won(cats.food)}</span></div>`;
@@ -11623,11 +11776,13 @@ function renderTripSummary() {
   h += `<div class="ts-row grand" data-ts-sum="total"><span>💰 총 지출 (합산)</span><span class="amt">${won(total)}</span></div></div>`;
   h += `<div class="ts-total"><span>전체 합산 총 지출${n > 0 ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</span><span data-ts-total="1">${won(total)}</span></div>`;
   if (budget) {
-    h += `<div class="ts-budget" id="tsBudget">🎯 전체 예산 ${won(budget)} · 사용률 ${pct}% — ${left >= 0 ? `<span class="pos">남은 예산 ${won(left)}</span>` : `<span class="neg">예산 초과! ${won(-left)} 모자람</span>`}</div>`;
+    const __sb = segBudgetSum();
+    h += `<div class="ts-budget" id="tsBudget">🎯 전체 예산 ${won(budget)}${__sb ? ` · 합산 예산 (${esc(SEGMENTS.map(s => segCityName(s.cityId)).join('+'))}) ${won(__sb)}` : ''} · 사용률 ${pct}% — ${left >= 0 ? `<span class="pos">남은 예산 ${won(left)}</span>` : `<span class="neg">예산 초과! ${won(-left)} 모자람</span>`}</div>`;
   } else {
     h += `<div class="ts-budget" id="tsBudget">🎯 예산을 입력하면 전체 예산 대비 남은 예산·초과가 표시됩니다.</div>`;
   }
   box.innerHTML = h; box.hidden = false;
+  if (typeof renderSegBudgetBox === 'function') renderSegBudgetBox();
 }
 
 /* ---------------- 최종 여행 보고서 (다도시 통합 1장) ---------------- */
@@ -11672,8 +11827,16 @@ function renderReportMulti(rep) {
     const nm = segCityName(s.cityId); const c = SEG_COST[s.cityId]; if (!c) return '';
     const g = c.groups || {};
     const rowV26 = (cls, lbl, amt) => `<div class="rp-costrow${cls ? ' ' + cls : ''}"><span class="lbl">${lbl}</span><span class="amt">${won(amt || 0)}</span></div>`;
+    /* v36 — 이 구간(도시)의 예산 배지: 구간 예산 · 남은 예산/초과 · 사용률 (1원 단위 일치) */
+    const sb = segBudgetOf(s.cityId);
+    const sbLeft = sb - c.total;
+    const sbPct = sb ? Math.round((c.total / sb) * 1000) / 10 : null;
+    const segBudgetHTML = sb
+      ? `<div class="rp-segbudget" data-rp-segbudget="${i}" data-seg-budget-val="${sb}"><span class="rp-sb-lbl">🎯 구간 예산</span><b class="rp-sb-amt">${won(sb)}</b><span class="rp-sb-sep">·</span><span class="rp-sb-left ${sbLeft >= 0 ? 'pos' : 'neg'}">${sbLeft >= 0 ? `남은 예산 ${won(sbLeft)}` : `예산 초과 ${won(-sbLeft)}`}</span><span class="rp-sb-sep">·</span><span>사용률 ${sbPct}%</span></div>`
+      : `<div class="rp-segbudget empty" data-rp-segbudget="${i}" data-seg-budget-val="0"><span class="rp-sb-lbl">🎯 구간 예산</span>미입력 <span class="small muted">— 9. 경비의 구간별 예산에 입력</span></div>`;
     return `<div class="rp-segcost" data-rp-segcost="${i}">
       <h5><span class="rp-segname">${i + 1}구간 ${esc(nm)} (${segNightsShort(s.nights)}) 요약 경비</span><span class="rp-segtot">— ${won(c.total)}</span></h5>
+      ${segBudgetHTML}
       <div class="rp-costlist" data-rp-costlist="${i}">
         ${rowV26('', '🏨 숙박비', g.stay)}
         ${rowV26('', '🍽️ 식비', g.food)}
@@ -11691,8 +11854,16 @@ function renderReportMulti(rep) {
     SEGMENTS.forEach(s => { const c = SEG_COST[s.cityId]; if (c && c.groups) { ['stay', 'food', 'admission', 'local', 'misc'].forEach(k => { cats[k] += c.groups[k] || 0; }); } });
     cats.transport = ts.transportAmount + ts.transSum;
   }
+  const segBSum = (typeof segBudgetSum === 'function') ? segBudgetSum() : 0;
+  const segBNames = SEGMENTS.map(s => segCityName(s.cityId)).join('+');
+  const segBBreak = SEGMENTS.map(s => `${segCityName(s.cityId)} ${segBudgetOf(s.cityId) ? won(segBudgetOf(s.cityId)) : '미입력'}`).join(' + ');
+  const segBLeft = segBSum - total;
+  const segBPct = segBSum ? Math.round((total / segBSum) * 1000) / 10 : null;
+  const segBSub = segBSum
+    ? `(${esc(segBBreak)} · ${segBLeft >= 0 ? '잔액 ' + won(segBLeft) : '초과 ' + won(-segBLeft)} · 사용률 ${segBPct}%)`
+    : '(각 구간 예산을 입력하면 합산 금액이 표시됩니다)';
   const sumListHTML = `<div class="rp-sumcost" data-rp-sumcost="1">
-      <h5>🧮 합산 요약 경비 리스트 (${SEGMENTS.length}개 구간 + 교통) — 최종 예산 대비</h5>
+      <h5>🧮 합산 요약 경비 리스트 (${esc(segCityNamesJoined(', '))} + 교통) — 최종 예산 대비</h5>
       <table class="rp-mini"><tbody>
         <tr><td>🚄 교통 합계 <span class="small muted">여행 교통수단 ${won(ts.transportAmount)} + 도시 간 이동 ${won(ts.transSum)}</span></td><td class="num">${won(ts.transportAmount + ts.transSum)}</td></tr>
         <tr><td>🏨 숙박 합계</td><td class="num">${won(cats.stay)}</td></tr>
@@ -11703,6 +11874,7 @@ function renderReportMulti(rep) {
         <tr class="grand"><td>전체 합산 총 지출${peopleSetR ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</td><td class="num">${won(total)}</td></tr>
         <tr><td>🎯 최종 예산</td><td class="num">${budget ? won(budget) : '미입력'}</td></tr>
         <tr class="grand"><td>${budget && left < 0 ? '예산 초과 금액' : '예산 잔액 (남은 예산)'}${budget ? ` · 사용률 ${pct}%` : ''}</td><td class="num" style="color:${budget ? (left >= 0 ? '#1f8a5b' : '#c0392b') : 'inherit'}">${budget ? (left >= 0 ? won(left) : won(-left)) : '—'}</td></tr>
+        <tr class="grand rp-sumbudget" data-rp-sumbudget="1"><td>🧮 합산 예산 (${esc(segBNames)}) <span class="small muted">${segBSub}</span></td><td class="num">${segBSum ? won(segBSum) : '미입력'}</td></tr>
       </tbody></table>
     </div>`;
 
@@ -11766,6 +11938,7 @@ function renderReportMulti(rep) {
       <h4>💰 전체 예산 요약 (${SEGMENTS.length}개 구간 합산)</h4>
       <dl class="rp-kv">
         <dt>총 예산</dt><dd>${budget ? won(budget) : '미입력'}</dd>
+        <dt>합산 예산 (${esc(segBNames)})</dt><dd>${segBSum ? won(segBSum) + ` <span class="small muted">(${esc(segBBreak)})</span>` : '미입력'}</dd>
         <dt>전체 합산 총 지출</dt><dd><b>${won(total)}</b>${peopleSetR ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</dd>
         <dt>구간별 경비 합계</dt><dd>${ts.segments.map(x => `${esc(x.name)} ${won(x.total)}`).join(' · ')}</dd>
         <dt>여행 교통수단 (출발·귀가 편도)</dt><dd>${won(ts.transportAmount)}${tr ? ` — ${esc(tr.label)}` : ''}</dd>
@@ -11787,9 +11960,9 @@ function renderReportMulti(rep) {
       <h4>🧾 상세 경비 지출 내역 (전체 구간)</h4>
       <div class="rp-tablewrap">
         <table class="rp-table">
-          <thead><tr><th>분류</th><th>항목</th><th class="num">금액</th><th>메모</th></tr></thead>
+          <thead><tr><th>분류</th><th>항목</th><th class="num">금액</th></tr></thead>
           <tbody>
-            ${rows.map(r => `<tr><td><b>${esc(r.cat)}</b></td><td>${esc(r.label || '')}</td><td class="num">${won(r.amt || 0)}</td><td class="small">${esc(r.note || '')}</td></tr>`).join('')}
+            ${rpTableRowsHTML(rows)}
           </tbody>
         </table>
       </div>
@@ -11805,7 +11978,9 @@ function renderReportMulti(rep) {
     multi: true, segCount: SEGMENTS.length, dayCount: dayNums.length, itemCount: items.length, rowCount: rows.length,
     total, left: budget ? left : null, pct, route: routeTxt, cats,
     segItin: SEGMENTS.map(s => (SEG_ITEMS[s.cityId] || []).filter(i => !i.ex).length),
-    segCosts: SEGMENTS.map(s => (SEG_COST[s.cityId] ? SEG_COST[s.cityId].total : null))
+    segCosts: SEGMENTS.map(s => (SEG_COST[s.cityId] ? SEG_COST[s.cityId].total : null)),
+    segBudgets: SEGMENTS.map(s => segBudgetOf(s.cityId)), segBudgetSum: segBSum,
+    segLefts: SEGMENTS.map(s => { const c = SEG_COST[s.cityId]; return segBudgetOf(s.cityId) ? segBudgetOf(s.cityId) - (c ? c.total : 0) : null; })
   };
 }
 
