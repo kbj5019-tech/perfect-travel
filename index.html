@@ -1640,6 +1640,52 @@
     .tg-gcount{margin-left:0;}
     .day-times .dt-segcnt{margin-left:0;}
   }
+  /* ================= v43 — ⛴️ 섬 배값 자동 등록 + ✏️ 배값 직접 입력 ================= */
+  .ferry-r span{overflow-wrap:anywhere;}
+  .ferry-ctl{margin:8px 0 0;padding:8px 10px;border:1px solid #bfe0f7;border-radius:12px;background:#f4fbff;min-width:0;max-width:100%;}
+  .ferry-ctl .fc-line{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0;}
+  .fc-tag{display:inline-flex;align-items:center;gap:3px;padding:2px 8px;border-radius:999px;font-size:11.2px;font-weight:900;white-space:nowrap;border:1px solid transparent;}
+  .fc-tag.walk{background:#e8f5ff;color:#1c5f9e;border-color:#b8d8f5;}
+  .fc-tag.car{background:#fff3dc;color:#8a5300;border-color:#f0d9a8;}
+  .fc-tag.inc{background:#eafaf1;color:#146c43;border-color:#b7e4c7;}
+  .fc-tag.none{background:#f2f3f5;color:#5a6472;border-color:#d7dce3;}
+  .fc-auto{font-size:12.6px;font-weight:800;color:var(--ink-2);overflow-wrap:anywhere;min-width:0;}
+  .fc-auto b{color:var(--ink);font-weight:900;}
+  .fc-btn{margin-left:auto;flex:0 0 auto;}
+  .fc-formula{font-size:11.6px;font-weight:800;color:#1c5f9e;margin-top:3px;overflow-wrap:anywhere;line-height:1.45;}
+  .fc-edit{margin-top:7px;padding-top:7px;border-top:1px dashed #b9d6ee;min-width:0;}
+  .fc-edit[hidden]{display:none!important;}
+  .fc-lbl{display:block;font-size:11.6px;font-weight:800;color:var(--ink-2);margin-bottom:4px;overflow-wrap:anywhere;}
+  .fc-editrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;min-width:0;}
+  .fc-inp{flex:1 1 130px;min-width:0;max-width:100%;height:34px;padding:4px 8px;border:1px solid #b8d8f5;border-radius:9px;font:inherit;font-size:13px;font-weight:800;text-align:right;background:#fff;font-variant-numeric:tabular-nums;}
+  .fc-hint{margin-top:5px;font-weight:700;line-height:1.45;overflow-wrap:anywhere;}
+  .fc-used{display:inline-flex;align-items:center;padding:1px 7px;border-radius:999px;background:#1c5f9e;color:#fff;font-size:10.6px;font-weight:900;white-space:nowrap;}
+  .ferry-note{font-size:12px;font-weight:700;color:var(--ink-2);margin-top:6px;overflow-wrap:anywhere;}
+  .ferry-direct[hidden]{display:none!important;}
+  .ferry-direct .fl-head,.fj-box .fl-head,.fj-box .fi-head{font-size:12.8px;font-weight:900;color:var(--ink);margin:0 0 5px;overflow-wrap:anywhere;}
+  .ferry-list{display:grid;gap:7px;min-width:0;}
+  .fl-row{border:1px solid #cfe4f7;border-radius:11px;background:#f8fcff;padding:7px 9px;min-width:0;}
+  .fl-top,.fi-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 7px;min-width:0;}
+  .fl-top b,.fi-top b{font-size:13px;font-weight:900;color:var(--ink);}
+  .fl-stat{font-size:11.8px;font-weight:800;color:var(--ink-2);overflow-wrap:anywhere;min-width:0;}
+  .fl-basis{margin-top:3px;font-weight:700;line-height:1.45;overflow-wrap:anywhere;}
+  .ferry-info{margin-top:12px;min-width:0;}
+  .ferry-info[hidden]{display:none!important;}
+  .fi-head{font-size:13.6px;font-weight:900;color:var(--ink);margin-bottom:5px;overflow-wrap:anywhere;}
+  .fi-desc{font-weight:700;line-height:1.5;margin:0 0 6px;overflow-wrap:anywhere;}
+  .fi-list{display:grid;gap:8px;min-width:0;}
+  .fi-item{border:1px solid #bfe0f7;border-radius:12px;background:#f6fbff;padding:8px 10px;min-width:0;}
+  .fi-sub{font-size:12.2px;font-weight:700;color:var(--ink-2);margin-top:2px;overflow-wrap:anywhere;line-height:1.45;}
+  .fj-box{margin-top:10px;min-width:0;}
+  .fj-port{border:1px solid #f0d9a8;border-radius:12px;background:#fffaf0;padding:8px 10px;margin-top:6px;min-width:0;}
+  .fj-port .fc-line{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;min-width:0;}
+  .cs-chip.ferry-chip{color:#0b568f;border-color:#b8d8f5;background:#f1f9ff;}
+  .course-ferry{margin-top:10px;padding:8px 10px;border:1px solid #bfe0f7;border-radius:12px;background:#f7fcff;min-width:0;}
+  .course-ferry .fl-head{font-size:12.8px;font-weight:900;color:var(--ink);margin:0 0 5px;overflow-wrap:anywhere;}
+  @media(max-width:600px){
+    .fc-btn{margin-left:0;}
+    .fc-inp{flex:1 1 100%;}
+  }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -2036,6 +2082,8 @@
 
     <h3 class="sub"><span class="bar"></span>오는 길 <span class="small muted" id="fromLabel" style="font-weight:700"></span></h3>
     <div class="grid two" id="transportIn"></div>
+    <!-- v43 — 🚢 섬 배값 안내(여객 전용 유람선·도선 / 차도선 자가용 선적) + 제주 카페리 ✏️ 배값 직접 입력 -->
+    <div class="ferry-info" id="ferryInfoBox" hidden></div>
 
     <h3 class="sub"><span class="bar"></span>시내 이동 수단</h3>
     <div class="grid three" id="transportLocal"></div>
@@ -2209,6 +2257,14 @@
         <div class="field">
           <label>연동 항목 <span class="small muted">— 체크한 일정·기타경비</span></label>
           <div class="link-sum" id="linkSum"></div>
+        </div>
+        <!-- v43 — 🚢 섬 배값(자동 등록) + ✏️ 배값 직접 입력 — 체크한 섬·유람선 관광지의 왕복 배값과 제주 카페리 차량 선적비 -->
+        <div class="misc-direct ferry-direct" id="ferryDirect" aria-labelledby="ferryDirectTitle" hidden>
+          <div class="md-head">
+            <b id="ferryDirectTitle">🚢 섬 배값 — 자동 등록</b>
+            <span class="small">일정에 추가한 섬·유람선·도선 관광지의 <b>왕복 배값</b>을 자가용(차도선은 차량 선적＋여객)·여객 기준으로 자동 등록합니다. 특이한 차량(SUV·캠핑카·전기차)이나 할인은 <b>✏️ 배값 직접 입력</b>으로 바꾸고 <b>↺ 자동값</b>으로 되돌립니다 — 바꾼 금액은 9. 경비·상세 경비 지출 내역·최종 여행 보고서에 1원까지 그대로 반영됩니다.</span>
+          </div>
+          <div class="ferry-list" id="ferryList" aria-live="polite"></div>
         </div>
         <!-- v12: 기타 경비 직접 입력 — 연동 항목 바로 아래 · 최종 예상 경비(결과 카드) 바로 위 -->
         <div class="misc-direct" id="miscDirect" aria-labelledby="miscDirectTitle">
@@ -2543,9 +2599,11 @@ function renderAttractions() {
         <div class="r"><b>입장료</b><span>${esc(a.fee)}</span></div>
         <div class="r"><b>운영시간</b><span>${esc(a.hours)}</span></div>
         <div class="r"><b>휴무일</b><span>${esc(a.closed)}</span></div>
+        ${(typeof ferryInfoRowHTML === 'function') ? ferryInfoRowHTML(a) : ''}
       </div>
       <div class="tip">💡 ${esc(a.tip)}</div>
       ${planChk('attr', ai)}
+      ${(typeof ferryCardCtlHTML === 'function') ? ferryCardCtlHTML(ai) : ''}
       <div class="actions">
         <a class="btn primary" href="${mapUrl(a.q)}" target="_blank" rel="noopener">🗺️ 네이버 지도</a>
         <a class="btn" href="${kakaoUrl(a.q)}" target="_blank" rel="noopener">카카오맵</a>
@@ -3292,16 +3350,24 @@ function jejuCrossInfo(mainPt, jejuPt, mode, n, cars, opts) {
   const landKm = plan.km + jejuKm;
   const ferryObj = { key: f.key, port: f.port, term: f.term, company: f.company, ships: f.ships, ferryMin: f.ferryMin, vehicleFare: f.vehicleFare, paxFare: f.paxFare, paxLabel: f.paxLabel, cars: cars };
   if (mode === 'car_ferry') {
-    const veh = f.vehicleFare * cars;
+    /* v43 — ✏️ 배값 직접 입력: 특이한 차(SUV·캠핑카·전기차 등)는 차량 선적비(편도·1대)를 바꾸면
+            단일 도시 왕복 / 다도시 출발·구간 이동·귀가 / 9. 경비 / 보고서에 모두 그 금액으로 계산된다.
+            여객 운임은 인원수대로 그대로 자동 계산. */
+    const __ovRaw = (typeof ferryJejuCustomVehicle === 'function') ? ferryJejuCustomVehicle(f.key) : null;
+    const __vehEach = (__ovRaw != null) ? __ovRaw : f.vehicleFare;
+    ferryObj.vehicleFareAuto = f.vehicleFare;
+    ferryObj.vehicleFare = __vehEach;
+    ferryObj.vehicleCustom = (__ovRaw != null);
+    const veh = __vehEach * cars;
     const pax = f.paxFare * n;
     const cost = landFuel + landToll + veh + pax + jejuFuel;
     const min = driveMin + JEJU_FERRY_WAIT_MIN + f.ferryMin + jejuMin;
     const landTxt = `육로 ${f.port}까지 약 ${plan.km.toFixed(1)}km·약 ${tstrJS(driveMin)} (유류 ${won(landFuel)}·통행료 ${won(landToll)})`;
-    const ferryTxt = `카페리 ${f.company}(${f.ships}) ${f.port}→제주항 차량 선적 ${won(veh)} + 여객 ${n}명 ${won(pax)} · 항해 ${tstrJS(f.ferryMin)}(뱃시간)`;
+    const ferryTxt = `카페리 ${f.company}(${f.ships}) ${f.port}→제주항 차량 선적 ${won(veh)}${__ovRaw != null ? '(직접 입력)' : ''} + 여객 ${n}명 ${won(pax)} · 항해 ${tstrJS(f.ferryMin)}(뱃시간)`;
     const jejuTxt = jejuKm > 0.5 ? `제주항→제주 약 ${jejuKm.toFixed(1)}km (유류 ${won(jejuFuel)})` : '';
     const totalTxt = `총 약 ${tstrJS(min)} (선적 대기 ${tstrJS(JEJU_FERRY_WAIT_MIN)} 포함) · 추정`;
     const label = `🚗 ${landTxt} + 🚢 ${ferryTxt}${jejuTxt ? ' + ' + jejuTxt : ''} · ${totalTxt}`;
-    const detail = `${label} [${f.basis} · ${f.vehicleLabel} ${won(f.vehicleFare)} + ${f.paxLabel} ${won(f.paxFare)}/인 · 유류할증료·터미널 이용료 별도]`;
+    const detail = `${label} [${f.basis} · ${f.vehicleLabel} ${won(__vehEach)}${__ovRaw != null ? '(직접 입력 · 자동 ' + won(f.vehicleFare) + ')' : ''} + ${f.paxLabel} ${won(f.paxFare)}/인 · 유류할증료·터미널 이용료 별도]`;
     return {
       mode: 'car_ferry', isJeju: true, n: n, cars: cars, cost: cost, perPerson: Math.round(cost / n), min: min, km: landKm, landKm: plan.km, jejuKm: jejuKm,
       label: label, detail: detail, ferry: ferryObj,
@@ -3717,6 +3783,15 @@ function renderTransport() {
       <td class="small">${esc(p.memo)}</td>
       <td><a class="btn sm" href="${naverDir(p.lat, p.lon, p.n)}" target="_blank" rel="noopener">🗺️ 길찾기</a></td>
     </tr>`).join('');
+  /* v43 — 7. 교통: 섬 배값 안내(여객 전용 / 차도선 구분) + 제주 카페리 ✏️ 배값 직접 입력 */
+  try {
+    const __fib = document.getElementById('ferryInfoBox');
+    if (__fib && typeof renderFerryInfoHTML === 'function') {
+      const __fh = renderFerryInfoHTML();
+      __fib.innerHTML = __fh;
+      __fib.hidden = !__fh;
+    }
+  } catch (e) { }
 }
 
 /* ---- A→B 이동수단 계산 ---- */
@@ -4178,18 +4253,22 @@ function computeCost() {
     foodRows.push({ nm: '그 외 끼니 (자동 계산 꺼짐)', amt: 0, note: '4. 맛집에서 ☑ 일정 추가한 맛집만 식비에 반영' });
   }
 
-  /* 4) 입장료 — 체크한 관광지 + 수기 직접 입력 관광지·사진명소 합계 (일정에서 제외한 곳은 뺌, 모두 빼면 0원) */
+  /* 4) 입장료 — 체크한 관광지 + 수기 직접 입력 관광지·사진명소 합계 (일정에서 제외한 곳은 뺌, 모두 빼면 0원)
+        v43 — 섬·유람선 관광지는 왕복 배값을 자가용(차도선=차량 선적+여객) / 여객(유람선·도선=1인×인원) 기준으로 자동 등록해
+              입장료·배값 합계(groups.admission)에 정확히 합산한다. ✏️ 배값 직접 입력이 있으면 자동값 대신 그 금액. */
   const attsAll = checkedAttractions();
   const atts = attsAll.filter(x => !itemExcluded('attr', x.idx));
   /* v17 — 6.사진명소 수기 직접 입력(1인 금액)도 입장료에 합산 (카드 사진명소는 0원) */
   const photoFees = checkedPhotos().filter(x => !itemExcluded('photo', x.idx) && (x.p.feeNum || 0) > 0);
   const admRows = [];
   let admPerPerson = 0;
+  let ferryTotal = 0;
+  const ferryRows = [];
   if (atts.length || photoFees.length) {
     atts.forEach(x => {
       const fee = x.a.feeNum || 0;
       admPerPerson += fee;
-      admRows.push({ nm: x.manual ? `${x.a.name} (관광지·수기)` : x.a.name, amt: fee, note: fee ? '' : '무료', desc: (x.manual && x.a.desc) || '' });
+      admRows.push({ nm: x.manual ? `${x.a.name} (관광지·수기)` : x.a.name, amt: fee, note: fee ? '' : ((x.a.ferry && x.a.ferry.includesFee) ? '배값에 도립공원 입장료 포함' : '무료'), desc: (x.manual && x.a.desc) || '' });
     });
     photoFees.forEach(x => {
       const fee = x.p.feeNum || 0;
@@ -4204,6 +4283,27 @@ function computeCost() {
     admPerPerson = 0;
     admRows.push({ nm: CITY.admissionLabel || '대표 유료 관광지', amt: 0, note: '체크한 관광지 없음 — 0원 (자동 계산 꺼짐)' });
   }
+  /* v43 — 섬 배값(왕복) 자동 등록 + ✏️ 직접 입력 반영 */
+  atts.forEach(x => {
+    if (x.manual) return;
+    const fc = (typeof ferryCalcFor === 'function') ? ferryCalcFor(CITY.id, x.idx, x.a, nEff) : null;
+    if (!fc) return;
+    const isCustom = fc.custom != null;
+    const counted = peopleSet ? fc.total : 0;
+    ferryTotal += counted;
+    const lbl = `${fc.type === 'car' ? '🚗🚢' : '🚢'} 왕복 배값 · ${x.a.name} (${ferryFormulaText(fc)})`;
+    const noteBits = [];
+    if (isCustom) noteBits.push(`✏️ 직접 입력 ${won(fc.total)} (자동값 ${won(fc.auto)})`);
+    if (fc.f.includesFee) noteBits.push('도립공원 입장료 포함 — 입장료 따로 없음');
+    if (fc.f.basis) noteBits.push(fc.f.basis);
+    if (!peopleSet) noteBits.push('인원 미선택 — 0원');
+    admRows.push({ nm: lbl, amt: 0, tot: fc.total, adKind: 'ferry', note: noteBits.join(' · '), desc: '', ferryIdx: x.idx });
+    ferryRows.push({
+      idx: x.idx, name: x.a.name, type: fc.type, typeLabel: fc.type === 'car' ? '차도선·자가용' : '여객 전용(유람선·도선)',
+      auto: fc.auto, total: fc.total, custom: isCustom ? fc.custom : null, counted,
+      formula: ferryFormulaText(fc), basis: fc.f.basis || '', note: fc.f.note || '', label: lbl
+    });
+  });
 
   /* 5) 현지 이동 (총액) */
   const loc = localMoveCost(n, nights, days);
@@ -4228,7 +4328,7 @@ function computeCost() {
     transport: transportCost,
     stay: stayTotal,
     food: peopleSet ? foodPerPerson * n : 0,
-    admission: peopleSet ? admPerPerson * n : 0,
+    admission: peopleSet ? (admPerPerson * n + ferryTotal) : 0,
     local: loc.total,
     misc: miscSum + directSum
   };
@@ -4243,6 +4343,7 @@ function computeCost() {
     stayCheckedCount: stayChkRows.length, stayManualCount: stayManRows.length, stayShortNights: stayShortN, stayAutoEstRow: !!stayAutoRow,
     stayLocked: stayLockInfo.locked, stayLockFull: stayLockInfo.full, stayRemain: stayLockInfo.remain, staySelectedTotal: stayLockInfo.total,
     foodRows, admRows, localRows: loc.rows, miscRows,
+    ferryTotal, ferryRows,
     autoEstimate: autoEst, stayAuto: stayAutoApplied, stayManual: calcState.stayPinned === 'grade',
     directMiscRows: directRows, directMiscSum: directSum,
     localMode, localNote: loc.note, transportLabel, transportNote, isSelf, carLine,
@@ -4262,7 +4363,7 @@ function computeCost() {
     row(`${trIcon} 교통 <span class="small muted">(${trExtra})</span>`, groups.transport, '')
     + row(`🏨 숙박 ${nights ? `(${nights}박 · ${stayManRows.length && stayChkRows.length ? `체크 ${stayChkRows.length}곳 + 직접입력 ${stayManRows.length}곳` : (stayManRows.length ? '기타·직접 입력' : (stayChkRows.length ? stayChkRows.length + '곳 · 각 1박' : (stayAutoApplied ? (calcState.stayPinned === 'grade' ? '선택 등급·' : '등급 기준·') + rooms + '실' : '숙소 미선택')))})` : (nightsSet ? '(없음)' : '(기간 미선택)')}`, groups.stay, stayExtra)
     + row(`🍽️ 식비 (${nightsSet ? days + '일' : '기간 미선택 · 1일 기준'})`, groups.food, foods.length ? `체크 맛집 ${Math.min(foods.length, meals)}곳` : '자동 계산 꺼짐 · 체크 맛집만 반영')
-    + row(`🎟️ 입장료`, groups.admission, (atts.length + photoFees.length) ? `일정 ${atts.length + photoFees.length}곳` : (attsAll.length ? '모두 제외' : (autoEst ? '' : '자동 계산 꺼짐')))
+    + row(`🎟️ 입장료·배값`, groups.admission, ((atts.length + photoFees.length) ? `일정 ${atts.length + photoFees.length}곳` : (attsAll.length ? '모두 제외' : (autoEst ? '' : '자동 계산 꺼짐'))) + (ferryTotal ? ` · 배값 ${won(ferryTotal)} 포함` : ''))
     + row(`${lmDef.ic} 현지 이동 (${esc(localMode || '미선택')})`, groups.local, loc.legs ? `${loc.legs}구간` : '일정 체크 전')
     + row(`🧾 기타경비`, groups.misc, (miscRows.length || directRows.length) ? [miscRows.length ? `일정 ${miscRows.length}건` : '', directRows.length ? `직접 추가 ${directRows.length}건` : ''].filter(Boolean).join(' · ') : '')
     + `<div class="bdrow"><span class="nm" style="font-weight:900;color:var(--ink)">총 합계 (${peopleSet ? n + '명' : '인원 미선택'})</span><span class="amt">${won(total)}</span></div>`;
@@ -4342,6 +4443,8 @@ function computeCost() {
   updateBudget(window.__cost);
   if (typeof renderStayNotice === 'function') renderStayNotice();
   if (typeof tripCostSummary === 'function') tripCostSummary();
+  /* v43 — 섬 배값 카드·직접 입력 컨트롤 동기화 (다도시 합산 재계산용 내부 호출 _tripSumBusy 중에는 건너뛴다) */
+  if (typeof renderFerryUI === 'function' && !(typeof _tripSumBusy !== 'undefined' && _tripSumBusy)) { try { renderFerryUI(); } catch (e) { } }
 }
 /* 여행 교통수단 선택 — 9. 경비(#cTransport)와 상단(#topTransportOpts) 어디서 눌러도 같은 상태를 바꿈(양방향 동기화).
    v20 — 「여행 교통수단」(왕복)과 「현지 이동 수단」은 독립 조합:
@@ -6039,7 +6142,7 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
         if (t + (sp.dwell || 60) > hi.close || t > 23 * 60) { ctx.overflow.push(sp); continue; }
         /* 관광명소와 같은 장소의 사진명소가 함께 체크됐으면 「관광·사진 장소명」 1개 항목으로 표시 */
         const mp = (ctx.mergedPhotoForAttr && sp.kind === 'attr') ? ctx.mergedPhotoForAttr(sp.idx) : null;
-        const tdBase = sp.src ? ('관람' + (sp.src.hours ? ' · ' + sp.src.hours : '') + (sp.fee ? ' · 입장 ' + won(sp.fee) : ' · 무료')) : '관람';
+        const tdBase = sp.src ? ('관람' + (sp.src.hours ? ' · ' + sp.src.hours : '') + (sp.fee ? ' · 입장 ' + won(sp.fee) : (sp.ferryNote ? '' : ' · 무료')) + (sp.ferryNote ? ' · ' + sp.ferryNote : '')) : '관람';
         const tdFull = mp ? `${tdBase} · 📸 사진 촬영(${sp.name}): ${mp.when || '추천 시간'} — 사진명소와 1개로 통합(입장료·이동 1회 계산)` : tdBase;
         push({
           key: 'a' + sp.idx, kind: 'attr', misc: true, exKey: 'a' + sp.idx, tm: fmtHM(t),
@@ -6094,7 +6197,7 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
       if (!hadLunch && t >= 11 * 60 + 30 && t <= 13 * 60 + 40) { pushMeal(lf, '점심'); hadLunch = true; }
       /* 관광명소와 같은 장소의 사진명소가 함께 체크됐으면 「관광·사진 장소명」 1개 항목으로 표시 */
       const mp = (ctx.mergedPhotoForAttr && sp.kind === 'attr') ? ctx.mergedPhotoForAttr(sp.idx) : null;
-      const tdBase = sp.src ? ('관람' + (sp.src.hours ? ' · ' + sp.src.hours : '') + (sp.fee ? ' · 입장 ' + won(sp.fee) : ' · 무료')) : '관람';
+      const tdBase = sp.src ? ('관람' + (sp.src.hours ? ' · ' + sp.src.hours : '') + (sp.fee ? ' · 입장 ' + won(sp.fee) : (sp.ferryNote ? '' : ' · 무료')) + (sp.ferryNote ? ' · ' + sp.ferryNote : '')) : '관람';
       const tdFull = mp ? `${tdBase} · 📸 사진 촬영(${sp.name}): ${mp.when || '추천 시간'} — 사진명소와 1개로 통합(입장료·이동 1회 계산)` : tdBase;
       push({
         key: 'a' + sp.idx, kind: 'attr', misc: true, exKey: 'a' + sp.idx, tm: fmtHM(t),
@@ -6434,6 +6537,7 @@ function buildCourse() {
   const attsLive = atts.filter(s => !isExcluded('a' + s.idx));
   const dwell = attsLive.reduce((a, s) => a + (s.dwell || 60), 0);
   const fee = attsLive.reduce((a, s) => a + (s.fee || 0), 0);
+  const ferryChip = (typeof ferryCourseSummary === 'function') ? ferryCourseSummary() : null;
   const offNow = exclCount();
   const zonesUsed = Array.from(new Set(perDay.flat().map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean);
 
@@ -6480,6 +6584,7 @@ function buildCourse() {
       <div class="course-summary">
         <span class="cs-chip">관람 합계 <b>${mins(dwell)}</b></span>
         <span class="cs-chip">입장료 <b>${fee ? won(fee) : '무료'}</b></span>
+        ${ferryChip && ferryChip.total ? `<span class="cs-chip ferry-chip" data-course-ferry="1">🚢 배값 <b>${won(ferryChip.total)}</b> <span class="small muted">왕복·일행${ferryChip.custom ? ' · ✏️ 직접 입력 포함' : ''}</span></span>` : ''}
         ${offNow ? `<span class="cs-chip" style="color:#a63a2a;border-color:#f2c3b8;background:#fff6f4">일정에서 제외 <b>${offNow}곳</b></span>` : ''}
         ${stayAlloc.stays.map(st => `<span class="cs-chip">숙박 <b>${esc(st.s.name)}</b> ${st.nights}박 · ${won(st.total != null ? st.total : st.price * st.nights)}</span>`).join('')}
         ${(nightsN > 0 && !stayAlloc.stays.length) ? `<span class="cs-chip" style="color:#9a5a05">숙박 <b>미선택</b> — ${esc(stayEmptyMessage(nightsN))}</span>` : ''}
@@ -6488,6 +6593,7 @@ function buildCourse() {
         ${timeChips}
         ${(window.__v32Info && window.__v32Info.perDayKm) ? window.__v32Info.perDayKm.map((km, i) => `<span class="cs-chip" title="좌표 장소 12곳 이하 Held-Karp 정확 최단 · 13곳 이상 2-opt — 숙소 출발·복귀 포함">🧭 ${days > 1 ? (i + 1) + '일차 ' : ''}최단동선 약 <b>${km.toFixed(1)}km</b></span>`).join('') : ''}
       </div>
+      ${(typeof ferryCourseBoxHTML === 'function') ? ferryCourseBoxHTML() : ''}
       ${warn.length ? `<div class="note">${warn.map(w => '💡 ' + esc(w)).join('<br>')}</div>` : ''}
       <p class="ex-legend">☑ <b>일정에서 제외</b> · <b>▲▼ 순서</b> — 각 줄의 체크를 풀면 그 관광지·맛집·사진명소·숙소가 일정 코스·9. 경비(입장료·식비·이동비·기타경비·숙박비)·지도·GPX·보고서에서 바로 빠지고(줄 흐림), 다시 체크하면 돌아옵니다. ▲▼는 같은 일차의 같은 종류 안에서 들르는 순서를 바꿉니다. 지도 핀 팝업의 「이 코스에서 빼기」/「코스 복구」도 같은 동작입니다.</p>
       <p class="small muted" style="margin:6px 0 0">🧭 <b>최단동선(v32)</b> — 권역(zone)별로 묶어 날짜를 나누고 전날 끝 권역에서 가까운 다음 권역으로 이어 붙였습니다. 하루 동선은 숙소 출발·복귀까지 포함해 좌표 장소 <b>12곳 이하 정확 최단(Held-Karp)</b>·<b>13곳 이상 2-opt</b>로 짭니다. 맛집은 그날 권역 중심·마지막 장소(숙소)와 가까운 날짜·끼니에 배정하고, 점심은 <b>11:30~13:30 도착 &amp; 우회 최소</b> 자리에 넣습니다. 하루 마감시간을 넘으면 <b>다음 날 권역 중심과 가장 가까운 장소부터</b> 이월합니다. ▲▼ 수동 순서는 유지되며 <b>🧭 동선 재최적화</b>로 처음 최단 동선으로 되돌릴 수 있습니다.</p>
@@ -6806,6 +6912,8 @@ function resetTripStateCore() {
   try { Object.keys(MEMO).forEach(k => delete MEMO[k]); } catch (e) {}
   try { Object.keys(MEMO_LIST).forEach(k => delete MEMO_LIST[k]); } catch (e) {}
   try { Object.keys(SEG_BUDGET).forEach(k => delete SEG_BUDGET[k]); } catch (e) {} /* v36 — 구간별 예산 초기화 */
+  try { Object.keys(FERRY_CUSTOM).forEach(k => delete FERRY_CUSTOM[k]); } catch (e) {} /* v43 — 섬 배값 직접 입력 초기화 */
+  try { FERRY_EDIT.clear(); } catch (e) {}
   try { Object.keys(LOCAL_MODE_BY_CITY).forEach(k => delete LOCAL_MODE_BY_CITY[k]); } catch (e) {}
   /* v23 — 도시 전환·처음 상태로 되돌릴 때 일차별 시작·마감 시간도 기본값으로 초기화 */
   try { Object.keys(DAY_TIMES).forEach(k => delete DAY_TIMES[k]); } catch (e) {}
@@ -7037,6 +7145,7 @@ function applyCity(id) {
   computeCost();
   if (typeof renderDirectMisc === 'function') renderDirectMisc();
   if (typeof renderMemoBox === 'function') renderMemoBox();
+  if (typeof renderFerryUI === 'function') { try { renderFerryUI(); } catch (e) { } }
   renderPlanBar(); renderLocalMode(); renderStayNotice(); renderCustomStay();
   if (typeof renderManualItems === 'function') renderManualItems();
   if (planHasAny(id)) buildCourse();
@@ -7298,6 +7407,7 @@ function refreshPlanUI() {
   computeCost();
   if (typeof buildCourse === 'function' && planHasAny()) buildCourse();
   renderStayNotice();
+  if (typeof renderFerryUI === 'function') { try { renderFerryUI(); } catch (e) { } }
   if (!($('#reportModal') || {}).hidden) renderReport();
   if (typeof allSegsAfterPlanChange === 'function') allSegsAfterPlanChange();
 }
@@ -7377,7 +7487,10 @@ function attrSpot(idx) {
     zone: c ? (c.zone || nearestZone(c)) : (CITY.zoneOrder || ['city'])[0],
     dwell: 60, node: null,
     lat: c ? c.lat : null, lon: c ? c.lon : null,
-    hasCoord: !!c, fee: a.feeNum || 0, src: a
+    hasCoord: !!c, fee: a.feeNum || 0, src: a,
+    /* v43 — 섬 배값 안내(타임라인 줄·코스 요약) */
+    ferry: a.ferry || null,
+    ferryNote: (typeof ferrySpotNote === 'function') ? ferrySpotNote(a, idx) : ''
   };
 }
 function itemSpot(kind, idx) {
@@ -8782,7 +8895,7 @@ function updateBudget(rep) {
       ['교통(왕복)', groups.transport || 0],
       ['숙박', groups.stay || 0],
       ['식비', groups.food || 0],
-      ['입장료', groups.admission || 0],
+      ['입장료·배값', groups.admission || 0],
       ['현지 이동', groups.local || 0],
       ['기타경비', groups.misc || 0]
     ];
@@ -8858,7 +8971,15 @@ function reportRows(rep) {
     rows.push({ cat: '숙박', label, amt: g.stay, note });
   }
   (rep.foodRows || []).forEach(r => rows.push({ cat: '식비', label: r.nm, amt: r.amt * (rep.peopleSet === false ? 0 : rep.n), note: (r.note ? r.note + ' · ' : '') + `1인 ${won(r.amt)}` }));
-  (rep.admRows || []).forEach(r => rows.push({ cat: '입장료', label: r.nm, amt: r.amt * (rep.peopleSet === false ? 0 : rep.n), note: r.amt ? (`1인 ${won(r.amt)}` + (r.desc ? ` · ${r.desc}` : '')) : (r.note || '무료') }));
+  (rep.admRows || []).forEach(r => {
+    /* v43 — 섬 배값 행(tot=일행 총액)은 인원수와 곱하지 않고 그대로 넣는다 · 인원 미선택이면 0원 */
+    if (r.tot != null || r.adKind === 'ferry') {
+      const amt = (rep.peopleSet === false) ? 0 : Math.round(Number(r.tot != null ? r.tot : r.amt) || 0);
+      rows.push({ cat: '입장료', label: r.nm, amt: amt, note: r.note || '' });
+    } else {
+      rows.push({ cat: '입장료', label: r.nm, amt: r.amt * (rep.peopleSet === false ? 0 : rep.n), note: r.amt ? (`1인 ${won(r.amt)}` + (r.desc ? ` · ${r.desc}` : '')) : (r.note || '무료') });
+    }
+  });
   (rep.localRows || []).forEach(r => rows.push({ cat: '현지 이동', label: r.nm, amt: r.amt, note: r.note || '' }));
   (rep.miscRows || []).forEach(r => rows.push({ cat: '기타경비', label: r.nm, amt: r.amt, note: r.note || '' }));
   /* v12: 9. 경비 「🧾 기타 경비 직접 입력」 — 기타경비 (직접 추가) — 내용 / 금액 */
@@ -9400,6 +9521,8 @@ function tripSnapshot() {
         draft: { t: String((s.draft || {}).t || ''), a: Math.max(0, Math.round(Number((s.draft || {}).a) || 0)) }
       };
     })(),
+    /* v43 — 섬 배값 ✏️ 직접 입력값(도시별 attraction idx → 왕복 총액) — 저장·불러오기에 그대로 보존 */
+    ferryCustom: (typeof ferrySnapshotFor === 'function') ? ferrySnapshotFor(CITY.id) : null,
     /* v30 — 수기 숙소(직접 입력) 여러 곳 배열 + 숙소명 입력칸 상태 + 일정에서 제외한 줄 — 저장·불러오기에 그대로 보존 */
     customStay: customStaySnapshotList(CITY.id),
     stayInput: (function () {
@@ -9575,6 +9698,8 @@ async function loadTrip(id) {
       draft: { t: String((dm.draft && dm.draft.t) || '').slice(0, 40), a: Math.max(0, Math.round(Number((dm.draft || {}).a) || 0)) }
     };
   }
+  /* v43 — 섬 배값 ✏️ 직접 입력값 복원(예전 저장본은 ferryCustom 없음 → 자동값) */
+  if (typeof ferryRestoreFor === 'function') ferryRestoreFor(CITY.id, t.ferryCustom);
   currentTripId = t.id;
   if (typeof tripGalleryRefresh === 'function') { try { tripGalleryRefresh(); } catch (e) { } }
   /* v21 — 코스 ▲▼ 순서 · 코스 삭제 숙소 · 실제 기록(GPX/타임라인) 메타 복원 */
@@ -9607,6 +9732,7 @@ async function loadTrip(id) {
   }
   if (typeof segResetForCity === 'function') segResetForCity(CITY.id, calcState.nights);
   if (typeof computeCost === 'function') computeCost();
+  if (typeof renderFerryUI === 'function') { try { renderFerryUI(); } catch (e) { } }
   if (typeof renderSegBar === 'function') renderSegBar();
   if (typeof applyNavTab === 'function') applyNavTab();
   if (typeof updateNavBadges === 'function') updateNavBadges();
@@ -11302,6 +11428,7 @@ function clearCityStores(cityId) {
   try { delete MEMO[cityId]; } catch (e) {}
   try { delete MEMO_LIST[cityId]; } catch (e) {}
   try { delete SEG_BUDGET[cityId]; } catch (e) {} /* v36 — 구간별 예산 */
+  try { delete FERRY_CUSTOM[cityId]; } catch (e) {} /* v43 — 섬 배값 직접 입력 */
   try { delete LOCAL_MODE_BY_CITY[cityId]; } catch (e) {}
   try { delete DAY_TIMES[cityId]; } catch (e) {}
   try { delete COURSE_ORDER[cityId]; } catch (e) {}
@@ -11548,6 +11675,7 @@ function renderCityViews(id) {
   computeCost();
   if (typeof renderDirectMisc === 'function') renderDirectMisc();
   if (typeof renderMemoBox === 'function') renderMemoBox();
+  if (typeof renderFerryUI === 'function') { try { renderFerryUI(); } catch (e) { } }
   renderPlanBar(); renderLocalMode(); renderStayNotice(); renderCustomStay();
   if (typeof renderManualItems === 'function') renderManualItems();
   if (planHasAny(id)) buildCourse();
@@ -11658,6 +11786,7 @@ function segSnapshotFor(cityId, nights) {
     exclude: Array.from(exclStore(cityId)), misc,
     memo: MEMO[cityId] || '', memoList: memoStore(cityId).map(x => x.t),
     budget: (typeof segBudgetOf === 'function') ? segBudgetOf(cityId) : 0, /* v36 — 구간 예산 */
+    ferryCustom: (typeof ferrySnapshotFor === 'function') ? ferrySnapshotFor(cityId) : null, /* v43 — 섬 배값 직접 입력 */
     courseOrder: (Array.isArray(COURSE_ORDER[cityId])) ? COURSE_ORDER[cityId].slice() : [],
     stayRemoved: STAY_REMOVED[cityId] ? Array.from(STAY_REMOVED[cityId]) : [],
     stayRemovedDay: STAY_REMOVED_DAY[cityId] ? Object.assign({}, STAY_REMOVED_DAY[cityId]) : {},
@@ -11671,6 +11800,7 @@ function segSnapshotAll() {
 }
 function restoreSegStores(t) {
   const cid = CITY.id;
+  if (typeof ferryRestoreFor === 'function') ferryRestoreFor(cid, t && t.ferryCustom); /* v43 — 섬 배값 직접 입력 복원 */
   const st = planStore(cid);
   st.attr.clear(); st.food.clear(); st.stay.clear(); st.photo.clear();
   const mm = t.manual || {};
@@ -11775,6 +11905,7 @@ async function loadTripMulti(t) {
   if (typeof renderManualItems === 'function') renderManualItems();
   if (typeof renderDirectMisc === 'function') renderDirectMisc();
   if (typeof renderMemoBox === 'function') renderMemoBox();
+  if (typeof renderFerryUI === 'function') { try { renderFerryUI(); } catch (e) { } }
   if (typeof CS_DIRTY !== 'undefined' && CS_DIRTY[CITY.id] && t.segments && t.segments[activeIdx] && t.segments[activeIdx].stayInput) {
     ['9', '5'].forEach(suf => {
       const p = csPanelInputs(suf);
@@ -12007,7 +12138,7 @@ function segDetailHTML(r) {
   const ORDER = [
     ['숙박', '🏨', '숙박비'],
     ['식비', '🍽️', '식비'],
-    ['입장료', '🎟️', '관광 입장료'],
+    ['입장료', '🎟️', '관광 입장료·배값'],
     ['현지 이동', '🚌', '현지 이동비'],
     ['기타경비', '🧾', '일정별 기타경비'],
     ['기타경비 (직접 추가)', '✍️', '직접 입력 기타경비']
@@ -12191,7 +12322,7 @@ function renderReportMulti(rep) {
       <div class="rp-costlist" data-rp-costlist="${i}">
         ${rowV26('', '🏨 숙박비', g.stay)}
         ${rowV26('', '🍽️ 식비', g.food)}
-        ${rowV26('', '🎟️ 관광 입장료', g.admission)}
+        ${rowV26('', '🎟️ 관광 입장료·배값', g.admission)}
         ${rowV26('', '🚌 현지 이동비', g.local)}
         ${rowV26('', '🧾 기타경비', g.misc)}
         ${rowV26('grand', `${i + 1}구간 합계`, c.total)}
@@ -12266,7 +12397,7 @@ function renderReportMulti(rep) {
         <tr><td>🚄 교통 합계 <span class="small muted">여행 교통수단 ${won(ts.transportAmount)} + 도시 간 이동 ${won(ts.transSum)}</span></td><td class="num">${won(ts.transportAmount + ts.transSum)}</td></tr>
         <tr><td>🏨 숙박 합계</td><td class="num">${won(cats.stay)}</td></tr>
         <tr><td>🍽️ 식비 합계</td><td class="num">${won(cats.food)}</td></tr>
-        <tr><td>🎟️ 입장료 합계</td><td class="num">${won(cats.admission)}</td></tr>
+        <tr><td>🎟️ 입장료·배값 합계</td><td class="num">${won(cats.admission)}</td></tr>
         <tr><td>🚌 현지 이동 합계</td><td class="num">${won(cats.local)}</td></tr>
         <tr><td>🧾 기타경비 합계</td><td class="num">${won(cats.misc)}</td></tr>
         <tr class="grand"><td>전체 합산 총 지출${peopleSetR ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</td><td class="num">${won(total)}</td></tr>
@@ -13444,7 +13575,7 @@ function compactTripForStorage(t) {
   if (Array.isArray(t.segments)) t.segments.forEach(s => { if (s && s.actualGpx) s.actualGpx = slimActualGpxStored(s.actualGpx); });
   if (Array.isArray(t.segments) && t.segments.length > 1) {
     /* 다도시 저장본은 segments 안에 전체 상태가 있으므로 최상위 중복 복사본은 뺀다 */
-    ['plan', 'manual', 'directMisc', 'customStay', 'stayInput', 'exclude', 'misc', 'memo', 'memoList', 'courseOrder', 'stayRemoved', 'stayRemovedDay', 'dayTimes', 'actualGpx'].forEach(k => { try { delete t[k]; } catch (e) { } });
+    ['plan', 'manual', 'directMisc', 'customStay', 'stayInput', 'exclude', 'misc', 'memo', 'memoList', 'ferryCustom', 'courseOrder', 'stayRemoved', 'stayRemovedDay', 'dayTimes', 'actualGpx'].forEach(k => { try { delete t[k]; } catch (e) { } });
   }
   return t;
 }
@@ -15109,6 +15240,412 @@ function v42ApplyAllSegsDayTime(inp) {
     const si = row.querySelector('[data-day-start]'), ei = row.querySelector('[data-day-end]');
     if (!si || !ei || !si.value || !ei.value) return;   /* 입력 중 빈 값은 change 때 처리 */
     v42ApplyAllSegsDayTime(inp);
+  });
+})();
+
+
+/* =========================================================
+   v43 — ⛴️ 섬 배값 자동 등록(자가용 차도선 · 여객 유람선/도선) + ✏️ 배값 직접 입력
+   · cities/*.json attractions[i].ferry = { type:'passenger'|'car'|'included'|'none', pax, vehicle, ... }
+     - passenger(유람선·도선·여객선): 왕복 1인 × 인원수
+     - car(차도선·자가용 선적): 왕복 차량 선적비 × 대수 + 왕복 여객 × 인원수
+   · ✏️ 배값 직접 입력: 섬 관광지는 '왕복 총액(일행 전체)', 제주 카페리는 '차량 선적비(편도·1대)'
+   · 저장/불러오기: 단일 도시 tripSnapshot.ferryCustom · 다도시 segments[].ferryCustom
+   ========================================================= */
+const FERRY_CUSTOM = {};       // cid → { attr: { [attrIdx]: 왕복 총액 }, jeju: { mokpo: 편도 차량 선적비, wando: ... } }
+const FERRY_EDIT = new Set();  // 편집칸 열림: `${cid}|attr:${idx}` · `jeju|jeju:${port}`
+window.__ferryCustom = FERRY_CUSTOM;
+
+function ferryCustomStore(cid) {
+  cid = cid || (typeof CITY !== 'undefined' && CITY && CITY.id) || 'jeju';
+  if (!FERRY_CUSTOM[cid] || typeof FERRY_CUSTOM[cid] !== 'object') FERRY_CUSTOM[cid] = { attr: {}, jeju: {} };
+  if (!FERRY_CUSTOM[cid].attr || typeof FERRY_CUSTOM[cid].attr !== 'object') FERRY_CUSTOM[cid].attr = {};
+  if (!FERRY_CUSTOM[cid].jeju || typeof FERRY_CUSTOM[cid].jeju !== 'object') FERRY_CUSTOM[cid].jeju = {};
+  return FERRY_CUSTOM[cid];
+}
+function ferryAttrCustom(cid, idx) {
+  const s = FERRY_CUSTOM[cid || (typeof CITY !== 'undefined' && CITY && CITY.id)];
+  if (!s || !s.attr) return null;
+  const v = s.attr[Number(idx)];
+  if (v == null || v === '' || !isFinite(Number(v)) || Number(v) < 0) return null;
+  return Math.round(Number(v));
+}
+function ferryJejuCustomVehicle(portKey) {
+  const s = FERRY_CUSTOM['jeju'];
+  if (!s || !s.jeju) return null;
+  const v = s.jeju[portKey];
+  if (v == null || v === '' || !isFinite(Number(v)) || Number(v) < 0) return null;
+  return Math.round(Number(v));
+}
+function ferrySnapshotFor(cid) {
+  cid = cid || (typeof CITY !== 'undefined' && CITY && CITY.id);
+  const s = FERRY_CUSTOM[cid];
+  const out = { attr: {}, jeju: {} };
+  if (s && s.attr) Object.keys(s.attr).forEach(k => { const v = Number(s.attr[k]); if (isFinite(v) && v >= 0) out.attr[k] = Math.round(v); });
+  if (cid === 'jeju' && s && s.jeju) Object.keys(s.jeju).forEach(k => { const v = Number(s.jeju[k]); if (isFinite(v) && v >= 0) out.jeju[k] = Math.round(v); });
+  return out;
+}
+function ferryRestoreFor(cid, fc) {
+  delete FERRY_CUSTOM[cid];
+  try { FERRY_EDIT.clear(); } catch (e) { }
+  if (!fc || typeof fc !== 'object') return;
+  const st = ferryCustomStore(cid);
+  const at = fc.attr || {};
+  Object.keys(at).forEach(k => { const i = Number(k); const v = Number(at[k]); if (Number.isInteger(i) && i >= 0 && isFinite(v) && v >= 0) st.attr[i] = Math.round(v); });
+  if (cid === 'jeju') {
+    const j = fc.jeju || {};
+    Object.keys(j).forEach(k => { const v = Number(j[k]); if (isFinite(v) && v >= 0) st.jeju[k] = Math.round(v); });
+  }
+}
+function nEffNow() {
+  const n = Math.round(Number(calcState.people) || 0);
+  return n > 0 ? Math.max(1, Math.min(10, n)) : 1;
+}
+function ferryCalcFor(cid, idx, a, nEff) {
+  const f = (a && a.ferry) ? a.ferry : null;
+  if (!f || (f.type !== 'passenger' && f.type !== 'car')) return null;
+  const n = Math.max(1, Math.round(Number(nEff) || 1));
+  const cars = Math.max(1, Math.ceil(n / 4));
+  const pax = Math.max(0, Math.round(Number(f.pax) || 0));
+  const vEach = f.type === 'car' ? Math.max(0, Math.round(Number(f.vehicle) || 0)) : 0;
+  const vehAuto = vEach * cars;
+  const auto = vehAuto + pax * n;
+  const custom = ferryAttrCustom(cid, idx);
+  const hasCustom = custom != null;
+  return { f: f, type: f.type, n: n, cars: cars, pax: pax, vEach: vEach, vehAuto: vehAuto, auto: auto, custom: hasCustom ? custom : null, total: hasCustom ? custom : auto };
+}
+function ferryFormulaText(fc) {
+  const f = fc.f;
+  const inc = f.includesFee ? ' · 도립공원 입장료 포함' : '';
+  if (fc.type === 'car') return `차도선·자가용, 차량 ${fc.cars}대 ${won(fc.vehAuto)} + 여객 1인 ${won(fc.pax)} × ${fc.n}명 = ${won(fc.auto)}${inc}`;
+  return `유람선·도선, 1인 ${won(fc.pax)} × ${fc.n}명 = ${won(fc.auto)}${inc}`;
+}
+function ferrySpotNote(a, idx) {
+  const f = a && a.ferry;
+  if (!f) return '';
+  if (f.type === 'included') return '🚢 입도료에 왕복선박 포함';
+  if (f.type !== 'passenger' && f.type !== 'car') return '';
+  if (typeof CITY === 'undefined' || !CITY) return '';
+  const fc = ferryCalcFor(CITY.id, idx, a, nEffNow());
+  if (!fc) return '';
+  if (fc.custom != null) return `🚢 배값 일행 ${won(fc.custom)}(직접 입력·왕복)`;
+  if (f.type === 'car') return `🚢 배값 차량 ${won(fc.vehAuto)}+1인 ${won(fc.pax)}(왕복·차도선)`;
+  return `🚢 배값 1인 ${won(fc.pax)}(왕복·여객 전용)`;
+}
+function cityFerryList(cid) {
+  cid = cid || (typeof CITY !== 'undefined' && CITY && CITY.id);
+  const C = (typeof CITIES !== 'undefined' && CITIES[cid]) || ((typeof CITY !== 'undefined' && CITY && CITY.id === cid) ? CITY : null);
+  if (!C || !C.attractions) return [];
+  const st = planStore(cid);
+  const ex = (typeof exclStore === 'function') ? exclStore(cid) : new Set();
+  const out = [];
+  C.attractions.forEach((a, i) => {
+    if (!a || !a.ferry) return;
+    out.push({ idx: i, a: a, f: a.ferry, checked: st.attr.has(i), excluded: ex.has('a' + i) });
+  });
+  return out;
+}
+function ferryCourseSummary(cid) {
+  cid = cid || (typeof CITY !== 'undefined' && CITY && CITY.id);
+  const C = (typeof CITIES !== 'undefined' && CITIES[cid]) || ((typeof CITY !== 'undefined' && CITY) ? CITY : null);
+  if (!C || !C.attractions) return { total: 0, count: 0, custom: 0, peopleSet: false };
+  const st = planStore(cid);
+  const ex = (typeof exclStore === 'function') ? exclStore(cid) : new Set();
+  const nRaw = Math.max(0, Math.round(Number(calcState.people) || 0));
+  const nEff = nEffNow();
+  let total = 0, count = 0, custom = 0;
+  Array.from(st.attr).forEach(i => {
+    if (ex.has('a' + i)) return;
+    const a = C.attractions[i]; if (!a) return;
+    const fc = ferryCalcFor(cid, i, a, nEff);
+    if (!fc) return;
+    if (nRaw > 0) total += fc.total;
+    count++;
+    if (fc.custom != null) custom++;
+  });
+  return { total: total, count: count, custom: custom, peopleSet: nRaw > 0 };
+}
+function ferryInfoRowHTML(a) {
+  const f = a && a.ferry;
+  if (!f) return '';
+  let tx = '';
+  if (f.type === 'passenger') tx = `🚶 여객 전용(유람선·도선) · 왕복 1인 ${won(f.pax)} · ${esc(f.name || '')}${f.basis ? ' (' + esc(f.basis) + ')' : ''}`;
+  else if (f.type === 'car') tx = `🚗🚢 차도선(자가용 선적) · 왕복 차량 ${won(f.vehicle)}(${esc(f.vehicleLabel || '')}) + 여객 1인 ${won(f.pax)} · ${esc(f.name || '')}`;
+  else if (f.type === 'included') tx = `🎫 ${esc(f.note || '입도료에 왕복선박 포함')}`;
+  else tx = `⛔ ${esc(f.note || f.basis || '정기 여객선 없음')}`;
+  return `<div class="r ferry-r" data-ferry-inforow="1"><b>배값</b><span>${tx}</span></div>`;
+}
+function ferryCardCtlHTML(ai) {
+  if (typeof CITY === 'undefined' || !CITY || !CITY.attractions) return '';
+  const a = CITY.attractions[ai]; if (!a || !a.ferry) return '';
+  const f = a.ferry;
+  if (f.type === 'included' || f.type === 'none') return `<div class="ferry-note" data-ferry-note="1">${esc(f.note || '')}</div>`;
+  return `<div class="ferry-ctl" data-ferry-ctl="attr" data-ferry-city="${CITY.id}" data-ferry-idx="${ai}">${ferryCtlInnerHTML(CITY.id, ai)}</div>`;
+}
+function ferryCtlInnerHTML(cid, idx) {
+  const C = (typeof CITIES !== 'undefined' && CITIES[cid]) || ((typeof CITY !== 'undefined' && CITY && CITY.id === cid) ? CITY : null);
+  if (!C || !C.attractions) return '';
+  const a = C.attractions[idx]; if (!a || !a.ferry) return '';
+  const f = a.ferry; if (f.type !== 'passenger' && f.type !== 'car') return '';
+  const checked = planStore(cid).attr.has(Number(idx));
+  const excluded = (typeof exclStore === 'function') ? exclStore(cid).has('a' + idx) : false;
+  const nRaw = Math.max(0, Math.round(Number(calcState.people) || 0));
+  const nEff = nEffNow();
+  const fc = ferryCalcFor(cid, idx, a, nEff);
+  if (!fc) return '';
+  const isCar = fc.type === 'car';
+  const tag = isCar ? '🚗🚢 차도선·자가용' : '🚶 여객 전용(유람선·도선)';
+  const tagCls = isCar ? 'car' : 'walk';
+  const key = cid + '|attr:' + idx;
+  const open = FERRY_EDIT.has(key);
+  const fTxt = ferryFormulaText(fc);
+  const peopleTxt = nRaw ? '' : ' · 인원 미선택(1명 기준 표시)';
+  if (!checked) {
+    return `<div class="fc-line"><span class="fc-tag ${tagCls}">${tag}</span><span class="fc-auto">☐ 일정 추가하면 왕복 배값 자동 등록 <b>${won(fc.auto)}</b></span></div>` +
+      `<div class="fc-formula">왕복 배값 (${esc(fTxt)})${peopleTxt}</div>`;
+  }
+  if (excluded) {
+    return `<div class="fc-line"><span class="fc-tag ${tagCls}">${tag}</span><span class="fc-auto">일정에서 제외 — 배값 제외</span></div>` +
+      `<div class="fc-formula">왕복 배값 (${esc(fTxt)})${fc.custom != null ? ' · ✏️ 직접 입력 ' + won(fc.custom) + ' 유지' : ''}${peopleTxt}</div>`;
+  }
+  return `<div class="fc-line"><span class="fc-tag ${tagCls}">${tag}</span>` +
+    `<span class="fc-auto">${fc.custom != null ? '✏️ 직접 입력' : '자동 등록'} <b data-ferry-amt="1">${won(fc.total)}</b></span>` +
+    `<button type="button" class="btn ghost sm fc-btn" data-ferry-edit="attr" data-ferry-idx="${idx}" data-ferry-city="${cid}" aria-expanded="${open ? 'true' : 'false'}">✏️ 배값 직접 입력</button></div>` +
+    `<div class="fc-formula">왕복 배값 (${esc(fTxt)})${fc.custom != null ? ` · 자동값 ${won(fc.auto)}` : ''}${peopleTxt}</div>` +
+    `<div class="fc-edit" data-ferry-editor="attr:${idx}"${open ? '' : ' hidden'}>` +
+      `<label class="fc-lbl">배값 직접 입력 — 왕복 총액 (일행 전체 · 원) <span class="small muted">자동 ${won(fc.auto)}</span></label>` +
+      `<div class="fc-editrow"><input type="text" inputmode="numeric" class="cs-money fc-inp" data-ferry-input="attr" data-ferry-idx="${idx}" data-ferry-city="${cid}" value="${fc.custom != null ? fc.custom : ''}" placeholder="예: ${fc.auto}" autocomplete="off" spellcheck="false">` +
+      `<button type="button" class="btn primary sm fc-apply" data-ferry-apply="attr" data-ferry-idx="${idx}" data-ferry-city="${cid}">적용</button>` +
+      `<button type="button" class="btn ghost sm fc-reset" data-ferry-reset="attr" data-ferry-idx="${idx}" data-ferry-city="${cid}">↺ 자동값</button></div>` +
+      `<div class="small muted fc-hint">${esc(f.note || '')}${f.basis ? ' · 기준: ' + esc(f.basis) : ''}</div>` +
+    `</div>`;
+}
+function ferryJejuPortsHTML() {
+  const keys = ['mokpo', 'wando'];
+  const nEff = nEffNow();
+  const cars = Math.max(1, Math.ceil(nEff / 4));
+  let usedKey = '';
+  try {
+    const oPt = (typeof originPoint === 'function' && typeof origin !== 'undefined') ? originPoint(origin) : null;
+    const pp = oPt ? jejuPortPlan(oPt) : null;
+    if (pp) usedKey = pp.f.key;
+  } catch (e) { }
+  return keys.map(k => {
+    const f = JEJU_FERRIES[k];
+    const custom = ferryJejuCustomVehicle(k);
+    const vEach = custom != null ? custom : f.vehicleFare;
+    const veh = vEach * cars, pax = f.paxFare * nEff;
+    const one = veh + pax;
+    const key = 'jeju|jeju:' + k;
+    const open = FERRY_EDIT.has(key);
+    const isUsed = usedKey === k;
+    return `<div class="fj-port" data-ferry-ctl="jeju" data-ferry-port="${k}"${isUsed ? ' data-ferry-used="1"' : ''}>` +
+      `<div class="fc-line"><b>${esc(f.port)} ↔ 제주항</b> <span class="small muted">${esc(f.company)} · 항해 ${tstrJS(f.ferryMin)}</span> <span class="fc-tag car">🚗🚢 차도선·자가용</span>${isUsed ? '<span class="fc-used">현재 출발지 기준</span>' : ''}</div>` +
+      `<div class="fc-auto">${custom != null ? '✏️ 직접 입력' : '자동'} 차량 ${won(veh)}${custom != null ? ` <span class="small muted">(자동 ${won(f.vehicleFare * cars)})</span>` : ''} + 여객 ${nEff}명 ${won(pax)} = <b>${won(one)}</b> (편도) · 왕복 2회 ${won(one * 2)}</div>` +
+      `<div class="fc-formula">${esc(f.vehicleLabel)} ${won(vEach)}/대 × ${cars}대 + ${esc(f.paxLabel)} ${won(f.paxFare)}/인 × ${nEff}명 · ${esc(f.basis)}</div>` +
+      `<button type="button" class="btn ghost sm fc-btn" data-ferry-edit="jeju" data-ferry-port="${k}" aria-expanded="${open ? 'true' : 'false'}">✏️ 배값 직접 입력</button>` +
+      `<div class="fc-edit" data-ferry-editor="jeju:${k}"${open ? '' : ' hidden'}>` +
+        `<label class="fc-lbl">차량 선적비 직접 입력 (편도 · 1대 · 원) <span class="small muted">자동 ${won(f.vehicleFare)}</span></label>` +
+        `<div class="fc-editrow"><input type="text" inputmode="numeric" class="cs-money fc-inp" data-ferry-input="jeju" data-ferry-port="${k}" value="${custom != null ? custom : ''}" placeholder="예: ${f.vehicleFare}" autocomplete="off" spellcheck="false">` +
+        `<button type="button" class="btn primary sm fc-apply" data-ferry-apply="jeju" data-ferry-port="${k}">적용</button>` +
+        `<button type="button" class="btn ghost sm fc-reset" data-ferry-reset="jeju" data-ferry-port="${k}">↺ 자동값</button></div>` +
+        `<div class="small muted fc-hint">SUV·캠핑카·전기차 등 차종별 차량 선적비가 다르면 바꿔 주세요 — 여객비는 인원수대로 자동 계산되고 9. 경비·상세 지출 내역·최종 여행 보고서에 1원까지 반영됩니다.</div>` +
+      `</div>` +
+    `</div>`;
+  }).join('');
+}
+function ferryJejuBoxHTML() {
+  return `<div class="fj-box" data-jeju-ferry-box="1" data-ferry-city="jeju">` +
+    `<div class="fl-head">🚗🚢 제주 카페리 배값 (자가용 차량 선적) <span class="small muted">— 기본 준중형 승용차 · ✏️ 배값 직접 입력은 차량 선적비(편도·1대)</span></div>` +
+    ferryJejuPortsHTML() +
+  `</div>`;
+}
+function ferryCourseBoxHTML() {
+  if (typeof CITY === 'undefined' || !CITY) return '';
+  const cid = CITY.id;
+  const list = cityFerryList(cid).filter(it => it.checked && !it.excluded && (it.f.type === 'passenger' || it.f.type === 'car'));
+  if (!list.length) return '';
+  return `<div class="course-ferry" data-course-ferry-box="1"><div class="fl-head">🚢 이 코스의 섬 배값 <span class="small muted">— 왕복·일행 합계가 9. 경비·보고서에 반영됩니다</span></div>` +
+    list.map(it => `<div class="fl-row" data-ferry-row="${it.idx}"><div class="fl-top"><b>${esc(it.a.name)}</b></div><div class="ferry-ctl" data-ferry-ctl="attr" data-ferry-city="${cid}" data-ferry-idx="${it.idx}">${ferryCtlInnerHTML(cid, it.idx)}</div></div>`).join('') +
+    `</div>`;
+}
+function ferryDirectHTML() {
+  if (typeof CITY === 'undefined' || !CITY) return '';
+  const cid = CITY.id;
+  const list = cityFerryList(cid);
+  let h = '';
+  if (list.length) {
+    h += `<div class="fl-head">${esc(CITY.name)} 섬·유람선 배값 <span class="small muted">— ☑ 일정 추가한 항목 기준</span></div>`;
+    h += list.map(it => {
+      const f = it.f;
+      if (f.type === 'included' || f.type === 'none') {
+        return `<div class="fl-row info" data-ferry-row="${it.idx}" data-ferry-type="${esc(f.type)}"><div class="fl-top"><b>${esc(it.a.name)}</b><span class="fc-tag ${f.type === 'included' ? 'inc' : 'none'}">${esc(f.modeLabel || '')}</span></div><div class="small muted fl-basis">${esc(f.note || f.basis || '')}</div></div>`;
+      }
+      const fc = ferryCalcFor(cid, it.idx, it.a, nEffNow());
+      const tag = (f.type === 'car' ? '🚗🚢 차도선·자가용' : '🚶 여객 전용(유람선·도선)');
+      const statusTxt = it.excluded ? '일정에서 제외 — 배값 제외' : (it.checked ? (fc && fc.custom != null ? '✏️ 직접 입력 ' + won(fc.total) : '자동 등록 ' + won(fc.auto)) : '☐ 미선택 — 3. 관광명소에서 ☑ 일정 추가하면 자동 등록');
+      return `<div class="fl-row" data-ferry-row="${it.idx}" data-ferry-type="${esc(f.type)}" data-ferry-checked="${it.checked ? 1 : 0}">` +
+        `<div class="fl-top"><b>${esc(it.a.name)}</b><span class="fc-tag ${f.type === 'car' ? 'car' : 'walk'}">${tag}</span><span class="fl-stat">${statusTxt}</span></div>` +
+        (it.checked && !it.excluded
+          ? `<div class="ferry-ctl" data-ferry-ctl="attr" data-ferry-city="${cid}" data-ferry-idx="${it.idx}">${ferryCtlInnerHTML(cid, it.idx)}</div>`
+          : `<div class="small muted fl-basis">${esc(f.basis || '')}</div>`) +
+        (f.note ? `<div class="small muted fl-basis">💡 ${esc(f.note)}</div>` : '') +
+        `</div>`;
+    }).join('');
+  }
+  if (cid === 'jeju' || (typeof isJejuInvolved === 'function' && isJejuInvolved())) {
+    h += ferryJejuBoxHTML();
+  }
+  return h;
+}
+function renderFerryInfoHTML() {
+  if (typeof CITY === 'undefined' || !CITY) return '';
+  const cid = CITY.id;
+  const list = cityFerryList(cid);
+  const jejuBox = (cid === 'jeju') ? ferryJejuBoxHTML() : '';
+  if (!list.length && !jejuBox) return '';
+  let h = `<div class="fi-head">🚢 섬 배값 안내 <span class="small muted">— ${esc(CITY.name)} · 여객 전용(유람선·도선)과 차도선(자가용 선적)을 구분해 자동 등록합니다</span></div>`;
+  if (list.length) {
+    h += `<p class="small muted fi-desc">☑ 일정 추가한 항목의 <b>왕복 배값</b>이 9. 경비(입장료·배값)·상세 경비 지출 내역·최종 여행 보고서에 그대로 반영됩니다. 특이한 차량·할인은 <b>✏️ 배값 직접 입력</b>, 되돌리기는 <b>↺ 자동값</b>입니다.</p>`;
+    h += `<div class="fi-list">` + list.map(it => {
+      const f = it.f;
+      const tagMap = { passenger: '🚶 여객 전용(유람선·도선)', car: '🚗🚢 차도선(자가용 선적)', included: '🎫 입도료에 포함', none: '⛔ 정기 항로 없음/선택' };
+      const tagCls = f.type === 'car' ? 'car' : (f.type === 'passenger' ? 'walk' : (f.type === 'included' ? 'inc' : 'none'));
+      let body = '';
+      if (f.type === 'passenger' || f.type === 'car') {
+        const fc = ferryCalcFor(cid, it.idx, it.a, nEffNow());
+        const stat = it.excluded ? '일정에서 제외 — 배값 제외' : (it.checked ? (fc.custom != null ? `✏️ 직접 입력 ${won(fc.total)}` : `자동 등록 ${won(fc.auto)}`) : '☐ 미선택 — ☑ 일정 추가하면 자동 등록');
+        body = `<div class="fi-sub">${esc(f.route || '')}${f.operator ? ' · ' + esc(f.operator) : ''}</div>` +
+          `<div class="fi-sub"><b>${it.checked && !it.excluded ? (fc.custom != null ? '✏️ 직접 입력' : '자동') : '예상'} ${won(it.checked && !it.excluded ? fc.total : fc.auto)}</b> — ${esc(ferryFormulaText(fc))}</div>` +
+          `<div class="fl-stat">${stat}</div>`;
+        if (it.checked && !it.excluded) body += `<div class="ferry-ctl" data-ferry-ctl="attr" data-ferry-city="${cid}" data-ferry-idx="${it.idx}">${ferryCtlInnerHTML(cid, it.idx)}</div>`;
+        else body += `<div class="small muted fl-basis">${esc(f.basis || '')}</div>`;
+        if (f.note) body += `<div class="small muted fl-basis">💡 ${esc(f.note)}</div>`;
+      } else {
+        body = `<div class="fi-sub">${esc(f.basis || '')}</div><div class="small muted">${esc(f.note || '')}</div>`;
+      }
+      return `<div class="fi-item" data-ferry-info-item="${it.idx}" data-ferry-type="${esc(f.type)}"><div class="fi-top"><b>${esc(it.a.name)}</b><span class="fc-tag ${tagCls}">${esc(tagMap[f.type] || f.modeLabel || '')}</span></div>${body}</div>`;
+    }).join('') + `</div>`;
+  } else if (jejuBox) {
+    h += `<p class="small muted fi-desc">${esc(CITY.name)}에는 섬 관광지 배값 항목이 없습니다 — 아래 카페리 차량 선적비를 조정할 수 있습니다.</p>`;
+  }
+  h += jejuBox;
+  return h;
+}
+let _ferryUiBusy = false;
+function renderFerryUI() {
+  if (_ferryUiBusy) return;
+  if (typeof CITY === 'undefined' || !CITY) return;
+  _ferryUiBusy = true;
+  try {
+    /* 3. 관광명소 카드 안 배값 컨트롤 갱신 (활성 도시 라이브 + 전체보기 복사본 모두) */
+    const ctlEls = document.querySelectorAll('.ferry-ctl[data-ferry-ctl="attr"]');
+    for (let k = 0; k < ctlEls.length; k++) {
+      const el = ctlEls[k];
+      const c = el.dataset.ferryCity, i = Number(el.dataset.ferryIdx);
+      if (!c || !isFinite(i)) continue;
+      if (!(CITIES[c] || (CITY && CITY.id === c))) continue;
+      el.innerHTML = ferryCtlInnerHTML(c, i);
+    }
+    /* 9. 경비 🚢 섬 배값 카드 */
+    const fd = document.getElementById('ferryDirect');
+    if (fd) {
+      const html = ferryDirectHTML();
+      const fl = document.getElementById('ferryList');
+      if (fl) fl.innerHTML = html;
+      fd.hidden = !html;
+    }
+    /* 7. 교통 섬 배값 안내 */
+    const fi = document.getElementById('ferryInfoBox');
+    if (fi) {
+      const fh = renderFerryInfoHTML();
+      fi.innerHTML = fh;
+      fi.hidden = !fh;
+    }
+    window.__ferryUI = { city: CITY.id, at: Date.now() };
+  } finally { _ferryUiBusy = false; }
+}
+function ferryElCity(el) {
+  if (el && el.dataset && el.dataset.ferryCity) return el.dataset.ferryCity;
+  const part = (el && el.closest) ? el.closest('.allseg-part[data-allseg-city]') : null;
+  if (part) return part.dataset.allsegCity;
+  return (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+}
+function ferryAfterChange(city) {
+  /* 1) 경비 재계산(단일·다도시 합산 포함) → 2) 코스 요약 → 3) 7.교통 타일·안내 → 4) 배값 컨트롤 → 5) 전체보기 → 6) 보고서 */
+  try { if (typeof computeCost === 'function') computeCost(); } catch (e) { }
+  try { if (typeof planHasAny === 'function' && planHasAny() && typeof buildCourse === 'function') buildCourse(); } catch (e) { }
+  try { if (typeof renderTransport === 'function' && typeof CITY !== 'undefined' && CITY && (city === CITY.id || city === 'jeju')) renderTransport(); } catch (e) { }
+  try { if (typeof renderFerryUI === 'function') renderFerryUI(); } catch (e) { }
+  try { if (typeof allSegsOn === 'function' && allSegsOn() && typeof allSegsApply === 'function') allSegsApply(); } catch (e) { }
+  try { if (!($('#reportModal') || {}).hidden && typeof renderReport === 'function') renderReport(); } catch (e) { }
+  try { if (typeof tripCostSummary === 'function') tripCostSummary(); } catch (e) { }
+}
+(function initV43Ferry() {
+  document.addEventListener('click', e => {
+    const btn = (e.target && e.target.closest) ? e.target.closest('[data-ferry-edit],[data-ferry-apply],[data-ferry-reset]') : null;
+    if (!btn) return;
+    const kind = btn.dataset.ferryEdit || btn.dataset.ferryApply || btn.dataset.ferryReset;
+    const port = btn.dataset.ferryPort || '';
+    const idx = Number(btn.dataset.ferryIdx);
+    const isJeju = (kind === 'jeju');
+    const city = isJeju ? 'jeju' : ferryElCity(btn);
+    if (!city) return;
+    const editKey = isJeju ? ('jeju|jeju:' + port) : (city + '|attr:' + idx);
+    if (btn.hasAttribute('data-ferry-edit')) {
+      if (FERRY_EDIT.has(editKey)) FERRY_EDIT.delete(editKey); else FERRY_EDIT.add(editKey);
+      ferryAfterChange(city);
+      if (FERRY_EDIT.has(editKey)) {
+        try {
+          const scope = btn.closest('.allseg-part') || document;
+          const inp = scope.querySelector(`.fc-edit[data-ferry-editor="${isJeju ? 'jeju:' + port : 'attr:' + idx}"]:not([hidden]) [data-ferry-input]`);
+          if (inp) { inp.focus(); try { inp.select(); } catch (er) { } }
+        } catch (er) { }
+      }
+      return;
+    }
+    if (btn.hasAttribute('data-ferry-reset')) {
+      if (isJeju) { const st = ferryCustomStore('jeju'); delete st.jeju[port]; }
+      else { const st = ferryCustomStore(city); delete st.attr[idx]; }
+      FERRY_EDIT.delete(editKey);
+      try { showToast(isJeju ? '↺ 제주 카페리 차량 선적비를 자동값으로 되돌렸습니다.' : '↺ 배값을 자동값으로 되돌렸습니다.'); } catch (er) { }
+      ferryAfterChange(city);
+      return;
+    }
+    /* 적용 */
+    const scope = btn.closest('.ferry-ctl, .fj-port') || document;
+    const inp = scope.querySelector('[data-ferry-input]');
+    if (!inp) return;
+    const raw = String(inp.value || '').trim();
+    const num = raw ? Number(String(raw).replace(/[^0-9]/g, '')) : NaN;
+    if (!raw || !isFinite(num) || num < 0) {
+      try { showToast('❗ 배값을 숫자로 입력해 주세요 (예: 36,000).', true); inp.focus(); } catch (er) { }
+      return;
+    }
+    const amt = Math.round(num);
+    if (isJeju) {
+      ferryCustomStore('jeju').jeju[port] = amt;
+      try { showToast(`✏️ 제주 카페리 ${JEJU_FERRIES[port].port} 차량 선적비를 ${won(amt)}(편도)로 바꿨습니다 — 9. 경비·보고서에 반영.`); } catch (er) { }
+    } else {
+      ferryCustomStore(city).attr[idx] = amt;
+      try { showToast(`✏️ 배값을 ${won(amt)}(왕복 총액)로 직접 입력했습니다 — 9. 경비·보고서에 반영.`); } catch (er) { }
+    }
+    FERRY_EDIT.delete(editKey);
+    ferryAfterChange(city);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    const inp = (e.target && e.target.closest) ? e.target.closest('[data-ferry-input]') : null;
+    if (!inp) return;
+    e.preventDefault();
+    const scope = inp.closest('.ferry-ctl, .fj-port') || document;
+    const btn = scope.querySelector('[data-ferry-apply]');
+    if (btn) btn.click();
+  });
+  document.addEventListener('input', e => {
+    const inp = (e.target && e.target.closest) ? e.target.closest('[data-ferry-input]') : null;
+    if (!inp) return;
+    try { if (typeof moneyFormatLive === 'function') moneyFormatLive(inp); } catch (er) { }
   });
 })();
 
