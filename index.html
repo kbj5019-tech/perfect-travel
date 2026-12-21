@@ -1367,6 +1367,44 @@
   .rp-mini tr.rp-finalbudget td .rp-bdiff{display:block;margin-top:2px;font-size:11.2px;font-weight:800;color:var(--ink-3);}
   .rp-mini td .rp-nb{white-space:nowrap;}
   @media(max-width:520px){ .rp-segbudget{font-size:11.2px;padding:4px 6px;} }
+  /* ================= v38 — 전체 합산 총 지출 계산식 카드(.rp-sum-formula) · 9. 경비 계산식(.ts-formula) ================= */
+  .rp-sum-formula{margin:6px 0 8px;padding:8px 9px;border:1px solid #b9d7f2;border-radius:10px;background:linear-gradient(180deg,#f3f9ff,#e9f3fd);display:grid;gap:5px;min-width:0;max-width:100%;}
+  .rp-sum-formula .rp-sf-head{font-size:12px;font-weight:900;color:#1c5f9e;}
+  .rp-sf-row{display:grid;gap:3px;min-width:0;padding:6px 8px;border:1px solid #d3e6f8;border-radius:8px;background:#fff;}
+  .rp-sf-row.total{border-color:#9cc6ea;background:#eaf4fe;}
+  .rp-sf-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;min-width:0;}
+  .rp-sf-badge{display:inline-block;padding:1px 8px;border-radius:999px;background:#dcecfb;color:#14548f;font-size:11.5px;font-weight:900;line-height:1.5;max-width:100%;}
+  .rp-sf-row.total .rp-sf-badge{background:#2563eb;color:#fff;}
+  .rp-sf-sub{min-width:0;font-size:11px;font-weight:800;color:var(--ink-3);}
+  .rp-sf-eq{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;min-width:0;font-size:12.6px;font-weight:800;color:var(--ink-2);font-variant-numeric:tabular-nums;}
+  .rp-sf-eq.rp-sf-eq-inline{margin-left:auto;font-size:13px;}
+  .rp-sf-term{white-space:nowrap;font-weight:800;}
+  .rp-sf-term b{font-weight:900;color:var(--ink);}
+  .rp-sf-op{color:#7fb3e0;font-weight:900;}
+  .rp-sf-term-n{font-weight:900;color:var(--ink);white-space:nowrap;}
+  .rp-sf-res{font-weight:900;color:#0f4c81;font-size:13.4px;white-space:nowrap;}
+  .rp-sf-row.total .rp-sf-res{font-size:14.6px;color:#0b3f6e;}
+  .rp-sf-legs{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;min-width:0;font-size:11.6px;font-weight:700;color:var(--ink-2);line-height:1.55;}
+  .rp-sf-leg{min-width:0;overflow-wrap:anywhere;}
+  .rp-sf-leg b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .rp-sf-leg.empty{color:var(--ink-3);font-weight:800;}
+  .rp-sf-sep{color:#9cc3e2;font-weight:900;}
+  .trip-summary .ts-formula{margin-top:6px;padding:6px 9px;border:1px solid #cfe4f7;border-radius:9px;background:#f4faff;font-size:12px;font-weight:800;color:var(--ink-2);line-height:1.55;min-width:0;max-width:100%;overflow-wrap:anywhere;}
+  .trip-summary .ts-formula .tf-lbl{display:inline-block;margin-right:4px;padding:0 7px;border-radius:999px;background:#dcecfb;color:#14548f;font-size:11px;font-weight:900;white-space:nowrap;}
+  .trip-summary .ts-formula b{font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;white-space:nowrap;}
+  .trip-summary .ts-formula .res{color:#0f4c81;}
+  .trip-summary .ts-formula .op{color:#7fb3e0;font-weight:900;}
+  .trip-summary .ts-formula .tf-term{white-space:nowrap;}
+  @media(max-width:520px){
+    .rp-sum-formula{padding:7px 7px;}
+    .rp-sf-row{padding:5px 7px;}
+    .rp-sf-badge{font-size:11px;padding:1px 6px;}
+    .rp-sf-eq{font-size:11.8px;gap:2px 4px;}
+    .rp-sf-res{font-size:12.4px;}
+    .rp-sf-row.total .rp-sf-res{font-size:13.4px;}
+    .rp-sf-legs{font-size:11.2px;}
+    .trip-summary .ts-formula{font-size:11.4px;padding:5px 7px;}
+  }
 
 
   /* ================= v27 — 구간 탭 박수 ▼▲ · 9. 경비 기간 스텝퍼 ================= */
@@ -11778,6 +11816,9 @@ function renderTripSummary() {
   h += `<div class="ts-row" data-ts-sum="misc"><span>🧾 기타경비 합계</span><span class="amt">${won(cats.misc)}</span></div>`;
   h += `<div class="ts-row grand" data-ts-sum="total"><span>💰 총 지출 (합산)</span><span class="amt">${won(total)}</span></div></div>`;
   h += `<div class="ts-total"><span>전체 합산 총 지출${n > 0 ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</span><span data-ts-total="1">${won(total)}</span></div>`;
+  /* v38 — 9. 경비에도 같은 계산식을 한 줄로 요약 (구간 합계 + 교통 합계 = 전체 합산 총 지출) */
+  const tfSegParts = rows.map((r, i) => `<span class="tf-term" data-ts-formula-seg="${i}">${i + 1}구간 ${esc(r.name)} <b>${won(r.total)}</b></span>`).join(' <span class="op">+</span> ');
+  h += `<div class="ts-formula" data-ts-formula="1" aria-label="전체 합산 총 지출 계산식"><span class="tf-lbl">🧮 계산식</span> 구간 합계 ${tfSegParts} <span class="op">=</span> <b>${won(sumSeg)}</b> <span class="op">+</span> 교통 합계 <b>${won(transportAmount + transSum)}</b> <span class="op">=</span> <b class="res">${won(total)}</b></div>`;
   if (budget) {
     const __sb = segBudgetSum();
     h += `<div class="ts-budget" id="tsBudget">🎯 전체 예산 ${won(budget)}${__sb ? ` · 합산 예산 (${esc(SEGMENTS.map(s => segCityName(s.cityId)).join('+'))}) ${won(__sb)}` : ''} · 사용률 ${pct}% — ${left >= 0 ? `<span class="pos">남은 예산 ${won(left)}</span>` : `<span class="neg">예산 초과! ${won(-left)} 모자람</span>`}</div>`;
@@ -11868,8 +11909,52 @@ function renderReportMulti(rep) {
   const finalBudgetBreak = segBMatches ? ` <span class="rp-bbreak">(${segBBreak})</span>` : '';
   const finalBudgetDiff = (segBSum > 0 && budget !== segBSum)
     ? `<span class="rp-bdiff">구간 예산 합 ${won(segBSum)} (${segBBreak})</span>` : '';
+  /* v38 — 전체 합산 총 지출 계산식 카드 (.rp-sum-formula)
+     · ① 구간 합계: 1구간 전주 합계 (693,211원) + 2구간 태안 합계 (380,074원) = 1,073,285원  (숙박·식비·입장료·현지이동·기타)
+     · ② 교통 합계: 105,933원 — 오남읍 → 전주 (출발): 50,000원 · 전주 → 태안 (도시 간 이동): 23,933원 · 태안 → 오남읍 (귀가): 32,000원
+     · ③ 전체 합산 총 지출 (1인당 589,609원): 1,073,285원 + 105,933원 = 1,179,218원
+     구간 수(2·3·이상)와 교통수단(자가용·렌트·KTX·버스·항공·여객선·기타)에 따라 자동으로 바뀐다. */
+  const sfSegSum = ts.segments.reduce((a, x) => a + (Number(x.total) || 0), 0);
+  const sfTransSum = ts.transportAmount + ts.transSum;
+  const sfTotal = sfSegSum + sfTransSum;
+  const sfPerPerson = peopleSetR ? Math.round(sfTotal / n) : null;
+  const sfSegTerms = ts.segments.map((x, i) => `<span class="rp-sf-term" data-rp-sf-seg="${i}">${i + 1}구간 ${esc(x.name)} 합계 <b>(${won(x.total)})</b></span>`).join('<span class="rp-sf-op">+</span>');
+  const sfLegText = (l) => {
+    let t = String((l && l.title) || '').trim();
+    const sp = t.indexOf(' ');
+    if (sp >= 0) t = t.slice(sp + 1).trim();      /* 앞의 아이콘(🚗 · 🏠 · 🚢 · ✈️ · 🔑 등)만 떼어 낸다 */
+    return t.replace(/\s*\((출발|귀가)\s*·\s*편도\)\s*$/, ' ($1)');
+  };
+  const sfLegItems = [];
+  const sfLegPush = (kind, label, amt, tag) => sfLegItems.push(`<span class="rp-sf-leg" data-rp-sf-leg="${esc(kind)}"${tag ? ` data-rp-sf-from="${esc(tag)}"` : ''}><span class="rp-sf-legn">${esc(label)}:</span> <b>${won(amt || 0)}</b></span>`);
+  const sfLegList = (ts.transport && ts.transport.legs) ? ts.transport.legs : [];
+  sfLegList.filter(l => l.kind === 'rent').forEach(l => sfLegPush('rent', sfLegText(l), l.amount, ''));
+  sfLegList.filter(l => l.kind === 'out').forEach(l => sfLegPush('out', sfLegText(l), l.amount, 'origin'));
+  ts.transfers.forEach((x, xi) => sfLegPush('transfer', `${x.fromCity} → ${x.toCity} (도시 간 이동)`, x.cost, String(xi)));
+  sfLegList.filter(l => l.kind === 'back').forEach(l => sfLegPush('back', sfLegText(l), l.amount, 'origin'));
+  sfLegList.filter(l => l.kind !== 'rent' && l.kind !== 'out' && l.kind !== 'back').forEach(l => sfLegPush(l.kind || 'other', sfLegText(l), l.amount, ''));
+  const sfLegsHTML = sfLegItems.length
+    ? sfLegItems.join('<span class="rp-sf-sep" aria-hidden="true">·</span>')
+    : `<span class="rp-sf-leg empty" data-rp-sf-leg="none">여행 교통수단 미선택 — 9. 경비에서 교통수단을 고르면 계산됩니다</span>`;
+  const sfPerTxt = peopleSetR ? ` (1인당 ${won(sfPerPerson)})` : ' (인원 미선택)';
+  const sumFormulaHTML = `<div class="rp-sum-formula" data-rp-sumformula="1" role="group" aria-label="전체 합산 총 지출 계산식">
+        <div class="rp-sf-head">🧮 전체 합산 총 지출 계산식</div>
+        <div class="rp-sf-row" data-rp-sf="seg">
+          <div class="rp-sf-line"><span class="rp-sf-badge">① 구간 합계</span><span class="rp-sf-sub">숙박·식비·입장료·현지이동·기타</span></div>
+          <div class="rp-sf-eq" data-rp-sf-eq="seg">${sfSegTerms}<span class="rp-sf-op">=</span><b class="rp-sf-res" data-rp-sf-val="seg">${won(sfSegSum)}</b></div>
+        </div>
+        <div class="rp-sf-row" data-rp-sf="transport">
+          <div class="rp-sf-line"><span class="rp-sf-badge">② 교통 합계</span><span class="rp-sf-eq rp-sf-eq-inline" data-rp-sf-eq="transport"><b class="rp-sf-res" data-rp-sf-val="transport">${won(sfTransSum)}</b></span></div>
+          <div class="rp-sf-legs" data-rp-sf-legs="1">${sfLegsHTML}</div>
+        </div>
+        <div class="rp-sf-row total" data-rp-sf="total">
+          <div class="rp-sf-line"><span class="rp-sf-badge">③ 전체 합산 총 지출${sfPerTxt}</span></div>
+          <div class="rp-sf-eq" data-rp-sf-eq="total"><b class="rp-sf-term-n">${won(sfSegSum)}</b><span class="rp-sf-op">+</span><b class="rp-sf-term-n">${won(sfTransSum)}</b><span class="rp-sf-op">=</span><b class="rp-sf-res" data-rp-sf-val="total">${won(sfTotal)}</b></div>
+        </div>
+      </div>`;
   const sumListHTML = `<div class="rp-sumcost" data-rp-sumcost="1">
       <h5>🧮 합산 요약 경비 리스트 (${esc(segCityNamesJoined(', '))} + 교통) — 최종 예산 대비</h5>
+      ${sumFormulaHTML}
       <table class="rp-mini"><tbody>
         <tr><td>🚄 교통 합계 <span class="small muted">여행 교통수단 ${won(ts.transportAmount)} + 도시 간 이동 ${won(ts.transSum)}</span></td><td class="num">${won(ts.transportAmount + ts.transSum)}</td></tr>
         <tr><td>🏨 숙박 합계</td><td class="num">${won(cats.stay)}</td></tr>
@@ -11986,6 +12071,11 @@ function renderReportMulti(rep) {
     segCosts: SEGMENTS.map(s => (SEG_COST[s.cityId] ? SEG_COST[s.cityId].total : null)),
     segBudgets: SEGMENTS.map(s => segBudgetOf(s.cityId)), segBudgetSum: segBSum,
     segBudgetMatches: segBMatches, finalBudget: budget,
+    sumFormula: {
+      segSum: sfSegSum, transportSum: sfTransSum, total: sfTotal, perPerson: sfPerPerson,
+      legCount: sfLegItems.length,
+      segTerms: ts.segments.map((x, i) => ({ i, name: x.name, total: x.total }))
+    },
     segLefts: SEGMENTS.map(s => { const c = SEG_COST[s.cityId]; return segBudgetOf(s.cityId) ? segBudgetOf(s.cityId) - (c ? c.total : 0) : null; })
   };
 }
