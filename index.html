@@ -11980,7 +11980,7 @@ function renderReportMulti(rep) {
     const nm = segCityName(s.cityId);
     const c = SEG_COST[s.cityId]; if (!c) return;
     /* v27 — 상세 내역 표의 모든 행 합계 = 전체 합산 총 지출이 되도록 구간 '합계' 중복 행은 넣지 않고 항목별 경비만 나열
-       (구간 합계는 위 「구간별 요약 경비 리스트」·「합산 요약 경비 리스트」에 이미 표시) */
+       (v39 — 이 표는 이제 「💰 전체 예산 요약」 바로 위에 오고, 구간 합계는 그 아래 「구간별 요약 경비 리스트」·「합산 요약 경비 리스트」에 표시) */
     reportRows(Object.assign({}, c, { transportLabel: '여행 교통수단 — 전체 합산에 1회 반영', transportNote: '' }))
       .filter(r => !(r.cat === '교통' && !r.amt))
       .forEach(r => rows.push({ cat: (i + 1) + '구간 ' + nm + ' · ' + r.cat, label: r.label, amt: r.amt, note: r.note }));
@@ -12024,7 +12024,20 @@ function renderReportMulti(rep) {
     </div>
     ${actualHTMLs}
 
-    <div class="rp-sec">
+    <!-- v39 — 🧾 상세 경비 지출 내역 (전체 구간)을 「💰 전체 예산 요약」 바로 위(일정 요약 다음)로 이동 -->
+    <div class="rp-sec" style="padding-bottom:4px" data-rp-detail="1">
+      <h4>🧾 상세 경비 지출 내역 (전체 구간)</h4>
+      <div class="rp-tablewrap">
+        <table class="rp-table">
+          <thead><tr><th>분류</th><th>항목</th><th class="num">금액</th></tr></thead>
+          <tbody>
+            ${rpTableRowsHTML(rows)}
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="rp-sec" data-rp-budget="1">
       <h4>💰 전체 예산 요약 (${SEGMENTS.length}개 구간 합산)</h4>
       <dl class="rp-kv">
         <dt>총 예산</dt><dd>${budget ? won(budget) + (segBMatches ? ` <span class="small muted">(${segBBreak})</span>` : '') : '미입력'}</dd>${(segBSum > 0 && !segBMatches) ? `
@@ -12044,18 +12057,6 @@ function renderReportMulti(rep) {
       <h4>💰 구간별 요약 경비 리스트 → 합산 요약 경비 리스트</h4>
       <div class="rp-segcost-grid">${segCosts}</div>
       ${sumListHTML}
-    </div>
-
-    <div class="rp-sec" style="padding-bottom:4px">
-      <h4>🧾 상세 경비 지출 내역 (전체 구간)</h4>
-      <div class="rp-tablewrap">
-        <table class="rp-table">
-          <thead><tr><th>분류</th><th>항목</th><th class="num">금액</th></tr></thead>
-          <tbody>
-            ${rpTableRowsHTML(rows)}
-          </tbody>
-        </table>
-      </div>
     </div>
 
     <div class="rp-total"><span>총 여행 경비</span><span>${won(total)} <span class="small" style="font-weight:800">${peopleSetR ? `/ ${n}명 · 1인당 ${won(Math.round(total / n))}` : '/ 인원 미선택'}</span></span></div>
