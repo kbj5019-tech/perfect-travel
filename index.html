@@ -1342,7 +1342,7 @@
   .rp-mini{min-width:0;max-width:100%;}
   .rp-segcost h5{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px;}
   .rp-segcost h5 .rp-segname{min-width:0;overflow-wrap:anywhere;}
-  .rp-segcost h5 .rp-segtot{flex:0 0 auto;white-space:nowrap;font-variant-numeric:tabular-nums;color:var(--ink);}
+  /* v37 — 카드 헤더의 「— {구간 합계}」 중복 표기(.rp-segtot) 제거 */
   .rp-costlist{display:grid;gap:0;min-width:0;}
   .rp-costrow{display:flex;justify-content:space-between;align-items:baseline;gap:10px;min-width:0;padding:3px 2px;border-bottom:1px dashed #e3f0fb;font-size:12.2px;font-weight:700;color:var(--ink-2);}
   .rp-costrow:last-child{border-bottom:0;}
@@ -1361,8 +1361,10 @@
   .rp-segbudget .rp-sb-left{font-weight:900;font-variant-numeric:tabular-nums;}
   .rp-segbudget .rp-sb-left.pos{color:#1f8a5b;} .rp-segbudget .rp-sb-left.neg{color:#c0392b;}
   .rp-segbudget .rp-sb-sep{color:#9cc3e2;font-weight:900;}
-  .rp-mini tr.rp-sumbudget td{background:#eaf5ff;border-top:1.5px solid #a9cdea;border-bottom:0;font-weight:900;color:var(--ink);}
-  .rp-mini tr.rp-sumbudget td .small{font-weight:800;color:var(--ink-3);}
+  /* v37 — 별도 합산 예산 행을 없애고 🎯 최종 예산 행 하나에 구간별 예산 내역을 통합 */
+  .rp-mini tr.rp-finalbudget td{background:#eaf5ff;border-top:1.5px solid #a9cdea;font-weight:900;color:var(--ink);}
+  .rp-mini tr.rp-finalbudget td .rp-bbreak{font-weight:800;color:var(--ink-2);}
+  .rp-mini tr.rp-finalbudget td .rp-bdiff{display:block;margin-top:2px;font-size:11.2px;font-weight:800;color:var(--ink-3);}
   .rp-mini td .rp-nb{white-space:nowrap;}
   @media(max-width:520px){ .rp-segbudget{font-size:11.2px;padding:4px 6px;} }
 
@@ -11836,7 +11838,7 @@ function renderReportMulti(rep) {
       ? `<div class="rp-segbudget" data-rp-segbudget="${i}" data-seg-budget-val="${sb}"><span class="rp-sb-lbl">🎯 구간 예산</span><b class="rp-sb-amt">${won(sb)}</b><span class="rp-sb-sep">·</span><span class="rp-sb-left ${sbLeft >= 0 ? 'pos' : 'neg'}">${sbLeft >= 0 ? `남은 예산 ${won(sbLeft)}` : `예산 초과 ${won(-sbLeft)}`}</span><span class="rp-sb-sep">·</span><span>사용률 ${sbPct}%</span></div>`
       : `<div class="rp-segbudget empty" data-rp-segbudget="${i}" data-seg-budget-val="0"><span class="rp-sb-lbl">🎯 구간 예산</span>미입력 <span class="small muted">— 9. 경비의 구간별 예산에 입력</span></div>`;
     return `<div class="rp-segcost" data-rp-segcost="${i}">
-      <h5><span class="rp-segname">${i + 1}구간 ${esc(nm)} (${segNightsShort(s.nights)}) 요약 경비</span><span class="rp-segtot">— ${won(c.total)}</span></h5>
+      <h5><span class="rp-segname">${i + 1}구간 ${esc(nm)} (${segNightsShort(s.nights)}) 요약 경비</span></h5>
       ${segBudgetHTML}
       <div class="rp-costlist" data-rp-costlist="${i}">
         ${rowV26('', '🏨 숙박비', g.stay)}
@@ -11858,11 +11860,14 @@ function renderReportMulti(rep) {
   const segBSum = (typeof segBudgetSum === 'function') ? segBudgetSum() : 0;
   const segBNames = SEGMENTS.map(s => segCityName(s.cityId)).join('+');
   const segBBreak = SEGMENTS.map(s => `<span class="rp-nb">${esc(segCityName(s.cityId))} ${segBudgetOf(s.cityId) ? won(segBudgetOf(s.cityId)) : '미입력'}</span>`).join(' + ');
-  const segBLeft = segBSum - total;
-  const segBPct = segBSum ? Math.round((total / segBSum) * 1000) / 10 : null;
-  const segBSub = segBSum
-    ? `(${segBBreak} · ${segBLeft >= 0 ? '잔액 ' + won(segBLeft) : '초과 ' + won(-segBLeft)} · 사용률 ${segBPct}%)`
-    : '(각 구간 예산을 입력하면 합산 금액이 표시됩니다)';
+  /* v37 — 별도 「🧮 합산 예산」 행을 없애고 🎯 최종 예산 행에 구간별 예산 내역을 합친다
+     · 구간 예산 합 = 최종 예산(총 예산): 「🎯 최종 예산 (전주 1,300,000원 + 태안 700,000원)」 | 2,000,000원
+     · 총 예산만 입력(구간 예산 없음): 「🎯 최종 예산」 | 금액
+     · 구간 예산 합 ≠ 최종 예산(총 예산을 직접 바꿈): 「🎯 최종 예산」 | 그 값 + 같은 칸 아래 작은 줄로 구간 예산 합 구분 표시 */
+  const segBMatches = segBSum > 0 && budget === segBSum;
+  const finalBudgetBreak = segBMatches ? ` <span class="rp-bbreak">(${segBBreak})</span>` : '';
+  const finalBudgetDiff = (segBSum > 0 && budget !== segBSum)
+    ? `<span class="rp-bdiff">구간 예산 합 ${won(segBSum)} (${segBBreak})</span>` : '';
   const sumListHTML = `<div class="rp-sumcost" data-rp-sumcost="1">
       <h5>🧮 합산 요약 경비 리스트 (${esc(segCityNamesJoined(', '))} + 교통) — 최종 예산 대비</h5>
       <table class="rp-mini"><tbody>
@@ -11873,9 +11878,8 @@ function renderReportMulti(rep) {
         <tr><td>🚌 현지 이동 합계</td><td class="num">${won(cats.local)}</td></tr>
         <tr><td>🧾 기타경비 합계</td><td class="num">${won(cats.misc)}</td></tr>
         <tr class="grand"><td>전체 합산 총 지출${peopleSetR ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</td><td class="num">${won(total)}</td></tr>
-        <tr><td>🎯 최종 예산</td><td class="num">${budget ? won(budget) : '미입력'}</td></tr>
+        <tr class="rp-finalbudget" data-rp-finalbudget="1"><td>🎯 최종 예산${finalBudgetBreak}${finalBudgetDiff}</td><td class="num">${budget ? won(budget) : '미입력'}</td></tr>
         <tr class="grand"><td>${budget && left < 0 ? '예산 초과 금액' : '예산 잔액 (남은 예산)'}${budget ? ` · 사용률 ${pct}%` : ''}</td><td class="num" style="color:${budget ? (left >= 0 ? '#1f8a5b' : '#c0392b') : 'inherit'}">${budget ? (left >= 0 ? won(left) : won(-left)) : '—'}</td></tr>
-        <tr class="grand rp-sumbudget" data-rp-sumbudget="1"><td>🧮 합산 예산 (${esc(segBNames)}) <span class="small muted">${segBSub}</span></td><td class="num">${segBSum ? won(segBSum) : '미입력'}</td></tr>
       </tbody></table>
     </div>`;
 
@@ -11938,8 +11942,8 @@ function renderReportMulti(rep) {
     <div class="rp-sec">
       <h4>💰 전체 예산 요약 (${SEGMENTS.length}개 구간 합산)</h4>
       <dl class="rp-kv">
-        <dt>총 예산</dt><dd>${budget ? won(budget) : '미입력'}</dd>
-        <dt>합산 예산 (${esc(segBNames)})</dt><dd>${segBSum ? won(segBSum) + ` <span class="small muted">(${segBBreak})</span>` : '미입력'}</dd>
+        <dt>총 예산</dt><dd>${budget ? won(budget) + (segBMatches ? ` <span class="small muted">(${segBBreak})</span>` : '') : '미입력'}</dd>${(segBSum > 0 && !segBMatches) ? `
+        <dt>구간 예산 합 (${esc(segBNames)})</dt><dd>${won(segBSum)} <span class="small muted">(${segBBreak})</span></dd>` : ''}
         <dt>전체 합산 총 지출</dt><dd><b>${won(total)}</b>${peopleSetR ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</dd>
         <dt>구간별 경비 합계</dt><dd>${ts.segments.map(x => `${esc(x.name)} ${won(x.total)}`).join(' · ')}</dd>
         <dt>여행 교통수단 (출발·귀가 편도)</dt><dd>${won(ts.transportAmount)}${tr ? ` — ${esc(tr.label)}` : ''}</dd>
@@ -11981,6 +11985,7 @@ function renderReportMulti(rep) {
     segItin: SEGMENTS.map(s => (SEG_ITEMS[s.cityId] || []).filter(i => !i.ex).length),
     segCosts: SEGMENTS.map(s => (SEG_COST[s.cityId] ? SEG_COST[s.cityId].total : null)),
     segBudgets: SEGMENTS.map(s => segBudgetOf(s.cityId)), segBudgetSum: segBSum,
+    segBudgetMatches: segBMatches, finalBudget: budget,
     segLefts: SEGMENTS.map(s => { const c = SEG_COST[s.cityId]; return segBudgetOf(s.cityId) ? segBudgetOf(s.cityId) - (c ? c.total : 0) : null; })
   };
 }
