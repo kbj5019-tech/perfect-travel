@@ -1496,6 +1496,19 @@
     .mi-allbtn{font-size:11.5px;padding:3px 9px;}
   }
 
+  /* ================= v34 — 상세 일정 모든 구간 바로 편집 · GPS 핀 번호 배지 · 지도 지명 이름표 ================= */
+  .tl-pin{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 5px;margin-left:6px;border-radius:999px;background:var(--pinbg,#2563eb);color:#fff;font-size:11.5px;font-weight:900;line-height:1;border:2px solid #fff;box-shadow:0 1px 4px rgba(15,23,42,.32);vertical-align:middle;letter-spacing:0;text-decoration:none!important;box-sizing:border-box;}
+  .tl-pin.off,.timeline li.excluded .tl-pin{background:#94a3b8;}
+  .mi-part-ed .timeline .tt{font-size:14px;}
+  .cm-pin-label{pointer-events:none;user-select:none;white-space:nowrap;max-width:128px;overflow:hidden;text-overflow:ellipsis;background:rgba(255,255,255,.9);border:1px solid rgba(148,163,184,.55);border-radius:999px;padding:1px 6px;color:#1f2a37;font-size:10.5px;font-weight:800;line-height:1.35;letter-spacing:-.01em;box-shadow:0 1px 3px rgba(15,23,42,.25);}
+  .leaflet-tooltip.cm-pin-label{background:rgba(255,255,255,.9);border:1px solid rgba(148,163,184,.55);border-radius:999px;padding:1px 6px;color:#1f2a37;font-size:10.5px;font-weight:800;line-height:1.35;box-shadow:0 1px 3px rgba(15,23,42,.25);white-space:nowrap;pointer-events:none;max-width:128px;overflow:hidden;text-overflow:ellipsis;}
+  .leaflet-tooltip.cm-pin-label::before,.leaflet-tooltip.cm-pin-label::after{display:none!important;border:0!important;}
+  .cm-fb-label{position:absolute;z-index:3;}
+  @media(max-width:520px){
+    .tl-pin{min-width:18px;height:18px;font-size:10.8px;padding:0 4px;margin-left:5px;}
+    .leaflet-tooltip.cm-pin-label{font-size:9.8px;padding:1px 5px;max-width:104px;}
+  }
+
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -6037,7 +6050,7 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
   return { items, end: planEnd, dayEnd, fullEnd: eveningEnd, endMin: dayEndLimit, startMin: dayStart, includeEvening };
 }
 function stayAmt2(sn) { return sn && sn.total != null ? sn.total : sn.price * sn.nights; }
-function miscHTML(x) {
+function miscHTML(x, cid) {
   if (x.autoStay) {
     return `<div class="misc auto-stay">
       <span>내용</span><input class="t" type="text" value="${esc(x.autoLabel || '숙박비')}" readonly aria-label="${esc(x.tt)} 숙박비 내용(자동 기입)">
@@ -6046,7 +6059,7 @@ function miscHTML(x) {
       <div class="auto-note" style="flex-basis:100%">${x.emptyStayRow ? '숙소가 배정되지 않은 일차입니다 — 숙박비 0원 (9. 경비 합산 없음). 5. 숙박에서 체크하거나 직접 입력해 등록하면 이 일차에 배정됩니다.' : (x.customStayRow ? '직접 입력한 기타·직접 입력 숙소의 1박 금액입니다' : '선택한 숙소 숙박비(1박 금액 × ' + (x.stayInfo ? x.stayInfo.nights : 1) + '박)입니다') + ' — 9. 경비의 숙박 항목과 연동되어 총 합계에 두 번 더해지지 않습니다.'}</div>
     </div>`;
   }
-  const v = getMisc(x.day, x.key);
+  const v = v34MiscGet(cid, x.day, x.key);
   const lab = String(x.tt || '').replace(/"/g, '&quot;');
   return `<div class="misc">
       <span>내용</span><input class="t" type="text" data-mk="${esc(x.key)}" data-day="${x.day}" data-mf="t" data-label="${lab}" value="${esc(v.t || '')}" placeholder="예: 기념품·커피·주차" aria-label="${lab} 기타경비 내용">
@@ -6070,10 +6083,10 @@ function tlStopKeyOf(x) {
   return '';
 }
 /* v22 → v23 — 타임라인 각 줄에는 ▲▼ 순서 이동만 남기고, 코스 삭제/복구 버튼은 ☑ 일정에서 제외 체크(관광·맛집·사진·숙소 공통)로 통일 */
-function tlActsHTML(x) {
+function tlActsHTML(x, stopsOverride) {
   const key = tlStopKeyOf(x);
   if (!key) return '';
-  const stops = (typeof window !== 'undefined' && window.__courseStops) || [];
+  const stops = Array.isArray(stopsOverride) ? stopsOverride : ((typeof window !== 'undefined' && window.__courseStops) || []);
   const s = stops.find(o => o.key === key) || null;
   const orderable = s ? !!s.orderable : /^[afp]\d+$/.test(key);
   if (!orderable) return '';
@@ -6084,18 +6097,86 @@ function tlActsHTML(x) {
             `<button type="button" class="tl-mini" data-cm-act="move-down" aria-label="${esc(x.tt)} 아래로 이동" title="같은 일차의 같은 종류 안에서 아래로 이동"${dnDis}>▼</button>`;
   return `<div class="tl-acts">${h}</div>`;
 }
-function timelineHTML(items) {
+function timelineHTML(items, opts) {
+  opts = opts || {};
   return `<ul class="timeline">
       ${items.map(x => { const sk = tlStopKeyOf(x); return `
         <li class="${x.cls || ''}${x.ex ? ' excluded' : ''}"${sk ? ` data-stop-key="${esc(sk)}" data-stop-kind="${esc(x.kind || '')}"` : ''}>
           <div class="tm">${esc(x.tm)}</div>
-          <div class="tt">${esc(x.tt)}${x.exKey ? exhkHTML(x) : ''}</div>
-          ${tlActsHTML(x)}
+          <div class="tt">${esc(x.tt)}${v34PinBadgeHTML(x, opts)}${x.exKey ? exhkHTML(x) : ''}</div>
+          ${tlActsHTML(x, opts.stops)}
           ${x.td ? `<div class="td">${esc(x.td)}</div>` : ''}
           ${x.mv ? `<div class="mv">${esc(x.mv)}</div>` : ''}
-          ${x.ex ? `<div class="excluded-note">일정에서 제외됨 — ${x.kind === 'stay' ? '숙박비 0원·' : '입장료·식비·현지 이동비·이 줄의 기타경비와 '}지도·GPX·보고서에서 빠졌습니다. ☑ 일정에서 제외 체크를 다시 켜거나 지도 핀의 「코스 복구」를 누르면 바로 돌아옵니다.</div>` : (x.misc ? miscHTML(x) : '')}
+          ${x.ex ? `<div class="excluded-note">일정에서 제외됨 — ${x.kind === 'stay' ? '숙박비 0원·' : '입장료·식비·현지 이동비·이 줄의 기타경비와 '}지도·GPX·보고서에서 빠졌습니다. ☑ 일정에서 제외 체크를 다시 켜거나 지도 핀의 「코스 복구」를 누르면 바로 돌아옵니다.</div>` : (x.misc ? miscHTML(x, opts.cid) : '')}
         </li>`; }).join('')}
     </ul>`;
+}
+/* ---------------- v34 — 구간별 기타 경비 조회·저장(도시 id 지정) + GPS 핀 번호 배지 도우미 ---------------- */
+function v34MiscGet(cid, dayIdx, key) {
+  const c = cid || ((typeof CITY !== 'undefined' && CITY) ? CITY.id : '');
+  const st = c ? miscStore(c) : miscStore();
+  return st[miscKey(dayIdx, key)] || { t: '', a: 0 };
+}
+function v34SetMiscFor(cid, dayIdx, key, field, val, label) {
+  if (!cid) return;
+  const st = miscStore(cid);
+  const k = miscKey(dayIdx, key);
+  if (!st[k]) st[k] = { t: '', a: 0 };
+  if (field === 'a') st[k].a = Math.max(0, Math.round(moneyNum(val)));
+  else st[k].t = String(val || '');
+  st[k].label = label || st[k].label || '';
+  st[k].day = dayIdx;
+  computeCost();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+}
+/* 지도(#cmMap)의 numOf 와 같은 규칙: 그 구간 경유지 중 좌표가 있는 것만 1부터 번호 */
+function v34NumOf(stops) {
+  const o = {}; let n = 0;
+  (stops || []).forEach(s => { if (s && s.hasCoord && s.lat != null && s.lon != null) o[s.key] = ++n; });
+  return o;
+}
+/* 타임라인 줄 → 지도 핀 경유지 키 (buildCourseStops 와 같은 키: 출발·도착 줄=start+일차, 관광·맛집·사진=exKey, 숙소=s+idx) */
+function v34PinKeyOf(x) {
+  if (!x) return '';
+  if (x.key === 'arrive') return 'start' + (x.day != null ? x.day : 0);
+  return tlStopKeyOf(x);
+}
+function v34PinBadgeHTML(x, opts) {
+  if (!opts || !opts.numOf) return '';
+  const pk = v34PinKeyOf(x);
+  if (!pk) return '';
+  const n = opts.numOf[pk];
+  if (!n) return '';
+  const col = opts.color ? ` style="--pinbg:${esc(opts.color)}"` : '';
+  return `<span class="tl-pin${x.ex ? ' off' : ''}" data-tl-pin="${n}" data-tl-pin-key="${esc(pk)}"${col} title="지도 핀 ${n}번 — ${esc(x.tt)}">${n}</span>`;
+}
+/* 지도 핀 이름표용 짧은 지명 — 괄호 설명·「도착/출발/체크인/사진」 꼬리를 떼고 10자 안팎으로 줄인다 */
+function cmShortLabel(name) {
+  const raw = String(name == null ? '' : name).trim();
+  if (!raw) return '';
+  let s = raw.replace(/^(관광·사진|관광|사진|맛집)\s+/, '').trim();
+  s = s.replace(/\s*\([^)]*\)\s*/g, ' ').replace(/\s+/g, ' ').trim();
+  s = s.replace(/\s*(에서\s*출발|도착|체크인|사진)\s*$/g, '').trim();
+  s = s.replace(/\s*(에서\s*출발|도착|체크인)\s*$/g, '').trim();
+  s = s.replace(/\s*→\s*.*$/, '').trim();
+  s = s.replace(/\s*(에서\s*출발|도착|체크인)\s*$/g, '').trim();
+  if (!s) s = raw;
+  const MAXL = 10;
+  const chars = Array.from(s);
+  if (chars.length <= MAXL) return s;
+  let out = '';
+  const words = s.split(' ');
+  for (let i = 0; i < words.length; i++) {
+    const nxt = out ? out + ' ' + words[i] : words[i];
+    if (Array.from(nxt).length > MAXL - 1) break;
+    out = nxt;
+  }
+  if (!out) {
+    const head = s.split('·')[0];
+    if (head && head !== s && Array.from(head).length <= MAXL - 1) out = head;
+    else out = chars.slice(0, MAXL - 1).join('');
+  }
+  return out + '…';
 }
 function extraSuggestHTML(dayIdx, spots, gapMin, days, endMin) {
   const pool = (CITY.attractions || []).map((a, i) => ({ a, i })).filter(x => !planHas('attr', x.i));
@@ -6188,6 +6269,8 @@ function buildCourse() {
   window.__courseDayInfo = dayRes.map((r, i) => ({ day: i, end: r.end != null ? fmtHM(r.end) : null, endMin: r.endMin != null ? fmtHM(r.endMin) : null, startMin: r.startMin != null ? fmtHM(r.startMin) : null, includeEvening: !!r.includeEvening }));
   /* v21 — 지도 핀용 코스 경유지(출발 지점 + 관광·맛집·사진·숙소) */
   try { window.__courseStops = (typeof buildCourseStops === 'function') ? buildCourseStops(dayRes, ctx) : []; } catch (e) { window.__courseStops = []; }
+  /* v34 — 활성 구간의 최신 경유지도 SEG_STOPS 에 즉시 반영(다른 구간 상세의 핀 번호·▲▼ 상태가 늘 현재 값과 맞도록) */
+  if (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1 && typeof SEG_STOPS !== 'undefined') { try { SEG_STOPS[CITY.id] = (window.__courseStops || []).slice(); } catch (e) { } }
   /* v22 — 「코스 삭제」한 숙소는 타임라인에 흐린 줄(복구 버튼)로 남긴다 (지도 핀·경비·GPX에서는 빠진 상태) */
   if (typeof stayRemovedStore === 'function') {
     Array.from(stayRemovedStore()).forEach(idx => {
@@ -6269,7 +6352,7 @@ function buildCourse() {
       <div class="itin-days plan" id="itinDaysBox" style="margin-top:12px">
         ${(typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1)
           ? renderCombinedItinDaysHTML(dayRes, days, (di) => { const dd = dayRes[di]; if (!dd) return ''; if (dd.empty) return '자유 일정'; const pd = perDay[dd.items[0] ? dd.items[0].day : di] || []; return Array.from(new Set(pd.map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).join(' + '); })
-          : dayRes.map(d => `<div class="itin-day"><div class="day-head">${days === 1 ? '당일 코스' : (d.items[0].day + 1) + '일차'}${d.empty ? ' · 자유 일정' : (Array.from(new Set(perDay[d.items[0].day].map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).length ? ' · ' + esc(Array.from(new Set(perDay[d.items[0].day].map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).join(' + ')) : '')}</div>${timelineHTML(d.items)}</div>`).join('')}
+          : dayRes.map(d => `<div class="itin-day"><div class="day-head">${days === 1 ? '당일 코스' : (d.items[0].day + 1) + '일차'}${d.empty ? ' · 자유 일정' : (Array.from(new Set(perDay[d.items[0].day].map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).length ? ' · ' + esc(Array.from(new Set(perDay[d.items[0].day].map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).join(' + ')) : '')}</div>${timelineHTML(d.items, { stops: window.__courseStops || [], numOf: v34NumOf(window.__courseStops || []), cid: CITY.id, seg: 0, color: '' })}</div>`).join('')}
       </div>
       ${extraHTML}
       <div class="actions" style="margin-top:10px">
@@ -9972,6 +10055,7 @@ function cmFallbackHTML(stops, aShow, cmp, numOf, fitAll) {
     const col = s.excluded ? '#dc2626' : cmDayColor(s.day);
     const cls = 'cm-fbpin' + (s.kind === 'start' ? ' start' : '') + (s.excluded ? ' off' : '');
     pins += `<button type="button" class="${cls}" data-cm-pin="${esc(s.key)}" data-day="${s.day}" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;background:${col};transform:translate(-50%,-50%) translate(${off.dx}px,${off.dy}px)" title="${esc(s.name)}">${s.excluded ? '✕' : num}</button>`;
+    pins += `<span class="cm-pin-label cm-fb-label" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;transform:translate(-50%,-100%) translate(${off.dx}px,${off.dy - 16}px)">${esc(cmShortLabel(s.name))}</span>`;
     if (cmState.fbOpen === s.key) pins += `<div class="cm-fbpop" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;transform:translate(-50%,-130%) translate(${off.dx}px,${off.dy}px)" data-fbpop="${esc(s.key)}">${cmPopupHTML(s)}</div>`;
   });
   if (cmp) cmp.extras.forEach((x, i) => {
@@ -10057,6 +10141,8 @@ function cmDrawLeaflet(stops, actual, aShow, cmp, numOf) {
     const icon = L.divIcon({ className: 'cm-pinwrap', html: `<div class="${cls}" data-cm-pin="${esc(s.key)}" data-day="${s.day}" style="${col ? 'background:' + col + ';' : ''}" title="${esc(s.name)}">${s.excluded ? '✕' : num}</div>`, iconSize: [28, 28], iconAnchor: [14 - off.dx, 14 - off.dy], popupAnchor: [off.dx, off.dy - 16] });
     const mk = L.marker([s.lat, s.lon], { icon, title: s.name, keyboard: false, riseOnHover: true, zIndexOffset: s.kind === 'start' ? 500 : (s.excluded ? 300 : 0) }).addTo(planGroup);
     mk.bindPopup(cmPopupHTML(s), { closeButton: true, autoClose: true, maxWidth: 260 });
+    /* v34 — 핀마다 짧은 지명을 영구 이름표로 표시(전체 이름·시각·「이 코스에서 빼기」는 핀을 눌렀을 때 팝업 그대로) */
+    try { mk.bindTooltip(esc(cmShortLabel(s.name)), { permanent: true, direction: 'top', offset: [0, -16], className: 'cm-pin-label', opacity: 1, interactive: false }); } catch (e) { }
   });
   cmFitBoundsFor(map, stops, aShow, cmState.fitAll);
 }
@@ -11166,7 +11252,9 @@ function captureSegStops(cityId) {
   if (idx < 0) return [];
   const seg = SEGMENTS[idx];
   const outEl = document.getElementById('courseOut');
-  const act = { city: CITY, segActive, nights: calcState.nights, localMode, daysKey: courseDaysKey, items: window.__courseItems, stops: window.__courseStops, zones: window.__courseDayFirstZones, info: window.__courseDayInfo, outHTML: outEl ? outEl.innerHTML : '' };
+  const __kmap = window.__v32RouteKeysByCity;
+  const __prevOwnKey = (__kmap && cityId && Object.prototype.hasOwnProperty.call(__kmap, cityId)) ? __kmap[cityId] : undefined;
+  const act = { city: CITY, segActive, nights: calcState.nights, localMode, daysKey: courseDaysKey, items: window.__courseItems, stops: window.__courseStops, zones: window.__courseDayFirstZones, info: window.__courseDayInfo, v32Info: window.__v32Info, outHTML: outEl ? outEl.innerHTML : '' };
   CITY = CITIES[cityId]; segActive = idx;
   calcState.nights = seg.nights;
   localMode = LOCAL_MODE_BY_CITY[cityId] || (calcState.transport ? (localModeForTransport(calcState.transport) || '') : '');
@@ -11177,7 +11265,14 @@ function captureSegStops(cityId) {
   SEG_STOPS[cityId] = (window.__courseStops || []).slice();
   SEG_ITEMS[cityId] = (window.__courseItems || []).slice();
   CITY = act.city; segActive = act.segActive; calcState.nights = act.nights; localMode = act.localMode; courseDaysKey = act.daysKey;
-  window.__courseItems = act.items; window.__courseStops = act.stops; window.__courseDayFirstZones = act.zones; window.__courseDayInfo = act.info;
+  window.__courseItems = act.items; window.__courseStops = act.stops; window.__courseDayFirstZones = act.zones; window.__courseDayInfo = act.info; window.__v32Info = act.v32Info;
+  /* v34 — 캡처가 활성 구간 자신을 다시 빌드한 경우, 그 빌드가 남긴 순서 키를 되돌려 둔다.
+     (바깥 buildCourse 가 순서 변경을 감지해 경비 재계산을 건너뛰지 않도록) */
+  try {
+    if (__kmap && act.city && act.city.id === cityId && act.segActive === idx) {
+      if (__prevOwnKey === undefined) delete __kmap[cityId]; else __kmap[cityId] = __prevOwnKey;
+    }
+  } catch (e) { }
   if (outEl) outEl.innerHTML = act.outHTML;
   return SEG_STOPS[cityId];
 }
@@ -11216,7 +11311,10 @@ function renderAllCourseMapBox() {
     if (pts.length >= 2) L.polyline(pts, { color: sg.color, weight: 5, opacity: 0.92, dashArray: '10 7', lineJoin: 'round', className: 'cm-all-line cm-all-seg-' + sg.i }).addTo(map);
     sg.stops.forEach((st, k) => {
       const icon = L.divIcon({ className: 'cm-pinwrap', html: `<div class="cm-pin cm-all-pin" data-all-pin="${sg.i}:${k}" style="background:${sg.color}" title="${esc(st.name)}">${k + 1}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
-      L.marker([st.lat, st.lon], { icon, title: st.name, keyboard: false }).addTo(map).bindPopup(`<div class="cm-pop"><b>${esc(st.name)}</b><div class="cm-popm">${sg.i + 1}구간 ${esc(sg.name)} · ${st.day != null ? (st.day + 1) + '일차' : ''}</div></div>`, { closeButton: true, autoClose: true, maxWidth: 260 });
+      const amk = L.marker([st.lat, st.lon], { icon, title: st.name, keyboard: false }).addTo(map);
+      amk.bindPopup(`<div class="cm-pop"><b>${esc(st.name)}</b><div class="cm-popm">${sg.i + 1}구간 ${esc(sg.name)} · ${st.day != null ? (st.day + 1) + '일차' : ''}</div></div>`, { closeButton: true, autoClose: true, maxWidth: 260 });
+      /* v34 — 전체 코스 지도 핀에도 짧은 지명 영구 이름표 */
+      try { amk.bindTooltip(esc(cmShortLabel(st.name)), { permanent: true, direction: 'top', offset: [0, -16], className: 'cm-pin-label', opacity: 1, interactive: false }); } catch (e) { }
     });
   });
   try {
@@ -12653,23 +12751,31 @@ function renderMultiItinBlockHTML() {
   return h;
 }
 
-/* ---------------- v33 — 상세 일정(.itin-days)을 도시 체크·일별구간 필터와 연동 ---------------- */
+/* ---------------- v33 → v34 — 상세 일정(.itin-days)을 도시 체크·일별구간 필터와 연동 + 모든 구간 바로 편집 ---------------- */
 function timelineROHTML(items) {
+  /* v34 — 읽기 전용 상세는 더 이상 쓰지 않는다(모든 구간 편집 가능). 호환용으로만 남긴다 */
   if (!items || !items.length) return `<div class="mi-empty">표시할 일정이 없습니다.</div>`;
   return `<ul class="timeline">` + items.map(x => `<li class="${esc(x.cls || '')}${x.ex ? ' excluded' : ''}"><div class="tm">${esc(x.tm || '')}</div><div class="tt">${esc(x.tt || '')}</div>${x.td ? `<div class="td">${esc(x.td)}</div>` : ''}${x.mv ? `<div class="mv">${esc(x.mv)}</div>` : ''}</li>`).join('') + `</ul>`;
 }
 function renderCombinedItinDaysHTML(dayRes, days, zoneTextOf) {
   if (typeof miSanitizeFilter === 'function') miSanitizeFilter();
   const offs = miDayOffsets();
-  /* 다른 구간 캐시 채우기 — silent 빌드(캡처) 중에는 재귀하지 않도록 건너뛴다 */
+  /* 다른 구간 캐시(항목·경유지) 채우기 — silent 빌드(캡처) 중에는 재귀하지 않도록 건너뛴다 */
   if (!window.__silentCourse) {
     if (Array.isArray(window.__courseItems)) SEG_ITEMS[CITY.id] = window.__courseItems.slice();
     SEGMENTS.forEach((s, i) => {
       if (s.cityId === CITY.id) return;
-      if ((!SEG_ITEMS[s.cityId] || !SEG_ITEMS[s.cityId].length) && typeof captureSegStops === 'function') { try { captureSegStops(s.cityId); } catch (e) { } }
+      const needIt = (!SEG_ITEMS[s.cityId] || !SEG_ITEMS[s.cityId].length);
+      const needSt = !Array.isArray(SEG_STOPS[s.cityId]);
+      if ((needIt || needSt) && typeof captureSegStops === 'function') {
+        const v32s = window.__v32Info;
+        try { captureSegStops(s.cityId); } catch (e) { }
+        window.__v32Info = v32s;
+      }
     });
   }
   const activeIdx = segActive;
+  const multi = (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1);
   const totalN = segTotalNights() || 0;
   const dayList = miCheckedDayList();
   const showDays = (MI_FILTER.day != null) ? dayList.filter(n => n === MI_FILTER.day) : dayList;
@@ -12697,7 +12803,9 @@ function renderCombinedItinDaysHTML(dayRes, days, zoneTextOf) {
         const hasReal = items.some(it => !it.ex && it.kind !== 'free' && it.kind !== 'lunch' && it.kind !== 'rest' && it.kind !== 'stay' && it.key !== 'arrive' && it.key !== 'back' && it.key !== 'snone1' && it.key !== 'snone2' && it.key !== 'snone3');
         zoneTxt = hasReal ? '' : '자유 일정';
       }
-      parts.push({ i, nm, items, zoneTxt, active: i === activeIdx });
+      /* v34 — 구간마다 그 구간 경유지(스톱)로 핀 번호·▲▼ 가능 상태를 계산한다(도시가 달라도 같은 키가 섞이지 않게) */
+      const stops = (i === activeIdx) ? (window.__courseStops || []) : (Array.isArray(SEG_STOPS[s.cityId]) ? SEG_STOPS[s.cityId] : []);
+      parts.push({ i, nm, items, zoneTxt, stops, numOf: v34NumOf(stops), color: multi ? ALL_SEG_COLORS[i % ALL_SEG_COLORS.length] : '' });
     });
     const segNames = Array.from(new Set(parts.map(p => p.i)));
     const titleBase = `${(totalN + 1) > 1 ? dayNum + '일차' : '당일'}`;
@@ -12706,16 +12814,13 @@ function renderCombinedItinDaysHTML(dayRes, days, zoneTextOf) {
     if (!parts.length) {
       inner = `<div class="mi-empty">${dayNum}일차에는 체크한 도시의 상세 일정이 없습니다.</div>`;
     } else {
-      inner = parts.map(p => {
-        if (p.active) {
-          return `<div class="mi-part mi-part-active" data-mi-seg="${p.i}" data-mi-active="1">` +
-            `<div class="mi-parthead"><span class="mi-seg s${p.i % 6}">${p.i + 1}. ${esc(p.nm)}</span><span class="small muted" style="font-weight:800">${esc(p.zoneTxt || '')}</span><span class="badge rep" style="font-size:10.5px;padding:1px 6px">✏️ 편집 중</span></div>` +
-            timelineHTML(p.items) + `</div>`;
-        }
-        return `<div class="mi-part mi-part-ro" data-mi-seg="${p.i}">` +
-          `<div class="mi-parthead"><span class="mi-seg s${p.i % 6}">${p.i + 1}. ${esc(p.nm)}</span>${p.zoneTxt ? `<span class="small muted" style="font-weight:800">${esc(p.zoneTxt)}</span>` : ''}<button type="button" class="btn ghost sm mi-editbtn" data-mi-goto="${p.i}">✏️ 이 도시 일정 편집</button></div>` +
-          timelineROHTML(p.items) + `</div>`;
-      }).join('');
+      /* v34 — 모든 구간을 같은 편집 줄(☑ 일정에서 제외 · ▲▼ · 기타 경비)로 그린다.
+         다른 구간 줄을 편집하면 그 구간이 활성 구간이 되어 정확히 그 구간의 저장소·9.경비·지도·GPX·보고서에 반영된다 */
+      inner = parts.map(p =>
+        `<div class="mi-part mi-part-ed${p.i === activeIdx ? ' mi-part-on' : ''}" data-mi-seg="${p.i}"${p.i === activeIdx ? ' data-mi-active="1"' : ''}>` +
+        `<div class="mi-parthead"><span class="mi-seg s${p.i % 6}">${p.i + 1}. ${esc(p.nm)}</span>${p.zoneTxt ? `<span class="small muted" style="font-weight:800">${esc(p.zoneTxt)}</span>` : ''}</div>` +
+        timelineHTML(p.items, { stops: p.stops, numOf: p.numOf, cid: SEGMENTS[p.i].cityId, seg: p.i, color: p.color }) + `</div>`
+      ).join('');
     }
     return `<div class="itin-day mi-itin-day" data-mi-day="${dayNum}"><div class="day-head">${title}</div>${inner}</div>`;
   }).join('');
@@ -13546,6 +13651,108 @@ function goMainScreenTop() {
   });
 })();
 
+
+/* =========================================================
+   v34 — 상세 일정(.itin-days) 모든 구간 바로 편집 라우터
+   비활성 구간 줄의 ☑ 일정에서 제외 · ▲▼ 를 누르면 그 구간을 활성 구간으로 바꾼 뒤
+   같은 동작을 새 줄에서 한 번 실행하고, 보고 있던 줄이 화면에서 같은 자리에 남도록 스크롤을 맞춘다.
+   기타 경비 입력은 입력 중 초점·커서가 끊기지 않도록 구간을 바꾸지 않고 그 구간 저장소에 바로 쓰고 경비만 다시 계산한다.
+   ========================================================= */
+(function initV34TimelineRouter() {
+  if (typeof document === 'undefined') return;
+  let busy = false;
+  function partSegOf(el) {
+    if (!el || !el.closest) return -1;
+    if (typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1) return -1;
+    const part = el.closest('#itinDaysBox .mi-part[data-mi-seg]');
+    if (!part) return -1;
+    const i = Number(part.dataset.miSeg);
+    if (!Number.isInteger(i) || i < 0 || i >= SEGMENTS.length) return -1;
+    return i;
+  }
+  function anchorOf(el) {
+    if (!el || !el.closest) return null;
+    const dayEl = el.closest('.mi-itin-day[data-mi-day]');
+    const partEl = el.closest('.mi-part[data-mi-seg]');
+    const li = el.closest('li');
+    const r = (li || el).getBoundingClientRect();
+    return { day: dayEl ? dayEl.dataset.miDay : '', seg: partEl ? partEl.dataset.miSeg : '', stopKey: (li && li.dataset.stopKey) ? li.dataset.stopKey : '', top: r.top };
+  }
+  function cssEsc(v) { return (window.CSS && CSS.escape) ? CSS.escape(String(v)) : String(v); }
+  function restoreAnchor(a) {
+    if (!a) return;
+    const root = '#itinDaysBox .mi-itin-day[data-mi-day="' + a.day + '"] .mi-part[data-mi-seg="' + a.seg + '"]';
+    let el = null;
+    if (a.stopKey) { try { el = document.querySelector(root + ' li[data-stop-key="' + cssEsc(a.stopKey) + '"]'); } catch (e) { el = null; } }
+    if (!el) { try { el = document.querySelector(root); } catch (e) { el = null; } }
+    if (!el) { try { el = document.querySelector('#itinDaysBox .mi-itin-day[data-mi-day="' + a.day + '"]'); } catch (e) { el = null; } }
+    if (!el) return;
+    const r2 = el.getBoundingClientRect();
+    const dy = r2.top - a.top;
+    if (Math.abs(dy) > 1) window.scrollBy(0, dy);
+  }
+  function runOnSeg(seg, after) {
+    if (busy) return;
+    busy = true;
+    const finish = () => { try { after(); } finally { busy = false; } };
+    let r = null;
+    try { r = activateSegment(seg); } catch (e) { busy = false; return; }
+    if (r && typeof r.then === 'function') r.then(finish, () => { busy = false; });
+    else finish();
+  }
+  /* ① ☑ 일정에서 제외 — 비활성 구간 줄의 체크 변경을 가로채 그 구간을 활성화한 뒤 새 체크박스를 다시 클릭(기존 핸들러가 그 구간에 적용) */
+  document.addEventListener('change', e => {
+    const inp = e.target;
+    if (!inp || !inp.matches || !inp.matches('input[data-exkey]')) return;
+    const seg = partSegOf(inp);
+    if (seg < 0 || seg === segActive) return;
+    e.stopPropagation();
+    const key = String(inp.dataset.exkey || '');
+    const want = !!inp.checked;
+    const a = anchorOf(inp);
+    runOnSeg(seg, () => {
+      let el = null;
+      try { el = document.querySelector('#itinDaysBox .mi-itin-day[data-mi-day="' + a.day + '"] .mi-part[data-mi-seg="' + a.seg + '"] input[data-exkey="' + cssEsc(key) + '"]'); } catch (err) { el = null; }
+      if (el && !!el.checked !== want) el.click();
+      restoreAnchor(a);
+    });
+  }, true);
+  /* ② ▲▼ 순서 이동 — 비활성 구간 줄의 버튼 클릭을 가로채 그 구간을 활성화한 뒤 새 버튼을 다시 클릭 */
+  document.addEventListener('click', e => {
+    const t = e.target;
+    const tb = (t && t.closest) ? t.closest('#itinDaysBox [data-cm-act]') : null;
+    if (!tb || tb.disabled) return;
+    const seg = partSegOf(tb);
+    if (seg < 0 || seg === segActive) return;
+    const act = String(tb.dataset.cmAct || '');
+    if (!/^(move-up|move-down|remove|restore)$/.test(act)) return;
+    e.preventDefault(); e.stopPropagation();
+    const li = tb.closest('li');
+    const stopKey = (li && li.dataset.stopKey) ? li.dataset.stopKey : '';
+    const a = anchorOf(tb);
+    runOnSeg(seg, () => {
+      let el = null;
+      if (stopKey) {
+        try { el = document.querySelector('#itinDaysBox .mi-itin-day[data-mi-day="' + a.day + '"] .mi-part[data-mi-seg="' + a.seg + '"] li[data-stop-key="' + cssEsc(stopKey) + '"] [data-cm-act="' + act + '"]:not([disabled])'); } catch (err) { el = null; }
+      }
+      if (el) el.click();
+      restoreAnchor(a);
+    });
+  }, true);
+  /* ③ 기타 경비 입력 — 초점·커서 유지: 구간 전환 없이 그 구간 저장소에 기록하고 경비·보고서만 갱신 */
+  document.addEventListener('input', e => {
+    const inp = e.target;
+    if (!inp || !inp.dataset || !inp.dataset.mk) return;
+    const seg = partSegOf(inp);
+    if (seg < 0 || seg === segActive) return;
+    e.stopPropagation();
+    const cid = SEGMENTS[seg] && SEGMENTS[seg].cityId; if (!cid) return;
+    const day = Number(inp.dataset.day || 0), key = inp.dataset.mk, field = inp.dataset.mf;
+    if (field === 'a') moneyFormatLive(inp);
+    const val = (field === 'a') ? moneyNum(inp.value) : inp.value;
+    v34SetMiscFor(cid, day, key, field, val, inp.dataset.label || '');
+  }, true);
+})();
 
 </script>
 </body>
