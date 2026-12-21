@@ -1363,6 +1363,7 @@
   .rp-segbudget .rp-sb-sep{color:#9cc3e2;font-weight:900;}
   .rp-mini tr.rp-sumbudget td{background:#eaf5ff;border-top:1.5px solid #a9cdea;border-bottom:0;font-weight:900;color:var(--ink);}
   .rp-mini tr.rp-sumbudget td .small{font-weight:800;color:var(--ink-3);}
+  .rp-mini td .rp-nb{white-space:nowrap;}
   @media(max-width:520px){ .rp-segbudget{font-size:11.2px;padding:4px 6px;} }
 
 
@@ -11856,11 +11857,11 @@ function renderReportMulti(rep) {
   }
   const segBSum = (typeof segBudgetSum === 'function') ? segBudgetSum() : 0;
   const segBNames = SEGMENTS.map(s => segCityName(s.cityId)).join('+');
-  const segBBreak = SEGMENTS.map(s => `${segCityName(s.cityId)} ${segBudgetOf(s.cityId) ? won(segBudgetOf(s.cityId)) : '미입력'}`).join(' + ');
+  const segBBreak = SEGMENTS.map(s => `<span class="rp-nb">${esc(segCityName(s.cityId))} ${segBudgetOf(s.cityId) ? won(segBudgetOf(s.cityId)) : '미입력'}</span>`).join(' + ');
   const segBLeft = segBSum - total;
   const segBPct = segBSum ? Math.round((total / segBSum) * 1000) / 10 : null;
   const segBSub = segBSum
-    ? `(${esc(segBBreak)} · ${segBLeft >= 0 ? '잔액 ' + won(segBLeft) : '초과 ' + won(-segBLeft)} · 사용률 ${segBPct}%)`
+    ? `(${segBBreak} · ${segBLeft >= 0 ? '잔액 ' + won(segBLeft) : '초과 ' + won(-segBLeft)} · 사용률 ${segBPct}%)`
     : '(각 구간 예산을 입력하면 합산 금액이 표시됩니다)';
   const sumListHTML = `<div class="rp-sumcost" data-rp-sumcost="1">
       <h5>🧮 합산 요약 경비 리스트 (${esc(segCityNamesJoined(', '))} + 교통) — 최종 예산 대비</h5>
@@ -11938,7 +11939,7 @@ function renderReportMulti(rep) {
       <h4>💰 전체 예산 요약 (${SEGMENTS.length}개 구간 합산)</h4>
       <dl class="rp-kv">
         <dt>총 예산</dt><dd>${budget ? won(budget) : '미입력'}</dd>
-        <dt>합산 예산 (${esc(segBNames)})</dt><dd>${segBSum ? won(segBSum) + ` <span class="small muted">(${esc(segBBreak)})</span>` : '미입력'}</dd>
+        <dt>합산 예산 (${esc(segBNames)})</dt><dd>${segBSum ? won(segBSum) + ` <span class="small muted">(${segBBreak})</span>` : '미입력'}</dd>
         <dt>전체 합산 총 지출</dt><dd><b>${won(total)}</b>${peopleSetR ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</dd>
         <dt>구간별 경비 합계</dt><dd>${ts.segments.map(x => `${esc(x.name)} ${won(x.total)}`).join(' · ')}</dd>
         <dt>여행 교통수단 (출발·귀가 편도)</dt><dd>${won(ts.transportAmount)}${tr ? ` — ${esc(tr.label)}` : ''}</dd>
