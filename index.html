@@ -1105,6 +1105,9 @@
   .cm-days{display:flex;flex-wrap:wrap;gap:5px;}
   .cm-days .cm-chip{padding:6px 9px;font-size:12px;}
   .cm-sel{border:1px solid #cbdff2;background:#fff;color:var(--ink);border-radius:10px;padding:6px 8px;font:inherit;font-size:12.3px;font-weight:800;max-width:100%;}
+  /* v40 — 지도 일차 선택 드롭다운 (일별구간 드롭다운과 같은 결) · 좁은 화면에서도 가로 넘침 0 */
+  .cm-daysel{max-width:100%;min-width:0;flex:0 1 auto;font-weight:900;color:#17324a;background:#fff;border-color:#9ccdf0;}
+  .cm-daysel:focus-visible{outline:2px solid var(--sky-500);outline-offset:2px;}
   .cm-map{position:relative;width:100%;height:330px;border-radius:13px;overflow:hidden;border:1px solid #b9daf7;background:#dbeeff;isolation:isolate;} /* v35 — 지도 내부 Leaflet 컨트롤(z 400~1000)이 고정 메뉴 바(z 40) 위로 그려지지 않게 별도 쌓임 맥락 */
   .cm-map .leaflet-container{font:inherit;}
   .cm-mapnote{font-size:11px;color:var(--ink-3);font-weight:700;margin:5px 2px 8px;line-height:1.45;}
@@ -9616,7 +9619,7 @@ const ACTUAL = {};                // cid → { fileName, kind, importedAt, dateS
 const CM_DAY_COLORS = ['#2563eb', '#059669', '#ea580c', '#7c3aed', '#db2777', '#0891b2', '#4d7c0f', '#b45309'];
 const CM_KIND_LABEL = { start: '출발 지점', attr: '관광', food: '맛집', photo: '사진명소', stay: '숙소' };
 const CM_RADIUS_M = 600;          // 계획 경유지 반경(m) — 실제 GPS 통과/체류 판정
-const cmState = { base: 'normal', day: 'all', fitAll: false, fbOpen: null, map: null, tileNormal: null, tileNormalFb: null, tileSat: null, planGroup: null, actualGroup: null, tileErr: 0, tileErrBy: {}, normalMode: 'esri', preferCartoNormal: false, err: '', fs: false };
+const cmState = { base: 'normal', day: 'all', fitAll: false, fbOpen: null, map: null, tileNormal: null, tileNormalFb: null, tileSat: null, planGroup: null, actualGroup: null, tileErr: 0, tileErrBy: {}, normalMode: 'esri', preferCartoNormal: false, err: '', fs: false, courses: false, gday: null }; /* v40 — courses: 전체 코스 보기 · gday: 다도시 전체 일차(1부터) */
 /* v23 — 일반지도 타일: Esri World Street Map(기본, content://·file://·WebView에서도 403 차단 없이 로드 · API 키 불필요)
    → 타일 오류 시 CartoDB Voyager 자동 폴백 · 위성: Esri World Imagery
    (참고: CartoDB Voyager는 현재 API 키 없이 부르면 「API KEY REQUIRED」 워터마크 타일이 내려와 기본이 아니라 대체로만 둔다) */
@@ -10212,20 +10215,82 @@ function cmSpreadOffsets(stops) {
   });
   return out;
 }
-function cmFallbackHTML(stops, aShow, cmp, numOf, fitAll) {
-  const offOf = cmSpreadOffsets(stops);
-  const planStops = stops.filter(s => s.hasCoord && s.lat != null && s.lon != null);
-  const allPts = planStops.map(s => ({ lat: s.lat, lon: s.lon })).concat((aShow && aShow.pts) ? aShow.pts : []);
-  const basePts = (planStops.length && !fitAll) ? planStops : allPts;
-  const proj = cmProjector(basePts.length ? basePts : [CITY.coords || { lat: 35.8, lon: 127.5 }]);
+/* =========================================================
+   v40 — 🗺️ 단일 지도(#cmMap) 통합 렌더 도우미
+   pieces: [{ seg: 구간 번호|null, name, style: 'cm'(활성 구간 핀·경로) | 'all'(구간 색 핀·경로), stops, color, dayColor, numOf, idxOf, gday }]
+   ========================================================= */
+function cmIsMultiSeg() { return typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1; }
+function cmSegMetaList() {
+  if (!cmIsMultiSeg()) return [];
+  const offs = miDayOffsets();
+  return SEGMENTS.map((s, i) => ({
+    i, cityId: s.cityId, name: segCityName(s.cityId),
+    nights: Math.max(0, Math.round(Number(s.nights) || 0)),
+    offset: offs[i] ? offs[i].offset : 0,
+    color: ALL_SEG_COLORS[i % ALL_SEG_COLORS.length],
+    colorName: ALL_SEG_COLOR_NAMES[i % ALL_SEG_COLOR_NAMES.length]
+  }));
+}
+function cmDaySegsOf(g, metas) {
+  return (metas || cmSegMetaList()).filter(m => { const ld = (g - 1) - m.offset; return ld >= 0 && ld <= m.nights; });
+}
+function cmSegStopsOf(segIdx) {
+  if (typeof SEGMENTS === 'undefined' || !SEGMENTS[segIdx]) return [];
+  const id = SEGMENTS[segIdx].cityId;
+  if (typeof CITY !== 'undefined' && CITY && CITY.id === id) return window.__courseStops || [];
+  if (!Array.isArray(SEG_STOPS[id])) { try { captureSegStops(id); } catch (e) { } }
+  return SEG_STOPS[id] || [];
+}
+function cmIntercityFor(pieces) {
+  const out = [];
+  for (let k = 0; k + 1 < (pieces || []).length; k++) {
+    const a = pieces[k], b = pieces[k + 1];
+    if (!a || !b || a.seg == null || b.seg == null) continue;
+    const la = a.stops.filter(s => s.hasCoord && s.lat != null && s.lon != null && !s.excluded);
+    const lb = b.stops.filter(s => s.hasCoord && s.lat != null && s.lon != null && !s.excluded);
+    if (!la.length || !lb.length) continue;
+    const p1 = la[la.length - 1];
+    /* 다음 구간 첫 경유지가 이전 도시의 거점(출발지·숙소)에서 출발하는 경우가 있어, 15km 넘게 떨어진 첫 경유지(다음 도시)로 잇는다 */
+    let p2 = null;
+    for (let j = 0; j < lb.length; j++) { if (haversine(p1.lat, p1.lon, lb[j].lat, lb[j].lon) > 15) { p2 = lb[j]; break; } }
+    if (!p2) {
+      let best = null, bd = -1;
+      lb.forEach(s2 => { const dd = haversine(p1.lat, p1.lon, s2.lat, s2.lon); if (dd > bd) { bd = dd; best = s2; } });
+      p2 = best;
+    }
+    if (!p2) continue;
+    out.push({ from: a.seg, to: b.seg, fromName: a.name, toName: b.name, lat1: p1.lat, lon1: p1.lon, lat2: p2.lat, lon2: p2.lon, fromKey: p1.key, toKey: p2.key });
+  }
+  return out;
+}
+function cmFallbackView(view) {
+  const pieces = view.pieces || [];
+  const aShow = (view.showActual && view.aShow) ? view.aShow : null;
+  const cmp = aShow ? view.cmp : null;
+  const allPts = [];
+  pieces.forEach(p => p.stops.forEach(s => { if (s.hasCoord && s.lat != null && s.lon != null) allPts.push({ lat: s.lat, lon: s.lon }); }));
+  (view.intercity || []).forEach(ic => { allPts.push({ lat: ic.lat1, lon: ic.lon1 }); allPts.push({ lat: ic.lat2, lon: ic.lon2 }); });
+  if (aShow && aShow.pts) aShow.pts.forEach(p => allPts.push(p));
+  const proj = cmProjector(allPts.length ? allPts : [CITY.coords || { lat: 35.8, lon: 127.5 }]);
   let svg = '';
-  const byDay = {};
-  planStops.forEach(s => { (byDay[s.day] = byDay[s.day] || []).push(s); });
-  Object.keys(byDay).forEach(d => {
-    const ls = byDay[d].filter(s => !s.excluded);
-    if (ls.length < 2) return;
-    const ptsStr = ls.map(s => { const q = proj(s); return q.x.toFixed(2) + ',' + q.y.toFixed(2); }).join(' ');
-    svg += `<polyline points="${ptsStr}" fill="none" stroke="${cmDayColor(Number(d))}" stroke-width="3" stroke-dasharray="8 6" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="cm-plan-line" data-day="${d}" />`;
+  pieces.forEach(p => {
+    if (p.style === 'all') {
+      const ls = p.stops.filter(s => s.hasCoord && s.lat != null && s.lon != null && !s.excluded);
+      if (ls.length >= 2) svg += `<polyline points="${ls.map(s => { const q = proj(s); return q.x.toFixed(2) + ',' + q.y.toFixed(2); }).join(' ')}" fill="none" stroke="${p.color}" stroke-width="4" stroke-dasharray="10 7" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="cm-plan-line cm-all-line" />`;
+      return;
+    }
+    const byDay = {};
+    p.stops.forEach(s => { if (s.hasCoord && s.lat != null && s.lon != null) (byDay[s.day] = byDay[s.day] || []).push(s); });
+    Object.keys(byDay).forEach(d => {
+      const ls = byDay[d].filter(s => !s.excluded);
+      if (ls.length < 2) return;
+      const col = p.dayColor ? cmDayColor(Number(d)) : p.color;
+      svg += `<polyline points="${ls.map(s => { const q = proj(s); return q.x.toFixed(2) + ',' + q.y.toFixed(2); }).join(' ')}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="8 6" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="cm-plan-line" data-day="${d}" />`;
+    });
+  });
+  (view.intercity || []).forEach(ic => {
+    const a = proj({ lat: ic.lat1, lon: ic.lon1 }), b = proj({ lat: ic.lat2, lon: ic.lon2 });
+    svg += `<line x1="${a.x.toFixed(2)}" y1="${a.y.toFixed(2)}" x2="${b.x.toFixed(2)}" y2="${b.y.toFixed(2)}" stroke="#475569" stroke-width="3" stroke-dasharray="2 8" vector-effect="non-scaling-stroke" class="cm-intercity-line" />`;
   });
   if (aShow && aShow.pts && aShow.pts.length >= 2) {
     const step = Math.max(1, Math.floor(aShow.pts.length / 600));
@@ -10234,18 +10299,34 @@ function cmFallbackHTML(stops, aShow, cmp, numOf, fitAll) {
     arr.push(aShow.pts[aShow.pts.length - 1]);
     svg += `<polyline points="${arr.map(p => { const q = proj(p); return q.x.toFixed(2) + ',' + q.y.toFixed(2); }).join(' ')}" fill="none" stroke="#f97316" stroke-width="4" stroke-linejoin="round" vector-effect="non-scaling-stroke" class="cm-actual-line" />`;
   }
-  const hit = new Set(((cmp && cmp.visited) || []).map(v => v.key));
-  const miss = new Set(((cmp && cmp.unvisited) || []).map(v => v.key));
   let pins = '';
-  planStops.forEach(s => {
-    const q = proj(s);
-    const off = offOf[s.key] || { dx: 0, dy: 0 };
-    const num = numOf[s.key];
-    const col = s.excluded ? '#dc2626' : cmDayColor(s.day);
-    const cls = 'cm-fbpin' + (s.kind === 'start' ? ' start' : '') + (s.excluded ? ' off' : '');
-    pins += `<button type="button" class="${cls}" data-cm-pin="${esc(s.key)}" data-day="${s.day}" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;background:${col};transform:translate(-50%,-50%) translate(${off.dx}px,${off.dy}px)" title="${esc(s.name)}">${s.excluded ? '✕' : num}</button>`;
-    pins += `<span class="cm-pin-label cm-fb-label" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;transform:translate(-50%,-100%) translate(${off.dx}px,${off.dy - 16}px)">${esc(cmShortLabel(s.name))}</span>`;
-    if (cmState.fbOpen === s.key) pins += `<div class="cm-fbpop" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;transform:translate(-50%,-130%) translate(${off.dx}px,${off.dy}px)" data-fbpop="${esc(s.key)}">${cmPopupHTML(s)}</div>`;
+  pieces.forEach(p => {
+    if (p.style === 'all') {
+      p.stops.forEach(st => {
+        if (!(st.hasCoord && st.lat != null && st.lon != null) || st.excluded) return;
+        const k = (p.idxOf && p.idxOf[st.key] != null) ? p.idxOf[st.key] : 0;
+        const q = proj(st);
+        const akey = p.seg + ':' + k;
+        pins += `<button type="button" class="cm-fbpin" data-all-pin="${akey}" data-day="${st.day}" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;background:${p.color};transform:translate(-50%,-50%)" title="${esc(st.name)}">${k + 1}</button>`;
+        pins += `<span class="cm-pin-label cm-fb-label" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;transform:translate(-50%,-100%) translate(0px,-16px)">${esc(cmShortLabel(st.name))}</span>`;
+        if (cmState.fbOpen === 'all:' + akey) {
+          const dTxt = p.gday ? `${p.gday}일차` : (st.day != null ? (st.day + 1) + '일차' : '');
+          pins += `<div class="cm-fbpop" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;transform:translate(-50%,-130%)" data-fbpop="all:${akey}"><div class="cm-pop"><b>${esc(st.name)}</b><div class="cm-popm">${p.seg + 1}구간 ${esc(p.name)}${dTxt ? ' · ' + dTxt : ''}</div></div></div>`;
+        }
+      });
+      return;
+    }
+    const offOf = cmSpreadOffsets(p.stops);
+    p.stops.filter(s => s.hasCoord && s.lat != null && s.lon != null).forEach(s => {
+      const q = proj(s);
+      const off = offOf[s.key] || { dx: 0, dy: 0 };
+      const num = (p.numOf || {})[s.key];
+      const col = s.excluded ? '#dc2626' : (p.dayColor ? cmDayColor(s.day) : p.color);
+      const cls = 'cm-fbpin' + (s.kind === 'start' ? ' start' : '') + (s.excluded ? ' off' : '');
+      pins += `<button type="button" class="${cls}" data-cm-pin="${esc(s.key)}" data-day="${s.day}" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;background:${col};transform:translate(-50%,-50%) translate(${off.dx}px,${off.dy}px)" title="${esc(s.name)}">${s.excluded ? '✕' : num}</button>`;
+      pins += `<span class="cm-pin-label cm-fb-label" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;transform:translate(-50%,-100%) translate(${off.dx}px,${off.dy - 16}px)">${esc(cmShortLabel(s.name))}</span>`;
+      if (cmState.fbOpen === s.key) pins += `<div class="cm-fbpop" style="left:${q.x.toFixed(2)}%;top:${q.y.toFixed(2)}%;transform:translate(-50%,-130%) translate(${off.dx}px,${off.dy}px)" data-fbpop="${esc(s.key)}">${cmPopupHTML(s)}</div>`;
+    });
   });
   if (cmp) cmp.extras.forEach((x, i) => {
     if (x.lat == null || !isFinite(x.lat)) return;
@@ -10263,24 +10344,24 @@ function cmPopupHTML(s) {
   else if (s.deletable) btn = `<button type="button" class="cm-popbtn" data-cm-act="remove" data-cm-key="${esc(s.key)}">이 코스에서 빼기</button>`;
   return `<div class="cm-pop" data-pop-key="${esc(s.key)}"><b>${esc(s.name)}</b><div class="cm-popm">${esc((s.tm ? s.tm + ' · ' : '') + lab)}${s.excluded ? ' · 제외됨' : ''}</div>${btn}</div>`;
 }
-function cmFitBoundsFor(map, stops, aShow, fitAll) {
+function cmFitBoundsFor(map, stops, aShow, fitAll, pad) {
+  const padF = (pad == null || !(pad >= 0)) ? 0.18 : Number(pad);
   if (!map || !window.L) return;
   const planPts = stops.filter(s => s.hasCoord && s.lat != null && s.lon != null).map(s => [s.lat, s.lon]);
   const actPts = (aShow && aShow.pts) ? aShow.pts.filter(p => isFinite(p.lat) && isFinite(p.lon)).map(p => [p.lat, p.lon]) : [];
   let pts = (planPts.length && !fitAll) ? planPts : planPts.concat(actPts);
   try {
-    if (pts.length >= 2) map.fitBounds(window.L.latLngBounds(pts).pad(0.18), { maxZoom: 15, animate: false });
+    if (pts.length >= 2) map.fitBounds(window.L.latLngBounds(pts).pad(padF), { maxZoom: 15, animate: false });
     else if (pts.length === 1) map.setView(pts[0], 13);
     else { const c = CITY.coords || CITY.start || { lat: 35.8, lon: 127.5 }; map.setView([c.lat, c.lon], 11); }
   } catch (e) { }
   setTimeout(() => { try { map.invalidateSize(); } catch (e) { } }, 80);
 }
-function cmDrawLeaflet(stops, actual, aShow, cmp, numOf) {
+function cmDrawView(view) {
   const el = document.getElementById('cmMap');
   if (!el) return;
-  if (!window.L) { el.innerHTML = cmFallbackHTML(stops, aShow, cmp, numOf, cmState.fitAll); return; }
+  if (!window.L) { el.innerHTML = cmFallbackView(view); return; }
   const L = window.L;
-  const offOf = cmSpreadOffsets(stops);
   const map = L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
   cmState.map = map;
   /* v23 — 일반지도: Esri World Street Map(기본) · 실패 시 CartoDB Voyager 자동 폴백 · 위성: Esri World Imagery */
@@ -10298,14 +10379,36 @@ function cmDrawLeaflet(stops, actual, aShow, cmp, numOf) {
   const planGroup = L.layerGroup().addTo(map);
   const actualGroup = L.layerGroup().addTo(map);
   cmState.planGroup = planGroup; cmState.actualGroup = actualGroup;
-  const byDay = {};
-  stops.forEach(s => { if (s.hasCoord && s.lat != null && s.lon != null) (byDay[s.day] = byDay[s.day] || []).push(s); });
-  Object.keys(byDay).forEach(d => {
-    const ls = byDay[d].filter(s => !s.excluded);
-    if (ls.length >= 2) {
-      L.polyline(ls.map(s => [s.lat, s.lon]), { color: cmDayColor(Number(d)), weight: 4, opacity: 0.9, dashArray: '9 7', lineJoin: 'round', className: 'cm-plan-line cm-plan-day-' + d }).addTo(planGroup);
+  const pieces = view.pieces || [];
+  const actual = view.actual;
+  const aShow = (view.showActual && view.aShow) ? view.aShow : null;
+  const cmp = aShow ? view.cmp : null;
+
+  /* 1) 계획 경로선 — 활성 구간은 일차별 점선, 전체 코스·다른 구간 일차는 구간 색 점선 */
+  pieces.forEach(p => {
+    if (p.style === 'all') {
+      const ls = p.stops.filter(s => s.hasCoord && s.lat != null && s.lon != null && !s.excluded);
+      if (ls.length >= 2) L.polyline(ls.map(s => [s.lat, s.lon]), { color: p.color, weight: 5, opacity: 0.92, dashArray: '10 7', lineJoin: 'round', className: 'cm-plan-line cm-all-line cm-all-seg-' + p.seg }).addTo(planGroup);
+      return;
     }
+    const byDay = {};
+    p.stops.forEach(s => { if (s.hasCoord && s.lat != null && s.lon != null) (byDay[s.day] = byDay[s.day] || []).push(s); });
+    Object.keys(byDay).forEach(d => {
+      const ls = byDay[d].filter(s => !s.excluded);
+      if (ls.length < 2) return;
+      const col = p.dayColor ? cmDayColor(Number(d)) : p.color;
+      L.polyline(ls.map(s => [s.lat, s.lon]), { color: col, weight: 4, opacity: 0.9, dashArray: '9 7', lineJoin: 'round', className: 'cm-plan-line cm-plan-day-' + d + (p.seg != null ? ' cm-plan-seg-' + p.seg : '') }).addTo(planGroup);
+    });
   });
+
+  /* 2) 구간 간 이동 연결선 (전체 코스 보기) */
+  const interLineObjs = [];
+  (view.intercity || []).forEach(ic => {
+    const ln = L.polyline([[ic.lat1, ic.lon1], [ic.lat2, ic.lon2]], { color: '#475569', weight: 3, opacity: 0.85, dashArray: '2 8', lineJoin: 'round', className: 'cm-intercity-line' }).addTo(planGroup);
+    interLineObjs.push({ ln, key: ic.from + '-' + ic.to });
+  });
+
+  /* 3) 실제 기록 오버레이 — GPX · 구글 타임라인 · 삼성 헬스 (같은 #cmMap 위에) */
   if (actual && aShow) {
     const pts = (aShow.pts || []).filter(p => isFinite(p.lat) && isFinite(p.lon));
     if (pts.length >= 2) L.polyline(pts.map(p => [p.lat, p.lon]), { color: '#f97316', weight: 5, opacity: 0.92, lineJoin: 'round', className: 'cm-actual-line' }).addTo(actualGroup);
@@ -10322,18 +10425,43 @@ function cmDrawLeaflet(stops, actual, aShow, cmp, numOf) {
   }
   const hit = new Set(((cmp && cmp.visited) || []).map(v => v.key));
   const miss = new Set(((cmp && cmp.unvisited) || []).map(v => v.key));
-  stops.filter(s => s.hasCoord && s.lat != null && s.lon != null).forEach(s => {
-    const num = numOf[s.key];
-    const col = s.excluded ? '' : cmDayColor(s.day);
-    const cls = 'cm-pin' + (s.kind === 'start' ? ' start' : '') + (s.excluded ? ' off' : '') + (!s.excluded && hit.has(s.key) ? ' hit' : '') + (!s.excluded && miss.has(s.key) ? ' miss' : '');
-    const off = offOf[s.key] || { dx: 0, dy: 0 };
-    const icon = L.divIcon({ className: 'cm-pinwrap', html: `<div class="${cls}" data-cm-pin="${esc(s.key)}" data-day="${s.day}" style="${col ? 'background:' + col + ';' : ''}" title="${esc(s.name)}">${s.excluded ? '✕' : num}</div>`, iconSize: [28, 28], iconAnchor: [14 - off.dx, 14 - off.dy], popupAnchor: [off.dx, off.dy - 16] });
-    const mk = L.marker([s.lat, s.lon], { icon, title: s.name, keyboard: false, riseOnHover: true, zIndexOffset: s.kind === 'start' ? 500 : (s.excluded ? 300 : 0) }).addTo(planGroup);
-    mk.bindPopup(cmPopupHTML(s), { closeButton: true, autoClose: true, maxWidth: 260 });
-    /* v34 — 핀마다 짧은 지명을 영구 이름표로 표시(전체 이름·시각·「이 코스에서 빼기」는 핀을 눌렀을 때 팝업 그대로) */
-    try { mk.bindTooltip(esc(cmShortLabel(s.name)), { permanent: true, direction: 'top', offset: [0, -16], className: 'cm-pin-label', opacity: 1, interactive: false }); } catch (e) { }
+
+  /* 4) 핀 + 짧은 지명 영구 이름표(.cm-pin-label) */
+  pieces.forEach(p => {
+    if (p.style === 'all') {
+      p.stops.forEach(st => {
+        if (!(st.hasCoord && st.lat != null && st.lon != null) || st.excluded) return;
+        const k = (p.idxOf && p.idxOf[st.key] != null) ? p.idxOf[st.key] : 0;
+        const key = p.seg + ':' + k;
+        const icon = L.divIcon({ className: 'cm-pinwrap', html: `<div class="cm-pin cm-all-pin" data-all-pin="${key}" data-seg="${p.seg}" data-day="${st.day}" style="background:${p.color}" title="${esc(st.name)}">${k + 1}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
+        const amk = L.marker([st.lat, st.lon], { icon, title: st.name, keyboard: false }).addTo(planGroup);
+        const dTxt = p.gday ? `${p.gday}일차` : (st.day != null ? (st.day + 1) + '일차' : '');
+        amk.bindPopup(`<div class="cm-pop"><b>${esc(st.name)}</b><div class="cm-popm">${p.seg + 1}구간 ${esc(p.name)}${dTxt ? ' · ' + dTxt : ''}</div></div>`, { closeButton: true, autoClose: true, maxWidth: 260 });
+        /* v34 — 전체 코스·다른 구간 핀에도 짧은 지명 영구 이름표 */
+        try { amk.bindTooltip(esc(cmShortLabel(st.name)), { permanent: true, direction: 'top', offset: [0, -16], className: 'cm-pin-label', opacity: 1, interactive: false }); } catch (e) { }
+      });
+      return;
+    }
+    const offOf = cmSpreadOffsets(p.stops);
+    p.stops.filter(s => s.hasCoord && s.lat != null && s.lon != null).forEach(s => {
+      const num = (p.numOf || {})[s.key];
+      const col = s.excluded ? '' : (p.dayColor ? cmDayColor(s.day) : p.color);
+      const cls = 'cm-pin' + (s.kind === 'start' ? ' start' : '') + (s.excluded ? ' off' : '') + (!s.excluded && hit.has(s.key) ? ' hit' : '') + (!s.excluded && miss.has(s.key) ? ' miss' : '');
+      const off = offOf[s.key] || { dx: 0, dy: 0 };
+      const icon = L.divIcon({ className: 'cm-pinwrap', html: `<div class="${cls}" data-cm-pin="${esc(s.key)}" data-day="${s.day}" style="${col ? 'background:' + col + ';' : ''}" title="${esc(s.name)}">${s.excluded ? '✕' : num}</div>`, iconSize: [28, 28], iconAnchor: [14 - off.dx, 14 - off.dy], popupAnchor: [off.dx, off.dy - 16] });
+      const mk = L.marker([s.lat, s.lon], { icon, title: s.name, keyboard: false, riseOnHover: true, zIndexOffset: s.kind === 'start' ? 500 : (s.excluded ? 300 : 0) }).addTo(planGroup);
+      mk.bindPopup(cmPopupHTML(s), { closeButton: true, autoClose: true, maxWidth: 260 });
+      /* v34 — 핀마다 짧은 지명을 영구 이름표로 표시(전체 이름·시각·「이 코스에서 빼기」는 핀을 눌렀을 때 팝업 그대로) */
+      try { mk.bindTooltip(esc(cmShortLabel(s.name)), { permanent: true, direction: 'top', offset: [0, -16], className: 'cm-pin-label', opacity: 1, interactive: false }); } catch (e) { }
+    });
   });
-  cmFitBoundsFor(map, stops, aShow, cmState.fitAll);
+  const fitStops = [];
+  pieces.forEach(p => p.stops.forEach(s => { if (s.hasCoord && s.lat != null && s.lon != null) fitStops.push(s); }));
+  const fitPad = (view.courses || pieces.some(p => p.seg != null && p.style === 'all')) ? 0.26 : 0.18;
+  try { cmState.fitPad = fitPad; } catch (e) { }
+  cmFitBoundsFor(map, fitStops, aShow, view.fitAll, fitPad);
+  /* 지도가 처음 그려진 뒤(fitBounds 이후) 경로 요소에 구간 표식을 붙인다 */
+  interLineObjs.forEach(o => { try { const e = o.ln.getElement && o.ln.getElement(); if (e) e.setAttribute('data-intercity', o.key); } catch (e) { } });
 }
 /* ---------- 8) 비교 결과 반영 도우미 ---------- */
 function cmFindStop(key) { return (window.__courseStops || []).find(s => s.key === key) || null; }
@@ -10643,23 +10771,114 @@ function renderCourseMapBox() {
   box.hidden = false;
 
   const hasStops = allStops.length > 0;
+  const isMulti = cmIsMultiSeg();
+  const segMetas = cmSegMetaList();
+  const totalNights = isMulti ? Math.max(0, Number(segTotalNights()) || 0) : 0;
+  const actName = isMulti ? segCityName(SEGMENTS[segActive].cityId) : (CITY.name || '');
+
+  /* v40 — 보기 상태: 전체 코스(모든 구간) · 현재 구간 전체 · 전체 일차별(1..총일수) 모두 한 지도(#cmMap)에서 */
+  if (!isMulti) { cmState.courses = false; cmState.gday = null; }
+  else {
+    if (cmState.gday != null) { const gg = Number(cmState.gday); if (!(Number.isInteger(gg) && gg >= 1 && gg <= 400)) cmState.gday = null; else cmState.gday = gg; }
+    if (cmState.courses) cmState.gday = null;
+    if (cmState.gday != null) cmState.courses = false;
+    cmState.day = 'all';
+  }
   const days = Array.from(new Set(allStops.map(s => s.day))).sort((a, b) => a - b);
-  if (cmState.day !== 'all' && !days.includes(Number(cmState.day))) cmState.day = 'all';
-  const stops = allStops.filter(s => cmState.day === 'all' || String(s.day) === String(cmState.day));
+  if (!isMulti && cmState.day !== 'all' && !days.includes(Number(cmState.day))) cmState.day = 'all';
+  window.__cmAllOn = !!(isMulti && cmState.courses);
+
+  let totalDays = Math.max(1, totalNights + 1);
+  if (isMulti) {
+    const off0 = (segMetas[segActive] || { offset: 0 }).offset;
+    allStops.forEach(s => { const g = off0 + (Number(s.day) || 0) + 1; if (g > totalDays) totalDays = g; });
+    if (cmState.gday != null && cmState.gday > totalDays) cmState.gday = null;
+  }
+  let viewSel;
+  if (isMulti) viewSel = cmState.courses ? 'courses' : (cmState.gday != null ? ('d' + cmState.gday) : 'segall');
+  else viewSel = (cmState.day === 'all') ? 'all' : String(cmState.day);
+
+  const dayOpts = [];
+  if (isMulti) {
+    dayOpts.push({ v: 'courses', label: '전체 코스 (모든 구간)' });
+    dayOpts.push({ v: 'segall', label: `현재 구간 전체 (${segActive + 1}. ${actName})` });
+    for (let g = 1; g <= totalDays; g++) {
+      const sm = cmDaySegsOf(g, segMetas);
+      dayOpts.push({ v: 'd' + g, label: `${g}일차` + (sm.length ? ` (${sm.map(m => `${m.i + 1}. ${m.name}`).join(' → ')})` : '') });
+    }
+  } else {
+    dayOpts.push({ v: 'all', label: '전체' });
+    days.forEach(d => dayOpts.push({ v: String(d), label: `${d + 1}일차` }));
+  }
+
   const numOf = {}; let __n = 0; allStops.forEach(s => { if (s.hasCoord && s.lat != null && s.lon != null) numOf[s.key] = ++__n; });
   const aShow = actual ? courseActualFiltered(actual) : null;
   const cmp = actual ? cmCompareForUI(actual) : null;
   const stA = aShow ? courseTrackStats(aShow.pts) : null;
 
-  const dayChips = hasStops ? `<button type="button" class="cm-chip${cmState.day === 'all' ? ' on' : ''}" data-cm-day="all" aria-pressed="${cmState.day === 'all'}">전체</button>` +
-    days.map(d => `<button type="button" class="cm-chip${String(cmState.day) === String(d) ? ' on' : ''}" data-cm-day="${d}" aria-pressed="${String(cmState.day) === String(d)}">${d + 1}일차</button>`).join('') : '';
+  const cmCoordStops = (list, keepExcluded) => (list || []).filter(s => s && s.hasCoord && s.lat != null && s.lon != null && (keepExcluded || !s.excluded));
+  const allPiece = (m, subset, gday) => {
+    const full = cmCoordStops(cmSegStopsOf(m.i), false);
+    const idxOf = {}; full.forEach((s2, k) => { idxOf[s2.key] = k; });
+    return { seg: m.i, name: m.name, cityId: m.cityId, style: 'all', color: m.color, stops: (subset || full), idxOf, gday: gday || null, meta: m };
+  };
+
+  const pieces = [];
+  let legendSegs = [];
+  let viewMode = 'segall';
+  let showActual = true;
+
+  if (!isMulti) {
+    const stops = allStops.filter(s => cmState.day === 'all' || String(s.day) === String(cmState.day));
+    pieces.push({ seg: null, name: actName, cityId: CITY.id, style: 'cm', color: null, dayColor: true, stops, numOf, meta: null });
+    viewMode = 'single';
+  } else if (cmState.courses) {
+    /* 전체 코스 보기 — 모든 구간을 같은 한 지도(#cmMap)에 구간 색으로 구분해 표시 */
+    try { captureAllSegments(); } catch (e) { }
+    segMetas.forEach(m => pieces.push(allPiece(m, null, null)));
+    legendSegs = segMetas;
+    viewMode = 'courses';
+    showActual = true;
+  } else if (cmState.gday != null) {
+    /* 전체 일차별 — 그 날짜에 해당하는 구간(구간 경계일은 두 구간)의 경유지·경로 */
+    const g = cmState.gday;
+    const sm = cmDaySegsOf(g, segMetas);
+    sm.forEach(m => {
+      const ld = (g - 1) - m.offset;
+      if (m.i === segActive) {
+        const sub = allStops.filter(s => Number(s.day) === ld);
+        pieces.push({ seg: m.i, name: m.name, cityId: m.cityId, style: 'cm', color: m.color, dayColor: false, stops: sub, numOf, gday: g, localDay: ld, meta: m });
+      } else {
+        const subset = cmCoordStops(cmSegStopsOf(m.i).filter(s => Number(s.day) === ld), false);
+        pieces.push(allPiece(m, subset, g));
+      }
+    });
+    legendSegs = sm;
+    viewMode = 'gday';
+    showActual = sm.some(m => m.i === segActive);
+  } else {
+    /* 현재 구간 전체 — 활성 구간의 모든 일차(일차별 색) */
+    pieces.push({ seg: segActive, name: actName, cityId: CITY.id, style: 'cm', color: null, dayColor: true, stops: allStops, numOf, meta: segMetas[segActive] });
+    legendSegs = [segMetas[segActive]];
+    viewMode = 'segall';
+    showActual = true;
+  }
+  const intercity = viewMode === 'courses' ? cmIntercityFor(pieces) : [];
+  const viewStops = [];
+  pieces.forEach(p => p.stops.forEach(s => { if (s.hasCoord && s.lat != null && s.lon != null) viewStops.push(s); }));
+
+  const legendHTML = (isMulti && (viewMode === 'courses' || viewMode === 'gday'))
+    ? `<div class="cm-allhead" id="cmLegend" data-cm-legend="${viewMode}"><b>🗺️ ${viewMode === 'courses' ? '전체 코스 지도' : cmState.gday + '일차'}</b><span class="cm-sub">${legendSegs.map(sg => `<span class="cm-legend" data-all-leg="${sg.i}"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${sg.color};margin-right:3px"></i>${sg.i + 1}구간 ${esc(sg.name)} (${sg.colorName})</span>`).join(' · ')}</span></div>`
+    : '';
+  /* 단일 지도 #cmMap — 전체 코스 보기일 때만 범례와 함께 #cmAllBox 가 감싼다(두 번째 지도 아님) */
+  const mapAreaHTML = (viewMode === 'courses')
+    ? `<div id="cmAllBox" class="cm-allbox">${legendHTML}<div id="cmMap" class="cm-map" role="application" aria-label="여행 코스 지도"></div></div>`
+    : `${legendHTML}<div id="cmMap" class="cm-map" role="application" aria-label="여행 코스 지도"></div>`;
 
   let actualHTML = '';
   if (!actual) {
     actualHTML = `<div class="cm-empty">📂 GPX 파일이나 📍 구글 타임라인(.json) 파일을 불러오면 실제 이동 경로를 계획 코스와 겹쳐 보여 주고, 계획대로 방문·미방문·실제 추가 방문을 비교해 드립니다.</div>`;
   } else {
-    const dateOpts = `<option value="all">전체 날짜${actual.dates && actual.dates.length ? ` (${actual.dates.length}일)` : ''}</option>` +
-      (actual.dates || []).map(d => `<option value="${esc(d)}"${actual.dateSel === d ? ' selected' : ''}>${esc(d)}</option>`).join('');
     actualHTML = `
       <div class="cm-cmpline"><span class="cm-pill">📄 ${esc(actual.fileName || '실제 기록')}</span><span class="cm-pill">${actual.kind === 'samsung' ? '⌚ 삼성 헬스 GPS' : (actual.kind === 'timeline' ? '📍 구글 타임라인' : '📂 GPX')}</span>${actual.dateSel && actual.dateSel !== 'all' ? `<span class="cm-pill">📅 ${esc(actual.dateSel)}</span>` : ''}<span class="cm-pill">경로 ${stA.count}지점</span></div>
       <div class="cm-stats">
@@ -10678,16 +10897,15 @@ function renderCourseMapBox() {
     <div class="cmbox" id="cmMainBox">
       <div class="cm-head"><b>🗺️ 코스 지도 · GPX · 실제 기록 비교</b><span class="cm-sub">번호 핀 = 들르는 순서 · 일차별 색 점선 = 계획 경로 · 핀을 눌러 「이 코스에서 빼기」 · 순서 ▲▼·일정 제외(☑)는 아래 맞춤 일정·코스 타임라인에서</span></div>
       ${hasStops ? `<div class="cm-toolbar">
+        <select id="cmDaySel" class="cm-sel cm-daysel" aria-label="지도 일차 선택" title="지도에 표시할 일차·코스 고르기">${dayOpts.map(o => `<option value="${esc(o.v)}"${o.v === viewSel ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>
         <button type="button" class="cm-chip${cmState.base === 'normal' ? ' on' : ''}" id="cmBaseNormal" data-cm-base="normal" aria-pressed="${cmState.base === 'normal'}">🗺️ 일반지도</button>
         <button type="button" class="cm-chip${cmState.base === 'sat' ? ' on' : ''}" id="cmBaseSat" data-cm-base="sat" aria-pressed="${cmState.base === 'sat'}">🛰️ 위성지도</button>
         <button type="button" class="cm-chip" id="cmFit" data-cm-fit="1">⛶ 전체 보기</button>
-        <span class="cm-days" role="group" aria-label="일차별 보기">${dayChips}</span>
         <button type="button" class="cm-chip${cmState.fs ? ' on' : ''}" id="cmFullscreen" data-cm-fs="toggle" aria-pressed="${cmState.fs ? 'true' : 'false'}" title="지도를 화면 가득 크게 봅니다 (Esc로 닫기)">${cmState.fs ? '✕ 지도 전체화면 닫기' : '⛶ 지도 전체화면'}</button>
         <button type="button" class="cm-btn primary" id="cmGpxSave" data-cm-act="gpx-save">📥 코스 GPX 저장 (.gpx)</button>
-        ${(typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1) ? `<button type="button" class="cm-chip${window.__cmAllOn ? ' on' : ''}" id="cmAllToggle" data-cm-all="toggle" aria-pressed="${window.__cmAllOn ? 'true' : 'false'}" title="1구간(파랑)·2구간(초록)·3구간(보라) 경로를 한 지도 위에 이어서 봅니다">${window.__cmAllOn ? '🗺️ 전체 코스 지도 닫기' : '🗺️ 전체 코스 지도'}</button><button type="button" class="cm-btn primary" id="cmAllGpx" data-cm-all="gpx">📥 전체 코스 GPX 저장</button>` : ''}
+        ${isMulti ? `<button type="button" class="cm-chip${cmState.courses ? ' on' : ''}" id="cmAllToggle" data-cm-all="toggle" aria-pressed="${cmState.courses ? 'true' : 'false'}" title="1구간(파랑)·2구간(초록)·3구간(보라) 경로를 이 지도 하나 위에 이어서 봅니다">${cmState.courses ? '🗺️ 전체 코스 지도 닫기' : '🗺️ 전체 코스 지도'}</button><button type="button" class="cm-btn primary" id="cmAllGpx" data-cm-all="gpx">📥 전체 코스 GPX 저장</button>` : ''}
       </div>` : ''}
-      <div id="cmMap" class="cm-map" role="application" aria-label="여행 코스 지도"></div>
-      <div id="cmAllBox" class="cm-allbox" hidden></div>
+      ${mapAreaHTML}
       <div class="cm-fsbar" id="cmFsBar" aria-hidden="true"><span class="cm-fslabel">🗺️ 코스 지도 전체화면</span><button type="button" class="cm-btn primary" id="cmFsClose" data-cm-fs="close">✕ 지도 전체화면 닫기</button></div>
       <div class="cm-mapnote" id="cmMapNote">${cmTileNoteHTML(cmState.preferCartoNormal ? '기본 지도(Esri World Street Map) 타일 오류로 CartoDB Voyager로 자동 전환됨' : '')}</div>
       ${hasStops ? '' : `<div class="cm-empty">8. 일정·코스에서 「여행 코스 만들기」를 누르면 계획 코스가 지도에 표시됩니다.</div>`}
@@ -10706,32 +10924,62 @@ function renderCourseMapBox() {
       </div>
     </div>`;
 
-  cmDrawLeaflet(stops, actual, aShow, cmp, numOf);
-  if (typeof renderAllCourseMapBox === 'function') renderAllCourseMapBox();
-  if (typeof cmApplyFs === 'function') cmApplyFs(stops, aShow);
+  cmDrawView({ pieces, showActual, actual, aShow, cmp, fitAll: cmState.fitAll, intercity, courses: viewMode === 'courses' });
+  window.__cmAllMap = (viewMode === 'courses' && cmState.map) ? cmState.map : null;
+  window.__cmAllInfo = viewMode === 'courses' ? {
+    on: true, leaflet: !!window.L, view: 'courses', mapId: 'cmMap',
+    segments: pieces.map(p => ({ i: p.seg, city: p.cityId, name: p.name, color: p.color, colorName: (ALL_SEG_COLOR_NAMES[p.seg % ALL_SEG_COLOR_NAMES.length]), stopCount: p.stops.length, stops: p.stops.map(x => x.name) })),
+    pointCount: viewStops.length, intercity: intercity.map(ic => ({ from: ic.from, to: ic.to }))
+  } : { on: false };
+  if (typeof cmApplyFs === 'function') cmApplyFs(viewStops, showActual ? aShow : null);
 
+  const shownCm = [];
+  pieces.forEach(p => { if (p.style === 'cm') p.stops.forEach(s2 => shownCm.push(s2.key)); });
+  const shownAll = [];
+  pieces.forEach(p => p.stops.forEach(s2 => { if (s2.hasCoord && s2.lat != null && s2.lon != null && !s2.excluded) shownAll.push((p.style === 'all' ? (p.seg + ':') : '') + s2.key); }));
   window.__cmCompare = cmp ? {
     radiusM: cmp.radiusM, dateSel: cmp.dateSel,
     visited: (cmp.visited || []).map(v => ({ key: v.key, name: v.name, day: v.day, start: v.start, end: v.end })),
     unvisited: (cmp.unvisited || []).map(u => ({ key: u.key, name: u.name, day: u.day })),
     extras: (cmp.extras || []).map(x => ({ name: x.name, lat: x.lat, lon: x.lon, start: x.start, end: x.end, match: x.match ? { kind: x.match.kind, idx: x.match.idx, key: x.match.key, name: x.match.name } : null, source: x.source }))
   } : null;
-  window.__cmInfo = { hasStops, leaflet: !!window.L, base: cmState.base, day: cmState.day, fitAll: cmState.fitAll, fullscreen: !!cmState.fs, stopCount: allStops.length, shown: stops.map(s => s.key), tileNormalMode: cmState.normalMode, tileNormalFallback: !!cmState.preferCartoNormal, tileNormalUrl: (cmState.normalMode === 'carto' ? CM_TILE.normalCarto.url : CM_TILE.normalEsri.url), tileSatUrl: CM_TILE.sat.url, actual: actual ? { fileName: actual.fileName, kind: actual.kind, dateSel: actual.dateSel, dates: (actual.dates || []).slice(), stats: stA } : null };
+  window.__cmInfo = {
+    hasStops, leaflet: !!window.L, base: cmState.base, day: cmState.day, fitAll: cmState.fitAll, fullscreen: !!cmState.fs, stopCount: allStops.length, shown: shownCm,
+    /* v40 — 단일 지도 보기 상태 */
+    view: viewMode, viewSel: viewSel, courses: viewMode === 'courses', gday: cmState.gday, multi: isMulti, totalDays: totalDays,
+    dayOptions: dayOpts.map(o => ({ v: o.v, label: o.label })),
+    legend: legendSegs.map(sg => ({ i: sg.i, name: sg.name, color: sg.color, colorName: sg.colorName })),
+    intercityCount: intercity.length, shownAll: shownAll, showActual: !!showActual, mapId: 'cmMap',
+    tileNormalMode: cmState.normalMode, tileNormalFallback: !!cmState.preferCartoNormal, tileNormalUrl: (cmState.normalMode === 'carto' ? CM_TILE.normalCarto.url : CM_TILE.normalEsri.url), tileSatUrl: CM_TILE.sat.url,
+    actual: actual ? { fileName: actual.fileName, kind: actual.kind, dateSel: actual.dateSel, dates: (actual.dates || []).slice(), stats: stA } : null
+  };
 }
 function cmBindBox(box) {
   if (box.__cmBound) return;
   box.__cmBound = true;
   box.addEventListener('click', e => {
-    const t = e.target.closest('[data-cm-act],[data-cm-base],[data-cm-day],[data-cm-fit],[data-cm-pin],[data-cm-fs],[data-cm-all]');
+    const t = e.target.closest('[data-cm-act],[data-cm-base],[data-cm-day],[data-cm-fit],[data-cm-pin],[data-cm-fs],[data-cm-all],[data-all-pin]');
     if (!t || !box.contains(t)) return;
+    if (t.dataset.allPin !== undefined) {
+      /* 오프라인 약도 핀 클릭 → 팝업 토글 (Leaflet 모드에서는 Leaflet 이 직접 팝업을 연다) */
+      if (!window.L || !cmState.map) { const k = 'all:' + t.dataset.allPin; cmState.fbOpen = cmState.fbOpen === k ? null : k; renderCourseMapBox(); }
+      return;
+    }
     if (t.dataset.cmAll) {
       if (t.dataset.cmAll === 'gpx') { if (typeof cmDownloadAllGpx === 'function') cmDownloadAllGpx(); }
-      else { window.__cmAllOn = !window.__cmAllOn; renderCourseMapBox(); }
+      else {
+        if (!cmIsMultiSeg()) return;
+        if (cmState.courses) { cmState.courses = false; cmState.gday = null; cmState.day = 'all'; }
+        else { cmState.courses = true; cmState.gday = null; }
+        cmState.fitAll = false; cmState.fbOpen = null;
+        window.__cmAllOn = cmState.courses;
+        renderCourseMapBox();
+      }
       return;
     }
     if (t.dataset.cmFs) { cmState.fs = (t.dataset.cmFs === 'close') ? false : !cmState.fs; renderCourseMapBox(); return; }
     if (t.dataset.cmBase) { cmSetBase(t.dataset.cmBase); return; }
-    if (t.dataset.cmDay !== undefined) { cmState.day = t.dataset.cmDay; cmState.fitAll = false; cmState.fbOpen = null; renderCourseMapBox(); return; }
+    if (t.dataset.cmDay !== undefined) { cmState.day = t.dataset.cmDay; if (cmIsMultiSeg()) { cmState.courses = false; cmState.gday = null; } cmState.fitAll = false; cmState.fbOpen = null; renderCourseMapBox(); return; }
     if (t.dataset.cmFit) { cmState.fitAll = true; cmState.fbOpen = null; renderCourseMapBox(); return; }
     if (t.dataset.cmPin !== undefined) {
       if (!window.L || !cmState.map) {
@@ -10760,6 +11008,21 @@ function cmBindBox(box) {
     if (inp.id === 'cmGpxFile') { const f = inp.files && inp.files[0]; if (f) { cmImportFile(f, 'gpx'); } inp.value = ''; }
     else if (inp.id === 'cmTlFile') { const f = inp.files && inp.files[0]; if (f) { cmImportFile(f, 'timeline'); } inp.value = ''; }
     else if (inp.id === 'cmActualDate') { const a = courseActualStore(); if (a) { a.dateSel = inp.value || 'all'; cmState.fitAll = false; cmState.fbOpen = null; renderCourseMapBox(); } }
+    else if (inp.id === 'cmDaySel') {
+      /* v40 — 지도 일차 선택 드롭다운: 전체 코스 / 현재 구간 전체 / 1일차..총일수(다른 구간 날짜 포함) */
+      const v = String(inp.value || '');
+      cmState.fitAll = false; cmState.fbOpen = null;
+      if (cmIsMultiSeg()) {
+        if (v === 'courses') { cmState.courses = true; cmState.gday = null; }
+        else if (v === 'segall') { cmState.courses = false; cmState.gday = null; cmState.day = 'all'; }
+        else if (/^d(\d+)$/.test(v)) { cmState.courses = false; cmState.gday = Math.max(1, Number(v.slice(1))); cmState.day = 'all'; }
+        window.__cmAllOn = !!cmState.courses;
+      } else {
+        cmState.courses = false; cmState.gday = null;
+        cmState.day = (v === 'all') ? 'all' : Number(v);
+      }
+      renderCourseMapBox();
+    }
   });
 }
 function cmSetBase(base) {
@@ -10831,7 +11094,7 @@ function cmApplyFs(stops, aShow) {
       try {
         if (!cmState.map) return;
         cmState.map.invalidateSize();
-        cmFitBoundsFor(cmState.map, stops || window.__courseStops || [], aShow || null, cmState.fitAll);
+        cmFitBoundsFor(cmState.map, stops || window.__courseStops || [], aShow || null, cmState.fitAll, cmState.fitPad || 0.18);
       } catch (e) { }
     };
     setTimeout(refit, 40); setTimeout(refit, 220);
@@ -10998,6 +11261,7 @@ function segResetAll() {
   try { Object.keys(SEG_BUDGET).forEach(k => delete SEG_BUDGET[k]); } catch (e) {} /* v36 — 구간별 예산 */
   if (typeof renderSegBudgetBox === 'function') renderSegBudgetBox();
   window.__cmAllOn = false; window.__tripSummary = { multi: false };
+  try { if (typeof cmState !== 'undefined') { cmState.courses = false; cmState.gday = null; cmState.day = 'all'; } } catch (e) { }
   try { if (typeof TS_SEG_OPEN !== 'undefined') TS_SEG_OPEN.clear(); } catch (e) { }
   window.__multiItinView = 'all';
   if (typeof miFilterReset === 'function') miFilterReset();
@@ -11478,51 +11742,8 @@ function captureAllSegments() {
   if (typeof SEGMENTS === 'undefined') return [];
   return SEGMENTS.map(s => captureSegStops(s.cityId));
 }
-function renderAllCourseMapBox() {
-  const box = document.getElementById('cmAllBox'); if (!box) return;
-  if (!window.__cmAllOn || typeof SEGMENTS === 'undefined' || SEGMENTS.length <= 1) {
-    box.hidden = true; box.innerHTML = '';
-    try { if (window.__cmAllMap) { window.__cmAllMap.remove(); } } catch (e) { }
-    window.__cmAllMap = null; window.__cmAllInfo = { on: false };
-    return;
-  }
-  captureAllSegments();
-  const segInfo = SEGMENTS.map((s, i) => {
-    const stops = (SEG_STOPS[s.cityId] || []).filter(st => st.hasCoord && st.lat != null && st.lon != null && !st.excluded);
-    return { i, city: s.cityId, name: segCityName(s.cityId), nights: s.nights, color: ALL_SEG_COLORS[i % ALL_SEG_COLORS.length], colorName: ALL_SEG_COLOR_NAMES[i % ALL_SEG_COLOR_NAMES.length], stops };
-  });
-  const allPts = []; segInfo.forEach(sg => sg.stops.forEach(st => allPts.push([st.lat, st.lon])));
-  box.hidden = false;
-  box.innerHTML = `<div class="cm-allhead"><b>🗺️ 전체 코스 지도</b><span class="cm-sub">${segInfo.map(sg => `<span class="cm-legend" data-all-leg="${sg.i}"><i style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${sg.color};margin-right:3px"></i>${sg.i + 1}구간 ${esc(sg.name)} (${sg.colorName})</span>`).join(' · ')}</span></div><div id="cmAllMap" class="cm-map" role="application" aria-label="전체 코스 지도"></div><div class="cm-mapnote">${cmTileNoteHTML('')}</div>`;
-  const el = document.getElementById('cmAllMap');
-  if (!window.L) {
-    el.innerHTML = '<div class="cm-empty">지도를 불러오지 못했습니다 — 아래 「📥 전체 코스 GPX 저장」으로 통합 경로를 내려받을 수 있습니다.</div>';
-    window.__cmAllInfo = { on: true, leaflet: false, segments: segInfo.map(sg => ({ i: sg.i, city: sg.city, name: sg.name, color: sg.color, colorName: sg.colorName, stopCount: sg.stops.length })), pointCount: 0 };
-    return;
-  }
-  const map = L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
-  window.__cmAllMap = map;
-  const tile = L.tileLayer(CM_TILE.normalEsri.url, Object.assign({}, CM_TILE.normalEsri.options));
-  tile.addTo(map);
-  segInfo.forEach(sg => {
-    const pts = sg.stops.map(st => [st.lat, st.lon]);
-    if (pts.length >= 2) L.polyline(pts, { color: sg.color, weight: 5, opacity: 0.92, dashArray: '10 7', lineJoin: 'round', className: 'cm-all-line cm-all-seg-' + sg.i }).addTo(map);
-    sg.stops.forEach((st, k) => {
-      const icon = L.divIcon({ className: 'cm-pinwrap', html: `<div class="cm-pin cm-all-pin" data-all-pin="${sg.i}:${k}" style="background:${sg.color}" title="${esc(st.name)}">${k + 1}</div>`, iconSize: [28, 28], iconAnchor: [14, 14] });
-      const amk = L.marker([st.lat, st.lon], { icon, title: st.name, keyboard: false }).addTo(map);
-      amk.bindPopup(`<div class="cm-pop"><b>${esc(st.name)}</b><div class="cm-popm">${sg.i + 1}구간 ${esc(sg.name)} · ${st.day != null ? (st.day + 1) + '일차' : ''}</div></div>`, { closeButton: true, autoClose: true, maxWidth: 260 });
-      /* v34 — 전체 코스 지도 핀에도 짧은 지명 영구 이름표 */
-      try { amk.bindTooltip(esc(cmShortLabel(st.name)), { permanent: true, direction: 'top', offset: [0, -16], className: 'cm-pin-label', opacity: 1, interactive: false }); } catch (e) { }
-    });
-  });
-  try {
-    if (allPts.length >= 2) map.fitBounds(L.latLngBounds(allPts).pad(0.18), { maxZoom: 14, animate: false });
-    else if (allPts.length === 1) map.setView(allPts[0], 12);
-    else map.setView([36, 127.5], 6);
-  } catch (e) { }
-  setTimeout(() => { try { map.invalidateSize(); } catch (e) { } }, 80);
-  window.__cmAllInfo = { on: true, leaflet: true, segments: segInfo.map(sg => ({ i: sg.i, city: sg.city, name: sg.name, color: sg.color, colorName: sg.colorName, stopCount: sg.stops.length, stops: sg.stops.map(st => st.name) })), pointCount: allPts.length };
-}
+/* v40 — 따로 떨어져 있던 두 번째 전체 코스 지도(#cmAllBox/#cmAllMap)는 #cmMap 단일 지도로 통합했다.
+   전체 코스 보기는 renderCourseMapBox() 가 같은 #cmMap 위에 구간 색·이동 점선·범례로 그린다. */
 function courseBuildAllGpxXml() {
   captureAllSegments();
   const title = (typeof currentTripTitle === 'function' && currentTripTitle()) || (SEGMENTS.map(s => segCityName(s.cityId)).join('·') + ' 여행');
