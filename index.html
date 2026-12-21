@@ -7,6 +7,7 @@
 <meta name="description" content="완벽한 여행 — 대한민국 24개 시·군(6개 권역: 수도권·강원·충청·전라·경상·제주) 여행 준비: 기본정보→날씨→관광명소→맛집→숙박→사진명소→교통→일정·코스→경비 9단계. 여행 교통수단·일정 추가 체크·숙박비·입장료·대중교통비·기타경비 자동 합산, 예산 사용률, 최종 여행 보고서 인쇄까지.">
 <style>
   :root{
+    --qn-h:57px; /* v35 — 화면 맨 꼭대기 고정 메뉴 바(nav.quick) 높이. JS가 실측해 갱신 */
     --sky-50:#f4fbff;
     --sky-100:#e6f4ff;
     --sky-150:#d8ecff;
@@ -30,6 +31,7 @@
   }
   *{box-sizing:border-box;}
   html{-webkit-text-size-adjust:100%;}
+  @media(max-width:520px){ :root{--qn-h:59px;} }
   body{
     margin:0;
     font-family:"Pretendard","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,-apple-system,"Segoe UI",sans-serif;
@@ -40,6 +42,7 @@
     line-height:1.6;
     word-break:keep-all;
     overflow-x:hidden;
+    padding-top:var(--qn-h,57px); /* v35 — 고정 메뉴 바 높이만큼 본문을 아래에서 시작 */
   }
   a{color:var(--sky-700);}
   button{font:inherit;}
@@ -107,9 +110,10 @@
   .origin-note{font-size:11.8px;color:var(--ink-3);margin-top:7px;}
   /* ---------- sticky nav ---------- */
   nav.quick{
-    position:sticky;top:0;z-index:40;background:rgba(250,253,255,.94);
+    position:fixed;top:0;left:0;right:0;width:100%;z-index:40;background:rgba(250,253,255,.94);
     backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
   }
+  body.no-city{padding-top:0;} /* 도시 미선택(시작 안내)에서는 메뉴 바를 숨기므로 위 여백 없음 */
   .quick-inner{max-width:1120px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;}
   .quick-inner::-webkit-scrollbar{display:none;}
   .tabbtn{
@@ -123,7 +127,7 @@
   /* ---------- cards & sections ---------- */
   section.card{
     background:var(--white);border:1px solid var(--line);border-radius:var(--radius);
-    box-shadow:var(--shadow);padding:22px;margin-top:20px;scroll-margin-top:64px;
+    box-shadow:var(--shadow);padding:22px;margin-top:20px;scroll-margin-top:calc(var(--qn-h,57px) + 12px);
   }
   .sec-head{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;justify-content:space-between;margin-bottom:6px;}
   .sec-title{display:flex;align-items:center;gap:10px;margin:0;font-size:20px;letter-spacing:-.01em;}
@@ -1081,7 +1085,7 @@
   .cm-days{display:flex;flex-wrap:wrap;gap:5px;}
   .cm-days .cm-chip{padding:6px 9px;font-size:12px;}
   .cm-sel{border:1px solid #cbdff2;background:#fff;color:var(--ink);border-radius:10px;padding:6px 8px;font:inherit;font-size:12.3px;font-weight:800;max-width:100%;}
-  .cm-map{position:relative;width:100%;height:330px;border-radius:13px;overflow:hidden;border:1px solid #b9daf7;background:#dbeeff;}
+  .cm-map{position:relative;width:100%;height:330px;border-radius:13px;overflow:hidden;border:1px solid #b9daf7;background:#dbeeff;isolation:isolate;} /* v35 — 지도 내부 Leaflet 컨트롤(z 400~1000)이 고정 메뉴 바(z 40) 위로 그려지지 않게 별도 쌓임 맥락 */
   .cm-map .leaflet-container{font:inherit;}
   .cm-mapnote{font-size:11px;color:var(--ink-3);font-weight:700;margin:5px 2px 8px;line-height:1.45;}
   .cm-mapnote .warn{color:#b45309;}
@@ -1455,14 +1459,14 @@
   .navsave:focus-visible{outline:2px solid #7ad3a5;outline-offset:2px;}
   .navsave:disabled{opacity:.7;cursor:wait;}
   .navsave.saved{background:#0a5233;border-color:#0a5233;box-shadow:0 4px 12px rgba(10,82,51,.35);}
-  .nav-save-toast{position:fixed;left:50%;top:62px;transform:translate(-50%,-8px);z-index:130;max-width:min(92vw,440px);background:#0e6b43;color:#fff;font-size:13.5px;font-weight:900;line-height:1.45;padding:10px 16px;border-radius:14px;box-shadow:0 10px 26px rgba(14,107,67,.34);text-align:center;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;overflow-wrap:anywhere;word-break:break-word;}
+  .nav-save-toast{position:fixed;left:50%;top:calc(var(--qn-h,57px) + 8px);transform:translate(-50%,-8px);z-index:130;max-width:min(92vw,440px);background:#0e6b43;color:#fff;font-size:13.5px;font-weight:900;line-height:1.45;padding:10px 16px;border-radius:14px;box-shadow:0 10px 26px rgba(14,107,67,.34);text-align:center;opacity:0;pointer-events:none;transition:opacity .16s ease,transform .16s ease;overflow-wrap:anywhere;word-break:break-word;}
   .nav-save-toast.show{opacity:1;transform:translate(-50%,0);}
   .nav-save-toast[hidden]{display:none!important;}
   @media(max-width:520px){
     .quick-row .quick-right{gap:5px;}
     .navsave{font-size:11px;padding:5px 9px;}
     .quick-inner{padding:8px 10px;}
-    .nav-save-toast{top:66px;font-size:12.8px;padding:9px 13px;}
+    .nav-save-toast{top:calc(var(--qn-h,57px) + 10px);font-size:12.8px;padding:9px 13px;}
   }
 
   /* ================= v33 — 전체 이어진 일정 도시 체크·일별구간 드롭다운 + 상세 일정(.itin-days) 연동 ================= */
@@ -6845,6 +6849,7 @@ function applyCity(id) {
   /* v19 — 새 여행지를 고르면(이전 도시가 있었든 없었든) 모든 입력·선택·체크를 깨끗한 초기 상태로 되돌린다 */
   CITY = CITIES[id];
   document.body.classList.remove('no-city');
+  if (typeof syncQuickNavHeight === 'function') syncQuickNavHeight(); /* v35 — 메뉴 바가 보이는 순간 고정 높이(--qn-h) 갱신 */
   document.body.dataset.city = id;
   if (!_tripLoading && !_segSwitching) resetTripStateForCityChange(id);
   fillCityOptions(REGION_OF[id], id);
@@ -13752,6 +13757,33 @@ function goMainScreenTop() {
     const val = (field === 'a') ? moneyNum(inp.value) : inp.value;
     v34SetMiscFor(cid, day, key, field, val, inp.dataset.label || '');
   }, true);
+})();
+
+
+/* ================= v35 — 상단 메뉴 바(nav.quick · #quickNav) 화면 맨 꼭대기 영구 고정 =================
+   · CSS: nav.quick{position:fixed;top:0;left:0;right:0;z-index:40} → 스크롤 전(맨 위)부터 어디까지 내려가도 화면 맨 꼭대기
+   · 고정 바 높이(--qn-h)를 실측해 body padding-top · section scroll-margin-top · 저장 토스트 위치에 반영
+   · body.no-city(도시 미선택)에서는 바를 숨기고 padding-top 0 유지 */
+function syncQuickNavHeight() {
+  const nav = document.querySelector('nav.quick');
+  if (!nav) return 0;
+  const cs = getComputedStyle(nav);
+  const shown = cs.display !== 'none' && cs.visibility !== 'hidden' && !document.body.classList.contains('no-city');
+  if (!shown) { document.documentElement.style.removeProperty('--qn-h'); window.__qnH = 0; return 0; }
+  const h = Math.round(nav.getBoundingClientRect().height);
+  window.__qnH = h;
+  if (h > 0) document.documentElement.style.setProperty('--qn-h', h + 'px');
+  return h;
+}
+window.syncQuickNavHeight = syncQuickNavHeight;
+(function initQuickNavPin() {
+  const nav = document.querySelector('nav.quick');
+  if (!nav) return;
+  syncQuickNavHeight();
+  try { if (window.ResizeObserver) new ResizeObserver(() => syncQuickNavHeight()).observe(nav); } catch (e) { }
+  window.addEventListener('resize', syncQuickNavHeight, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(syncQuickNavHeight, 80));
+  window.addEventListener('load', syncQuickNavHeight);
 })();
 
 </script>
