@@ -3998,7 +3998,7 @@ function routeRows(aId, bId) {
     /* v44 — 현지 이동·제주 육로와 같은 유류 기준(LOCAL_CFG.fuelPerKm = 142원/km)으로 통일.
        표시 금액 = 유류 = round(km × 142) 1원 일치 (기존 km×170 + 숨은 주차 2,000원 제거). */
     const fuel = Math.round(km * LOCAL_CFG.fuelPerKm);
-    rows.push({ how: '자가용', time: '약 ' + Math.max(4, tm - 3) + '분', cost: won(fuel), memo: '유류 ' + LOCAL_CFG.fuelPerKm + '원/km × ' + km.toFixed(1) + 'km = ' + won(fuel) + ' (편도·추정)' });
+    rows.push({ how: '자가용', time: '약 ' + Math.max(4, tm - 3) + '분', cost: won(fuel), memo: '유류 ' + LOCAL_CFG.fuelPerKm + '원/km × 약 ' + km.toFixed(2) + 'km ≈ ' + won(fuel) + ' (편도·추정)' });
   }
   return { rows, km, outer, tf, tm, bt, transitHow };
 }
