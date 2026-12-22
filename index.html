@@ -1794,6 +1794,39 @@
     main .legal{padding:11px 12px;}
     .legal-list > div{grid-template-columns:1fr;gap:1px;}
   }
+  /* ================= v45 — 🏡 에어비앤비 연동 · ▶ 유튜브 영상 버튼 ================= */
+  .btn.yt{background:#fff7f7;border-color:#f3c4c4;color:#b42318;}
+  .btn.yt:hover{background:#ffecec;border-color:#e9a7a7;}
+  .btn.ab{background:#fff5f5;border-color:#f1bfc0;color:#c92a2a;}
+  .btn.ab:hover{background:#ffe8e8;border-color:#e79a9d;}
+  .btn.primary.ab{background:linear-gradient(135deg,#ff5a5f,#d63136);border-color:#c92a2e;color:#fff;}
+  .btn.primary.ab:hover{filter:brightness(1.05);}
+  .stay-searchbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 7px;margin:0 0 12px;padding:9px 10px;border:1px solid #f3c9c9;border-radius:14px;background:linear-gradient(135deg,#fff7f7 0%,#fffdf7 100%);min-width:0;}
+  .stay-searchbar .ssb-lbl{font-size:12px;font-weight:900;color:#9b2c2c;white-space:nowrap;}
+  .stay-searchbar .btn{padding:7px 10px;font-size:12.3px;white-space:nowrap;min-width:0;}
+  .stay-searchbar .ssb-hint{flex:1 1 100%;font-size:11.5px;font-weight:700;color:var(--ink-3);line-height:1.45;overflow-wrap:anywhere;}
+  .customstay select{min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:9px;font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);background:#fff;max-width:100%;}
+  .customstay select:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .customstay.locked select{background:#eef2f6;color:#56626e;cursor:not-allowed;}
+  .customstay .cs-field-wide{flex:1 1 240px;}
+  .customstay input.cs-link{flex:1 1 190px;min-width:0;}
+  .customstay input.cs-area{flex:1 1 100px;min-width:0;}
+  .customstay .cs-ilinks{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;}
+  .customstay .cs-ilink{display:inline-flex;align-items:center;gap:3px;text-decoration:none;font-size:10.8px;font-weight:900;line-height:1.35;border:1px solid #cfe4f7;background:#f7fbff;color:var(--sky-700);border-radius:999px;padding:2px 8px;white-space:nowrap;}
+  .customstay .cs-ilink.ab{border-color:#f1bfc0;background:#fff5f5;color:#c92a2a;}
+  .customstay .cs-ilink.yt{border-color:#f3c4c4;background:#fff7f7;color:#b42318;}
+  .customstay .cs-ilink.more{border-color:#b6e3ce;background:#eefaf3;color:#0d6b45;}
+  .stay-info .stay-link-btn,.tl-staylink .btn{display:inline-flex;align-items:center;gap:4px;margin:0 0 0 6px;padding:3px 9px;border-radius:999px;border:1px solid #b6e3ce;background:#eefaf3;color:#0d6b45;font-size:11.3px;font-weight:900;text-decoration:none;white-space:nowrap;vertical-align:middle;}
+  .tl-staylink{margin-top:4px;}
+  .tl-staylink .btn{margin:0;}
+  .rp-linkbtn{display:inline-flex;align-items:center;gap:4px;margin:0 2px;padding:2px 8px;border-radius:999px;border:1px solid #b6e3ce;background:#eefaf3;color:#0d6b45;font-size:11.3px;font-weight:900;text-decoration:none;white-space:nowrap;vertical-align:middle;}
+  .customstay.manualadd .ma-item .ma-yt{display:inline-flex;align-items:center;gap:3px;text-decoration:none;font-size:10.8px;font-weight:900;color:#b42318;background:#fff7f7;border:1px solid #f3c4c4;border-radius:999px;padding:2px 8px;white-space:nowrap;}
+  .customstay.manualadd .ma-item .ma-yt:hover{background:#ffecec;}
+  @media(max-width:560px){
+    .stay-searchbar .ssb-lbl{flex:1 1 100%;}
+    .stay-searchbar .btn{padding:6px 9px;font-size:11.8px;}
+    .stay-info .stay-link-btn{margin-left:0;}
+  }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -2129,20 +2162,50 @@
       <h2 class="sec-title" id="s5t"><span class="sec-num">5</span> 숙박 정보</h2>
       <span class="badge type" id="stayBadge">1박·2인 1실 기준</span>
     </div>
-    <p class="sec-desc" id="s4desc">숙소 사진을 누르면 좌우 넘김 갤러리 창이 열려 실제 숙소 사진을 넘겨 볼 수 있습니다. <b>야놀자 검색</b> 버튼은 그 숙소 이름으로 야놀자 검색을 엽니다.</p>
+    <p class="sec-desc" id="s4desc">숙소 카드의 <b>🏡 에어비앤비 검색</b>·<b>🛎️ 야놀자 검색</b>·<b>▶ 유튜브 영상</b> 버튼은 각 사이트의 <b>공식 검색 페이지</b>를 새 탭으로 엽니다(사진·가격을 가져오거나 저장하지 않습니다). 직접 예약한 숙소(에어비앤비·호텔·펜션 등)는 아래 <b>✍️ 숙소 직접 입력</b>에 적어 8. 일정·9. 경비·보고서에 함께 반영하세요.</p>
+    <div class="stay-searchbar" id="staySearchBar" role="group" aria-label="숙소 공식 검색 페이지 바로가기">
+      <span class="ssb-lbl">🔎 숙소 찾기</span>
+      <a class="btn primary ab" id="airbnbTopBtn" href="https://www.airbnb.co.kr/s/" target="_blank" rel="noopener" data-live-search="1" data-ab-search="top">🏡 에어비앤비에서 찾기</a>
+      <a class="btn" id="yanoljaTopBtn" href="https://www.yanolja.com/" target="_blank" rel="noopener" data-live-search="1" data-ya-search="top">🛎️ 야놀자</a>
+      <a class="btn" id="agodaTopBtn" href="https://www.agoda.com/ko-kr/" target="_blank" rel="noopener" data-live-search="1" data-ag-search="top">🏨 아고다</a>
+      <span class="ssb-hint" id="staySearchHint">도시·날짜·인원을 넣어 각 사이트의 공식 검색 페이지를 새 탭에서 엽니다.</span>
+    </div>
     <p class="planhint">☑ <b>일정 추가</b>를 체크하면 <b>숙박 종류 · 1박 금액</b>이 <b>9. 경비</b>와 <b>8. 일정·코스</b> 타임라인 숙소 줄에 자동으로 들어갑니다. <b>박수에 맞춰</b> 선택할 수 있습니다 — 당일 0곳 · 1박 1곳 · 2박 최대 2곳(3박 이상은 박수만큼). 선택한 숙소(체크 + 직접 입력)는 <b>각 1박</b>으로만 계산하고, 박수가 모자라면 부족한 박은 <b>0원</b>으로 두고 <b>붉은 글씨로 안내</b>합니다. 체크한 숙소가 박수보다 적으면 남은 날에 묵을 숙소를 <b>숙소 직접 입력</b>으로 함께 등록할 수 있습니다(체크 + 직접입력 합계가 박수만큼 차면 입력 잠금).</p>
     <!-- 5. 숙박 상단 — 목록에 없는 숙소를 직접 입력해 등록(9. 경비와 동일한 상태로 연동) -->
     <div class="stay-short-warn" id="stayShortWarn5" role="status" aria-live="polite" hidden style="color:#dc2626;font-weight:700"></div>
     <div class="customstay boxed" id="customStay5">
-      <div class="cs-head"><b>✍️ 숙소 직접 입력 (기타)</b><span class="small muted">목록에 없는 숙소(직접 예약·에어비앤비 등)는 숙소명·1박 금액을 적고 [숙소 등록]하면 체크한 숙소와 <b>함께</b> 8. 일정·9. 경비·보고서에 반영됩니다 — 박수가 다 찰 때까지 여러 곳 등록할 수 있습니다(각 1박)</span></div>
+      <div class="cs-head"><b>✍️ 숙소 직접 입력 (기타)</b><span class="small muted">목록에 없는 숙소(직접 예약·에어비앤비 등)는 숙소명·1박 금액을 적고 [숙소 등록]하면 체크한 숙소와 <b>함께</b> 8. 일정·9. 경비·보고서에 반영됩니다 — 박수가 다 찰 때까지 여러 곳 등록할 수 있습니다(각 1박)<br><b>선택 입력</b> — 숙소 유형(에어비앤비 등) · 청소비·수수료(1회/총액) · 예약·상세 링크(http/https) · 동네·근처 위치</span></div>
       <div class="cs-row">
         <span class="cs-field">
           <label class="cs-lbl" for="csName5">숙소명</label>
           <input id="csName5" class="cs-name" type="text" maxlength="40" placeholder="예: 게스트하우스 봄" autocomplete="off">
         </span>
         <span class="cs-field">
-          <label class="cs-lbl" for="csTotal5"><span class="cs-nights">1박</span> 총 금액</label>
+          <label class="cs-lbl" for="csTotal5"><span class="cs-nights">1박</span> 금액</label>
           <input id="csTotal5" class="cs-money" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 150,000"><span class="cs-won">원</span>
+        </span>
+      </div>
+      <div class="cs-row cs-row-extra">
+        <span class="cs-field">
+          <label class="cs-lbl" for="csType5">숙소 유형</label>
+          <select id="csType5" class="cs-type" aria-label="숙소 유형">
+            <option value="일반">일반</option>
+            <option value="에어비앤비">🏡 에어비앤비</option>
+            <option value="호텔·리조트">호텔·리조트</option>
+            <option value="펜션·기타">펜션·기타</option>
+          </select>
+        </span>
+        <span class="cs-field">
+          <label class="cs-lbl" for="csClean5">청소비·수수료</label>
+          <input id="csClean5" class="cs-money cs-clean" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="선택 · 1회"><span class="cs-won">원</span>
+        </span>
+        <span class="cs-field cs-field-wide">
+          <label class="cs-lbl" for="csLink5">예약·상세 링크</label>
+          <input id="csLink5" class="cs-link" type="url" maxlength="500" placeholder="선택 · https://…" autocomplete="off" spellcheck="false">
+        </span>
+        <span class="cs-field">
+          <label class="cs-lbl" for="csArea5">동네·근처 위치</label>
+          <input id="csArea5" class="cs-area" type="text" maxlength="60" placeholder="선택 · 예: 한옥마을 근처" autocomplete="off">
         </span>
       </div>
       <div class="cs-actions">
@@ -2352,17 +2415,40 @@
             <div class="seg" id="cStay" role="group" aria-label="숙소 등급"></div>
             <div class="stay-short-warn" id="stayShortWarn9" role="status" aria-live="polite" hidden style="color:#dc2626;font-weight:700"></div>
             <div class="customstay" id="customStay9">
-              <div class="cs-head"><b>✍️ 숙소명 · 1박 금액 직접 입력</b><span class="small muted">입력하는 즉시 숙소 등급 「기타」가 자동 선택되어 8. 일정·9. 경비·보고서에 반영됩니다 — 체크한 숙소와 함께 여러 곳 등록할 수 있습니다(각 1박)</span></div>
+              <div class="cs-head"><b>✍️ 숙소명 · 1박 금액 직접 입력</b><span class="small muted">입력하는 즉시 숙소 등급 「기타」가 자동 선택되어 8. 일정·9. 경비·보고서에 반영됩니다 — 체크한 숙소와 함께 여러 곳 등록할 수 있습니다(각 1박)<br><b>선택 입력</b> — 숙소 유형(에어비앤비 등) · 청소비·수수료(1회/총액) · 예약·상세 링크(http/https) · 동네·근처 위치</span></div>
               <div class="cs-row">
                 <span class="cs-field">
                   <label class="cs-lbl" for="csName9">숙소명</label>
                   <input id="csName9" class="cs-name" type="text" maxlength="40" placeholder="예: 게스트하우스 봄" autocomplete="off">
                 </span>
                 <span class="cs-field">
-                  <label class="cs-lbl" for="csTotal9"><span class="cs-nights">1박</span> 총 금액</label>
+                  <label class="cs-lbl" for="csTotal9"><span class="cs-nights">1박</span> 금액</label>
                   <input id="csTotal9" class="cs-money" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 150,000"><span class="cs-won">원</span>
                 </span>
               </div>
+      <div class="cs-row cs-row-extra">
+        <span class="cs-field">
+          <label class="cs-lbl" for="csType9">숙소 유형</label>
+          <select id="csType9" class="cs-type" aria-label="숙소 유형">
+            <option value="일반">일반</option>
+            <option value="에어비앤비">🏡 에어비앤비</option>
+            <option value="호텔·리조트">호텔·리조트</option>
+            <option value="펜션·기타">펜션·기타</option>
+          </select>
+        </span>
+        <span class="cs-field">
+          <label class="cs-lbl" for="csClean9">청소비·수수료</label>
+          <input id="csClean9" class="cs-money cs-clean" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="선택 · 1회"><span class="cs-won">원</span>
+        </span>
+        <span class="cs-field cs-field-wide">
+          <label class="cs-lbl" for="csLink9">예약·상세 링크</label>
+          <input id="csLink9" class="cs-link" type="url" maxlength="500" placeholder="선택 · https://…" autocomplete="off" spellcheck="false">
+        </span>
+        <span class="cs-field">
+          <label class="cs-lbl" for="csArea9">동네·근처 위치</label>
+          <input id="csArea9" class="cs-area" type="text" maxlength="60" placeholder="선택 · 예: 한옥마을 근처" autocomplete="off">
+        </span>
+      </div>
               <div class="cs-actions">
                 <button type="button" class="btn primary sm" data-csreg="9">숙소 등록</button>
                 <button type="button" class="btn ghost sm" data-csrel="9">해제</button>
@@ -2458,12 +2544,14 @@
     <p id="foot4"><b>사진 출처</b> — 관광지·음식·사진 명소 사진은 위키미디어 공용의 자유이용(CC·퍼블릭도메인) 사진이며 사진마다 출처를 표시했습니다. 숙소 사진은 저작권 보호를 위해 넣지 않았습니다.</p>
     <ul class="credits" id="credits"></ul>
     <p id="foot5"><b>도시 전환</b> — 상단 선택기에서 <b>권역</b>을 고른 뒤 <b>시·군</b>을 선택하면 24개 시·군(수도권·강원·충청·전라·경상·제주 6개 권역)의 자료를 그때그때 불러옵니다. 선택한 도시 자료는 한 번 불러오면 다시 전환할 때 바로 표시됩니다.</p>
+    <p id="foot6"><b>외부 검색 링크</b> — 에어비앤비·유튜브 버튼은 외부 공식 검색 페이지로 이동하는 링크이며, 별도 콘텐츠를 저장·수집하지 않습니다.</p>
   </footer>
     <section class="legal" id="legalFooter" aria-labelledby="legalTitle">
       <h2 class="legal-title" id="legalTitle">⚖️ 출처 · 저작권 · 오픈소스 안내</h2>
       <dl class="legal-list">
         <div><dt>📷 사진</dt><dd>관광지·맛집·사진 명소 사진은 <b>위키미디어 공용의 자유이용(CC BY·CC BY-SA·퍼블릭 도메인)</b> 사진이며, 사진마다 저작자·라이선스·출처를 표시했습니다. 각 사진의 권리는 원 저작자에게 있습니다.</dd></div>
-        <div><dt>🏨 숙소 사진</dt><dd>숙소 사진은 <b>외부 사진 0장</b>입니다(저작권 보호를 위해 넣지 않았습니다). 숙소는 이름·주소·요금 안내와 <b>야놀자·네이버 지도 검색 링크</b>만 제공하며, 요금과 운영은 바뀔 수 있습니다.</dd></div>
+        <div><dt>🏨 숙소 사진</dt><dd>숙소 사진은 <b>외부 사진 0장</b>입니다(저작권 보호를 위해 넣지 않았습니다). 숙소는 이름·주소·요금 안내와 <b>야놀자·에어비앤비·아고다·네이버 지도 공식 검색 링크</b>만 제공하며, 요금과 운영은 바뀔 수 있습니다.</dd></div>
+        <div><dt>🔎 외부 검색 링크</dt><dd>에어비앤비·야놀자·아고다·유튜브 버튼은 외부 공식 검색 페이지로 이동하는 링크이며, 별도 콘텐츠를 저장·수집하지 않습니다. 에어비앤비·유튜브 버튼은 외부 공식 검색 페이지로 이동하는 링크이며, 별도 콘텐츠를 저장·수집하지 않습니다. 요금·예약·영상은 각 사이트에서 직접 확인하세요.</dd></div>
         <div><dt>🗺️ 지도</dt><dd>지도는 오픈소스 <b>Leaflet 1.9.4</b>(BSD-2-Clause)를 사용합니다. 일반 지도 © Esri (World Street Map) · 대체 지도 © OpenStreetMap contributors © CARTO (CartoDB Voyager) · 위성 지도 © Esri (World Imagery). 지도 타일은 인터넷 연결이 필요합니다.</dd></div>
         <div><dt>🌤️ 날씨·자료</dt><dd>실시간 날씨는 Open-Meteo 무료 API, 기후 평년값은 Open-Meteo ERA5 재분석(2005~2024)입니다. 입장료·운영시간·운임은 각 도시 공식 관광 안내, 코레일 운임표(2026.9.1), 고속버스 예매, 행정안전부 지방공공요금, 여객선 운임 안내를 참고했습니다(2026년 12월 조회).</dd></div>
         <div><dt>📜 라이선스</dt><dd>완벽한 여행 © 2026 · 무료 공개 서비스입니다. 포함된 오픈소스: Leaflet 1.9.4 (BSD-2-Clause) · 글꼴은 기기 기본 글꼴을 씁니다.</dd></div>
@@ -2623,6 +2711,21 @@ const mapUrl = q => 'https://map.naver.com/p/search/' + encodeURIComponent(cityM
 const kakaoUrl = q => 'https://map.kakao.com/link/search/' + encodeURIComponent(cityMapQuery(q));
 const tourSearchUrl = q => (CITY && CITY.searchUrl ? CITY.searchUrl : 'https://search.naver.com/search.naver?query={q}').replace('{q}', encodeURIComponent(q));
 const yanoljaUrl = q => 'https://www.yanolja.com/search/' + encodeURIComponent(q);
+/* v45 — 외부 공식 검색 링크만 만든다(크롤링·수집·임베드 없음) */
+const agodaUrl = q => 'https://www.agoda.com/ko-kr/search?q=' + encodeURIComponent(String(q == null ? '' : q).replace(/\s+/g, ' ').trim());
+const ytSearchUrl = parts => {
+  const words = (Array.isArray(parts) ? parts : [parts]).join(' ').replace(/\s+/g, ' ').trim().split(' ').filter(Boolean);
+  return 'https://www.youtube.com/results?search_query=' + words.map(encodeURIComponent).join('+');
+};
+const airbnbSearchUrl = (cityName, o) => {
+  o = o || {};
+  let u = 'https://www.airbnb.co.kr/s/' + encodeURIComponent(String(cityName || '').trim()) + '/homes';
+  const q = [];
+  if (o.checkin) q.push('checkin=' + encodeURIComponent(o.checkin));
+  if (o.checkout) q.push('checkout=' + encodeURIComponent(o.checkout));
+  if (o.adults) q.push('adults=' + encodeURIComponent(String(o.adults)));
+  return u + (q.length ? '?' + q.join('&') : '');
+};
 const naverDir = (lat, lon, name) => 'https://map.naver.com/p/directions/-/-/' + lon + ',' + lat + ',' + encodeURIComponent(name) + ',PLACE_POI/-/car';
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
 const srcOf = k => {
@@ -2764,6 +2867,7 @@ function renderAttractions() {
         <a class="btn primary" href="${mapUrl(a.q)}" target="_blank" rel="noopener">🗺️ 네이버 지도</a>
         <a class="btn" href="${kakaoUrl(a.q)}" target="_blank" rel="noopener">카카오맵</a>
         <a class="btn" href="${tourSearchUrl(a.gq || a.name)}" target="_blank" rel="noopener" title="${esc(CITY.searchLabel)}에서 ‘${esc(a.gq || a.name)}’ 검색">🔎 ${esc(CITY.searchLabel)}</a>
+        <a class="btn yt" href="${esc(ytSearchUrl([CITY.name, a.name, '여행']))}" target="_blank" rel="noopener" data-yt="attr:${ai}" title="유튜브에서 ‘${esc(CITY.name)} ${esc(a.name)} 여행’ 검색 (새 탭)">▶ 유튜브 영상</a>
       </div>
     </article>`;
   }).join('') || `<p class="muted">조건에 맞는 명소가 없습니다.</p>`;
@@ -2898,6 +3002,7 @@ function renderFoods() {
         <button type="button" class="btn primary" data-open="${idx}">🍽️ 상세 보기</button>
         <a class="btn" href="${mapUrl(f.q)}" target="_blank" rel="noopener">🗺️ 네이버 지도</a>
         <a class="btn" href="${kakaoUrl(f.q)}" target="_blank" rel="noopener">카카오맵</a>
+        <a class="btn yt" href="${esc(ytSearchUrl([CITY.name, f.name, '맛집']))}" target="_blank" rel="noopener" data-yt="food:${idx}" title="유튜브에서 ‘${esc(CITY.name)} ${esc(f.name)} 맛집’ 검색 (새 탭)">▶ 유튜브 영상</a>
       </div>
     </article>`;
   }).join('') || `<p class="muted">조건에 맞는 식당이 없습니다.</p>`;
@@ -2951,6 +3056,7 @@ function openFood(idx) {
         <button type="button" class="btn primary" data-close="1">닫기</button>
         <a class="btn" href="${mapUrl(f.q)}" target="_blank" rel="noopener">🗺️ 네이버 지도에서 길찾기</a>
         <a class="btn" href="${kakaoUrl(f.q)}" target="_blank" rel="noopener">카카오맵</a>
+        <a class="btn yt" href="${esc(ytSearchUrl([CITY.name, f.name, '맛집']))}" target="_blank" rel="noopener" data-yt="food-modal:${idx}">▶ 유튜브 영상</a>
       </div>
     </div>`;
   const m = $('#foodModal'); m.hidden = false; document.body.style.overflow = 'hidden';
@@ -3004,10 +3110,12 @@ function stayPhoto(s, idx) {
 }
 function renderStays() {
   const list = CITY.stays.filter(s => stayState.type === '전체' || s.type === stayState.type);
+  const _sc = staySearchCtx();
+  const _ab = airbnbSearchUrl(CITY.name, _sc);
   $('#stayList').innerHTML = list.map(s => {
     const idx = CITY.stays.indexOf(s);
     return `
-    <article class="place">
+    <article class="place" data-staycard="${idx}">
       ${stayPhoto(s, idx)}
       <div class="top">
         <div>
@@ -3027,10 +3135,13 @@ function renderStays() {
       ${planChk('stay', idx)}
       <div class="actions">
         <a class="btn primary" href="${yanoljaUrl(s.yq || s.name)}" target="_blank" rel="noopener">🛎️ 야놀자 검색</a>
+        <a class="btn ab" href="${esc(_ab)}" target="_blank" rel="noopener" data-ab-search="stay-card:${idx}" title="${esc(CITY.name)} 에어비앤비 공식 검색 (새 탭)">🏡 에어비앤비 검색</a>
         <a class="btn" href="${mapUrl(s.name + ' ' + CITY.name)}" target="_blank" rel="noopener">🗺️ 지도</a>
+        <a class="btn yt" href="${esc(ytSearchUrl([CITY.name, s.name, '후기']))}" target="_blank" rel="noopener" data-yt="stay:${idx}" title="유튜브에서 ‘${esc(CITY.name)} ${esc(s.name)} 후기’ 검색 (새 탭)">▶ 유튜브 영상</a>
       </div>
     </article>`;
   }).join('') || `<p class="muted">조건에 맞는 숙소가 없습니다.</p>`;
+  if (typeof renderStaySearchBar === 'function') renderStaySearchBar();
 }
 $('#stayType').addEventListener('click', e => {
   const b = e.target.closest('button[data-value]'); if (!b) return;
@@ -3061,7 +3172,7 @@ function renderPhotos() {
            ${n > 1 ? `<span class="gal-badge">🖼️ 1/${n}</span><span class="gal-hint">눌러서 크게 보기</span>` : ''}
          </div>`
       : `<div class="pimg"><div class="ph">📷 ${esc(p.name)}<br>사진 미확인<br><span style="font-weight:700;font-size:11px">위키미디어 공용에 등록된 사진 없음</span></div></div>`;
-    return `<article class="place">
+    return `<article class="place" data-photocard="${idx}">
       ${media}
       <div class="top">
         <div style="display:flex;gap:10px;align-items:flex-start">
@@ -3077,11 +3188,11 @@ function renderPhotos() {
       <div class="actions">
         <a class="btn primary" href="${mapUrl(p.q)}" target="_blank" rel="noopener">🗺️ 네이버 지도</a>
         ${n > 1 ? `<button type="button" class="btn" data-gal="photo:${idx}">🖼️ 사진 ${n}장 보기 (‹ ›)</button>` : ''}
+        <a class="btn yt" href="${esc(ytSearchUrl([CITY.name, p.name, '포토스팟']))}" target="_blank" rel="noopener" data-yt="photo:${idx}" title="유튜브에서 ‘${esc(CITY.name)} ${esc(p.name)} 포토스팟’ 검색 (새 탭)">▶ 유튜브 영상</a>
       </div>
     </article>`;
   }).join('');
 }
-
 /* =========================================================
    v3 — 사진 갤러리 (숙소 · 사진 명소 공용) + 호버 미리보기
    ========================================================= */
@@ -4348,7 +4459,7 @@ function computeCost() {
         if (pn.custom) { const c0 = CITY.coords || {}; if (c0.lat != null) g = { hasCoord: true, lat: c0.lat, lon: c0.lon }; }
         else { g = stayGeoOf({ idx: pn.idx, s: pn.s }); }
         if (!g || !g.hasCoord || g.lat == null) { const c0 = CITY.coords || {}; if (c0.lat != null) g = { hasCoord: true, lat: c0.lat, lon: c0.lon }; }
-        if (g && g.lat != null) pst = { name: (pn.s && pn.s.name) || '숙소', lat: g.lat, lon: g.lon, stay: true };
+        if (g && g.lat != null) pst = { name: ((pn.s && pn.s.name) || '숙소') + (pn.custom && pn.s && pn.s.area ? ' (' + pn.s.area + ')' : ''), lat: g.lat, lon: g.lon, stay: true };
       }
       if (!pst && CITY.coords) pst = { name: CITY.name + ' 대표 거점', lat: CITY.coords.lat, lon: CITY.coords.lon, fallback: true };
       if (pst) SEG_LAST[CITY.id] = pst;
@@ -4361,7 +4472,9 @@ function computeCost() {
         /* v30 — 각 숙소는 기본 1박만: 수기 숙소는 등록한 1박 금액 그대로, 체크 숙소는 1박 금액 × 1박 × 실수 */
         const amt = st.custom ? (st.total != null ? st.total : Math.round(st.price * st.nights)) : rooms * st.price * st.nights;
         stayTotal += amt;
-        return { idx: st.idx, name: st.s.name, type: st.s.type, price: st.price, nights: st.nights, exact: st.exact, amt, rooms: st.custom ? 1 : rooms, custom: !!st.custom };
+        return { idx: st.idx, name: st.s.name, type: st.s.type, price: st.price, nights: st.nights, exact: st.exact, amt, rooms: st.custom ? 1 : rooms, custom: !!st.custom,
+          stayType: st.custom ? csTypeNorm(st.s.stayType) : '', perNight: st.custom ? Math.max(0, Math.round(Number(st.s.perNight) || 0)) : 0,
+          cleaning: st.custom ? Math.max(0, Math.round(Number(st.s.cleaning) || 0)) : 0, link: st.custom ? safeStayLink(st.s.link) : '', area: st.custom ? String(st.s.area || '') : '' };
       });
       const covered = stayAlloc.stays.reduce((a, st) => a + (Number(st.nights) || 0), 0);
       stayShortN = Math.max(0, nights - covered);
@@ -4513,13 +4626,14 @@ function computeCost() {
   $('#rPer').innerHTML = n > 0 ? (won(perPerson) + ' <small>/ 1인</small>') : '— <small>인원 미선택</small>';
   $('#rTotal').textContent = `${peopleSet ? n + '명' : '인원 미선택'} · ${nightsSet ? nightsLabel(nights) : '기간 미선택'} 총 ${won(total)}`;
   const row = (nm, amt, extra) => `<div class="bdrow"><span class="nm">${nm}${extra ? ` <span class="small muted">${extra}</span>` : ''}</span><span class="amt">${won(amt)}</span></div>`;
-  const stayExtra = stayRows.length ? esc(stayRows.map(s => s.name).join(' + ')) : '';
+  const stayCleanSum = stayRows.reduce((a, r) => a + (r.custom ? (Number(r.cleaning) || 0) : 0), 0);
+  const stayExtra = (stayRows.length ? esc(stayRows.map(s => s.name).join(' + ')) : '') + (stayCleanSum > 0 ? ` · 청소비·수수료 ${won(stayCleanSum)} 포함` : '');
   const trIcon = !tSel ? '🚦' : (tSel === '기타' ? '🧾' : (/^렌트/.test(tSel) ? '🔑' : (/자가용\(차량 선적\)/.test(tSel) ? '🚗' : (tSel === '여객선' ? '🚢' : (isJeju ? '✈️' : '🚄')))));
   const trExtra = __isMultiSeg ? '전체 합산에서 1회 계산' : (!tSel ? '미선택' : (tSel === '기타' ? '기타·직접 입력' : (/^렌트/.test(tSel) ? `렌트 왕복·${days}일` : (o ? `왕복·${n}명` : '출발지 미선택'))));
   const lmDef = LOCAL_MODES.find(m => m.v === localMode) || { ic: '🚌' };
   $('#rBreak').innerHTML =
     row(`${trIcon} 교통 <span class="small muted">(${trExtra})</span>`, groups.transport, '')
-    + row(`🏨 숙박 ${nights ? `(${nights}박 · ${stayManRows.length && stayChkRows.length ? `체크 ${stayChkRows.length}곳 + 직접입력 ${stayManRows.length}곳` : (stayManRows.length ? '기타·직접 입력' : (stayChkRows.length ? stayChkRows.length + '곳 · 각 1박' : (stayAutoApplied ? (calcState.stayPinned === 'grade' ? '선택 등급·' : '등급 기준·') + rooms + '실' : '숙소 미선택')))})` : (nightsSet ? '(없음)' : '(기간 미선택)')}`, groups.stay, stayExtra)
+    + row(`🏨 숙박 ${nights ? `(${nights}박 · ${stayManRows.length && stayChkRows.length ? `체크 ${stayChkRows.length}곳 + 직접입력 ${stayManRows.length}곳` : (stayManRows.length ? esc(customStayTypeLabel(stayManRows[0].stayType)) : (stayChkRows.length ? stayChkRows.length + '곳 · 각 1박' : (stayAutoApplied ? (calcState.stayPinned === 'grade' ? '선택 등급·' : '등급 기준·') + rooms + '실' : '숙소 미선택')))})` : (nightsSet ? '(없음)' : '(기간 미선택)')}`, groups.stay, stayExtra)
     + row(`🍽️ 식비 (${nightsSet ? days + '일' : '기간 미선택 · 1일 기준'})`, groups.food, foods.length ? `체크 맛집 ${Math.min(foods.length, meals)}곳` : '자동 계산 꺼짐 · 체크 맛집만 반영')
     + row(`🎟️ 입장료·배값`, groups.admission, ((atts.length + photoFees.length) ? `일정 ${atts.length + photoFees.length}곳` : (attsAll.length ? '모두 제외' : (autoEst ? '' : '자동 계산 꺼짐'))) + (ferryTotal ? ` · 배값 ${won(ferryTotal)} 포함` : ''))
     + row(`${lmDef.ic} 현지 이동 (${esc(localMode || '미선택')})`, groups.local, loc.legs ? `${loc.legs}구간` : '일정 체크 전')
@@ -4527,11 +4641,21 @@ function computeCost() {
     + `<div class="bdrow"><span class="nm" style="font-weight:900;color:var(--ink)">총 합계 (${peopleSet ? n + '명' : '인원 미선택'})</span><span class="amt">${won(total)}</span></div>`;
 
   const si = $('#stayInfo');
-  const srTxt = sr => sr.custom
-    ? `<b>${esc(sr.name)}</b> 기타·직접 입력 · 1박 총 <b>${won(sr.amt)}</b>`
-    : (sr.autoEst
+  const srTxt = sr => {
+    if (sr.custom) {
+      const tl = customStayTypeLabel(sr.stayType);
+      const cl = Math.max(0, Math.round(Number(sr.cleaning) || 0));
+      let t = `<b>${esc(sr.name)}</b> ${esc(tl)} · `;
+      if (cl > 0) t += `1박 ${won(sr.perNight || 0)} + 청소비·수수료 ${won(cl)} = 1박 총 <b>${won(sr.amt)}</b>`;
+      else t += `1박 총 <b>${won(sr.amt)}</b>`;
+      if (sr.area) t += ` · 📍 ${esc(sr.area)}`;
+      if (sr.link) t += ` <a class="stay-link-btn" href="${esc(sr.link)}" target="_blank" rel="noopener" data-stay-link="stayinfo">🔗 숙소 링크 열기</a>`;
+      return t;
+    }
+    return sr.autoEst
       ? `<b>${esc(sr.name)}</b> 예상 기준(부족 ${sr.nights}박) · 1박 ${won(sr.price)} × ${sr.nights}박 = <b>${won(sr.amt)}</b>`
-      : `<b>${esc(sr.name)}</b> ${esc(sr.type)} · 1박 ${won(sr.price)} × ${sr.nights}박 = <b>${won(sr.amt)}</b>`);
+      : `<b>${esc(sr.name)}</b> ${esc(sr.type)} · 1박 ${won(sr.price)} × ${sr.nights}박 = <b>${won(sr.amt)}</b>`;
+  };
   const stayShortTxt = stayShortN > 0
     ? ` · 부족한 ${stayShortN}박은 ${stayAutoRow ? '예상 기준 ' + won(stayAutoRow.amt) + ' 포함' : '숙박비 0원'}`
     : '';
@@ -4547,7 +4671,7 @@ function computeCost() {
           + ` · 총 숙박비 <b>${won(stayTotal)}</b>${stayShortTxt} <span class="small muted">(${nights}박 · 체크 숙소 ${rooms}실 기준 · 2인 1실)</span>`;
       } else {
         const man0 = stayManRows[0];
-        si.innerHTML = `🏨 기타·직접 입력 숙소 「<b>${esc(man0.name)}</b>」` + (stayManRows.length > 1 ? ` 외 ${stayManRows.length - 1}곳` : '') + ` · ` + stayRows.map(srTxt).join(' / ')
+        si.innerHTML = `🏨 ${esc(customStayTypePlain(man0.stayType))} 숙소 「<b>${esc(man0.name)}</b>」` + (stayManRows.length > 1 ? ` 외 ${stayManRows.length - 1}곳` : '') + ` · ` + stayRows.map(srTxt).join(' / ')
           + ` · 총 숙박비 <b>${won(stayTotal)}</b>${stayShortTxt} <span class="small muted">— 체크한 숙소 ${checkedStays().length}곳 대신 반영 · 8. 일정 숙소 체크인 줄·보고서에 그대로 나옵니다</span>`;
       }
     } else if (stayRows.length) {
@@ -4585,7 +4709,7 @@ function computeCost() {
     + transportNote
     + (nights <= 0 ? ' 당일 일정이라 숙박비는 0원입니다.'
       : (isCustomStay && stayChkRows.length) ? ` 숙박은 체크한 숙소 ${stayChkRows.length}곳 + 직접 입력한 수기 숙소 ${stayManRows.length}곳을 각 1박씩 합산해 계산했고(총 ${won(stayTotal)}), 타임라인 숙소 줄 금액은 자동 표시용이라 중복 합산하지 않습니다.${stayShortN > 0 ? (stayAutoRow ? ` 부족한 ${stayShortN}박은 ☑ 미선택 항목 자동 계산의 예상 기준(${won(stayAutoRow.amt)})으로 포함했습니다.` : ` 부족한 ${stayShortN}박은 숙박비 0원으로 두었습니다.`) : ''}`
-      : isCustomStay ? ` 숙박은 직접 입력한 숙소 「${stayRows[0] ? stayRows[0].name : ''}」(기타·직접 입력)의 1박 총 금액 ${won(stayManRows.reduce((a, r) => a + r.amt, 0))}을 그대로 계산했고, 타임라인 숙소 줄 금액은 자동 표시용이라 중복 합산하지 않습니다.${stayShortN > 0 ? (stayAutoRow ? ` 부족한 ${stayShortN}박은 예상 기준(${won(stayAutoRow.amt)})으로 포함했습니다.` : ` 부족한 ${stayShortN}박은 숙박비 0원으로 두었습니다.`) : ''}`
+      : isCustomStay ? ` 숙박은 직접 입력한 숙소 「${stayRows[0] ? stayRows[0].name : ''}」(${customStayTypeLabel(stayRows[0] ? stayRows[0].stayType : '일반')})의 1박 총 금액 ${won(stayManRows.reduce((a, r) => a + r.amt, 0))}을 그대로 계산했고, 타임라인 숙소 줄 금액은 자동 표시용이라 중복 합산하지 않습니다.${stayShortN > 0 ? (stayAutoRow ? ` 부족한 ${stayShortN}박은 예상 기준(${won(stayAutoRow.amt)})으로 포함했습니다.` : ` 부족한 ${stayShortN}박은 숙박비 0원으로 두었습니다.`) : ''}`
         : stayRows.length ? ` 숙박은 선택한 숙소 ${stayChkRows.length}곳을 각 1박씩 합산해 계산했고(총 ${won(stayTotal)}), 타임라인 숙소 줄 금액은 자동 표시용이라 중복 합산하지 않습니다.${stayShortN > 0 ? (stayAutoRow ? ` 부족한 ${stayShortN}박은 예상 기준(${won(stayAutoRow.amt)})으로 포함했습니다.` : ` 부족한 ${stayShortN}박은 숙박비 0원으로 두었습니다.`) : ''}`
           : (stayOpt.v === '기타' ? ' 숙소 등급 「기타」는 직접 입력한 숙소명·총 금액을 숙박비로 반영합니다. 숙소명과 총 금액을 입력하면 바로 계산됩니다.'
             : (stayAutoApplied ? (calcState.stayPinned === 'grade' ? ` 숙박은 직접 선택한 숙소 등급 「${stayOpt.label || stayOpt.v}」 기준(${rooms}실 · 2인 1실)으로 계산했습니다.` : ` 숙박은 숙소 등급 기준(${rooms}실 · 2인 1실)으로 자동 계산했습니다.`) : ' 숙박은 숙소를 선택하지 않아 0원으로 계산했습니다.')))
@@ -4603,6 +4727,8 @@ function computeCost() {
   if (typeof tripCostSummary === 'function') tripCostSummary();
   /* v43 — 섬 배값 카드·직접 입력 컨트롤 동기화 (다도시 합산 재계산용 내부 호출 _tripSumBusy 중에는 건너뛴다) */
   if (typeof renderFerryUI === 'function' && !(typeof _tripSumBusy !== 'undefined' && _tripSumBusy)) { try { renderFerryUI(); } catch (e) { } }
+  /* v45 — 5. 숙박 상단 에어비앤비·야놀자·아고다 검색 링크(도시·날짜·인원) 갱신 */
+  if (typeof renderStaySearchBar === 'function' && !(typeof _tripSumBusy !== 'undefined' && _tripSumBusy)) { try { renderStaySearchBar(); } catch (e) { } }
 }
 /* 여행 교통수단 선택 — 9. 경비(#cTransport)와 상단(#topTransportOpts) 어디서 눌러도 같은 상태를 바꿈(양방향 동기화).
    v20 — 「여행 교통수단」(왕복)과 「현지 이동 수단」은 독립 조합:
@@ -6424,14 +6550,22 @@ function courseDayItems(dayIdx, daySpots, days, ctx) {
       if (stayNight.isFirst) {
         const stayAmt = stayNight.total != null ? stayNight.total : stayNight.price * stayNight.nights;
         const custom = !!stayNight.custom;
+        const stClean = custom ? Math.max(0, Math.round(Number(stayNight.s.cleaning) || 0)) : 0;
+        const stBase = custom ? Math.max(0, Math.round(Number(stayNight.s.perNight) || 0)) : 0;
+        const stLink = custom ? safeStayLink(stayNight.s.link) : '';
+        const stArea = custom ? String(stayNight.s.area || '') : '';
+        const stType = custom ? csTypeNorm(stayNight.s.stayType) : '';
+        const stTypeLbl = custom ? customStayTypeLabel(stayNight.s.stayType) : stayNight.s.type;
+        const customTd = `🏨 ${stTypeLbl} · ` + (stClean > 0 ? `1박 ${won(stBase)} + 청소비·수수료 ${won(stClean)} = ` : '') + `1박 총 ${won(stayAmt)}` + (stArea ? ` · 📍 ${stArea}` : '');
         push({
           key: 's' + stayNight.idx + 'n' + (dayIdx + 1), kind: 'stay', misc: true, autoStay: true,
           autoLabel: `숙박비 (${stayNight.nights}박)`, autoAmt: stayAmt, customStayRow: custom,
           exKey: custom ? null : ('s' + stayNight.idx),
-          stayInfo: { idx: stayNight.idx, name: stayNight.s.name, type: stayNight.s.type, price: stayNight.price, nights: stayNight.nights, nightNo: dayIdx + 1, custom },
+          stayInfo: { idx: stayNight.idx, name: stayNight.s.name, type: stayNight.s.type, price: stayNight.price, nights: stayNight.nights, nightNo: dayIdx + 1, custom, stayType: stType, cleaning: stClean, area: stArea, link: stLink },
+          stayLink: stLink, stayType: stType,
           tm: fmtHM(checkIn), tt: `${stayNight.s.name} 체크인`,
           td: custom
-            ? `🏨 기타·직접 입력 · 1박 총 ${won(stayAmt)}`
+            ? customTd
             : `🏨 ${stayNight.s.type} · 1박 ${won(stayNight.price)} × ${stayNight.nights}박 = ${won(stayAmt)}${(ctx.rooms || 1) > 1 ? ` · ${ctx.rooms}실 합계 ${won(stayAmt * ctx.rooms)}` : ''}`,
           mv: ''
         });
@@ -6458,7 +6592,7 @@ function miscHTML(x, cid) {
       <span>내용</span><input class="t" type="text" value="${esc(x.autoLabel || '숙박비')}" readonly aria-label="${esc(x.tt)} 숙박비 내용(자동 기입)">
       <span>금액</span><input class="a" type="text" value="${esc(moneyStr(x.autoAmt))}" readonly aria-label="${esc(x.tt)} 숙박비 금액(자동 기입)"><span>원</span>
       <span class="auto-tag">자동 기입</span>
-      <div class="auto-note" style="flex-basis:100%">${x.emptyStayRow ? '숙소가 배정되지 않은 일차입니다 — 숙박비 0원 (9. 경비 합산 없음). 5. 숙박에서 체크하거나 직접 입력해 등록하면 이 일차에 배정됩니다.' : (x.customStayRow ? '직접 입력한 기타·직접 입력 숙소의 1박 금액입니다' : '선택한 숙소 숙박비(1박 금액 × ' + (x.stayInfo ? x.stayInfo.nights : 1) + '박)입니다') + ' — 9. 경비의 숙박 항목과 연동되어 총 합계에 두 번 더해지지 않습니다.'}</div>
+      <div class="auto-note" style="flex-basis:100%">${x.emptyStayRow ? '숙소가 배정되지 않은 일차입니다 — 숙박비 0원 (9. 경비 합산 없음). 5. 숙박에서 체크하거나 직접 입력해 등록하면 이 일차에 배정됩니다.' : (x.customStayRow ? '직접 입력한 ' + customStayTypePlain(x.stayType) + ' 숙소의 1박 총 금액(청소비·수수료 포함)입니다' : '선택한 숙소 숙박비(1박 금액 × ' + (x.stayInfo ? x.stayInfo.nights : 1) + '박)입니다') + ' — 9. 경비의 숙박 항목과 연동되어 총 합계에 두 번 더해지지 않습니다.'}</div>
     </div>`;
   }
   const v = v34MiscGet(cid, x.day, x.key);
@@ -6508,6 +6642,7 @@ function timelineHTML(items, opts) {
           <div class="tt">${esc(x.tt)}${v34PinBadgeHTML(x, opts)}${x.exKey ? exhkHTML(x) : ''}</div>
           ${tlActsHTML(x, opts.stops)}
           ${x.td ? `<div class="td">${esc(x.td)}</div>` : ''}
+          ${x.stayLink ? `<div class="td tl-staylink"><a class="btn sm ab" href="${esc(x.stayLink)}" target="_blank" rel="noopener" data-stay-link="timeline">🔗 숙소 링크 열기</a></div>` : ''}
           ${x.mv ? `<div class="mv">${esc(x.mv)}</div>` : ''}
           ${x.ex ? `<div class="excluded-note">일정에서 제외됨 — ${x.kind === 'stay' ? '숙박비 0원·' : '입장료·식비·현지 이동비·이 줄의 기타경비와 '}지도·GPX·보고서에서 빠졌습니다. ☑ 일정에서 제외 체크를 다시 켜거나 지도 핀의 「코스 복구」를 누르면 바로 돌아옵니다.</div>` : (x.misc ? miscHTML(x, opts.cid) : '')}
         </li>`; }).join('')}
@@ -7318,6 +7453,7 @@ function applyCity(id) {
 }
 let _stayLinksByCity = {};
 function renderStayLinks() {
+  if (typeof renderStaySearchBar === 'function') renderStaySearchBar();
   if (!$('#stayLinks')) return;
   const links = CITY.stayLinks || [];
   $('#stayLinks').innerHTML = links.map(l => `<a class="btn" href="${l.u}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join('');
@@ -7495,8 +7631,9 @@ function renderStayNotice() {
     const csTot = share ? share.total : customEntryTotal(cs, 1);
     const shortN = Math.max(0, nights - sn);
     const pnNum = Math.max(0, Math.round(Number(cs.perNight) || 0));
-    const pnTxt = (pnNum === csTot) ? `1박 ${won(pnNum)}` : `1박 약 ${won(pnNum)}`;
-    html += `<div class="stay-ok" role="status">✅ <b>${nights}박 일정 · 기타·직접 입력 숙소 「${esc(cs.name)}」</b> — ${sn}박 총 <b>${won(csTot)}</b> (${pnTxt}) · 체크한 숙소 ${sel.length}곳 대신 이 숙소로 계산합니다.${shortN > 0 ? ` <b style="color:#dc2626">부족한 ${shortN}박은 숙박비 0원</b>` : ''} <span class="small">(숙소 등급을 다른 등급으로 고르거나 체크한 숙소를 다시 체크하거나 [해제]를 누르면 그 기준으로 돌아갑니다)</span></div>`;
+    const clNum = Math.max(0, Math.round(Number(cs.cleaning) || 0));
+    const pnTxt = clNum > 0 ? `1박 ${won(pnNum)} + 청소비·수수료 ${won(clNum)}` : ((pnNum === csTot) ? `1박 ${won(pnNum)}` : `1박 약 ${won(pnNum)}`);
+    html += `<div class="stay-ok" role="status">✅ <b>${nights}박 일정 · ${esc(customStayTypeLabel(cs.stayType))} 숙소 「${esc(cs.name)}」</b> — ${sn}박 총 <b>${won(csTot)}</b> (${pnTxt}) · 체크한 숙소 ${sel.length}곳 대신 이 숙소로 계산합니다.${shortN > 0 ? ` <b style="color:#dc2626">부족한 ${shortN}박은 숙박비 0원</b>` : ''} <span class="small">(숙소 등급을 다른 등급으로 고르거나 체크한 숙소를 다시 체크하거나 [해제]를 누르면 그 기준으로 돌아갑니다)</span></div>`;
   } else if (!sel.length && !csList.length) {
     html += `<div class="stay-empty" role="status">⚠️ <b>${esc(stayEmptyMessage(nights))}</b> <span class="small">— 5. 숙박에서 ☑ 일정 추가로 고르거나 위 <b>숙소 직접 입력</b>에 숙소명·금액을 적으면 입력하는 즉시 8. 일정 타임라인과 9. 경비 숙박비에 자동 반영됩니다.</span></div>`;
   } else {
@@ -7508,8 +7645,10 @@ function renderStayNotice() {
     const chkTxt = chk.map(st => `「${esc(st.s.name)}」 ${st.nights}박 (1박 ${won(st.price)} × ${st.nights} = ${won(st.price * st.nights)})`);
     const manTxt = man.map(st => {
       const amt = st.total != null ? st.total : st.price * st.nights;
+      const cl = Math.max(0, Math.round(Number(st.s.cleaning) || 0));
+      if (cl > 0) return `「${esc(st.s.name)}」 ${st.nights}박 (${esc(customStayTypeLabel(st.s.stayType))} · 1박 ${won(st.s.perNight || 0)} + 청소비·수수료 ${won(cl)} = 총 ${won(amt)})`;
       const pn = st.nights > 1 ? (Math.round(st.price) * st.nights === amt ? `1박 ${won(st.price)}` : `1박 약 ${won(st.price)}`) : `1박 ${won(st.price)}`;
-      return `「${esc(st.s.name)}」 ${st.nights}박 (기타·직접 입력 총 ${won(amt)} · ${pn})`;
+      return `「${esc(st.s.name)}」 ${st.nights}박 (${esc(customStayTypeLabel(st.s.stayType))} 총 ${won(amt)} · ${pn})`;
     });
     html += `<div class="stay-ok" role="status">✅ <b>${nights}박 일정 · 숙소 ${alloc.stays.length}/${nights}곳 선택됨 (목록 ${chk.length} + 직접입력 ${man.length})</b> — ${chkTxt.concat(manTxt).join(' / ')}${shortN > 0 ? ` <b style="color:#dc2626">부족한 ${shortN}박은 숙박비 0원</b>` : ''}${alloc.stays.length > 1 ? ' <span class="small">— 체크·등록한 숙소는 각 1박씩 배정합니다.</span>' : ''}</div>`;
   }
@@ -7877,7 +8016,11 @@ function stayAllocation(nights) {
     const e = manual[i];
     const d = k + i;
     const amt = Math.max(0, Math.round(customEntryTotal(e, 1)));
-    const sObj = { name: e.name, type: '기타·직접 입력', custom: true };
+    const sObj = {
+      name: e.name, type: customStayTypeLabel(e.stayType), custom: true,
+      stayType: csTypeNorm(e.stayType), perNight: Math.max(0, Math.round(Number(e.perNight) || 0)),
+      cleaning: Math.max(0, Math.round(Number(e.cleaning) || 0)), link: safeStayLink(e.link), area: String(e.area || '').slice(0, 60)
+    };
     const st = { idx: -1, s: sObj, price: amt, total: amt, exact: true, nights: 1, firstNight: d, lastNight: d, custom: true };
     stays.push(st);
     perNight[d] = { stayIndex: stays.length - 1, idx: -1, s: sObj, price: amt, total: amt, exact: true, nights: 1, nightNo: 1, isFirst: true, custom: true };
@@ -7908,7 +8051,7 @@ function enforceStayLimit(silent) {
   /* v30 — 수기 숙소(등록분)가 박수보다 많으면 초과분을 해제하고, 남은 자리만큼만 체크 숙소를 유지한다 */
   const raw = customStayRead(CITY.id);
   const regIdx = [];
-  raw.forEach((e, i) => { if (e && e.on !== false && !e.draft && (Number(e.perNight) > 0 || Number(e.total) > 0)) regIdx.push(i); });
+  raw.forEach((e, i) => { if (e && e.on !== false && !e.draft && Number(e.perNight) > 0) regIdx.push(i); });
   let manualRemoved = [];
   if (regIdx.length > nights) {
     const drop = new Set(regIdx.slice(nights));
@@ -7976,20 +8119,25 @@ function customEntryTotal(e, n) {
   if (!e) return 0;
   n = Math.max(0, Number(n) || 0);
   if (n <= 0) return 0;
+  const per = Math.max(0, Number(e.perNight) || 0);
+  const clean = Math.max(0, Math.round(Number(e.cleaning) || 0));
+  if (!(per > 0)) return 0;
+  /* v45 — 1박 금액 × 박수 + 청소비·수수료(1회/총액). 청소비가 없으면 기존(v30)과 100% 동일 */
+  if (clean > 0) return Math.round(per * n + clean);
   if (Number(e.nights) === n && Number(e.total) > 0) return Math.round(Number(e.total));
-  return Math.round((Number(e.perNight) || 0) * n);
+  return Math.round(per * n);
 }
 /* 실제 숙박비·배정에 반영되는 수기 숙소(금액 > 0) — 입력 중 초안(draft) 포함 */
 function customStayActive(cid) {
   cid = cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : '');
   const nights = Math.max(0, Number(calcState.nights) || 0);
   if (!(nights > 0)) return [];
-  return customStayRead(cid).filter(e => e && e.on !== false && (Number(e.perNight) > 0 || Number(e.total) > 0));
+  return customStayRead(cid).filter(e => e && e.on !== false && Number(e.perNight) > 0);
 }
 /* [숙소 등록]으로 등록된(또는 저장본에서 복원한) 수기 숙소 — 입력 중 초안 제외, 잠금 조건에 쓰인다 */
 function customStayRegistered(cid) {
   cid = cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : '');
-  return customStayRead(cid).filter(e => e && e.on !== false && !e.draft && (Number(e.perNight) > 0 || Number(e.total) > 0));
+  return customStayRead(cid).filter(e => e && e.on !== false && !e.draft && Number(e.perNight) > 0);
 }
 function customStayRegisteredCount(cid) { return customStayRegistered(cid).length; }
 function customStayCount(cid) { return customStayActive(cid).length; }
@@ -8031,6 +8179,10 @@ function customStaySnapshotList(cid) {
     nights: Math.max(0, Number(e.nights) || 0),
     total: Math.max(0, Math.round(Number(e.total) || 0)),
     perNight: Math.max(0, Math.round(Number(e.perNight) || 0)),
+    cleaning: Math.max(0, Math.round(Number(e.cleaning) || 0)),
+    stayType: csTypeNorm(e.stayType),
+    link: safeStayLink(e.link),
+    area: String(e.area || '').slice(0, 60),
     on: !!e.on,
     draft: !!e.draft
   }));
@@ -8046,13 +8198,19 @@ function restoreCustomStayEntries(raw, opts) {
     const hasVal = (x.name || Number(x.total) > 0) && (Number(x.perNight) > 0 || Number(x.total) > 0);
     if (!hasVal) return;
     const nights = Math.max(0, Number(x.nights) || Number(opts.nights) || 1);
-    const total = Math.max(0, Math.round(Number(x.total) || 0));
+    const cleaning = Math.max(0, Math.round(Number(x.cleaning) || 0));
     let perNight = Math.max(0, Math.round(Number(x.perNight) || 0));
-    if (!(perNight > 0) && total > 0 && nights > 0) perNight = Math.round(total / nights);
+    if (!(perNight > 0) && Number(x.total) > 0 && nights > 0) perNight = Math.max(0, Math.round((Number(x.total) - cleaning) / nights));
+    let total = Math.max(0, Math.round(Number(x.total) || 0));
+    if (cleaning > 0) total = Math.max(0, Math.round(perNight * nights + cleaning));
+    else if (!(total > 0) && perNight > 0) total = Math.round(perNight * nights);
     const e = {
       name: String(x.name || '기타 숙소').slice(0, 40),
       typedName: x.typedName != null ? String(x.typedName).slice(0, 40) : String(x.name || '').slice(0, 40),
-      nights, total, perNight,
+      nights, total, perNight, cleaning,
+      stayType: csTypeNorm(x.stayType),
+      link: safeStayLink(x.link),
+      area: String(x.area || '').slice(0, 60),
       on: x.on !== false,
       draft: !!x.draft
     };
@@ -8079,42 +8237,53 @@ function stayInputLockInfo(nights) {
 }
 function csPanelInputs(panel) {
   const suf = String(panel || '9');
-  return { name: document.getElementById('csName' + suf), money: document.getElementById('csTotal' + suf), box: document.getElementById('customStay' + suf), status: document.getElementById('csStatus' + suf) };
+  return {
+    name: document.getElementById('csName' + suf), money: document.getElementById('csTotal' + suf),
+    type: document.getElementById('csType' + suf), clean: document.getElementById('csClean' + suf),
+    link: document.getElementById('csLink' + suf), area: document.getElementById('csArea' + suf),
+    box: document.getElementById('customStay' + suf), status: document.getElementById('csStatus' + suf)
+  };
 }
 /* 9. 경비 · 5. 숙박 두 패널의 숙소명·총 금액 입력칸을 같은 값으로 맞춘다 */
 function csSyncPanels(fromSuf) {
   const src = csPanelInputs(fromSuf === '5' ? '5' : '9');
   const dst = csPanelInputs(fromSuf === '5' ? '9' : '5');
-  if (src.name && dst.name && dst.name.value !== src.name.value) dst.name.value = src.name.value;
-  if (src.money && dst.money && dst.money.value !== src.money.value) dst.money.value = src.money.value;
+  ['name', 'money', 'type', 'clean', 'link', 'area'].forEach(k => {
+    if (src[k] && dst[k] && dst[k].value !== src[k].value) dst[k].value = src[k].value;
+  });
 }
 /* 두 패널의 공통 입력값(9. 경비 입력칸 기준) — 숙소명(비어 있으면 '기타 숙소'로 반영)과 총 금액(콤마 허용) */
 function csReadInputs() {
   const p9 = csPanelInputs('9');
   const typedName = String((p9.name && p9.name.value) || '').trim().slice(0, 40);
   const total = moneyNum(p9.money ? p9.money.value : '');
-  return { typedName, total };
+  const stayType = csTypeNorm(p9.type ? p9.type.value : '');
+  const cleaning = Math.max(0, Math.round(moneyNum(p9.clean ? p9.clean.value : '')));
+  const link = safeStayLink(p9.link ? p9.link.value : '');
+  const area = String((p9.area && p9.area.value) || '').trim().slice(0, 60);
+  return { typedName, total, stayType, cleaning, link, area };
 }
 /* 입력하는 즉시 반영 — 숙소 등급 「기타」 자동 선택 + 입력한 숙소명(비어 있으면 '기타 숙소')·금액을 수기 숙소로 적용.
    여행 교통수단 「기타」 입력칸과 같은 UX( [숙소 등록]을 누르지 않아도 8. 일정·9. 경비·보고서에 곧바로 들어간다 ). */
 function applyCustomStayFromInputs(opts) {
   opts = opts || {};
-  /* v12: 직접 입력 숙소가 우선 — 등급 직접 선택/자동 선택 상태를 비운다 */
   calcState.stayPinned = '';
   calcState.stayAuto = false;
   const nights = Math.max(0, Number(calcState.nights) || 0);
   const f = csReadInputs();
-  const hasAny = !!(f.typedName || f.total > 0);
+  const hasAny = !!(f.typedName || f.total > 0 || f.cleaning > 0 || f.link || f.area || f.stayType !== '일반');
   const list = customStayList(CITY.id);
-  /* 입력칸과 연결된 초안(draft)은 지우고 지금 입력값으로 다시 만든다 (등록본은 유지) */
   for (let i = list.length - 1; i >= 0; i--) { if (list[i] && list[i].draft) list.splice(i, 1); }
   if (opts.selectGrade !== false) calcState.stay = '기타';
   if (!hasAny) { if (!list.length) delete CUSTOM_STAY[CITY.id]; CS_DIRTY[CITY.id] = false; return null; }
   const lock = stayInputLockInfo(nights);
-  if (lock.full || lock.zero) { CS_DIRTY[CITY.id] = false; return null; }   // 잠금 상태에서는 초안을 만들지 않는다
+  if (lock.full || lock.zero) { CS_DIRTY[CITY.id] = false; return null; }
   const name = f.typedName || '기타 숙소';
-  /* v30 — 수기 숙소 1곳 = 기본 1박: 입력한 금액은 그 숙소의 1박 금액이다(임의 다박 배분 없음) */
-  const st = { name, typedName: f.typedName, nights: 1, total: f.total, perNight: f.total, on: true, draft: true };
+  const st = {
+    name, typedName: f.typedName, nights: 1, perNight: f.total, cleaning: f.cleaning,
+    total: f.total > 0 ? Math.round(f.total + f.cleaning) : 0,
+    stayType: f.stayType, link: f.link, area: f.area, on: true, draft: true
+  };
   list.push(st);
   CS_DIRTY[CITY.id] = true;
   return st;
@@ -8154,7 +8323,7 @@ function setStayGrade(v) {
     if (!checkedStays().length) {
       delete CUSTOM_STAY[CITY.id];
       CS_DIRTY[CITY.id] = false;
-      ['9', '5'].forEach(suf => { const q = csPanelInputs(suf); if (q.name) q.name.value = ''; if (q.money) q.money.value = ''; });
+      csClearPanels();
     }
   }
   refreshStayRelated();
@@ -8175,11 +8344,12 @@ function registerCustomStay(panel) {
     renderCustomStay();
     return false;
   }
+  const f = csReadInputs();
   const typedName = String((p.name && p.name.value) || '').trim().slice(0, 40);
-  const total = moneyNum(p.money ? p.money.value : '');
-  if (!(total > 0)) {
-    csSay(panel, '⚠️ ' + nights + '박 총 금액을 숫자로 적어 주세요.', 'warn');
-    showToast('숙박 총 금액을 숫자로 적어 주세요.', true);
+  const base = moneyNum(p.money ? p.money.value : '');
+  if (!(base > 0)) {
+    csSay(panel, '⚠️ ' + nights + '박 1박 금액을 숫자로 적어 주세요.', 'warn');
+    showToast('1박 금액을 숫자로 적어 주세요.', true);
     if (p.money) p.money.focus();
     return false;
   }
@@ -8191,17 +8361,19 @@ function registerCustomStay(panel) {
   const list = customStayList(CITY.id);
   for (let i = list.length - 1; i >= 0; i--) { if (list[i] && list[i].draft) list.splice(i, 1); }
   const name = typedName || '기타 숙소';
-  /* v30 — 수기 숙소 1곳 = 기본 1박 (입력한 금액 = 그 숙소의 1박 금액, 임의 다박 배분 없음) */
-  list.push({ name, typedName, nights: 1, total, perNight: total, on: true, draft: false });
+  const total = Math.round(base + f.cleaning);
+  /* v45 — 수기 숙소 1곳 = 1박: 1박 금액 + 청소비·수수료(1회/총액) + 유형·링크·동네 메모 */
+  list.push({ name, typedName, nights: 1, perNight: base, cleaning: f.cleaning, total, stayType: f.stayType, link: f.link, area: f.area, on: true, draft: false });
   CS_DIRTY[CITY.id] = false;
   calcState.stay = '기타';
   calcState.stayPinned = '';
   calcState.stayAuto = false;
-  ['9', '5'].forEach(suf => { const q = csPanelInputs(suf); if (q.name) q.name.value = ''; if (q.money) q.money.value = ''; });
+  csClearPanels();
   refreshStayRelated();
   renderCustomStay();
   const after = stayInputLockInfo(nights);
-  showToast(`✍️ 기타 숙소 「${name}」 1박 총 ${won(total)} 등록됨 — 8. 일정·9. 경비·보고서에 그대로 반영됩니다.${after.full ? ' (숙소가 박수만큼 채워져 직접 입력이 잠겼습니다)' : (after.remain > 0 ? ` (전체 일정에 ${after.remain}박이 모자랍니다)` : '')}`);
+  const tl = customStayTypeLabel(f.stayType);
+  showToast(`✍️ ${tl} 숙소 「${name}」 1박 총 ${won(total)} 등록됨 — 8. 일정·9. 경비·보고서에 그대로 반영됩니다.${after.full ? ' (숙소가 박수만큼 채워져 직접 입력이 잠겼습니다)' : (after.remain > 0 ? ` (전체 일정에 ${after.remain}박이 모자랍니다)` : '')}`);
   return true;
 }
 function releaseCustomStay(panel) {
@@ -8216,12 +8388,11 @@ function releaseCustomStay(panel) {
   CS_DIRTY[CITY.id] = false;
   calcState.stayPinned = '';
   calcState.stayAuto = false;
-  /* 「기타」 등급에 있었다면 기본 등급으로 돌아가고, 체크한 숙소가 있으면 그 숙소 기준으로 복원된다 (체크 숙소 없음 + 자동 계산 꺼짐이면 syncStayGrade가 다시 「기타(직접 입력)」로) */
   if (calcState.stay === '기타') {
     const so = cityStayOpts();
     calcState.stay = so[1] ? so[1].v : so[0].v;
   }
-  ['9', '5'].forEach(suf => { const q = csPanelInputs(suf); if (q.name) q.name.value = ''; if (q.money) q.money.value = ''; });
+  csClearPanels();
   refreshStayRelated();
   renderCustomStay();
   showToast(`↩️ 기타 숙소 「${wasName}」을(를) 해제했습니다. 체크한 숙소·등급 기준으로 돌아갑니다.`);
@@ -8263,13 +8434,15 @@ function renderCustomStay() {
   const lock = stayInputLockInfo(nights);
   const locked = lock.locked;
   const active = actList.length > 0;
-  const draftOn = !!(draft && nights > 0 && (Number(draft.perNight) > 0 || Number(draft.total) > 0));
+  const draftOn = !!(draft && nights > 0 && Number(draft.perNight) > 0);
   const dirty = !!draft;
   const auto = (!active && !draft) ? checkedStayAuto(nights, calcState.people) : null;
   const autoOn = !!(auto && auto.count);
   const gradeEtc = calcState.stay === '기타';
   const LOCK_MSG = '체크한 숙소가 있어 직접 입력이 잠겨 있습니다 (해제 시 입력 가능)';
   const gStay = (typeof window !== 'undefined' && window.__cost && window.__cost.groups) ? window.__cost.groups.stay : (auto ? auto.total : 0);
+  const abCtx = staySearchCtx();
+  const abHref = airbnbSearchUrl(CITY.name, abCtx);
   const commitTxt = commitList.map(e => {
     const cp = shareMap.get(e);
     const n = cp ? cp.nights : 1;
@@ -8282,7 +8455,16 @@ function renderCustomStay() {
     const ri = rawList.indexOf(e);
     const n = cp ? cp.nights : 1;
     const amt = cp ? cp.total : customEntryTotal(e, 1);
-    return `<div class="cs-item" data-cs-item="${ri}"><span class="cs-itag">${e.draft ? '✍️ 입력 중' : '✍️ 직접입력'}</span><span class="cs-inm">${esc(e.name)}</span><span class="cs-imeta">${n}박</span><span class="cs-iamt">${won(amt)}</span><button type="button" class="cs-idn" data-csdel="${ri}" aria-label="${esc(e.name)} 기타 숙소 해제">✕</button></div>`;
+    const cl = Math.max(0, Math.round(Number(e.cleaning) || 0));
+    const ty = csTypeNorm(e.stayType);
+    const badge = ty === '에어비앤비' ? '🏡 에어비앤비' : (ty === '호텔·리조트' ? '🏨 호텔·리조트' : (ty === '펜션·기타' ? '🏡 펜션·기타' : (e.draft ? '✍️ 입력 중' : '✍️ 직접입력')));
+    const meta = `${n}박` + (cl > 0 ? ` · 청소비·수수료 ${won(cl)}` : '') + (e.area ? ` · 📍 ${esc(e.area)}` : '');
+    const links = `<div class="cs-ilinks">`
+      + `<a class="cs-ilink ab" href="${esc(abHref)}" target="_blank" rel="noopener" data-ab-search="custom:${ri}">🏡 에어비앤비 검색</a>`
+      + `<a class="cs-ilink yt" href="${esc(ytSearchUrl([CITY.name, e.name, '후기']))}" target="_blank" rel="noopener" data-yt="custom:${ri}">▶ 유튜브 영상</a>`
+      + (e.link ? `<a class="cs-ilink more" href="${esc(e.link)}" target="_blank" rel="noopener" data-stay-link="custom:${ri}">🔗 숙소 링크 열기</a>` : '')
+      + `</div>`;
+    return `<div class="cs-item" data-cs-item="${ri}"><span class="cs-itag">${esc(badge)}</span><span class="cs-inm">${esc(e.name)}</span><span class="cs-imeta">${meta}</span><span class="cs-iamt">${won(amt)}</span><button type="button" class="cs-idn" data-csdel="${ri}" aria-label="${esc(e.name)} 기타 숙소 해제">✕</button>${links}</div>`;
   };
   [['9', document.getElementById('customStay9')], ['5', document.getElementById('customStay5')]].forEach(([suf, box]) => {
     const p = csPanelInputs(suf);
@@ -8291,15 +8473,20 @@ function renderCustomStay() {
     box.classList.toggle('auto', autoOn);
     box.classList.toggle('picked', gradeEtc && !active);
     box.classList.toggle('locked', locked);
-    [p.name, p.money].forEach(inp => {
+    [p.name, p.money, p.clean, p.link, p.area].forEach(inp => {
       if (!inp) return;
       if (locked) { inp.setAttribute('readonly', 'readonly'); inp.setAttribute('aria-readonly', 'true'); }
       else { inp.removeAttribute('readonly'); inp.removeAttribute('aria-readonly'); }
     });
+    if (p.type) p.type.disabled = locked;
     Array.from(box.querySelectorAll('[data-csreg]')).forEach(b => { b.disabled = locked; b.setAttribute('aria-disabled', locked ? 'true' : 'false'); });
     Array.from(box.querySelectorAll('.cs-nights')).forEach(el => { el.textContent = nights > 0 ? '1박' : '당일(0박)'; });
-    if (p.money && document.activeElement !== p.money) p.money.value = (draft && Number(draft.total) > 0) ? moneyStr(draft.total) : '';
+    if (p.money && document.activeElement !== p.money) p.money.value = (draft && Number(draft.perNight) > 0) ? moneyStr(draft.perNight) : '';
     if (p.name && document.activeElement !== p.name) p.name.value = draft ? (draft.typedName != null ? draft.typedName : draft.name) : '';
+    if (p.type && document.activeElement !== p.type) p.type.value = draft ? csTypeNorm(draft.stayType) : '일반';
+    if (p.clean && document.activeElement !== p.clean) p.clean.value = (draft && Number(draft.cleaning) > 0) ? moneyStr(draft.cleaning) : '';
+    if (p.link && document.activeElement !== p.link) p.link.value = draft ? (draft.link || '') : '';
+    if (p.area && document.activeElement !== p.area) p.area.value = draft ? (draft.area || '') : '';
     const cl = document.getElementById('csList' + suf);
     if (cl) cl.innerHTML = actList.length ? actList.map(makeItem).join('') : '';
     if (p.status && locked) {
@@ -8308,8 +8495,11 @@ function renderCustomStay() {
     } else if (p.status) {
       if (draft && dirty) {
         if (draftOn) {
+          const dCl = Math.max(0, Math.round(Number(draft.cleaning) || 0));
+          const dClTxt = dCl > 0 ? ` (1박 ${won(draft.perNight)} + 청소비·수수료 ${won(dCl)})` : '';
+          const dArTxt = draft.area ? ` · 📍 ${draft.area}` : '';
           p.status.className = 'cs-status on';
-          p.status.textContent = `✅ 바로 반영 중 — 「${draft.name}」 1박 총 ${won(customEntryTotal(draft, 1))} · 기타·직접 입력으로 8. 일정·9. 경비·보고서에 즉시 들어갑니다.${lock.remain > 0 ? ` (전체 일정에 ${lock.remain}박이 모자랍니다)` : ''}`;
+          p.status.textContent = `✅ 바로 반영 중 — 「${draft.name}」 1박 총 ${won(customEntryTotal(draft, 1))}${dClTxt}${dArTxt} · ${customStayTypeLabel(draft.stayType)}${josaRo(customStayTypeLabel(draft.stayType))} 8. 일정·9. 경비·보고서에 즉시 들어갑니다.${lock.remain > 0 ? ` (전체 일정에 ${lock.remain}박이 모자랍니다)` : ''}`;
         } else {
           p.status.className = 'cs-status';
           p.status.textContent = nights <= 0
@@ -8352,7 +8542,7 @@ document.addEventListener('input', e => {
   const el = e.target;
   if (!el || !el.classList) return;
   if (el.classList.contains('cs-money')) moneyFormatLive(el);
-  if (el.id && /^cs(Name|Total)[59]$/.test(el.id)) {
+  if (el.id && /^cs(Name|Total|Clean|Link|Area)[59]$/.test(el.id)) {
     if (el.hasAttribute('readonly')) return;   // v30 — (체크 + 등록 수기) >= 박수 이면 직접 입력 잠금
     const suf = el.id.slice(-1);
     csSyncPanels(suf);
@@ -9090,11 +9280,13 @@ function closeReport() {
 }
 function rpTableRowsHTML(rows) {
   /* v36 — 분류 | 항목 | 금액 3열 + 메모는 다음 줄 전체 너비(colspan=3) 왼쪽부터.
-     (뒤의 hidden 빈 셀 2개는 예전 테스트의 tr.children[2] 금액 추출과 호환을 위한 자리표시 — 화면·합계 영향 없음) */
+     (뒤의 hidden 빈 셀 2개는 예전 테스트의 tr.children[2] 금액 추출과 호환을 위한 자리표시 — 화면·합계 영향 없음)
+     v45 — 숙소 예약·상세 링크가 있으면 메모 줄 오른쪽에 🔗 숙소 링크 열기 버튼을 표시한다. */
   return (rows || []).map(r => {
     const memo = String(r.note == null ? '' : r.note).trim();
-    const memoRow = memo
-      ? `<tr class="rp-memorow"><td colspan="3" class="rp-memocell">${esc(memo)}</td><td class="rp-memopad" hidden></td><td class="rp-memopad" hidden></td></tr>`
+    const link = r.link ? `<a class="rp-linkbtn" href="${esc(r.link)}" target="_blank" rel="noopener" data-stay-link="report">🔗 숙소 링크 열기</a>` : '';
+    const memoRow = (memo || link)
+      ? `<tr class="rp-memorow"><td colspan="3" class="rp-memocell">${esc(memo)}${link ? `${memo ? ' ' : ''}${link}` : ''}</td><td class="rp-memopad" hidden></td><td class="rp-memopad" hidden></td></tr>`
       : '';
     return `<tr class="rp-itemrow${memo ? ' has-memo' : ''}"><td><b>${esc(r.cat)}</b></td><td>${esc(r.label || '')}</td><td class="num">${won(r.amt || 0)}</td><td class="rp-oldmemo" hidden aria-hidden="true">${esc(memo)}</td></tr>${memoRow}`;
   }).join('');
@@ -9108,10 +9300,14 @@ function reportRows(rep) {
   const stayRows = rep.stayRows || [];
   if (rep.nights > 0 && stayRows.length) {
     stayRows.forEach(sr => {
-      const csNote = sr.custom
-        ? `직접 입력 · 1박 ${won(sr.amt)}` + (sr.autoEst ? ' (예상 기준·부족분)' : '')
-        : (sr.autoEst ? `☑ 미선택 항목 자동 계산 · 1박 ${won(sr.price)} × ${sr.nights}박 · ${sr.rooms}실` : `1박 ${won(sr.price)} × ${sr.nights}박 · ${sr.rooms}실`);
-      rows.push({ cat: '숙박', label: sr.custom ? `${sr.name} (기타·직접 입력)` : `${sr.name} (${sr.type})`, amt: sr.amt, note: csNote });
+      let csNote;
+      if (sr.custom) {
+        const cl = Math.max(0, Math.round(Number(sr.cleaning) || 0));
+        csNote = '직접 입력 · ' + (cl > 0 ? `1박 ${won(sr.perNight || 0)} + 청소비·수수료 ${won(cl)} = 1박 총 ${won(sr.amt)}` : `1박 ${won(sr.amt)}`) + (sr.area ? ` · 📍 ${sr.area}` : '') + (sr.autoEst ? ' (예상 기준·부족분)' : '');
+      } else {
+        csNote = sr.autoEst ? `☑ 미선택 항목 자동 계산 · 1박 ${won(sr.price)} × ${sr.nights}박 · ${sr.rooms}실` : `1박 ${won(sr.price)} × ${sr.nights}박 · ${sr.rooms}실`;
+      }
+      rows.push({ cat: '숙박', label: sr.custom ? `${sr.name} (${customStayTypeLabel(sr.stayType)})` : `${sr.name} (${sr.type})`, amt: sr.amt, note: csNote, link: sr.custom ? safeStayLink(sr.link) : '' });
     });
   } else if (!nightsSetR) {
     rows.push({ cat: '숙박', label: '기간 미선택', amt: g.stay, note: '기간을 고르면 숙박비가 계산됩니다' });
@@ -9328,7 +9524,9 @@ function renderManualItems() {
       const idx = manualIdxOf(m);
       const amt = Math.max(0, Math.round(Number(m.amount) || 0));
       const desc = m.desc ? `<span class="ma-desc-tx">${esc(m.desc)}</span>` : '';
-      html += `<div class="ma-item" data-manual-item="${kind}:${idx}"><span class="ma-tag">✍️ 수기</span><span class="ma-nm">${esc(m.name)}</span>${desc}<span class="ma-amt">${amt > 0 ? won(amt) + ' <span class="ma-per">/ 1인</span>' : '무료'}</span><button type="button" class="ma-del" data-madel="${kind}:${idx}" aria-label="${esc(m.name)} 삭제">삭제</button></div>`;
+      const ytSuf = kind === 'attr' ? '여행' : (kind === 'food' ? '맛집' : '포토스팟');
+      const ytHref = ytSearchUrl([CITY.name, m.name, ytSuf]);
+      html += `<div class="ma-item" data-manual-item="${kind}:${idx}"><span class="ma-tag">✍️ 수기</span><span class="ma-nm">${esc(m.name)}</span>${desc}<span class="ma-amt">${amt > 0 ? won(amt) + ' <span class="ma-per">/ 1인</span>' : '무료'}</span><a class="ma-yt" href="${esc(ytHref)}" target="_blank" rel="noopener" data-yt="manual:${kind}:${idx}" title="유튜브에서 ‘${esc(CITY.name)} ${esc(m.name)} ${esc(ytSuf)}’ 검색 (새 탭)">▶ 유튜브</a><button type="button" class="ma-del" data-madel="${kind}:${idx}" aria-label="${esc(m.name)} 삭제">삭제</button></div>`;
     });
     if (!html) html = `<div class="ma-empty">아직 직접 입력한 ${MANUAL_KIND_LABEL[kind]}가 없습니다. 위 칸에 적고 [+ 등록]을 누르면 체크한 항목과 함께 8. 일정·9. 경비·보고서에 반영됩니다.</div>`;
     listEl.innerHTML = html;
@@ -9686,10 +9884,7 @@ function tripSnapshot() {
     ferryCustom: (typeof ferrySnapshotFor === 'function') ? ferrySnapshotFor(CITY.id) : null,
     /* v30 — 수기 숙소(직접 입력) 여러 곳 배열 + 숙소명 입력칸 상태 + 일정에서 제외한 줄 — 저장·불러오기에 그대로 보존 */
     customStay: customStaySnapshotList(CITY.id),
-    stayInput: (function () {
-      const n9 = document.getElementById('csName9'), t9 = document.getElementById('csTotal9');
-      return { name: n9 ? n9.value : '', total: t9 ? moneyNum(t9.value) : 0, dirty: !!CS_DIRTY[CITY.id] };
-    })(),
+    stayInput: csStayInputSnapshot(CITY.id),
     /* v17: 3.관광명소·4.맛집·6.사진명소 수기 직접 입력 항목 — 저장·불러오기에 그대로 보존 */
     manual: (function () {
       const ms = (typeof manualStore === 'function') ? manualStore(CITY.id) : { attr: [], food: [], photo: [] };
@@ -9884,11 +10079,7 @@ async function loadTrip(id) {
   /* v13: 저장해 둔 여행 메모(memo)를 9. 경비 「📝 여행 메모」 입력칸에 복원 */
   if (typeof renderMemoBox === 'function') renderMemoBox();
   if (CS_DIRTY[CITY.id] && t.stayInput) {
-    ['9', '5'].forEach(suf => {
-      const p = csPanelInputs(suf);
-      if (p.name) p.name.value = String(t.stayInput.name || '').slice(0, 40);
-      if (p.money) p.money.value = moneyStr(t.stayInput.total || 0);
-    });
+    csApplyStayInputToPanels(t.stayInput);
     /* 예전 저장본의 미등록 직접 입력도 새 방식(입력 즉시 반영)과 똑같이 되살린다 */
     applyCustomStayFromInputs();
     refreshStayRelated();
@@ -11940,11 +12131,7 @@ function segSnapshotFor(cityId, nights) {
     plan: { attr: Array.from(st.attr), food: Array.from(st.food), stay: Array.from(st.stay), photo: Array.from(st.photo) },
     directMisc: { items: (dm.items || []).map(x => ({ id: String(x.id || ''), t: String(x.t || ''), a: Math.max(0, Math.round(Number(x.a) || 0)) })), draft: { t: String((dm.draft || {}).t || ''), a: Math.max(0, Math.round(Number((dm.draft || {}).a) || 0)) } },
     customStay: customStaySnapshotList(cityId),
-    stayInput: (function () {
-      if (typeof CITY !== 'undefined' && CITY && CITY.id === cityId) { const n9 = document.getElementById('csName9'), t9 = document.getElementById('csTotal9'); return { name: n9 ? n9.value : '', total: t9 ? moneyNum(t9.value) : 0, dirty: !!CS_DIRTY[cityId] }; }
-      const dft = customStayRead(cityId).find(e => e && e.draft) || customStayRead(cityId)[0] || null;
-      return { name: dft ? (dft.typedName != null ? dft.typedName : (dft.name || '')) : '', total: dft ? (Number(dft.total) || 0) : 0, dirty: !!CS_DIRTY[cityId] };
-    })(),
+    stayInput: csStayInputSnapshot(cityId),
     manual: { attr: cpM('attr'), food: cpM('food'), photo: cpM('photo') },
     exclude: Array.from(exclStore(cityId)), misc,
     memo: MEMO[cityId] || '', memoList: memoStore(cityId).map(x => x.t),
@@ -12070,11 +12257,7 @@ async function loadTripMulti(t) {
   if (typeof renderMemoBox === 'function') renderMemoBox();
   if (typeof renderFerryUI === 'function') { try { renderFerryUI(); } catch (e) { } }
   if (typeof CS_DIRTY !== 'undefined' && CS_DIRTY[CITY.id] && t.segments && t.segments[activeIdx] && t.segments[activeIdx].stayInput) {
-    ['9', '5'].forEach(suf => {
-      const p = csPanelInputs(suf);
-      if (p.name) p.name.value = String(t.segments[activeIdx].stayInput.name || '').slice(0, 40);
-      if (p.money) p.money.value = moneyStr(t.segments[activeIdx].stayInput.total || 0);
-    });
+    csApplyStayInputToPanels(t.segments[activeIdx].stayInput);
     applyCustomStayFromInputs();
     refreshStayRelated();
   }
@@ -12313,7 +12496,7 @@ function segDetailHTML(r) {
     h += `<div class="ts-cat${amt ? '' : ' zero'}" data-ts-cat="${esc(cat)}">` +
       `<div class="ts-cat-h"><span>${ic} ${nm}</span><span>${won(amt)}</span></div>`;
     if (items.length) {
-      h += `<ul class="ts-cat-items">` + items.map(x => `<li><span class="nm">${esc(x.label || '')}${x.note ? ` <span class="note">· ${esc(x.note)}</span>` : ''}</span><span class="amt">${won(x.amt || 0)}</span></li>`).join('') + `</ul>`;
+      h += `<ul class="ts-cat-items">` + items.map(x => `<li><span class="nm">${esc(x.label || '')}${x.note ? ` <span class="note">· ${esc(x.note)}</span>` : ''}${x.link ? ` <a class="rp-linkbtn" href="${esc(x.link)}" target="_blank" rel="noopener" data-stay-link="segdetail">🔗 숙소 링크 열기</a>` : ''}</span><span class="amt">${won(x.amt || 0)}</span></li>`).join('') + `</ul>`;
     } else {
       const zeroMsg = cat === '숙박' ? '숙소 미선택 — 0원' : (cat === '식비' ? '체크한 맛집 없음 — 0원' : (cat === '입장료' ? '체크한 관광지 없음 — 0원' : '입력 없음 — 0원'));
       h += `<ul class="ts-cat-items"><li><span class="nm">${zeroMsg}</span><span class="amt">0원</span></li></ul>`;
@@ -12584,7 +12767,7 @@ function renderReportMulti(rep) {
        (v39 — 이 표는 이제 「💰 전체 예산 요약」 바로 위에 오고, 구간 합계는 그 아래 「구간별 요약 경비 리스트」·「합산 요약 경비 리스트」에 표시) */
     reportRows(Object.assign({}, c, { transportLabel: '여행 교통수단 — 전체 합산에 1회 반영', transportNote: '' }))
       .filter(r => !(r.cat === '교통' && !r.amt))
-      .forEach(r => rows.push({ cat: (i + 1) + '구간 ' + nm + ' · ' + r.cat, label: r.label, amt: r.amt, note: r.note }));
+      .forEach(r => rows.push({ cat: (i + 1) + '구간 ' + nm + ' · ' + r.cat, label: r.label, amt: r.amt, note: r.note, link: r.link || '' }));
   });
   const memo = SEGMENTS.map((s, i) => { const nm = segCityName(s.cityId); const m = (typeof memoReportText === 'function') ? memoReportText(s.cityId) : ''; return m.trim() ? `[${i + 1}구간 ${nm}]\n${m.trim()}` : ''; }).filter(Boolean).join('\n\n');
   const tripTitle = (typeof currentTripTitle === 'function') ? currentTripTitle() : '';
@@ -16051,6 +16234,139 @@ if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
     try { navigator.serviceWorker.register('./sw.js').catch(function () { }); } catch (e) { }
   });
 }
+
+/* =========================================================
+   v45 — 🏡 에어비앤비 연동 · ▶ 유튜브 영상 버튼 · 수기 숙소 확장
+   ========================================================= */
+const STAY_CUSTOM_TYPES = ['일반', '에어비앤비', '호텔·리조트', '펜션·기타'];
+function csTypeNorm(v) { v = String(v == null ? '' : v).trim(); return STAY_CUSTOM_TYPES.indexOf(v) >= 0 ? v : '일반'; }
+function safeStayLink(v) {
+  v = String(v == null ? '' : v).trim();
+  if (!v) return '';
+  if (!/^https?:\/\//i.test(v)) return '';
+  return v.length > 500 ? v.slice(0, 500) : v;
+}
+/* 수기 숙소 유형 표기 — 기본(일반)은 기존 v30 문구 「기타·직접 입력」을 그대로 유지한다(하위 호환) */
+function customStayTypeLabel(t) {
+  t = csTypeNorm(t);
+  if (t === '에어비앤비') return '🏡 에어비앤비';
+  if (t === '호텔·리조트') return '호텔·리조트';
+  if (t === '펜션·기타') return '펜션·기타';
+  return '기타·직접 입력';
+}
+function customStayTypePlain(t) { return customStayTypeLabel(t).replace(/^[^가-힣A-Za-z]+\s*/, ''); }
+function csClearPanels() {
+  ['9', '5'].forEach(function (suf) {
+    const q = csPanelInputs(suf);
+    ['name', 'money', 'clean', 'link', 'area'].forEach(function (k) { if (q[k]) q[k].value = ''; });
+    if (q.type) q.type.value = '일반';
+  });
+}
+/* 5. 숙박 상단 검색 바 — 현재 도시 + 체크인·체크아웃(있을 때) + 인원(adults) */
+function staySearchCtx() {
+  const city = (typeof CITY !== 'undefined' && CITY) ? CITY : null;
+  const adults = Math.max(0, Math.min(10, Math.round(Number(calcState.people) || 0)));
+  const s = ($('#tripStart') || {}).value || '';
+  const e = ($('#tripEnd') || {}).value || '';
+  const multi = (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1);
+  const nCur = multi ? Math.max(0, Math.round(Number(SEGMENTS[segActive] && SEGMENTS[segActive].nights) || 0)) : Math.max(0, Math.round(Number(calcState.nights) || 0));
+  let checkin = '', checkout = '';
+  if (s && nCur > 0) {
+    let off = 0;
+    if (multi) { for (let i = 0; i < segActive; i++) off += Math.max(0, Math.round(Number(SEGMENTS[i].nights) || 0)); }
+    checkin = addDaysISO(s, off);
+    checkout = addDaysISO(checkin, nCur);
+  } else if (!multi && s && e && e > s) { checkin = s; checkout = e; }
+  return { cityName: city ? city.name : '', checkin: checkin, checkout: checkout, adults: adults };
+}
+function renderStaySearchBar() {
+  if (typeof CITY === 'undefined' || !CITY) return;
+  const bar = document.getElementById('staySearchBar');
+  if (!bar) return;
+  const c = staySearchCtx();
+  const air = airbnbSearchUrl(c.cityName, c);
+  const yan = yanoljaUrl(c.cityName + ' 숙소');
+  const ago = agodaUrl(c.cityName + ' 숙소');
+  const a = document.getElementById('airbnbTopBtn');
+  const y = document.getElementById('yanoljaTopBtn');
+  const g = document.getElementById('agodaTopBtn');
+  if (a) { a.setAttribute('href', air); a.setAttribute('title', `${c.cityName} 에어비앤비 공식 검색 (새 탭)`); }
+  if (y) { y.setAttribute('href', yan); y.setAttribute('title', `${c.cityName} 야놀자 공식 검색 (새 탭)`); }
+  if (g) { g.setAttribute('href', ago); g.setAttribute('title', `${c.cityName} 아고다 공식 검색 (새 탭)`); }
+  const hint = document.getElementById('staySearchHint');
+  if (hint) {
+    const bits = [];
+    bits.push(c.checkin ? `📅 ${c.checkin} ~ ${c.checkout}` : '📅 날짜 미선택');
+    bits.push(c.adults ? `👥 ${c.adults}명` : '👥 인원 미선택');
+    hint.textContent = `${bits.join(' · ')} — 현재 도시 「${c.cityName}」 기준. 각 버튼은 공식 검색 페이지를 새 탭에서 열며, 요금·사진은 각 사이트에서 직접 확인합니다.`;
+  }
+  window.__staySearch45 = { city: c.cityName, checkin: c.checkin, checkout: c.checkout, adults: c.adults, airbnb: air, yanolja: yan, agoda: ago };
+  return window.__staySearch45;
+}
+function csStayInputSnapshot(cid) {
+  cid = cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : '');
+  if (typeof CITY !== 'undefined' && CITY && CITY.id === cid) {
+    const p = csPanelInputs('9');
+    return {
+      name: p.name ? p.name.value : '', total: p.money ? moneyNum(p.money.value) : 0,
+      type: p.type ? p.type.value : '일반', cleaning: p.clean ? Math.max(0, Math.round(moneyNum(p.clean.value))) : 0,
+      link: p.link ? String(p.link.value || '').slice(0, 500) : '', area: p.area ? String(p.area.value || '').slice(0, 60) : '',
+      dirty: !!CS_DIRTY[cid]
+    };
+  }
+  const dft = customStayRead(cid).find(e => e && e.draft) || customStayRead(cid)[0] || null;
+  return {
+    name: dft ? (dft.typedName != null ? dft.typedName : (dft.name || '')) : '',
+    total: dft ? Math.max(0, Math.round(Number(dft.perNight) || 0)) : 0,
+    type: dft ? csTypeNorm(dft.stayType) : '일반',
+    cleaning: dft ? Math.max(0, Math.round(Number(dft.cleaning) || 0)) : 0,
+    link: dft ? (dft.link || '') : '', area: dft ? (dft.area || '') : '',
+    dirty: !!CS_DIRTY[cid]
+  };
+}
+function csApplyStayInputToPanels(si) {
+  if (!si) return;
+  ['9', '5'].forEach(function (suf) {
+    const p = csPanelInputs(suf);
+    if (p.name) p.name.value = String(si.name || '').slice(0, 40);
+    if (p.money) p.money.value = moneyStr(si.total || 0);
+    if (p.type) p.type.value = csTypeNorm(si.type);
+    if (p.clean) p.clean.value = Number(si.cleaning) > 0 ? moneyStr(si.cleaning) : '';
+    if (p.link) p.link.value = String(si.link || '').slice(0, 500);
+    if (p.area) p.area.value = String(si.area || '').slice(0, 60);
+  });
+}
+/* 숙소 유형 select 변경 · 여행 날짜 변경 → 검색 링크 갱신 */
+(function () {
+  document.addEventListener('change', function (e) {
+    const el = e.target;
+    if (!el || !el.id) return;
+    if (/^csType[59]$/.test(el.id)) {
+      if (el.disabled) return;
+      const suf = el.id.slice(-1);
+      csSyncPanels(suf);
+      applyCustomStayFromInputs();
+      refreshStayRelated();
+    }
+  });
+  ['tripStart', 'tripEnd'].forEach(function (id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const fn = function () { setTimeout(function () { try { renderStaySearchBar(); } catch (er) { } }, 30); };
+    el.addEventListener('change', fn);
+    el.addEventListener('input', fn);
+  });
+  /* 실시간 검색 버튼은 누르는 순간 도시·날짜·인원을 다시 읽어 href 를 맞춘다(전체보기 복사본은 제외) */
+  document.addEventListener('click', function (e) {
+    const a = e.target && e.target.closest ? e.target.closest('a[data-live-search="1"]') : null;
+    if (a) { try { renderStaySearchBar(); } catch (er) { } }
+  }, true);
+})();
+/* 테스트·진단용 */
+window.__v45 = {
+  airbnbSearchUrl: airbnbSearchUrl, ytSearchUrl: ytSearchUrl, agodaUrl: agodaUrl,
+  staySearchCtx: staySearchCtx, renderStaySearchBar: renderStaySearchBar, customStayTypeLabel: customStayTypeLabel
+};
 
 </script>
 </body>
