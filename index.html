@@ -2000,6 +2000,31 @@
     .ov-rp-table{font-size:11.5px;}
     .ov-rp-table td,.ov-rp-table th{padding:6px 5px;}
   }
+  /* ================= v48 — 해외 빠른 환율 계산기 ↔ 총 예산 자동 반영 · 금액 옆 실시간 원화 · 시간 선택기 · 하단 저장/보고서 ================= */
+  .ov-calc-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;margin-top:12px;padding-top:10px;border-top:1px dashed #cfe4f7;}
+  .ov-calc-head>b{font-size:13px;font-weight:900;color:var(--sky-700);}
+  .ov-calc-sub{font-size:11.8px;font-weight:700;color:var(--ink-3);line-height:1.5;overflow-wrap:anywhere;}
+  .ov-card input[type=time]{width:100%;min-width:0;border:1px solid #c6dff5;border-radius:10px;background:#fbfdff;padding:7px 10px;font:inherit;font-size:13px;font-weight:800;color:var(--ink);}
+  .ov-card input[type=time]:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .ov-autobudget{margin-top:10px;padding:9px 10px;border:1px solid #cfe4f7;border-radius:12px;background:linear-gradient(135deg,#f7fcff,#fffdf6);display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;}
+  .ov-autobudget.off{background:#f8fafc;border-style:dashed;}
+  .ov-autobudget-chk{display:inline-flex;align-items:flex-start;gap:7px;flex:1 1 260px;min-width:0;cursor:pointer;user-select:none;}
+  .ov-autobudget-chk input[type=checkbox]{width:18px;height:18px;margin:1px 0 0;flex:0 0 auto;accent-color:var(--sky-600);cursor:pointer;}
+  .ov-autobudget-tx{font-size:12.3px;font-weight:900;color:var(--ink);line-height:1.45;min-width:0;overflow-wrap:anywhere;}
+  .ov-autobudget-tx small{font-weight:700;color:var(--ink-3);font-size:11.5px;}
+  .ov-budgetnote{margin-top:2px;font-size:11.5px;font-weight:800;color:var(--sky-700);line-height:1.45;overflow-wrap:anywhere;}
+  .ov-budgetnote.off{color:var(--ink-3);}
+  .ov-field>label.ov-lbl-inline{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;}
+  .ov-amt-krw{display:inline-flex;align-items:center;font-size:12.3px;font-weight:900;color:#0b4fb3;background:#e8f2ff;border:1px solid #b9d6fb;border-radius:8px;padding:1px 7px;line-height:1.35;overflow-wrap:anywhere;}
+  .ov-amt-krw.warn{color:#b4690b;background:#fff7e6;border-color:#f0d9a8;}
+  .ov-amt-krw.empty{display:none;}
+  .ov-bottom{min-width:0;}
+  .ov-bottom .small.muted{font-weight:800;}
+  @media(max-width:560px){
+    .ov-autobudget{padding:8px 9px;}
+    .ov-autobudget-chk{flex:1 1 100%;}
+    .ov-calc-head{padding-top:8px;}
+  }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -2228,9 +2253,10 @@
         <div class="ov-dateline" id="ovDateLine" aria-live="polite"></div>
       </section>
 
-      <!-- ② 통화 · 환율 -->
+      <!-- ② 통화 · 환율 — 빠른 환율 계산기 (v48: 빠른 환율 계산기 ↔ 총 예산(원화) 자동 반영) -->
       <section class="ov-card" id="ovSec-rate" aria-labelledby="ovRateTitle">
-        <h3 class="ov-h" id="ovRateTitle"><span class="ov-num">2</span> 통화 · 환율 계산기</h3>
+        <h3 class="ov-h" id="ovRateTitle"><span class="ov-num">2</span> 통화 · 환율 — 빠른 환율 계산기</h3>
+        <p class="ov-note" id="ovQuickCalcNote">통화를 고르고 <b>100엔·100동 등 단위</b>에 맞춰 원화 환율을 직접 입력한 뒤, 아래 <b>빠른 환율 계산기</b>에 외화 금액을 넣으면 원화 환산액(1원 단위 반올림)이 바로 계산됩니다. 기본값으로 <b>총 예산(원화)에 자동 반영</b>이 켜져 있어 계산기 금액이 아래 <b>3. 해외 경비 항목</b>의 <b>총 예산(원화)</b>에 즉시 들어갑니다.</p>
         <div class="ov-grid">
           <div class="ov-field">
             <label for="ovCurrency">통화 선택</label>
@@ -2250,6 +2276,7 @@
         </div>
         <p class="ov-note" id="ovRateHint">환율은 직접 입력한 값만 사용합니다.</p>
         <div class="ov-ratestatus" id="ovRateStatus" aria-live="polite"></div>
+        <div class="ov-calc-head" id="ovQuickCalcHead"><b id="ovQuickCalcTitle">💱 빠른 환율 계산기</b><span class="ov-calc-sub">외화 금액을 원화로 바로 계산하고, 아래 <b>3. 해외 경비 항목 → 총 예산(원화)</b>에 자동으로 반영합니다(기본 켜짐).</span></div>
         <div class="ov-calc">
           <div class="ov-field">
             <label for="ovCalcAmt" id="ovCalcAmtLbl">외화 금액</label>
@@ -2261,6 +2288,14 @@
             <div class="ov-calcres" id="ovCalcOut" aria-live="polite">금액을 입력하면 원화로 계산합니다.</div>
           </div>
         </div>
+        <div class="ov-autobudget" id="ovAutoBudgetBox">
+          <label class="ov-autobudget-chk" for="ovAutoBudget">
+            <input type="checkbox" id="ovAutoBudget" checked>
+            <span class="ov-autobudget-tx"><b>총 예산(원화)에 자동 반영</b><small> — 외화 금액·환율·통화가 바뀌면 원화 환산액(1원 단위 반올림)이 아래 「3. 해외 경비 항목」의 총 예산(원화)에 즉시 반영됩니다. 끄면 계산기로만 씁니다.</small></span>
+          </label>
+          <button type="button" class="ov-btn" id="ovBudgetApply">총 예산에 넣기</button>
+          <span class="ov-formmsg" id="ovAutoBudgetMsg" aria-live="polite"></span>
+        </div>
       </section>
 
       <!-- ③ 해외 경비 항목 -->
@@ -2270,6 +2305,7 @@
           <div class="ov-field">
             <label for="ovBudget">총 예산 (원화)</label>
             <input id="ovBudget" type="text" inputmode="numeric" placeholder="예: 1,500,000" autocomplete="off">
+            <div class="ov-budgetnote" id="ovBudgetNote" aria-live="polite"></div>
           </div>
         </div>
         <div class="ov-summary" id="ovSummary" aria-live="polite"></div>
@@ -2292,7 +2328,7 @@
               <select id="ovItemCur" aria-label="경비 항목 통화"></select>
             </div>
             <div class="ov-field">
-              <label for="ovItemAmt">금액</label>
+              <label for="ovItemAmt" class="ov-lbl-inline">금액 <span class="ov-amt-krw empty" id="ovItemAmtKrw" aria-live="polite"></span></label>
               <input id="ovItemAmt" type="text" inputmode="decimal" placeholder="예: 12000" autocomplete="off">
             </div>
             <div class="ov-field">
@@ -2326,7 +2362,7 @@
       <!-- ④ 일정 플래너 -->
       <section class="ov-card" id="ovSec-itin" aria-labelledby="ovItinTitle">
         <h3 class="ov-h" id="ovItinTitle"><span class="ov-num">4</span> 해외 일정 플래너 (Day 1 ~ Day N)</h3>
-        <p class="ov-note">날짜(출발·귀국)에 맞춰 일차 수가 자동으로 맞춰집니다. 방문 장소·시간 메모·링크를 직접 추가하고 ▲▼로 순서를 바꾸세요.</p>
+        <p class="ov-note">날짜(출발·귀국)에 맞춰 일차 수가 자동으로 맞춰집니다. 방문 장소·시간(시간 선택기)·메모·링크를 직접 추가하고 ▲▼로 순서를 바꾸세요. 시간은 HH:MM으로 보관하고, 예전에 자유 입력으로 적은 시간은 그대로 보존합니다.</p>
         <div class="ov-form">
           <div class="ov-form-row2">
             <div class="ov-field">
@@ -2338,8 +2374,8 @@
               <input id="ovItinPlace" type="text" maxlength="60" placeholder="예: 센소지" autocomplete="off">
             </div>
             <div class="ov-field">
-              <label for="ovItinTime">시간 메모 (자유 입력)</label>
-              <input id="ovItinTime" type="text" maxlength="40" placeholder="예: 오전 10:00" autocomplete="off">
+              <label for="ovItinTime">시간 (선택 · 시간 선택기)</label>
+              <input id="ovItinTime" type="time" aria-label="방문 시간 선택">
             </div>
           </div>
           <div class="ov-form-row2">
@@ -2378,6 +2414,17 @@
           <input id="ovCheckNew" type="text" maxlength="60" placeholder="직접 추가할 준비물 (예: 유심 바늘)" autocomplete="off">
           <button type="button" class="btn" id="ovCheckAdd">+ 추가</button>
         </div>
+      </section>
+
+      <!-- ⑦ v48 — 맨 아래 💾 저장 + 📄 최종 여행 보고서 보기 (국내 9. 경비 하단 버튼과 같은 .res-actions 스타일) -->
+      <section class="result ov-bottom" id="ovSec-save" aria-labelledby="ovSaveTitle">
+        <div class="small muted" id="ovSaveTitle">🌏 해외 여행 저장 · 최종 여행 보고서</div>
+        <div class="total" id="ovBottomSummary">총 지출 0원 · 총 예산 미입력 — 저장하거나 최종 여행 보고서로 확인하세요.</div>
+        <div class="res-actions">
+          <button type="button" class="btn primary" id="ovSaveBtn">💾 저장</button>
+          <button type="button" class="btn primary" id="ovReportBtn">📄 최종 여행 보고서 보기</button>
+        </div>
+        <div class="tb-status res-status" id="ovSaveStatus" aria-live="polite"></div>
       </section>
     </div>
   </section>
@@ -10159,6 +10206,9 @@ function setTripStatus(msg, ok) {
   /* 9. 경비 하단 「💾 현재 여행 저장」 버튼 아래에도 같은 상태 안내를 보여 준다 */
   const rs = $('#reportSaveStatus');
   if (rs) { rs.textContent = msg || ''; rs.classList.toggle('ok', !!ok); }
+  /* v48 — 해외 맨 아래 「💾 저장」 버튼 아래에도 같은 상태 안내 */
+  const ovs = $('#ovSaveStatus');
+  if (ovs) { ovs.textContent = msg || ''; ovs.classList.toggle('ok', !!ok); }
 }
 function currentTripTitle() { const el = $('#tripTitle'); return el ? (el.value || '').trim() : ''; }
 function parseISODate(iso) { const d = new Date(iso + 'T00:00:00'); return isNaN(d.getTime()) ? null : d; }
@@ -16900,6 +16950,8 @@ const OV = {
   city: '', currency: 'JPY', customCode: '',
   rates: {}, rateMeta: {}, rateFetchMsg: null,
   budget: 0,
+  /* v48 — 빠른 환율 계산기 ↔ 총 예산(원화) 자동 반영(기본 ON) · 계산기 입력값 보존 */
+  autoBudget: true, budgetSource: 'manual', calcAmt: '', _lastAutoSig: '',
   items: [], itin: [], checks: [], checksInit: false
 };
 
@@ -16946,6 +16998,126 @@ function ovConvert(amount, code) {
   const r = ovRate(code);
   if (!r) return 0;
   return Math.round((a * r) / ovUnit(code) + 1e-9);
+}
+/* ---------- v48 — 빠른 환율 계산기 ↔ 총 예산(원화) 자동 반영 ---------- */
+function ovAutoBudgetOn() { return OV.autoBudget !== false; }
+function ovCalcKrwNow() {
+  const code = ovActiveCode();
+  if (!code) return null;
+  const r = ovRate(code);
+  if (!(r > 0)) return null;
+  const inp = document.getElementById('ovCalcAmt');
+  const raw = inp ? inp.value : (OV.calcAmt || '');
+  const amt = ovParseNum(raw);
+  if (!(amt > 0)) return null;
+  const krw = ovConvert(amt, code);
+  if (!(krw > 0)) return null;
+  return { code, amt, rate: r, unit: ovUnit(code), krw };
+}
+function ovUpdateAutoBudgetUI(msg, msgCls) {
+  const on = ovAutoBudgetOn();
+  const cb = document.getElementById('ovAutoBudget');
+  if (cb) cb.checked = on;
+  const box = document.getElementById('ovAutoBudgetBox');
+  if (box) box.classList.toggle('off', !on);
+  const note = document.getElementById('ovBudgetNote');
+  const c = ovCalcKrwNow();
+  if (note) {
+    note.classList.toggle('off', !on);
+    if (on) {
+      if (c && OV.budget === c.krw) {
+        note.innerHTML = `🔁 빠른 환율 계산기에서 자동 반영 중 — ${esc(ovFmtNum(c.amt))} ${esc(c.code)} = <b>${ovFmtWon(c.krw)}</b> (1원 단위 반올림)`;
+      } else if (c) {
+        note.innerHTML = `🔁 자동 반영 켜짐 — 계산기 ${esc(ovFmtNum(c.amt))} ${esc(c.code)} = ${ovFmtWon(c.krw)} · 계산기 값을 바꾸면 총 예산에 반영됩니다 (지금 총 예산은 별도 입력값 ${OV.budget > 0 ? ovFmtWon(OV.budget) : '0원'} 유지 중).`;
+      } else {
+        note.textContent = '🔁 자동 반영 켜짐 — 빠른 환율 계산기에 외화 금액과 환율을 입력하면 총 예산(원화)에 반영됩니다.';
+      }
+    } else {
+      note.textContent = '자동 반영 꺼짐 — 빠른 환율 계산기는 계산기로만 동작합니다. 필요할 때 「총 예산에 넣기」를 누르면 한 번 반영됩니다.';
+    }
+  }
+  const m = document.getElementById('ovAutoBudgetMsg');
+  if (m && msg !== undefined) { m.textContent = msg || ''; m.className = 'ov-formmsg' + (msgCls ? ' ' + msgCls : ''); }
+}
+/* 유효한 양수 외화 금액 + 환율이 있을 때만 총 예산을 자동 반영한다(빈 금액으로 기존 예산을 0으로 덮어쓰지 않음) */
+function ovAutoApplyBudget() {
+  if (!ovAutoBudgetOn()) return false;
+  const c = ovCalcKrwNow();
+  if (!c) return false;
+  OV.budget = c.krw;
+  OV.budgetSource = 'auto';
+  OV._lastAutoSig = `${c.code}|${c.amt}|${c.rate}|${c.krw}`;
+  const b = document.getElementById('ovBudget');
+  if (b) b.value = ovFmtNum(c.krw);
+  ovRenderCost();
+  if (!($('#reportModal') || {}).hidden) ovRenderReport();
+  return true;
+}
+/* ---------- v48 — 경비 항목 「금액」 라벨 옆 실시간 원화 환산액 ---------- */
+function ovItemFormPreview() {
+  const el = document.getElementById('ovItemAmt');
+  const curEl = document.getElementById('ovItemCur');
+  const qtyEl = document.getElementById('ovItemQty');
+  const exEl = document.getElementById('ovItemExtra');
+  const label = document.getElementById('ovItemAmtKrw');
+  const raw = el ? String(el.value || '') : '';
+  const amt = ovParseNum(raw);
+  const cur = ovNormCode((curEl && curEl.value) || ovActiveCode() || 'KRW');
+  const qRaw = String((qtyEl && qtyEl.value) || '').trim();
+  const qn = Number(qRaw);
+  const qty = (qRaw !== '' && isFinite(qn) && qn >= 1) ? Math.min(99, Math.round(qn)) : 1;
+  const exRaw = String((exEl && exEl.value) || '').trim();
+  const exOk = exRaw !== '' && isFinite(ovParseNum(exRaw)) && ovParseNum(exRaw) > 0;
+  const ex = exOk ? ovParseNum(exRaw) : 0;
+  let txt = '', cls = 'ov-amt-krw', empty = true, krwOut = null;
+  if (raw.trim() !== '') {
+    empty = false;
+    if (!(amt > 0)) { txt = '숫자로 입력'; cls += ' warn'; }
+    else if (cur === 'KRW') {
+      const tot = amt * qty + ex;
+      krwOut = Math.round(tot);
+      let note = '';
+      if (qty > 1 && ex > 0) note = ` (수량 ${qty} + 추가 ${ovFmtNum(ex)}원 합계)`;
+      else if (qty > 1) note = ` (수량 ${qty} 합계)`;
+      else if (ex > 0) note = ` (추가 ${ovFmtNum(ex)}원 포함)`;
+      txt = `= ${ovFmtWon(tot)}${note}`;
+    } else {
+      const r = ovRate(cur);
+      if (!(r > 0)) { txt = '환율 먼저 입력'; cls += ' warn'; }
+      else {
+        const tot = amt * qty + ex;
+        krwOut = ovConvert(tot, cur);
+        let note = '';
+        if (qty > 1 && ex > 0) note = ` (수량 ${qty} + 추가 비용 ${ovFmtNum(ex)} ${cur} 합계)`;
+        else if (qty > 1) note = ` (수량 ${qty} 합계)`;
+        else if (ex > 0) note = ' (추가 비용 포함)';
+        txt = `≈ ${ovFmtWon(krwOut)}${note}`;
+      }
+    }
+  }
+  if (label) {
+    label.textContent = txt;
+    label.className = cls + (empty ? ' empty' : '');
+  }
+  window.__ovItemPreview48 = { amt: isFinite(amt) ? amt : null, cur, qty, extra: ex, text: txt, krw: krwOut };
+  return window.__ovItemPreview48;
+}
+function ovRenderItemAmtKrw() { try { return ovItemFormPreview(); } catch (e) { return null; } }
+/* ---------- v48 — 해외 일정 시간(HH:MM) 정규화 도우미 ---------- */
+function ovTimeHM(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return '';
+  let m = s.match(/^(\d{1,2}):(\d{2})$/);
+  if (m) { const h = Number(m[1]), mi = Number(m[2]); if (h >= 0 && h <= 23 && mi >= 0 && mi <= 59) return String(h).padStart(2, '0') + ':' + m[2]; }
+  /* v47 이전 저장본의 한글 자유 입력(예: 오전 10:00 / 오후 2:00) → 표시용 HH:MM 변환 시도 */
+  m = s.match(/^(오전|오후)\s*(\d{1,2}):(\d{2})$/);
+  if (m) { let h = Number(m[2]) % 12; if (m[1] === '오후') h += 12; const mi = Number(m[3]); if (mi >= 0 && mi <= 59) return String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0'); }
+  return '';
+}
+function ovItinTimeLabel(t) {
+  const s = String(t == null ? '' : t).trim();
+  if (!s) return '';
+  return ovTimeHM(s) || s; /* HH:MM이 아니면 기존 문자열을 그대로 보존해 표시 */
 }
 function ovPeople() {
   const v = (typeof calcState !== 'undefined' && calcState) ? calcState.people : 0;
@@ -17087,6 +17259,7 @@ function ovSyncItemCurSelect(reset) {
   (OV.items || []).forEach(it => { const c = ovNormCode(it.cur); if (c && codes.indexOf(c) < 0) codes.push(c); });
   el.innerHTML = codes.map(c => `<option value="${esc(c)}">${esc(ovCurLabel(c))}</option>`).join('');
   el.value = codes.indexOf(cur) >= 0 ? cur : def;
+  ovRenderItemAmtKrw();
 }
 function ovRateHintText() {
   const code = ovActiveCode();
@@ -17130,6 +17303,8 @@ function ovRenderRateUI() {
   ovRenderRateStatus();
   ovRenderCalcLabels();
   ovRenderCalc();
+  ovRenderItemAmtKrw();
+  ovUpdateAutoBudgetUI();
 }
 function ovRenderCalcLabels() {
   const code = ovActiveCode();
@@ -17204,6 +17379,12 @@ function ovRenderCost() {
     ).join('') + `<div class="ov-catrow" data-ov-catsum="total"><span class="ov-cat-nm"><b>합계</b></span><span class="ov-cat-ct">${T.count}개</span><b>${ovFmtWon(T.total)}</b></div>`;
   }
   if (list) list.innerHTML = (OV.items || []).length ? OV.items.map(ovItemRowHTML).join('') : '';
+  const bt = document.getElementById('ovBottomSummary');
+  if (bt) bt.textContent = T.budget > 0
+    ? `총 예산 ${ovFmtWon(T.budget)} · 총 지출 ${ovFmtWon(T.total)} · ${T.left >= 0 ? '남은 예산' : '모자란 예산'} ${ovFmtWon(Math.abs(T.left))} — 저장하거나 최종 여행 보고서로 확인하세요.`
+    : `총 지출 ${ovFmtWon(T.total)} · 총 예산 미입력 — 저장하거나 최종 여행 보고서로 확인하세요.`;
+  ovRenderItemAmtKrw();
+  ovUpdateAutoBudgetUI();
   window.__ovTotals47 = T;
 }
 function ovSyncItinDayOptions() {
@@ -17223,7 +17404,7 @@ function ovItinRowHTML(x, i, len) {
   const link = ovSafeLink(x.link);
   const map = ovPlaceMapUrl(x.place), yt = ovPlaceYtUrl(x.place);
   return `<div class="ov-sit" data-ov-sit="${esc(x.id)}">
-    <span class="ov-sit-time">${x.time ? esc(x.time) : '시간 메모 없음'}</span>
+    <span class="ov-sit-time">${x.time ? esc(ovItinTimeLabel(x.time)) : '시간 미입력'}</span>
     <b class="ov-sit-place">${esc(x.place)}</b>
     ${x.memo ? `<span class="ov-sit-memo">📝 ${esc(x.memo)}</span>` : ''}
     <span class="ov-sit-acts">
@@ -17288,10 +17469,14 @@ function ovSyncInputs() {
   const os = document.getElementById('ovStart'), oe = document.getElementById('ovEnd');
   if (os) os.value = ($('#tripStart') || {}).value || '';
   if (oe) oe.value = ($('#tripEnd') || {}).value || '';
+  const ca = document.getElementById('ovCalcAmt'); if (ca && document.activeElement !== ca) ca.value = OV.calcAmt || '';
   ovRenderRateUI();
   const budget = document.getElementById('ovBudget');
   if (budget && document.activeElement !== budget) budget.value = OV.budget > 0 ? ovFmtNum(OV.budget) : '';
+  const acb = document.getElementById('ovAutoBudget'); if (acb) acb.checked = ovAutoBudgetOn();
   ovSyncItemCurSelect(false);
+  ovRenderItemAmtKrw();
+  ovUpdateAutoBudgetUI();
 }
 function ovRenderAll() {
   ovRenderChipsActive();
@@ -17337,6 +17522,7 @@ function ovFormMsg(id, text, cls) {
 }
 function ovClearItemForm() {
   ['ovItemName', 'ovItemAmt', 'ovItemQty', 'ovItemExtra', 'ovItemMemo', 'ovItemLink'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ovRenderItemAmtKrw();
 }
 function ovSubmitItem() {
   const gv = id => { const el = document.getElementById(id); return el ? el.value : ''; };
@@ -17396,6 +17582,7 @@ function ovStartItemEdit(id) {
   setV('ovItemExtra', Number(it.extra) > 0 ? String(it.extra) : '');
   setV('ovItemMemo', it.memo || '');
   setV('ovItemLink', it.link || '');
+  ovRenderItemAmtKrw();
   const btn = document.getElementById('ovItemAdd'); if (btn) btn.textContent = '✏️ 수정 저장';
   const cb = document.getElementById('ovItemCancel'); if (cb) cb.hidden = false;
   ovFormMsg('ovItemMsg', `✏️ 「${it.name}」 수정 중 — 값을 고친 뒤 「✏️ 수정 저장」을 누르세요.`, '');
@@ -17424,7 +17611,8 @@ function ovSubmitItin() {
   const gv = id => { const el = document.getElementById(id); return el ? el.value : ''; };
   const day = Math.max(1, Math.round(Number(gv('ovItinDay')) || 1));
   const place = String(gv('ovItinPlace') || '').trim().slice(0, 60);
-  const time = String(gv('ovItinTime') || '').trim().slice(0, 40);
+  const timeRaw = String(gv('ovItinTime') || '').trim().slice(0, 40);
+  const time = timeRaw ? (ovTimeHM(timeRaw) || timeRaw) : '';
   const memo = String(gv('ovItinMemo') || '').trim().slice(0, 120);
   const linkRaw = String(gv('ovItinLink') || '').trim();
   const link = ovSafeLink(linkRaw);
@@ -17493,6 +17681,7 @@ async function ovFetchRate() {
     _ovFetchBusy = false;
     if (btn) btn.disabled = false;
     ovRenderRateUI(); ovRenderCost();
+    ovAutoApplyBudget(); ovUpdateAutoBudgetUI('', '');
     if (!($('#reportModal') || {}).hidden) ovRenderReport();
     return { ok: true, code, rate, rawRate: Number(data.rates[code]), unit };
   } catch (e) {
@@ -17552,7 +17741,7 @@ function ovRenderReport() {
   const days = {};
   (OV.itin || []).forEach(x => { (days[x.day] = days[x.day] || []).push(x); });
   const dayKeys = Object.keys(days).map(Number).sort((a, b) => a - b);
-  const itinHtml = dayKeys.length ? dayKeys.map(dn => `<div class="ov-rp-day" data-ov-rp-day="${dn}"><b>Day ${dn}</b>${(validDates && dn <= d + 1) ? ' · ' + esc(fmtDateKR(addDaysISO(s, dn - 1))) : ''}<ul>${days[dn].map(x => `<li>${x.time ? `<b>${esc(x.time)}</b> — ` : ''}${esc(x.place)}${x.memo ? ` <span class="ov-rate-note">(${esc(x.memo)})</span>` : ''}${ovSafeLink(x.link) ? ` <a href="${esc(ovSafeLink(x.link))}" target="_blank" rel="noopener">🔗 링크</a>` : ''}</li>`).join('')}</ul></div>`).join('') : '<div class="small muted" style="font-weight:700">등록한 일정이 없습니다.</div>';
+  const itinHtml = dayKeys.length ? dayKeys.map(dn => `<div class="ov-rp-day" data-ov-rp-day="${dn}"><b>Day ${dn}</b>${(validDates && dn <= d + 1) ? ' · ' + esc(fmtDateKR(addDaysISO(s, dn - 1))) : ''}<ul>${days[dn].map(x => `<li>${x.time ? `<b>${esc(ovItinTimeLabel(x.time))}</b> — ` : ''}${esc(x.place)}${x.memo ? ` <span class="ov-rate-note">(${esc(x.memo)})</span>` : ''}${ovSafeLink(x.link) ? ` <a href="${esc(ovSafeLink(x.link))}" target="_blank" rel="noopener">🔗 링크</a>` : ''}</li>`).join('')}</ul></div>`).join('') : '<div class="small muted" style="font-weight:700">등록한 일정이 없습니다.</div>';
   const chkHtml = (OV.checks || []).map(x => `<li>${x.done ? '☑' : '☐'} ${esc(x.text)}</li>`).join('') || '<li>등록한 준비물이 없습니다.</li>';
   const linkList = (OV.items || []).filter(it => ovSafeLink(it.link)).map(it => `<li><b>${esc(it.name)}</b> — <a href="${esc(ovSafeLink(it.link))}" target="_blank" rel="noopener">${esc(ovSafeLink(it.link))}</a></li>`).join('')
     + (OV.itin || []).filter(x => ovSafeLink(x.link)).map(x => `<li><b>${esc(x.place)}</b> — <a href="${esc(ovSafeLink(x.link))}" target="_blank" rel="noopener">${esc(ovSafeLink(x.link))}</a></li>`).join('');
@@ -17648,6 +17837,8 @@ function ovSnapshot() {
       rates: Object.assign({}, OV.rates),
       rateMeta: JSON.parse(JSON.stringify(OV.rateMeta || {})),
       budget: Math.max(0, Math.round(Number(OV.budget) || 0)),
+      autoBudget: ovAutoBudgetOn(),
+      calcAmt: String(OV.calcAmt || '').slice(0, 30),
       items: (OV.items || []).map(it => ({ id: String(it.id), cat: String(it.cat), name: String(it.name), cur: String(it.cur), amount: Number(it.amount) || 0, qty: (it.qty == null ? null : Number(it.qty)), extra: Number(it.extra) || 0, memo: String(it.memo || ''), link: ovSafeLink(it.link) })),
       itin: (OV.itin || []).map(x => ({ id: String(x.id), day: Math.max(1, Math.round(Number(x.day) || 1)), place: String(x.place || ''), time: String(x.time || ''), memo: String(x.memo || ''), link: ovSafeLink(x.link) })),
       checks: (OV.checks || []).map(x => ({ id: String(x.id), text: String(x.text || ''), done: !!x.done }))
@@ -17695,6 +17886,11 @@ async function loadOverseasTrip(t) {
   if (o.rates && typeof o.rates === 'object') Object.keys(o.rates).forEach(k => { const n = Number(o.rates[k]); if (isFinite(n) && n > 0) OV.rates[ovNormCode(k)] = Math.round(n * 100) / 100; });
   if (o.rateMeta && typeof o.rateMeta === 'object') { try { OV.rateMeta = JSON.parse(JSON.stringify(o.rateMeta)); } catch (e) { OV.rateMeta = {}; } }
   OV.budget = Math.max(0, Math.round(Number(o.budget) || 0));
+  /* v48 — 자동 반영 설정·계산기 금액 복원(없으면 기본 켜짐) · 불러온 총 예산은 그대로 유지 */
+  OV.autoBudget = (o.autoBudget !== false);
+  OV.calcAmt = String(o.calcAmt == null ? '' : o.calcAmt).slice(0, 30);
+  OV.budgetSource = 'manual';
+  OV._lastAutoSig = '';
   OV.items = (Array.isArray(o.items) ? o.items : []).map(it => ({
     id: String(it.id || ovId('it')), cat: (OV_CATS.some(c2 => c2.id === it.cat) ? it.cat : 'other'),
     name: String(it.name || '').slice(0, 60), cur: ovNormCode(it.cur) || 'KRW',
@@ -17793,6 +17989,7 @@ function ovBind() {
   if (cs) cs.addEventListener('change', e => {
     OV.currency = e.target.value; OV.rateFetchMsg = null;
     ovSyncItemCurSelect(true); ovRenderRateUI(); ovRenderCost();
+    ovAutoApplyBudget(); ovUpdateAutoBudgetUI('', '');
   });
   const cc = document.getElementById('ovCustomCode');
   if (cc) cc.addEventListener('input', e => {
@@ -17800,6 +17997,7 @@ function ovBind() {
     if (e.target.value !== OV.customCode) e.target.value = OV.customCode;
     OV.rateFetchMsg = null;
     ovRenderRateUI(); ovRenderCost();
+    ovAutoApplyBudget(); ovUpdateAutoBudgetUI('', '');
   });
   const rate = document.getElementById('ovRate');
   if (rate) rate.addEventListener('input', e => {
@@ -17809,17 +18007,62 @@ function ovBind() {
     else { delete OV.rates[code]; delete OV.rateMeta[code]; }
     OV.rateFetchMsg = null;
     ovRenderRateStatus(); ovRenderCalc(); ovRenderCost();
+    ovAutoApplyBudget(); ovUpdateAutoBudgetUI('', '');
   });
   const fetchBtn = document.getElementById('ovRateFetch');
   if (fetchBtn) fetchBtn.addEventListener('click', ovFetchRate);
+  /* v48 — 빠른 환율 계산기: 금액·환율·통화가 바뀌면 총 예산(원화)에 자동 반영(체크 ON일 때) */
   const calcAmt = document.getElementById('ovCalcAmt');
-  if (calcAmt) calcAmt.addEventListener('input', ovRenderCalc);
+  if (calcAmt) calcAmt.addEventListener('input', e => {
+    OV.calcAmt = String(e.target.value || '').slice(0, 30);
+    ovRenderCalc();
+    ovAutoApplyBudget();
+    ovUpdateAutoBudgetUI('', '');
+  });
+  const autoCb = document.getElementById('ovAutoBudget');
+  if (autoCb) autoCb.addEventListener('change', e => {
+    OV.autoBudget = !!e.target.checked;
+    if (OV.autoBudget) {
+      const applied = ovAutoApplyBudget();
+      ovUpdateAutoBudgetUI(applied ? '✅ 자동 반영 켜짐 — 계산기 원화 환산액을 총 예산(원화)에 반영했습니다.' : '✅ 자동 반영 켜짐 — 외화 금액과 환율을 입력하면 총 예산(원화)에 반영됩니다.', 'ok');
+    } else {
+      ovRenderCost();
+      ovUpdateAutoBudgetUI('자동 반영 꺼짐 — 빠른 환율 계산기는 계산기로만 동작합니다. 필요할 때 「총 예산에 넣기」로 한 번 반영할 수 있습니다.', '');
+    }
+  });
+  const budgetApply = document.getElementById('ovBudgetApply');
+  if (budgetApply) budgetApply.addEventListener('click', () => {
+    const c = ovCalcKrwNow();
+    if (!c) { ovUpdateAutoBudgetUI('⚠️ 외화 금액과 환율을 먼저 입력해 주세요 — 계산기 결과가 없으면 넣을 수 없습니다.', 'warn'); return; }
+    OV.budget = c.krw; OV.budgetSource = 'button'; OV._lastAutoSig = '';
+    const b = document.getElementById('ovBudget');
+    if (b) b.value = ovFmtNum(c.krw);
+    ovRenderCost();
+    if (!($('#reportModal') || {}).hidden) ovRenderReport();
+    ovUpdateAutoBudgetUI(`✅ 총 예산(원화)에 ${ovFmtWon(c.krw)} 넣었습니다 (${ovFmtNum(c.amt)} ${c.code} · 1원 단위 반올림).`, 'ok');
+    if (typeof showToast === 'function') showToast(`💱 빠른 환율 계산기 ${ovFmtWon(c.krw)}을 총 예산(원화)에 넣었습니다.`);
+  });
   const budget = document.getElementById('ovBudget');
   if (budget) budget.addEventListener('input', e => {
     if (typeof moneyFormatLive === 'function') moneyFormatLive(e.target);
     OV.budget = Math.max(0, Math.round(ovParseNum(e.target.value) || 0));
+    OV.budgetSource = 'manual'; OV._lastAutoSig = '';
     ovRenderCost();
+    ovUpdateAutoBudgetUI();
   });
+  /* v48 — 경비 항목 「금액」 옆 실시간 원화 환산액 갱신 */
+  ['ovItemAmt', 'ovItemQty', 'ovItemExtra'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    el.addEventListener('input', ovRenderItemAmtKrw);
+    el.addEventListener('change', ovRenderItemAmtKrw);
+  });
+  const itemCur = document.getElementById('ovItemCur');
+  if (itemCur) itemCur.addEventListener('change', ovRenderItemAmtKrw);
+  /* v48 — 맨 아래 💾 저장 · 📄 최종 여행 보고서 보기 버튼 연결 */
+  const ovSaveBtn = document.getElementById('ovSaveBtn');
+  if (ovSaveBtn) ovSaveBtn.addEventListener('click', () => { if (typeof saveOverseasTrip === 'function') saveOverseasTrip(); });
+  const ovRepBtn = document.getElementById('ovReportBtn');
+  if (ovRepBtn) ovRepBtn.addEventListener('click', () => { if (typeof ovOpenReport === 'function') ovOpenReport(); });
 
   const addBtn = document.getElementById('ovItemAdd');
   if (addBtn) addBtn.addEventListener('click', ovSubmitItem);
@@ -17881,6 +18124,50 @@ window.__ov47 = {
   defaultChecks: OV_DEFAULT_CHECKS, popular: OV_POPULAR, currencies: OV_CURRENCIES, cats: OV_CATS, linkDefs: OV_LINK_DEFS,
   cityCode: ovCityCode, fetchRate: ovFetchRate, report: ovRenderReport
 };
+
+/* 테스트·진단용 (v48) */
+window.__ov48 = {
+  autoBudgetOn: ovAutoBudgetOn, calcKrw: ovCalcKrwNow, autoApplyBudget: ovAutoApplyBudget,
+  updateAutoBudgetUI: ovUpdateAutoBudgetUI, itemPreview: ovItemFormPreview,
+  timeHM: ovTimeHM, itinTimeLabel: ovItinTimeLabel,
+  openReport: ovOpenReport, save: saveOverseasTrip, load: loadOverseasTrip,
+  moneySelectSelector: '#ovRate,#ovCalcAmt,#ovBudget,#ovItemAmt,#ovItemExtra,#cBudget,#dmAmount,#topTransportOther,.cs-money,[data-mf="a"],[data-seg-budget]'
+};
+
+/* =========================================================
+   v48 — 모든 금액 입력란: 커서가 들어오면 내용 전체 선택
+   · 해외 모드(환율·빠른 계산기 금액·총 예산·경비 금액/추가 비용) + 국내 모드 전반
+     (총 여행 예산·구간 예산·1인/1박 금액·청소비·기타 금액·배값 직접 입력·기타경비·기타 경비 직접 입력·일정별 기타경비)
+   · Android Chrome 터치에서도 focus 직후 mouseup/click 이 선택을 풀지 않도록 한 번 preventDefault + select()
+   ========================================================= */
+(function bindMoneySelectAllV48() {
+  if (window.__moneySelectAll48) return;
+  window.__moneySelectAll48 = true;
+  const SEL = '#ovRate,#ovCalcAmt,#ovBudget,#ovItemAmt,#ovItemExtra,#cBudget,#dmAmount,#topTransportOther,.cs-money,[data-mf="a"],[data-seg-budget]';
+  const isMoney = el => !!(el && el.tagName === 'INPUT' && typeof el.matches === 'function' && el.matches(SEL)
+    && !el.disabled && !el.readOnly && ['text', 'number', 'tel', 'search'].indexOf(String(el.type || 'text')) >= 0);
+  const trySelect = el => { try { el.select(); } catch (e) { } };
+  document.addEventListener('focusin', function (e) {
+    const el = e.target;
+    if (!isMoney(el)) return;
+    trySelect(el);
+    setTimeout(function () { if (document.activeElement === el) trySelect(el); }, 0);
+    const blockUp = function (ev) { if (ev.target === el) { if (ev.cancelable) ev.preventDefault(); } };
+    const cleanup = function () {
+      el.removeEventListener('mouseup', blockUp, true);
+      el.removeEventListener('touchend', blockUp, true);
+      el.removeEventListener('click', blockClick, true);
+    };
+    const blockClick = function (ev) {
+      if (ev.target === el) { if (ev.cancelable) ev.preventDefault(); trySelect(el); }
+      cleanup();
+    };
+    el.addEventListener('mouseup', blockUp, true);
+    el.addEventListener('touchend', blockUp, true);
+    el.addEventListener('click', blockClick, true);
+    setTimeout(cleanup, 400);
+  }, true);
+})();
 
 </script>
 </body>
