@@ -1,0 +1,32 @@
+{
+  "name": "완벽한 여행",
+  "short_name": "완벽한여행",
+  "description": "대한민국 24개 시·군 여행 준비 — 관광명소·맛집·숙박·사진명소·교통·일정·경비를 9단계로. 최단동선 코스 지도와 1원 단위 경비 계산, 오프라인 지원.",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "theme_color": "#d9eeff",
+  "background_color": "#f4fbff",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icons/icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

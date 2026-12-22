@@ -1,0 +1,123 @@
+/* 완벽한 여행 v44 — 서비스워커(오프라인 · 앱 설치 지원)
+   · 첫 화면(index.html)과 핵심 파일(manifest·Leaflet·아이콘·catalog)만 먼저 저장하고 바로 활성화합니다.
+   · 앱을 열 때(창 이동)는 저장해 둔 index.html 을 즉시 보여 주고, 새 화면은 뒤에서 조용히 갱신합니다(stale-while-revalidate).
+     → 네트워크를 기다리며 시작 화면(스플래시)이 멈추는 일이 없습니다.
+   · cities/*.json 도시 자료는 한 번 불러올 때 저장해 두고, 다음에는 저장본을 바로 보여 준 뒤 뒤에서 갱신합니다.
+   · 다른 사이트(지도 타일·위키미디어 사진·Open-Meteo 날씨 등) 요청은 저장하지 않습니다. */
+const VERSION = 'perfect-travel-44-v1';
+const CORE = [
+  './index.html',
+  './manifest.json',
+  './catalog.json',
+  './vendor/leaflet/leaflet.css',
+  './vendor/leaflet/leaflet.js',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/icon-maskable-512.png',
+  './icons/apple-touch-icon.png'
+];
+
+function putSafe(cache, key, res) {
+  try {
+    if (!res) return Promise.resolve(false);
+    return cache.put(key, res.clone()).then(function () { return true; }).catch(function () { return false; });
+  } catch (e) { return Promise.resolve(false); }
+}
+
+async function precacheCore(cache) {
+  /* 본체는 한 번만 받아 './' 와 './index.html' 두 이름으로 저장합니다(모바일 데이터 절약). */
+  try {
+    const res = await fetch('./index.html', { cache: 'reload' });
+    if (res && res.ok) { await putSafe(cache, './index.html', res); await putSafe(cache, './', res); }
+  } catch (e) {}
+  await Promise.all(CORE.filter(function (u) { return u !== './index.html' && u !== './'; }).map(async function (u) {
+    try { const res = await fetch(u, { cache: 'reload' }); if (res && res.ok) await putSafe(cache, u, res); } catch (e) {}
+  }));
+}
+
+self.addEventListener('install', function (event) {
+  event.waitUntil((async function () {
+    try { const cache = await caches.open(VERSION); await precacheCore(cache); } catch (e) {}
+    try { await self.skipWaiting(); } catch (e) {}
+  })());
+});
+
+self.addEventListener('activate', function (event) {
+  event.waitUntil((async function () {
+    try {
+      const keys = await caches.keys();
+      for (const k of keys) { if (k !== VERSION) { try { await caches.delete(k); } catch (e) {} } }
+    } catch (e) {}
+    try { await self.clients.claim(); } catch (e) {}
+  })());
+});
+
+function refreshKey(cacheP, keys, url) {
+  return (async function () {
+    try {
+      const res = await fetch(url, { cache: 'no-cache' });
+      if (res && res.ok) {
+        const c = await cacheP;
+        if (c) { for (const k of keys) await putSafe(c, k, res); }
+        return res;
+      }
+    } catch (e) {}
+    return null;
+  })();
+}
+
+self.addEventListener('fetch', function (event) {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+  let url;
+  try { url = new URL(req.url); } catch (e) { return; }
+  if (url.origin !== self.location.origin) return;   /* 다른 사이트 요청은 손대지 않습니다 */
+
+  if (req.mode === 'navigate') {
+    /* 앱을 새로 열 때 저장해 둔 화면을 '즉시' 보여 줍니다(스플래시가 멈추지 않음).
+       새 화면은 뒤에서 조용히 받아 두었다가 다음 실행부터 씁니다(stale-while-revalidate). */
+    const cacheP = caches.open(VERSION).catch(function () { return null; });
+    const refreshP = refreshKey(cacheP, ['./index.html', './'], req.url);
+    try { event.waitUntil(refreshP.catch(function () {})); } catch (e) {}
+    event.respondWith((async function () {
+      try {
+        const c = await cacheP;
+        let hit = null;
+        if (c) { try { hit = (await c.match('./index.html')) || (await c.match('./')); } catch (e) {} }
+        if (hit) return hit;              /* 저장본 있음 → 네트워크를 기다리지 않고 바로 첫 화면 */
+        const netRes = await refreshP;    /* 첫 방문(저장본 없음) → 새로 받기 */
+        if (netRes) return netRes;
+        return new Response('오프라인 상태이며 저장된 화면이 없습니다. 인터넷을 켜고 한 번 열어 주세요.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      } catch (e) {
+        try {
+          const c = await cacheP;
+          const hit = c ? ((await c.match('./index.html')) || (await c.match('./'))) : null;
+          if (hit) return hit;
+        } catch (e2) {}
+        return new Response('오프라인 상태이며 저장된 화면이 없습니다. 인터넷을 켜고 한 번 열어 주세요.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+      }
+    })());
+    return;
+  }
+
+  /* 그 밖의 같은 사이트 요청(도시 JSON·Leaflet·아이콘·manifest) — cache-first + 뒤에서 갱신(stale-while-revalidate) */
+  event.respondWith((async function () {
+    let cache = null;
+    try { cache = await caches.open(VERSION); } catch (e) {}
+    let hit = null;
+    if (cache) { try { hit = await cache.match(req, { ignoreSearch: true }); } catch (e) {} }
+    if (hit) {
+      try { event.waitUntil(refreshKey(Promise.resolve(cache), [req], req.url).catch(function () {})); } catch (e) {}
+      return hit;
+    }
+    try {
+      const res = await fetch(req);
+      if (res && res.ok && cache) { try { await putSafe(cache, req, res); } catch (e) {} }
+      return res;
+    } catch (e) {
+      const alt = cache ? await cache.match(req, { ignoreSearch: true }) : null;
+      if (alt) return alt;
+      return new Response('', { status: 504, statusText: 'offline' });
+    }
+  })());
+});

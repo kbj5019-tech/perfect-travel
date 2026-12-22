@@ -5,6 +5,37 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>완벽한 여행 — 기본정보·날씨·관광명소·맛집·숙박·사진명소·교통·일정·경비</title>
 <meta name="description" content="완벽한 여행 — 대한민국 24개 시·군(6개 권역: 수도권·강원·충청·전라·경상·제주) 여행 준비: 기본정보→날씨→관광명소→맛집→숙박→사진명소→교통→일정·코스→경비 9단계. 여행 교통수단·일정 추가 체크·숙박비·입장료·대중교통비·기타경비 자동 합산, 예산 사용률, 최종 여행 보고서 인쇄까지.">
+<meta name="theme-color" content="#d9eeff">
+<!-- v44 — 공유 미리보기(오픈그래프) -->
+<meta property="og:title" content="완벽한 여행 — 24개 시·군 여행 준비·일정·경비 플래너">
+<meta property="og:description" content="관광명소·맛집·숙박·사진명소·교통·일정·경비를 9단계로. 24개 시·군, 최단동선 코스 지도, 1원 단위 경비 계산, 최종 여행 보고서. 앱처럼 설치(PWA)해 오프라인에서도 열립니다.">
+<meta property="og:image" content="https://kbj5019-tech.github.io/perfect-travel/icons/icon-512.png">
+<meta property="og:url" content="https://kbj5019-tech.github.io/perfect-travel/">
+<meta property="og:type" content="website">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="완벽한 여행">
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+<script>
+  /* v44 — 앱(PWA)으로 설치해 연 화면이면 설치 버튼을 처음부터 숨깁니다.
+     (localStorage 설치 기록은 남기지 않습니다 — 앱을 삭제하고 크롬으로 다시 오면 버튼이 다시 보입니다.) */
+  try {
+    var __ptStand44 = false;
+    try {
+      if (window.matchMedia) {
+        ['(display-mode: standalone)', '(display-mode: fullscreen)', '(display-mode: minimal-ui)', '(display-mode: window-controls-overlay)'].forEach(function (q) {
+          try { if (matchMedia(q).matches) __ptStand44 = true; } catch (e) {}
+        });
+      }
+      if (navigator.standalone === true) __ptStand44 = true;
+      if (document.referrer && document.referrer.indexOf('android-app://') === 0) __ptStand44 = true;
+    } catch (e) {}
+    if (__ptStand44) document.documentElement.classList.add('pwa-standalone');
+  } catch (e) {}
+</script>
 <style>
   :root{
     --qn-h:57px; /* v35 — 화면 맨 꼭대기 고정 메뉴 바(nav.quick) 높이. JS가 실측해 갱신 */
@@ -1686,6 +1717,83 @@
     .fc-btn{margin-left:0;}
     .fc-inp{flex:1 1 100%;}
   }
+  /* ================= v44 — ✨ 샘플 여행 · 📲 앱 설치(PWA) · ⚖️ 출처·저작권 푸터 ================= */
+  .brandline .bl-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-left:auto;}
+  .brandline #btnPwaInstall{flex:0 0 auto;font-size:12.5px;padding:8px 11px;border-radius:11px;background:linear-gradient(135deg,#2b73b8,#1f5a93);color:#fff;border:1px solid #1f5a93;box-shadow:0 2px 8px rgba(43,115,184,.28);white-space:nowrap;cursor:pointer;}
+  .brandline #btnPwaInstall:hover{filter:brightness(1.08);}
+  .brandline #btnPwaInstall:active{transform:translateY(1px);}
+  .brandline #btnPwaInstall[hidden]{display:none!important;}
+  html.pwa-standalone #btnPwaInstall{display:none!important;}
+  @media(max-width:560px){
+    .brandline .bl-actions{gap:5px;}
+    .brandline #btnPwaInstall{font-size:11.5px;padding:7px 9px;}
+  }
+  #pwaGuideModal{position:fixed;inset:0;z-index:96;background:rgba(12,26,40,.56);padding:14px;display:flex;align-items:center;justify-content:center;}
+  #pwaGuideModal[hidden]{display:none!important;}
+  .pwa-guide-card{width:100%;max-width:520px;max-height:min(86vh,820px);overflow-y:auto;background:linear-gradient(180deg,#ffffff 0%,#f6fbff 100%);color:var(--ink);border:1px solid #c3e2fb;border-radius:20px;box-shadow:0 24px 70px rgba(10,40,70,.38);padding:16px 16px 14px;}
+  .pwa-guide-head{display:flex;align-items:center;gap:11px;}
+  .pwa-guide-icon{width:46px;height:46px;border-radius:13px;border:1px solid #c3e2fb;flex:0 0 auto;background:linear-gradient(135deg,#e6f4ff,#9ed0f7);display:grid;place-items:center;font-size:24px;}
+  .pwa-guide-title{font-size:16px;font-weight:900;line-height:1.3;}
+  .pwa-guide-sub{font-size:12px;color:var(--ink-2);font-weight:700;margin-top:2px;line-height:1.45;}
+  .pwa-guide-close{margin-left:auto;flex:0 0 auto;width:30px;height:30px;border-radius:999px;border:1px solid #cfe4f7;background:#eef7ff;color:var(--sky-700);font-weight:900;cursor:pointer;}
+  .pwa-guide-section{border:1px solid #d6e9fa;border-radius:14px;background:#fff;padding:11px 12px;margin-top:10px;}
+  .pwa-guide-section.pwa-guide-now{border-color:#8ec5ee;box-shadow:0 0 0 3px rgba(142,197,238,.16);background:#f7fcff;}
+  .pwa-guide-sec-title{font-size:13.5px;font-weight:900;color:var(--ink);display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+  .pwa-guide-now-badge{font-size:10.5px;font-weight:900;background:var(--sky-500);color:#fff;border-radius:999px;padding:2px 7px;}
+  .pwa-guide-list{margin:7px 0 0;padding-left:19px;display:grid;gap:4px;font-size:12.8px;color:var(--ink-2);font-weight:700;line-height:1.55;}
+  .pwa-guide-list b{color:var(--ink);}
+  .pwa-guide-foot{margin-top:12px;display:flex;justify-content:flex-end;}
+  .pwa-guide-ok{border:0;border-radius:12px;padding:10px 18px;font-weight:900;font-size:13.5px;color:#fff;background:linear-gradient(135deg,var(--sky-500),var(--sky-600));cursor:pointer;}
+
+  /* ✨ 샘플 여행 바로 보기 (시작 화면 — 출발지·여행지 선택 바로 아래) */
+  .sg-sample{margin:10px 0 2px;}
+  body:not(.no-city) .sg-sample{display:none!important;}
+  .sg-sample-btn{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:14px 16px;border-radius:18px;border:1px solid #f0b429;background:linear-gradient(135deg,#fff7d6 0%,#ffe29a 55%,#ffd166 100%);color:#4a2a00;cursor:pointer;box-shadow:0 6px 18px rgba(240,150,20,.22);transition:transform .08s ease, filter .15s ease;min-width:0;}
+  .sg-sample-btn:hover{filter:brightness(1.03);}
+  .sg-sample-btn:active{transform:translateY(1px);}
+  .sg-sample-btn:focus-visible{outline:3px solid #f0b429;outline-offset:2px;}
+  .sg-sample-btn:disabled{opacity:.75;cursor:wait;}
+  .sg-sample-ic{flex:0 0 auto;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;font-size:24px;background:#fff;border:1px solid #f0d9a8;box-shadow:0 2px 8px rgba(154,98,0,.14);}
+  .sg-sample-tx{flex:1 1 auto;min-width:0;display:grid;gap:2px;}
+  .sg-sample-tx b{font-size:16.5px;font-weight:900;letter-spacing:-.02em;line-height:1.3;color:#3d2200;}
+  .sg-sample-tx small{font-size:12px;font-weight:800;color:#7a4a00;line-height:1.4;overflow-wrap:anywhere;}
+  .sg-sample-arrow{flex:0 0 auto;font-size:24px;font-weight:900;color:#9a6200;line-height:1;}
+  .sg-sample-note{margin:8px 2px 0;font-size:11.8px;font-weight:700;color:var(--ink-3);line-height:1.5;}
+  .sg-sample-btn.is-loading .sg-sample-ic{animation:pt44spin 1.1s linear infinite;}
+  @keyframes pt44spin{0%{transform:rotate(0)}100%{transform:rotate(360deg)}}
+  @media(max-width:520px){
+    .sg-sample{margin:12px 0 2px;}
+    .sg-sample-btn{padding:12px 12px;gap:10px;border-radius:15px;}
+    .sg-sample-ic{width:38px;height:38px;font-size:21px;border-radius:12px;}
+    .sg-sample-tx b{font-size:14.5px;}
+    .sg-sample-tx small{font-size:11px;}
+  }
+
+  /* ✨ 샘플 미리보기 배너 (스크롤해도 메뉴 바 아래에 붙어 있어 초기화 버튼이 항상 보임) */
+  .sample-banner{margin:0 0 14px;position:sticky;top:calc(var(--qn-h,57px) + 6px);z-index:35;}
+  .sample-banner[hidden]{display:none!important;}
+  .sample-banner .sb-in{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 12px;border-radius:15px;border:1px solid #f0b429;background:linear-gradient(135deg,#fffbeb,#fff3c4);box-shadow:var(--shadow-sm);}
+  .sample-banner .sb-ic{font-size:18px;line-height:1;}
+  .sample-banner .sb-txt{flex:1 1 220px;min-width:0;font-size:12.6px;font-weight:800;color:#5c3d00;line-height:1.5;overflow-wrap:anywhere;}
+  .sample-banner .sb-txt b{color:#3d2200;font-weight:900;}
+  .sample-banner .sb-txt span{font-weight:700;color:#7a5310;}
+  .sample-banner .sb-reset{flex:0 0 auto;border:1px solid #d99a1a;background:#fff;color:#7a4a00;border-radius:11px;padding:8px 12px;font-size:12.2px;font-weight:900;cursor:pointer;}
+  .sample-banner .sb-reset:hover{background:#fff7d6;}
+  body.no-city .sample-banner{display:none!important;}
+
+  /* ⚖️ 출처·저작권 안내 푸터 (footer 밖 — 시작 화면에서도 보임) */
+  main .legal{margin-top:14px;padding:13px 14px;border:1px solid var(--line);border-radius:15px;background:rgba(255,255,255,.72);}
+  .legal-title{margin:0 0 8px;font-size:13px;font-weight:900;color:var(--ink);}
+  .legal-list{margin:0;display:grid;gap:7px;}
+  .legal-list > div{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:start;}
+  .legal-list dt{font-size:12px;font-weight:900;color:var(--sky-700);}
+  .legal-list dd{margin:0;font-size:12px;color:var(--ink-2);font-weight:600;line-height:1.55;overflow-wrap:anywhere;}
+  .legal-list dd b{color:var(--ink);font-weight:800;}
+  .legal-note{margin:8px 0 0;font-size:11.3px;color:var(--ink-3);font-weight:600;}
+  @media(max-width:560px){
+    main .legal{padding:11px 12px;}
+    .legal-list > div{grid-template-columns:1fr;gap:1px;}
+  }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -1696,7 +1804,10 @@
   <div class="hero-inner">
     <div class="brandline">
       <span class="bl-text"><span class="brand-title" id="brandTitle">완벽한 여행</span></span>
-      <button type="button" class="btn primary" id="reportTop">📄 최종 여행 보고서</button>
+      <div class="bl-actions">
+        <button type="button" class="btn primary" id="reportTop">📄 최종 여행 보고서</button>
+        <button type="button" class="btn" id="btnPwaInstall" aria-label="완벽한 여행 앱 설치" title="휴대폰·PC에 앱처럼 설치합니다">📲 앱 설치</button>
+      </div>
     </div>
 
     <!-- 최상단 — 여행 제목 · 날짜 · 저장/불러오기 -->
@@ -1750,6 +1861,14 @@
           </span>
         </span>
       </h1>
+      <div class="sg-sample" id="sampleBox">
+        <button type="button" class="sg-sample-btn" id="sampleTripBtn" aria-label="샘플 여행 바로 보기 — 전주·태안 3박4일">
+          <span class="sg-sample-ic" aria-hidden="true">✨</span>
+          <span class="sg-sample-tx"><b>샘플 여행 바로 보기</b><small>전주 · 태안 3박4일 — 최단동선 코스 지도 · 1원 단위 경비 · 보고서까지</small></span>
+          <span class="sg-sample-arrow" aria-hidden="true">›</span>
+        </button>
+        <p class="sg-sample-note">누르면 실제 24개 시·군 자료로 짠 다도시 샘플이 채워집니다. 💾 저장을 누르기 전까지 내 저장 여행은 그대로입니다.</p>
+      </div>
       <div class="segbar" id="segBar" role="tablist" aria-label="여행 구간 탭" hidden></div>
       <p class="rb-line" id="rbLine" aria-live="polite"></p>
 
@@ -1839,6 +1958,14 @@
 <div class="nav-save-toast" id="navSaveToast" role="status" aria-live="polite" hidden></div>
 
 <main class="wrap" id="main">
+  <!-- v44: ✨ 샘플 여행 미리보기 배너 (저장 전까지 메모리에서만 동작) -->
+  <div class="sample-banner" id="sampleBanner" hidden role="status" aria-live="polite">
+    <div class="sb-in">
+      <span class="sb-ic" aria-hidden="true">✨</span>
+      <span class="sb-txt"><b>샘플 여행 미리보기</b> — 전주·태안 3박4일 코스입니다. <span>수정하거나 💾 저장하기 전까지 내 저장 여행은 바뀌지 않습니다.</span></span>
+      <button type="button" class="sb-reset" id="sampleResetBtn" title="샘플을 닫고 처음(출발지·여행지 선택) 화면으로 돌아갑니다">↩ 초기화</button>
+    </div>
+  </div>
 
   <!-- v19: 시작(초기화) 안내 — 출발지·여행지를 고르기 전 -->
   <section class="card start-guide" id="startGuide" aria-labelledby="startGuideTitle">
@@ -2332,6 +2459,19 @@
     <ul class="credits" id="credits"></ul>
     <p id="foot5"><b>도시 전환</b> — 상단 선택기에서 <b>권역</b>을 고른 뒤 <b>시·군</b>을 선택하면 24개 시·군(수도권·강원·충청·전라·경상·제주 6개 권역)의 자료를 그때그때 불러옵니다. 선택한 도시 자료는 한 번 불러오면 다시 전환할 때 바로 표시됩니다.</p>
   </footer>
+    <section class="legal" id="legalFooter" aria-labelledby="legalTitle">
+      <h2 class="legal-title" id="legalTitle">⚖️ 출처 · 저작권 · 오픈소스 안내</h2>
+      <dl class="legal-list">
+        <div><dt>📷 사진</dt><dd>관광지·맛집·사진 명소 사진은 <b>위키미디어 공용의 자유이용(CC BY·CC BY-SA·퍼블릭 도메인)</b> 사진이며, 사진마다 저작자·라이선스·출처를 표시했습니다. 각 사진의 권리는 원 저작자에게 있습니다.</dd></div>
+        <div><dt>🏨 숙소 사진</dt><dd>숙소 사진은 <b>외부 사진 0장</b>입니다(저작권 보호를 위해 넣지 않았습니다). 숙소는 이름·주소·요금 안내와 <b>야놀자·네이버 지도 검색 링크</b>만 제공하며, 요금과 운영은 바뀔 수 있습니다.</dd></div>
+        <div><dt>🗺️ 지도</dt><dd>지도는 오픈소스 <b>Leaflet 1.9.4</b>(BSD-2-Clause)를 사용합니다. 일반 지도 © Esri (World Street Map) · 대체 지도 © OpenStreetMap contributors © CARTO (CartoDB Voyager) · 위성 지도 © Esri (World Imagery). 지도 타일은 인터넷 연결이 필요합니다.</dd></div>
+        <div><dt>🌤️ 날씨·자료</dt><dd>실시간 날씨는 Open-Meteo 무료 API, 기후 평년값은 Open-Meteo ERA5 재분석(2005~2024)입니다. 입장료·운영시간·운임은 각 도시 공식 관광 안내, 코레일 운임표(2026.9.1), 고속버스 예매, 행정안전부 지방공공요금, 여객선 운임 안내를 참고했습니다(2026년 12월 조회).</dd></div>
+        <div><dt>📜 라이선스</dt><dd>완벽한 여행 © 2026 · 무료 공개 서비스입니다. 포함된 오픈소스: Leaflet 1.9.4 (BSD-2-Clause) · 글꼴은 기기 기본 글꼴을 씁니다.</dd></div>
+        <div><dt>🔒 개인정보</dt><dd>입력한 여행 계획·메모·갤러리 사진은 <b>이 브라우저 기기(localStorage·IndexedDB)에만</b> 저장되며 서버로 보내지 않습니다.</dd></div>
+        <div><dt>💬 문의</dt><dd>오류 제보·건의는 <a href="https://github.com/kbj5019-tech/perfect-travel/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 남겨 주세요. 외부 링크(야놀자·네이버 지도·코레일 등)는 각 사이트의 약관을 따릅니다.</dd></div>
+      </dl>
+      <p class="legal-note">※ 안내용 개인 이메일은 두지 않았습니다. 사진·요금·운영시간은 바뀔 수 있으니 방문 전 공식 안내를 한 번 더 확인하세요.</p>
+    </section>
 </main>
 
 <div class="hovercard" id="hoverCard" aria-hidden="true">
@@ -2427,6 +2567,22 @@
       <button type="button" class="btn tg-ghost" id="tgECancel" data-tg-edit-act="cancel">취소</button>
       <button type="button" class="btn primary" id="tgESave" data-tg-edit-act="save">저장</button>
     </div>
+  </div>
+</div>
+
+<!-- v44: 📲 앱 설치 방법 안내 창 -->
+<div id="pwaGuideModal" hidden role="dialog" aria-modal="true" aria-labelledby="pwaGuideTitle">
+  <div class="pwa-guide-card">
+    <div class="pwa-guide-head">
+      <span class="pwa-guide-icon" aria-hidden="true">✈️</span>
+      <div style="min-width:0;flex:1 1 auto">
+        <div id="pwaGuideTitle" class="pwa-guide-title">완벽한 여행을 앱처럼 설치하기</div>
+        <div class="pwa-guide-sub">홈 화면·바탕화면에 여행 아이콘이 생기고, 인터넷이 없어도 열립니다.</div>
+      </div>
+      <button type="button" id="pwaGuideClose" class="pwa-guide-close" aria-label="닫기">✕</button>
+    </div>
+    <div id="pwaGuideSteps"></div>
+    <div class="pwa-guide-foot"><button type="button" id="pwaGuideOk" class="pwa-guide-ok">확인했어요</button></div>
   </div>
 </div>
 
@@ -3839,8 +3995,10 @@ function routeRows(aId, bId) {
   rows.push({ how: '택시', time: '약 ' + tm + '분', cost: won(tf.lo) + '~' + won(tf.hi), memo: (outer ? '외곽 구간 할증 반영(추정)' : '시내 구간') + ' · ' + txBase });
   if (km <= 2.4) rows.push({ how: '도보', time: '약 ' + walkMinutes(km) + '분', cost: '무료', memo: '약 ' + km.toFixed(1) + 'km · 평지 기준' });
   if (km >= 2.5) {
-    const cost = Math.round((km * 170 + 2000) / 100) * 100;
-    rows.push({ how: '자가용', time: '약 ' + Math.max(4, tm - 3) + '분', cost: won(cost), memo: '유류 약 ' + won(Math.round(km * 170)) + ' (편도·추정)' });
+    /* v44 — 현지 이동·제주 육로와 같은 유류 기준(LOCAL_CFG.fuelPerKm = 142원/km)으로 통일.
+       표시 금액 = 유류 = round(km × 142) 1원 일치 (기존 km×170 + 숨은 주차 2,000원 제거). */
+    const fuel = Math.round(km * LOCAL_CFG.fuelPerKm);
+    rows.push({ how: '자가용', time: '약 ' + Math.max(4, tm - 3) + '분', cost: won(fuel), memo: '유류 ' + LOCAL_CFG.fuelPerKm + '원/km × ' + km.toFixed(1) + 'km = ' + won(fuel) + ' (편도·추정)' });
   }
   return { rows, km, outer, tf, tm, bt, transitHow };
 }
@@ -6991,6 +7149,7 @@ function updateStartGuide() {
 }
 /* v19 — 「여행지 선택」으로 되돌리기(full=true면 출발지까지 처음 상태로) */
 function clearCityStateToStart(full) {
+  if (typeof pt44SampleExit === 'function') { try { pt44SampleExit(); } catch (e) { } }
   if (typeof allSegsExit === 'function') { try { allSegsExit({ silent: true }); } catch (e) { } }
   _cityReqSeq++;
   setCityLoading(false);
@@ -7011,6 +7170,7 @@ function clearCityStateToStart(full) {
   try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
 }
 function onRegionChange(regionId) {
+  if (typeof pt44SampleExit === 'function') { try { pt44SampleExit(); } catch (e) { } }
   const r = REGIONS.find(x => x.id === regionId);
   if (!r) { clearCityStateToStart(true); return; }
   if (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1 && typeof CITY !== 'undefined' && CITY) {
@@ -7032,6 +7192,7 @@ function onRegionChange(regionId) {
   updateStartGuide();
 }
 function onCitySelected(id) {
+  if (typeof pt44SampleExit === 'function') { try { pt44SampleExit(); } catch (e) { } }
   if (!id) {
     /* 「여행지 선택」 선택 → 처음(출발지 선택 · 여행지 선택) 상태로 깨끗이 초기화 */
     clearCityStateToStart(true);
@@ -9593,6 +9754,7 @@ async function saveTrip() {
   const savedMode = await tripStoreWrite(arr);
   if (!savedMode) return null;
   currentTripId = snap.id;
+  if (typeof pt44SampleExit === 'function') { try { pt44SampleExit(); } catch (e) { } }
   if (typeof tripGalleryRefresh === 'function') { try { tripGalleryRefresh(); } catch (e) { } }
   renderTripList(snap.id);
   const modeNote = (savedMode === 'idb') ? ' · 브라우저 저장소(IndexedDB)에 안전하게 보관' : (savedMode === 'ls-compact' ? ' · 오래된 좌표를 경량화해 저장' : '');
@@ -9601,6 +9763,7 @@ async function saveTrip() {
   return snap;
 }
 async function loadTrip(id) {
+  if (typeof pt44SampleExit === 'function') { try { pt44SampleExit(); } catch (e) { } }
   if (typeof allSegsExit === 'function') { try { allSegsExit({ silent: true }); } catch (e) { } }
   const arr = tripStoreRead();
   const t = arr.find(x => x.id === id);
@@ -15648,6 +15811,246 @@ function ferryAfterChange(city) {
     try { if (typeof moneyFormatLive === 'function') moneyFormatLive(inp); } catch (er) { }
   });
 })();
+
+/* =========================================================
+   v44 — ✨ 샘플 여행 바로 보기 · 📲 앱 설치(PWA) · 서비스워커
+   ========================================================= */
+const PT44_SAMPLE = {
+  originName: '오남읍',
+  title: '✨ 샘플 · 전주·태안 3박4일',
+  segments: [
+    { city: 'jeonju', nights: 2, picks: { attr: [0, 1, 2, 3, 6, 9], food: [0, 5, 6], stay: [1, 2] } },
+    { city: 'taean', nights: 1, picks: { attr: [0, 1, 3, 5], food: [0, 6], stay: [6], photo: [0, 5] } }
+  ]
+};
+let pt44SampleOn = false;
+let pt44SampleBusy = false;
+function pt44Wait(ms) { return new Promise(function (r) { setTimeout(r, ms || 0); }); }
+async function pt44Until(fn, ms) {
+  const t0 = Date.now();
+  while (Date.now() - t0 < (ms || 15000)) {
+    try { if (fn()) return true; } catch (e) { }
+    await pt44Wait(40);
+  }
+  return false;
+}
+function pt44SampleExit() {
+  pt44SampleOn = false;
+  try { const b = document.getElementById('sampleBanner'); if (b) b.hidden = true; } catch (e) { }
+}
+function pt44SampleReset() {
+  pt44SampleExit();
+  try { clearCityStateToStart(true); } catch (e) { }
+  try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { }
+}
+function pt44SetNights(n) {
+  for (let k = 0; k < 24; k++) {
+    const cur = (typeof SEGMENTS !== 'undefined' && SEGMENTS[segActive]) ? SEGMENTS[segActive].nights : calcState.nights;
+    const c = (cur === null || cur === undefined || cur === '') ? 0 : Math.round(Number(cur) || 0);
+    if (c === n) return true;
+    if (typeof changeSegmentNights === 'function') changeSegmentNights(segActive, c < n ? 1 : -1);
+    else { calcState.nights = c < n ? c + 1 : c - 1; onNightsChanged({ syncDate: true }); }
+  }
+  return false;
+}
+function pt44ApplyPicks(p) {
+  const st = planStore();
+  ['attr', 'food', 'stay', 'photo'].forEach(function (k) {
+    (p[k] || []).forEach(function (i) { if (Number.isInteger(i) && i >= 0 && st[k]) st[k].add(i); });
+  });
+  picks = st.attr;
+  calcState.stayPinned = '';
+  refreshPlanUI();
+  try { syncStayGrade(); } catch (e) { }
+  try { renderCalcControls(); } catch (e) { }
+}
+async function pt44ShowSample() {
+  if (pt44SampleBusy) return false;
+  pt44SampleBusy = true;
+  const btn = document.getElementById('sampleTripBtn');
+  if (btn) { btn.disabled = true; btn.classList.add('is-loading'); const b = btn.querySelector('.sg-sample-tx b'); if (b) b.textContent = '✨ 샘플 여행 준비 중…'; }
+  try {
+    pt44SampleExit();
+    try { if (typeof allSegsExit === 'function') allSegsExit({ silent: true }); } catch (e) { }
+    clearCityStateToStart(true);
+    /* 1) 출발지 — 오남읍 */
+    const oi = document.getElementById('originInput'); if (oi) oi.value = PT44_SAMPLE.originName;
+    const oa = document.getElementById('originApply'); if (oa) oa.click();
+    await pt44Wait(50);
+    if (!origin) setOrigin(makeCustom(PT44_SAMPLE.originName), true);
+    /* 2) 1구간 — 전주 2박 */
+    fillCityOptions(REGION_OF['jeonju'], 'jeonju');
+    await setCity('jeonju');
+    if (!(await pt44Until(function () { return typeof CITY !== 'undefined' && CITY && CITY.id === 'jeonju' && !document.body.classList.contains('city-loading'); }, 20000))) throw new Error('전주 자료를 불러오지 못했습니다');
+    await pt44Wait(50);
+    for (let k = 0; k < 20 && Math.round(Number(calcState.people) || 0) < 2; k++) { const el = document.getElementById('plusPeople'); if (!el) break; el.click(); await pt44Wait(25); }
+    if (calcState.transport !== '자가용') { setTravelTransport('자가용'); await pt44Wait(50); }
+    pt44SetNights(PT44_SAMPLE.segments[0].nights);
+    await pt44Wait(40);
+    pt44ApplyPicks(PT44_SAMPLE.segments[0].picks);
+    await pt44Wait(60);
+    /* 3) 2구간 — 태안 1박 추가 */
+    try { await loadCityData('taean'); } catch (e) { }
+    renderSegBar();
+    const rgEl = document.getElementById('segAddRegion'), ctEl = document.getElementById('segAddCity');
+    if (rgEl) { rgEl.value = '충청'; segFillAddCities('충청'); if (ctEl) ctEl.value = 'taean'; }
+    if (typeof addSegFromPicker === 'function') await addSegFromPicker();
+    if (!(await pt44Until(function () { return typeof CITY !== 'undefined' && CITY && CITY.id === 'taean' && !document.body.classList.contains('city-loading'); }, 20000))) throw new Error('태안 자료를 불러오지 못했습니다');
+    await pt44Wait(50);
+    pt44SetNights(PT44_SAMPLE.segments[1].nights);
+    await pt44Wait(30);
+    pt44ApplyPicks(PT44_SAMPLE.segments[1].picks);
+    await pt44Wait(60);
+    /* 4) 1구간(전주)으로 돌아와 전체 코스 지도 */
+    if (typeof activateSegment === 'function' && SEGMENTS.length > 1) { await activateSegment(0); await pt44Wait(80); }
+    const ti = document.getElementById('tripTitle'); if (ti) ti.value = PT44_SAMPLE.title;
+    /* 샘플은 메모리 미리보기 — 💾 저장을 누르기 전에는 저장 목록을 건드리지 않는다 */
+    currentTripId = null;
+    if (typeof computeCost === 'function') computeCost();
+    try { if (typeof tripCostSummary === 'function') tripCostSummary(); } catch (e) { }
+    if (typeof planHasAny === 'function' && planHasAny() && typeof buildCourse === 'function') buildCourse();
+    await pt44Wait(80);
+    try { const b = document.getElementById('sampleBanner'); if (b) b.hidden = false; } catch (e) { }
+    /* 8. 일정·코스 탭을 먼저 보이게 한 뒤 지도를 그립니다(숨은 상태에서 그리면 지도 크기가 0이라 전체 세계로 축소됨) */
+    try { navExpandAll = false; if (typeof showSection === 'function') showSection('s7'); else { activeId = 's7'; if (typeof applyNavTab === 'function') applyNavTab(); } } catch (e) { }
+    await pt44Wait(60);
+    try {
+      if (typeof cmState !== 'undefined') { cmState.courses = true; cmState.gday = null; cmState.day = 'all'; cmState.fitAll = false; }
+      window.__cmAllOn = true;
+      if (typeof renderCourseMapBox === 'function') renderCourseMapBox();
+    } catch (e) { }
+    await pt44Wait(120);
+    try { if (typeof invalidateCourseMap === 'function') invalidateCourseMap('sample'); } catch (e) { }
+    await pt44Until(function () { try { return typeof cmState !== 'undefined' && cmState.map && !document.getElementById('courseMapBox').hidden; } catch (e) { return false; } }, 5000);
+    await pt44Wait(150);
+    try { if (typeof invalidateCourseMap === 'function') invalidateCourseMap('sample'); } catch (e) { }
+    /* 지도 크기가 잡힌 뒤 전체 코스에 맞춰 다시 그립니다 */
+    try { if (typeof cmState !== 'undefined' && cmState.map && cmState.courses) { cmState.fitAll = false; if (typeof renderCourseMapBox === 'function') renderCourseMapBox(); } } catch (e) { }
+    await pt44Wait(140);
+    /* 8. 일정·코스의 코스 지도가 화면 맨 위(고정 메뉴 바·샘플 배너 바로 아래)에 오도록 맞춰 '3초 만에 지도'를 보여 줍니다 */
+    try {
+      const cmBox = document.getElementById('courseMapBox');
+      if (cmBox && !cmBox.hidden) {
+        const navEl = document.querySelector('nav.quick'), bnEl = document.getElementById('sampleBanner');
+        const off = (navEl ? navEl.offsetHeight : 0) + (bnEl && !bnEl.hidden ? bnEl.offsetHeight : 0) + 26;
+        const top = cmBox.getBoundingClientRect().top + window.scrollY - off;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+      }
+    } catch (e) { }
+    await pt44Wait(120);
+    try { if (typeof invalidateCourseMap === 'function') invalidateCourseMap('sample'); } catch (e) { }
+    pt44SampleOn = true;   /* 지도·스크롤까지 모두 끝난 뒤 '샘플 준비 완료' */
+    try { showToast('✨ 샘플 여행을 열었습니다 — 💾 저장을 누르기 전까지 내 저장 목록은 그대로입니다.'); } catch (e) { }
+    return true;
+  } catch (err) {
+    try { const b = document.getElementById('sampleBanner'); if (b) b.hidden = true; } catch (e) { }
+    try { console.error('[sample]', err); } catch (e) { }
+    try { showToast('❗ 샘플 여행을 여는 중 문제가 생겼습니다: ' + (err && err.message ? err.message : err), true); } catch (e) { }
+    return false;
+  } finally {
+    pt44SampleBusy = false;
+    if (btn) { btn.disabled = false; btn.classList.remove('is-loading'); const b = btn.querySelector('.sg-sample-tx b'); if (b) b.textContent = '샘플 여행 바로 보기'; }
+  }
+}
+(function () {
+  const sb = document.getElementById('sampleTripBtn');
+  if (sb) sb.addEventListener('click', function () { pt44ShowSample(); });
+  const rb = document.getElementById('sampleResetBtn');
+  if (rb) rb.addEventListener('click', function () { pt44SampleReset(); });
+  /* 테스트·진단용 */
+  window.__pt44 = { showSample: pt44ShowSample, resetSample: pt44SampleReset, exitSample: pt44SampleExit, isSampleOn: function () { return pt44SampleOn; }, spec: PT44_SAMPLE };
+})();
+/* ---- 📲 앱 설치(PWA) — 실제 standalone 안에서만 숨김(삭제 후 재방문하면 다시 보임) ---- */
+(function () {
+  'use strict';
+  const st = { deferred: null };
+  const $id = function (id) { return document.getElementById(id); };
+  function isStandalone() {
+    try {
+      if (window.matchMedia) {
+        const modes = ['(display-mode: standalone)', '(display-mode: fullscreen)', '(display-mode: minimal-ui)', '(display-mode: window-controls-overlay)'];
+        for (let i = 0; i < modes.length; i++) { try { if (window.matchMedia(modes[i]).matches) return true; } catch (e0) { } }
+      }
+      if (window.navigator.standalone === true) return true;
+      if (document.referrer && document.referrer.indexOf('android-app://') === 0) return true;
+    } catch (e) { }
+    return false;
+  }
+  function platform() {
+    const ua = String(navigator.userAgent || '');
+    if (/iPhone|iPad|iPod/i.test(ua) || (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'pc';
+  }
+  function updateUI() {
+    const sa = isStandalone();
+    document.documentElement.classList.toggle('pwa-standalone', sa);
+    const btn = $id('btnPwaInstall'); if (!btn) return;
+    const hide = sa || location.protocol === 'file:';
+    btn.hidden = hide;
+    btn.style.display = hide ? 'none' : '';
+  }
+  const GUIDE = [
+    { key: 'android', icon: '📱', title: '안드로이드 크롬', steps: ['크롬 오른쪽 위 <b>⋮(점 3개)</b> 메뉴를 누릅니다.', '목록에서 <b>“앱 설치”</b> 또는 <b>“홈 화면에 추가”</b>를 누릅니다.', '<b>“설치”</b>를 누르면 홈 화면에 여행 아이콘이 생깁니다.'] },
+    { key: 'pc', icon: '💻', title: 'PC 크롬 · 엣지', steps: ['주소창 오른쪽의 <b>설치 아이콘</b>(모니터에 ↓ 모양)을 누릅니다.', '또는 <b>⋮ 메뉴 → “앱으로 설치”</b> (엣지: <b>앱 → 이 사이트를 앱으로 설치</b>)를 누릅니다.', '<b>“설치”</b>를 누르면 바탕화면·시작 메뉴에 여행 아이콘이 생깁니다.'] },
+    { key: 'ios', icon: '🍎', title: '아이폰 · 아이패드 사파리', steps: ['사파리 아래의 <b>공유 버튼(□ 위로 화살표)</b>을 누릅니다.', '목록을 내려 <b>“홈 화면에 추가”</b>를 누릅니다.', '오른쪽 위 <b>“추가”</b>를 누르면 홈 화면에 여행 아이콘이 생깁니다.'] }
+  ];
+  function renderGuide() {
+    const box = $id('pwaGuideSteps'); if (!box) return;
+    const cur = platform();
+    const list = GUIDE.slice().sort(function (a, b) { return a.key === cur ? -1 : (b.key === cur ? 1 : 0); });
+    box.innerHTML = list.map(function (g) {
+      return '<section class="pwa-guide-section' + (g.key === cur ? ' pwa-guide-now' : '') + '" data-pwa-platform="' + g.key + '">' +
+        '<div class="pwa-guide-sec-title">' + g.icon + ' ' + g.title + (g.key === cur ? ' <span class="pwa-guide-now-badge">지금 쓰는 기기</span>' : '') + '</div>' +
+        '<ol class="pwa-guide-list">' + g.steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol></section>';
+    }).join('');
+  }
+  function openGuide() {
+    const m = $id('pwaGuideModal'); if (!m) return;
+    renderGuide(); m.hidden = false;
+    try { document.body.style.overflow = 'hidden'; } catch (e) { }
+  }
+  function closeGuide() {
+    const m = $id('pwaGuideModal'); if (!m) return;
+    m.hidden = true;
+    try { document.body.style.overflow = ''; } catch (e) { }
+  }
+  function triggerInstall() {
+    if (st.deferred) {
+      const ev = st.deferred; st.deferred = null;
+      try {
+        ev.prompt();
+        if (ev.userChoice && typeof ev.userChoice.then === 'function') ev.userChoice.then(function () { updateUI(); }).catch(function () { updateUI(); });
+        updateUI();
+      } catch (e) { updateUI(); openGuide(); }
+    } else openGuide();
+  }
+  function init() {
+    updateUI();
+    const btn = $id('btnPwaInstall'); if (btn) btn.addEventListener('click', triggerInstall);
+    const gc = $id('pwaGuideClose'); if (gc) gc.addEventListener('click', closeGuide);
+    const go = $id('pwaGuideOk'); if (go) go.addEventListener('click', closeGuide);
+    const m = $id('pwaGuideModal'); if (m) m.addEventListener('click', function (e) { if (e.target === m) closeGuide(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeGuide(); });
+    try { const mq = window.matchMedia && window.matchMedia('(display-mode: standalone)'); if (mq) { if (mq.addEventListener) mq.addEventListener('change', updateUI); else if (mq.addListener) mq.addListener(updateUI); } } catch (e) { }
+  }
+  window.addEventListener('beforeinstallprompt', function (e) { try { e.preventDefault(); } catch (err) { } st.deferred = e; updateUI(); });
+  window.addEventListener('appinstalled', function () { st.deferred = null; updateUI(); });
+  window.__pwa44 = {
+    state: function () {
+      const btn = $id('btnPwaInstall'), md = $id('pwaGuideModal');
+      return { standalone: isStandalone(), hasDeferredPrompt: !!st.deferred, platform: platform(), installBtnVisible: !!(btn && btn.style.display !== 'none' && !btn.hidden), guideOpen: !!(md && !md.hidden), proto: location.protocol };
+    },
+    openGuide: openGuide, closeGuide: closeGuide, triggerInstall: triggerInstall, updateUI: updateUI
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+/* ---- 서비스워커 등록 (웹 주소에서만 · 첫 화면은 저장본 즉시, 뒤에서 조용히 갱신) ---- */
+if ('serviceWorker' in navigator && /^https?:/.test(location.protocol)) {
+  window.addEventListener('load', function () {
+    try { navigator.serviceWorker.register('./sw.js').catch(function () { }); } catch (e) { }
+  });
+}
 
 </script>
 </body>
