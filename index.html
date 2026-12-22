@@ -1863,6 +1863,143 @@
     #guideModal .start-guide .sg-lead{font-size:12.8px;}
     #guideModal .gm-foot{padding:9px 12px 12px;}
   }
+  /* ================= v47 — 🌏 해외 여행 모드 (환율 · 외화/원화 1원 경비 · 일정 · 공식 검색 링크 · 준비물) ================= */
+  .mode-switch{display:inline-flex;flex-wrap:wrap;gap:5px;margin:0 0 10px;padding:4px;border:1px solid #bcdcf7;border-radius:14px;background:rgba(255,255,255,.9);box-shadow:var(--shadow-sm);max-width:100%;}
+  .mode-btn{border:0;background:transparent;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:900;color:var(--ink-2);cursor:pointer;white-space:nowrap;line-height:1.3;}
+  .mode-btn.on{background:linear-gradient(135deg,var(--sky-500),var(--sky-600));color:#fff;box-shadow:0 2px 8px rgba(43,115,184,.26);}
+  .mode-btn:focus-visible{outline:2px solid var(--sky-400);outline-offset:2px;}
+  @media(max-width:560px){ .mode-switch{gap:4px;} .mode-btn{font-size:12px;padding:6px 10px;} }
+  body.overseas-mode{padding-top:0;}
+  body.overseas-mode nav.quick,
+  body.overseas-mode .routebar > :not(.mode-switch),
+  body.overseas-mode #heroSub,
+  body.overseas-mode #heroChips,
+  body.overseas-mode #tripGallery,
+  body.overseas-mode #officialPanel,
+  body.overseas-mode #s1, body.overseas-mode #s2, body.overseas-mode #s3, body.overseas-mode #s4,
+  body.overseas-mode #s5, body.overseas-mode #s6, body.overseas-mode #s7, body.overseas-mode #s8,
+  body.overseas-mode #s9,
+  body.overseas-mode .foot,
+  body.overseas-mode .sample-banner{display:none!important;}
+  body.overseas-mode #reportTop{display:inline-flex!important;} /* no-city 규칙보다 뒤 — 해외 모드에서는 보고서 버튼 항상 보임 */
+  #overseasPanel[hidden]{display:none!important;}
+  .ov-card [hidden],#ovCustomWrap[hidden],#ovItemCancel[hidden]{display:none!important;} /* .ov-field/.btn 의 display 가 hidden 속성을 덮지 않게 */
+  .ov-panel{margin:14px 0 0;}
+  .ov-inner{display:flex;flex-direction:column;gap:14px;min-width:0;}
+  .ov-hero{padding:4px 2px 0;}
+  .ov-title{margin:0 0 4px;font-size:clamp(20px,3.4vw,27px);line-height:1.25;letter-spacing:-.02em;color:var(--ink);}
+  .ov-lead{margin:0;font-size:13.5px;color:var(--ink-2);max-width:860px;}
+  .ov-hint{margin-top:6px;font-size:12.3px;font-weight:800;color:var(--sky-700);}
+  .ov-tabs{display:flex;flex-wrap:wrap;gap:6px;}
+  .ov-tab{border:1px solid #bcdcf7;background:#f7fcff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:900;color:var(--sky-700);cursor:pointer;white-space:nowrap;}
+  .ov-tab.on{background:var(--sky-600);border-color:var(--sky-600);color:#fff;}
+  .ov-card{background:#fff;border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 16px 14px;min-width:0;scroll-margin-top:12px;}
+  .ov-h{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:16px;font-weight:900;color:var(--ink);line-height:1.3;}
+  .ov-num{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;background:var(--sky-100);color:var(--sky-700);font-size:12.5px;font-weight:900;flex:0 0 auto;}
+  .ov-sublbl{margin:12px 0 6px;font-size:12.3px;font-weight:800;color:var(--ink-2);}
+  .ov-note{margin:8px 0 0;font-size:12px;font-weight:700;color:var(--ink-3);line-height:1.5;}
+  .ov-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;min-width:0;}
+  .ov-field{display:flex;flex-direction:column;gap:4px;min-width:0;}
+  .ov-field>label{font-size:12px;font-weight:800;color:var(--ink-2);line-height:1.35;}
+  .ov-card input[type=text],.ov-card input[type=number],.ov-card input[type=date],.ov-card select{width:100%;min-width:0;border:1px solid #c6dff5;border-radius:10px;background:#fbfdff;padding:8px 10px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);}
+  .ov-card input:focus-visible,.ov-card select:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .ov-card input::placeholder{color:#9db2c4;font-weight:600;}
+  .ov-chips{display:flex;flex-wrap:wrap;gap:6px;}
+  .ov-chip{border:1px solid var(--line);background:#f8fcff;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:800;color:var(--ink-2);cursor:pointer;}
+  .ov-chip:hover{background:#eaf5ff;}
+  .ov-chip.on{background:var(--sky-600);color:#fff;border-color:var(--sky-600);}
+  .ov-dateline{margin-top:8px;font-size:12.5px;font-weight:800;color:var(--sky-700);}
+  .ov-ratebox{display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0;}
+  .ov-ratebox input{flex:1 1 120px;min-width:0;}
+  .ov-ratebox .ov-btn{flex:0 1 auto;}
+  .ov-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid #bfdcf4;background:#f5fbff;color:var(--sky-700);border-radius:10px;padding:8px 11px;font-size:12.5px;font-weight:800;cursor:pointer;white-space:nowrap;text-decoration:none;}
+  .ov-btn:hover{background:#e8f4ff;}
+  .ov-btn:disabled{opacity:.6;cursor:default;}
+  .ov-btn.primary{background:linear-gradient(135deg,var(--sky-500),var(--sky-600));color:#fff;border-color:var(--sky-600);}
+  .ov-ratestatus{margin-top:6px;font-size:12px;font-weight:800;color:var(--sky-700);overflow-wrap:anywhere;line-height:1.5;}
+  .ov-ratestatus.warn{color:var(--warn);}
+  .ov-calc{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:end;margin-top:12px;}
+  .ov-arrow{padding:0 2px 9px;font-weight:900;color:var(--sky-600);}
+  .ov-calcres{grid-column:1 / -1;font-size:13px;font-weight:900;color:var(--ink);overflow-wrap:anywhere;line-height:1.5;}
+  .ov-summary{margin-top:10px;padding:11px 12px;border:1px solid #cfe4f7;border-radius:14px;background:linear-gradient(135deg,#f7fcff,#fffdf6);}
+  .ov-sum-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(146px,1fr));gap:8px 12px;}
+  .ov-sum-grid>div{display:flex;flex-direction:column;min-width:0;}
+  .ov-sum-grid span{font-size:11.5px;font-weight:800;color:var(--ink-3);}
+  .ov-sum-grid b{font-size:15px;font-weight:900;color:var(--ink);overflow-wrap:anywhere;}
+  .ov-sum-grid small{font-size:11.5px;font-weight:700;color:var(--ink-3);overflow-wrap:anywhere;}
+  .ov-pos{color:#1f8a5b!important;} .ov-neg{color:#c0392b!important;} .ov-warn{color:#b4690b!important;}
+  .ov-rate-note{color:var(--ink-3);font-weight:700;}
+  .ov-catsum{margin-top:8px;display:flex;flex-direction:column;gap:4px;}
+  .ov-catrow{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink-2);padding:4px 8px;border-radius:9px;background:#f7fbff;border:1px solid #e3f0fb;min-width:0;}
+  .ov-catrow .ov-cat-nm{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;}
+  .ov-catrow .ov-cat-ct{font-size:11.5px;color:var(--ink-3);white-space:nowrap;}
+  .ov-catrow b{white-space:nowrap;}
+  .ov-empty{margin:6px 0 0;font-size:12.5px;font-weight:700;color:var(--ink-3);}
+  .ov-form{margin-top:12px;padding:10px;border:1px solid #d8eafa;border-radius:14px;background:#fbfdff;display:flex;flex-direction:column;gap:8px;}
+  .ov-form-row2{display:flex;flex-wrap:wrap;gap:8px;min-width:0;}
+  .ov-form-row2>.ov-field{flex:1 1 150px;min-width:0;}
+  .ov-form-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+  .ov-formmsg{font-size:12px;font-weight:800;color:var(--ink-2);overflow-wrap:anywhere;}
+  .ov-formmsg.ok{color:#1f8a5b;} .ov-formmsg.warn{color:#c0392b;}
+  .ov-items,.ov-itin{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+  .ov-item{border:1px solid #d8eafa;border-radius:12px;padding:9px 11px;background:#fff;min-width:0;}
+  .ov-item.editing{border-color:#f0b75a;background:#fffaf0;}
+  .ov-item-main{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;min-width:0;}
+  .ov-item-cat{font-size:11.5px;font-weight:800;color:var(--sky-700);background:#eaf5ff;border-radius:999px;padding:2px 8px;white-space:nowrap;}
+  .ov-item-name{font-size:13.5px;font-weight:900;color:var(--ink);overflow-wrap:anywhere;min-width:0;}
+  .ov-item-krw{margin-left:auto;font-size:13.5px;font-weight:900;color:var(--ink);white-space:nowrap;}
+  .ov-item-sub{margin-top:3px;font-size:12px;font-weight:700;color:var(--ink-2);overflow-wrap:anywhere;line-height:1.5;}
+  .ov-item-memo{margin-top:2px;font-size:12px;font-weight:700;color:var(--ink-3);overflow-wrap:anywhere;}
+  .ov-item-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
+  .ov-mini{display:inline-flex;align-items:center;gap:3px;border:1px solid #cfe4f7;background:#f7fcff;color:var(--sky-700);border-radius:8px;padding:4px 8px;font-size:11.5px;font-weight:800;cursor:pointer;text-decoration:none;white-space:nowrap;}
+  .ov-mini:hover{background:#e8f4ff;}
+  .ov-mini:disabled{opacity:.45;cursor:default;}
+  .ov-mini.ov-del{color:#a3302b;border-color:#f3c9c9;background:#fff7f7;}
+  .ov-day{border:1px solid #d8eafa;border-radius:12px;padding:9px 11px;background:#fff;min-width:0;}
+  .ov-day-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;}
+  .ov-day-head b{font-size:13.5px;font-weight:900;color:var(--sky-700);}
+  .ov-day-head span{font-size:12px;font-weight:800;color:var(--ink-3);}
+  .ov-day-head .ov-day-count{margin-left:auto;color:var(--sky-700);}
+  .ov-day-items{display:flex;flex-direction:column;gap:6px;margin-top:6px;}
+  .ov-sit{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 8px;border-radius:10px;background:#f8fcff;border:1px solid #e3f0fb;min-width:0;}
+  .ov-sit-time{font-size:11.5px;font-weight:900;color:var(--sky-700);white-space:nowrap;}
+  .ov-sit-place{font-size:13px;font-weight:900;color:var(--ink);overflow-wrap:anywhere;min-width:0;}
+  .ov-sit-memo{font-size:11.5px;font-weight:700;color:var(--ink-3);overflow-wrap:anywhere;flex:1 1 100%;}
+  .ov-sit-acts{display:flex;flex-wrap:wrap;gap:4px;margin-left:auto;}
+  .ov-links{display:flex;flex-wrap:wrap;gap:7px;}
+  .ov-linkbtn{display:inline-flex;align-items:center;gap:4px;border:1px solid #bcdcf7;background:#f7fcff;color:var(--sky-700);border-radius:11px;padding:8px 12px;font-size:12.5px;font-weight:900;text-decoration:none;white-space:nowrap;}
+  .ov-linkbtn:hover{background:#e8f4ff;}
+  .ov-linkhint{margin-top:8px;font-size:12px;font-weight:800;color:var(--ink-3);overflow-wrap:anywhere;line-height:1.5;}
+  .ov-checkbar{font-size:12.5px;font-weight:900;color:var(--sky-700);margin-bottom:6px;}
+  .ov-check-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:5px;}
+  .ov-check-list li{display:flex;align-items:center;gap:8px;border:1px solid #e0eefb;border-radius:10px;padding:6px 9px;background:#fbfdff;min-width:0;}
+  .ov-check-list label{display:flex;align-items:center;gap:8px;flex:1 1 auto;min-width:0;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer;}
+  .ov-check-list input[type=checkbox]{width:18px;height:18px;flex:0 0 auto;accent-color:var(--sky-600);}
+  .ov-check-list li.done label{color:var(--ink-3);text-decoration:line-through;}
+  .ov-check-list .ov-mini{margin-left:auto;flex:0 0 auto;}
+  .ov-checkadd{display:flex;gap:6px;margin-top:8px;min-width:0;}
+  .ov-checkadd input{flex:1 1 auto;min-width:0;}
+  .ov-checkadd .btn{flex:0 0 auto;}
+  .ov-rp-table th:nth-child(1),.ov-rp-table tr.rp-itemrow td:nth-child(1){width:19%;}
+  .ov-rp-table th:nth-child(2),.ov-rp-table tr.rp-itemrow td:nth-child(2){width:25%;}
+  .ov-rp-table th:nth-child(3),.ov-rp-table tr.rp-itemrow td:nth-child(3){width:30%;}
+  .ov-rp-table th:nth-child(4),.ov-rp-table tr.rp-itemrow td:nth-child(4){width:26%;}
+  .ov-rp-table tr.rp-itemrow td.num{white-space:normal;text-align:right;word-break:break-word;}
+  .ov-rp-day{margin:6px 0;}
+  .ov-rp-day ul{margin:4px 0 0 18px;padding:0;}
+  .ov-rp-day li{margin:2px 0;font-size:12.8px;overflow-wrap:anywhere;}
+  .ov-rp-checks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:3px;font-size:12.8px;font-weight:700;}
+  .ov-rp-checks li{overflow-wrap:anywhere;}
+  @media(max-width:560px){
+    .ov-card{padding:13px 12px 12px;}
+    .ov-calc{grid-template-columns:minmax(0,1fr);}
+    .ov-arrow{display:none;}
+    .ov-item-krw{margin-left:0;width:100%;white-space:normal;}
+    .ov-linkbtn{font-size:12px;padding:7px 10px;white-space:normal;}
+    .ov-form{padding:8px;}
+    .ov-rp-table{font-size:11.5px;}
+    .ov-rp-table td,.ov-rp-table th{padding:6px 5px;}
+  }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -1909,6 +2046,11 @@
 
     <!-- 최상단 — 출발지 ~ 여행지 + 여행 교통수단 -->
     <section class="routebar" aria-labelledby="rbTitle">
+      <!-- v47 — 🇰🇷 국내 24개 시·군 / 🌏 해외 여행(직접 입력) 모드 전환 -->
+      <div class="mode-switch" id="travelModeSwitch" role="tablist" aria-label="여행 모드 선택 (국내·해외)">
+        <button type="button" class="mode-btn on" id="modeDomestic" role="tab" aria-selected="true" data-mode="domestic" aria-controls="main">🇰🇷 국내 24개 시·군</button>
+        <button type="button" class="mode-btn" id="modeOverseas" role="tab" aria-selected="false" data-mode="overseas" aria-controls="overseasPanel">🌏 해외 여행 (직접 입력)</button>
+      </div>
       <h1 class="rb-title" id="rbTitle">
         <span class="rb-part from">
           <span class="ic" aria-hidden="true">🚩</span>
@@ -2039,6 +2181,206 @@
 
   <!-- v46: 본문의 🧭 「여행을 시작해 볼까요?」 시작 안내 카드는 최상단 「📖 사용법」 버튼 팝업(#guideModal)으로 이동했습니다. -->
 
+
+  <!-- v47: 🌏 해외 여행 전용 플래너 — 임의 가격·시간·좌표 0건, 직접 입력한 값만 1원 단위로 계산 -->
+  <section class="ov-panel" id="overseasPanel" aria-labelledby="ovTitle" hidden>
+    <div class="ov-inner">
+      <div class="ov-hero">
+        <h2 class="ov-title" id="ovTitle"><span aria-hidden="true">🌏</span> 해외 여행 플래너</h2>
+        <p class="ov-lead">도시·날짜·인원·환율·경비를 <b>직접 입력</b>하면 외화와 원화를 <b>1원 단위</b>로 함께 계산합니다. 가격·환율·시간을 임의로 채우지 않습니다.</p>
+        <div class="ov-hint" id="ovModeHint">🇰🇷 국내 24개 시·군 자료는 위 「🇰🇷 국내 24개 시·군」을 누르면 그대로 이어집니다.</div>
+      </div>
+
+      <nav class="ov-tabs" id="ovTabs" role="tablist" aria-label="해외 여행 플래너 메뉴">
+        <button type="button" class="ov-tab on" data-ov-target="ovSec-city" role="tab" aria-selected="true">🏙️ 도시·일정</button>
+        <button type="button" class="ov-tab" data-ov-target="ovSec-rate" role="tab" aria-selected="false">💱 통화·환율</button>
+        <button type="button" class="ov-tab" data-ov-target="ovSec-cost" role="tab" aria-selected="false">🧾 해외 경비</button>
+        <button type="button" class="ov-tab" data-ov-target="ovSec-itin" role="tab" aria-selected="false">🗓️ 일정 플래너</button>
+        <button type="button" class="ov-tab" data-ov-target="ovSec-links" role="tab" aria-selected="false">🔗 공식 검색</button>
+        <button type="button" class="ov-tab" data-ov-target="ovSec-check" role="tab" aria-selected="false">✅ 준비물</button>
+      </nav>
+
+      <!-- ① 도시 · 날짜 · 인원 -->
+      <section class="ov-card" id="ovSec-city" aria-labelledby="ovCityTitle">
+        <h3 class="ov-h" id="ovCityTitle"><span class="ov-num">1</span> 도시 · 여행 일정 · 인원</h3>
+        <div class="ov-grid">
+          <div class="ov-field">
+            <label for="ovCity">도시 직접 입력</label>
+            <input id="ovCity" type="text" maxlength="40" placeholder="예: 도쿄, 오사카, 파리" autocomplete="off">
+          </div>
+          <div class="ov-field">
+            <label for="ovPeople">인원 (위 🧳 내 여행·9.경비 인원과 연동)</label>
+            <input id="ovPeople" type="number" min="1" max="10" step="1" inputmode="numeric" placeholder="예: 2">
+          </div>
+        </div>
+        <div class="ov-sublbl">인기 해외 도시 빠른 선택 — 도시명과 기본 통화만 채웁니다 (가격·환율·시간은 채우지 않습니다)</div>
+        <div class="ov-chips" id="ovCityChips" role="group" aria-label="인기 해외 도시 빠른 선택"></div>
+        <div class="ov-grid" style="margin-top:10px">
+          <div class="ov-field">
+            <label for="ovStart">출발일 (위 📅 여행 날짜와 연동)</label>
+            <input id="ovStart" type="date">
+          </div>
+          <div class="ov-field">
+            <label for="ovEnd">귀국일 (위 📅 여행 날짜와 연동)</label>
+            <input id="ovEnd" type="date">
+          </div>
+        </div>
+        <div class="ov-dateline" id="ovDateLine" aria-live="polite"></div>
+      </section>
+
+      <!-- ② 통화 · 환율 -->
+      <section class="ov-card" id="ovSec-rate" aria-labelledby="ovRateTitle">
+        <h3 class="ov-h" id="ovRateTitle"><span class="ov-num">2</span> 통화 · 환율 계산기</h3>
+        <div class="ov-grid">
+          <div class="ov-field">
+            <label for="ovCurrency">통화 선택</label>
+            <select id="ovCurrency" aria-label="통화 선택"></select>
+          </div>
+          <div class="ov-field" id="ovCustomWrap" hidden>
+            <label for="ovCustomCode">통화 코드 직접 입력 (예: CNY)</label>
+            <input id="ovCustomCode" type="text" maxlength="6" placeholder="CNY" autocomplete="off" spellcheck="false">
+          </div>
+          <div class="ov-field">
+            <label for="ovRate" id="ovRateLabel">환율 직접 입력 (원)</label>
+            <div class="ov-ratebox">
+              <input id="ovRate" type="text" inputmode="decimal" placeholder="예: 950" autocomplete="off" spellcheck="false" aria-describedby="ovRateHint">
+              <button type="button" class="ov-btn" id="ovRateFetch">🔄 실시간 참고 환율 불러오기</button>
+            </div>
+          </div>
+        </div>
+        <p class="ov-note" id="ovRateHint">환율은 직접 입력한 값만 사용합니다.</p>
+        <div class="ov-ratestatus" id="ovRateStatus" aria-live="polite"></div>
+        <div class="ov-calc">
+          <div class="ov-field">
+            <label for="ovCalcAmt" id="ovCalcAmtLbl">외화 금액</label>
+            <input id="ovCalcAmt" type="text" inputmode="decimal" placeholder="예: 3000" autocomplete="off" aria-describedby="ovCalcOut">
+          </div>
+          <div class="ov-arrow" aria-hidden="true">→</div>
+          <div class="ov-field">
+            <label>원화 환산액 (1원 단위 반올림)</label>
+            <div class="ov-calcres" id="ovCalcOut" aria-live="polite">금액을 입력하면 원화로 계산합니다.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ③ 해외 경비 항목 -->
+      <section class="ov-card" id="ovSec-cost" aria-labelledby="ovCostTitle">
+        <h3 class="ov-h" id="ovCostTitle"><span class="ov-num">3</span> 해외 경비 항목 (외화 ↔ 원화 1원 단위)</h3>
+        <div class="ov-grid">
+          <div class="ov-field">
+            <label for="ovBudget">총 예산 (원화)</label>
+            <input id="ovBudget" type="text" inputmode="numeric" placeholder="예: 1,500,000" autocomplete="off">
+          </div>
+        </div>
+        <div class="ov-summary" id="ovSummary" aria-live="polite"></div>
+        <div class="ov-catsum" id="ovCatSummary"></div>
+
+        <div class="ov-form" id="ovItemForm">
+          <div class="ov-form-row2">
+            <div class="ov-field">
+              <label for="ovItemCat">카테고리</label>
+              <select id="ovItemCat" aria-label="경비 카테고리"></select>
+            </div>
+            <div class="ov-field">
+              <label for="ovItemName">이름</label>
+              <input id="ovItemName" type="text" maxlength="60" placeholder="예: 도쿄 왕복 항공권, 시부야 에어비앤비" autocomplete="off">
+            </div>
+          </div>
+          <div class="ov-form-row2">
+            <div class="ov-field">
+              <label for="ovItemCur">통화</label>
+              <select id="ovItemCur" aria-label="경비 항목 통화"></select>
+            </div>
+            <div class="ov-field">
+              <label for="ovItemAmt">금액</label>
+              <input id="ovItemAmt" type="text" inputmode="decimal" placeholder="예: 12000" autocomplete="off">
+            </div>
+            <div class="ov-field">
+              <label for="ovItemQty">수량/박수/인원 (선택)</label>
+              <input id="ovItemQty" type="number" min="1" max="99" step="1" inputmode="numeric" placeholder="비우면 1">
+            </div>
+            <div class="ov-field">
+              <label for="ovItemExtra">추가 비용 (청소비·수수료 등, 같은 통화·선택)</label>
+              <input id="ovItemExtra" type="text" inputmode="decimal" placeholder="예: 8000" autocomplete="off">
+            </div>
+          </div>
+          <div class="ov-form-row2">
+            <div class="ov-field">
+              <label for="ovItemMemo">메모 (선택)</label>
+              <input id="ovItemMemo" type="text" maxlength="120" placeholder="예: 3박 · 조식 포함" autocomplete="off">
+            </div>
+            <div class="ov-field">
+              <label for="ovItemLink">예약 링크 (선택 · http/https만)</label>
+              <input id="ovItemLink" type="text" maxlength="500" placeholder="https://..." autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="ov-form-actions">
+            <button type="button" class="btn primary" id="ovItemAdd">+ 경비 항목 추가</button>
+            <button type="button" class="btn" id="ovItemCancel" hidden>취소</button>
+            <span class="ov-formmsg" id="ovItemMsg" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="ov-items" id="ovItemList"></div>
+      </section>
+
+      <!-- ④ 일정 플래너 -->
+      <section class="ov-card" id="ovSec-itin" aria-labelledby="ovItinTitle">
+        <h3 class="ov-h" id="ovItinTitle"><span class="ov-num">4</span> 해외 일정 플래너 (Day 1 ~ Day N)</h3>
+        <p class="ov-note">날짜(출발·귀국)에 맞춰 일차 수가 자동으로 맞춰집니다. 방문 장소·시간 메모·링크를 직접 추가하고 ▲▼로 순서를 바꾸세요.</p>
+        <div class="ov-form">
+          <div class="ov-form-row2">
+            <div class="ov-field">
+              <label for="ovItinDay">일차</label>
+              <select id="ovItinDay" aria-label="일정 일차"></select>
+            </div>
+            <div class="ov-field">
+              <label for="ovItinPlace">방문 장소</label>
+              <input id="ovItinPlace" type="text" maxlength="60" placeholder="예: 센소지" autocomplete="off">
+            </div>
+            <div class="ov-field">
+              <label for="ovItinTime">시간 메모 (자유 입력)</label>
+              <input id="ovItinTime" type="text" maxlength="40" placeholder="예: 오전 10:00" autocomplete="off">
+            </div>
+          </div>
+          <div class="ov-form-row2">
+            <div class="ov-field">
+              <label for="ovItinMemo">메모 (선택)</label>
+              <input id="ovItinMemo" type="text" maxlength="120" placeholder="예: 아사쿠사 → 스카이트리" autocomplete="off">
+            </div>
+            <div class="ov-field">
+              <label for="ovItinLink">링크 (선택 · http/https만)</label>
+              <input id="ovItinLink" type="text" maxlength="500" placeholder="https://..." autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+          <div class="ov-form-actions">
+            <button type="button" class="btn primary" id="ovItinAdd">+ 일정 추가</button>
+            <span class="ov-formmsg" id="ovItinMsg" aria-live="polite"></span>
+          </div>
+        </div>
+        <div class="ov-itin" id="ovItinDays"></div>
+      </section>
+
+      <!-- ⑤ 공식 검색 링크 -->
+      <section class="ov-card" id="ovSec-links" aria-labelledby="ovLinksTitle">
+        <h3 class="ov-h" id="ovLinksTitle"><span class="ov-num">5</span> 원클릭 공식 검색 링크</h3>
+        <p class="ov-note">도시명·날짜·인원이 자동 반영됩니다. 각 버튼은 공식 검색 페이지를 새 탭에서 엽니다(저작권 0% · 크롤링·수집 없음).</p>
+        <div class="ov-links" id="ovLinks" aria-live="polite"></div>
+        <div class="ov-linkhint" id="ovLinksHint"></div>
+      </section>
+
+      <!-- ⑥ 준비 체크리스트 -->
+      <section class="ov-card" id="ovSec-check" aria-labelledby="ovCheckTitle">
+        <h3 class="ov-h" id="ovCheckTitle"><span class="ov-num">6</span> 해외 준비 체크리스트</h3>
+        <div class="ov-checkbar" id="ovCheckBar"></div>
+        <ul class="ov-check-list" id="ovCheckList"></ul>
+        <div class="ov-checkadd">
+          <label class="sr-only" for="ovCheckNew">준비물 직접 추가</label>
+          <input id="ovCheckNew" type="text" maxlength="60" placeholder="직접 추가할 준비물 (예: 유심 바늘)" autocomplete="off">
+          <button type="button" class="btn" id="ovCheckAdd">+ 추가</button>
+        </div>
+      </section>
+    </div>
+  </section>
 
   <!-- 선택한 도시 공식 관광 안내 패널 -->
   <section class="card official" id="officialPanel" aria-labelledby="officialTitle">
@@ -2575,6 +2917,7 @@
         <div><dt>🔎 외부 검색 링크</dt><dd>에어비앤비·유튜브 버튼은 외부 공식 검색 페이지로 이동하는 링크이며, 별도 콘텐츠를 저장·수집하지 않습니다. 야놀자·아고다 버튼도 같은 방식의 공식 검색 링크입니다. 요금·예약·영상은 각 사이트에서 직접 확인하세요.</dd></div>
         <div><dt>🗺️ 지도</dt><dd>지도는 오픈소스 <b>Leaflet 1.9.4</b>(BSD-2-Clause)를 사용합니다. 일반 지도 © Esri (World Street Map) · 대체 지도 © OpenStreetMap contributors © CARTO (CartoDB Voyager) · 위성 지도 © Esri (World Imagery). 지도 타일은 인터넷 연결이 필요합니다.</dd></div>
         <div><dt>🌤️ 날씨·자료</dt><dd>실시간 날씨는 Open-Meteo 무료 API, 기후 평년값은 Open-Meteo ERA5 재분석(2005~2024)입니다. 입장료·운영시간·운임은 각 도시 공식 관광 안내, 코레일 운임표(2026.9.1), 고속버스 예매, 행정안전부 지방공공요금, 여객선 운임 안내를 참고했습니다(2026년 12월 조회).</dd></div>
+        <div id="legalOverseas47"><dt>🌏 해외 여행</dt><dd>해외 여행 환율·일정·경비는 직접 입력 기준이며, 참고 환율 조회 시 외부 공개 환율 API를 사용합니다(항공·숙소·지도·유튜브 버튼은 공식 검색 링크).</dd></div>
         <div><dt>📜 라이선스</dt><dd>완벽한 여행 © 2026 · 무료 공개 서비스입니다. 포함된 오픈소스: Leaflet 1.9.4 (BSD-2-Clause) · 글꼴은 기기 기본 글꼴을 씁니다.</dd></div>
         <div><dt>🔒 개인정보</dt><dd>입력한 여행 계획·메모·갤러리 사진은 <b>이 브라우저 기기(localStorage·IndexedDB)에만</b> 저장되며 서버로 보내지 않습니다.</dd></div>
         <div><dt>💬 문의</dt><dd>오류 제보·건의는 <a href="https://github.com/kbj5019-tech/perfect-travel/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 남겨 주세요. 외부 링크(야놀자·네이버 지도·코레일 등)는 각 사이트의 약관을 따릅니다.</dd></div>
@@ -7303,7 +7646,7 @@ function updateStartGuide() {
   const noCity = (typeof CITY === 'undefined' || !CITY);
   document.body.classList.toggle('no-city', noCity);
   if (typeof updateSectionTitles === 'function') updateSectionTitles();
-  const ts = document.getElementById('tripSave'); if (ts) ts.disabled = noCity;
+  const ts = document.getElementById('tripSave'); if (ts) ts.disabled = noCity && !(typeof isOverseasMode === 'function' && isOverseasMode());
   const sg = document.getElementById('startGuide');
   if (!noCity || !sg) return;
   const rs = document.getElementById('regionSelect');
@@ -9308,6 +9651,8 @@ function updateBudget(rep) {
    --------------------------------------------------------- */
 function nightsLabel(n) { if (n === null || n === undefined || n === '') return '기간 미선택'; return n === 0 ? '당일' : n + '박 ' + (n + 1) + '일'; }
 function openReport() {
+  /* v47 — 해외 여행 모드에서는 해외 전용 최종 보고서(외화 원문 + 원화 환산 1원 일치 표)를 연다 */
+  if (typeof isOverseasMode === 'function' && isOverseasMode()) { ovOpenReport(); return; }
   if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return; }
   if (!($('#courseOut') || {}).innerHTML) { try { buildCourse(); } catch (e) { } }
   renderReport();
@@ -9389,6 +9734,7 @@ function reportRows(rep) {
   return rows;
 }
 function renderReport() {
+  if (typeof isOverseasMode === 'function' && isOverseasMode()) { ovRenderReport(); return; }
   const body = $('#rpBody');
   if (!body) return;
   const rep = window.__cost;
@@ -9844,6 +10190,8 @@ function tripDateSummary() {
   return '';
 }
 function updateTripDateUI() {
+  /* v47 — 해외 여행 모드: 해외 날짜 안내(일차 수 포함)를 표시하고 국내 SEGMENTS·calcState.nights 는 건드리지 않는다 */
+  if (typeof isOverseasMode === 'function' && isOverseasMode()) { ovUpdateDateUI(); return; }
   const el = $('#tripNights'); if (!el) return;
   const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
   const __tn = (typeof segTotalNights === 'function') ? segTotalNights() : calcState.nights;
@@ -9873,6 +10221,8 @@ function syncEndDateFromNights() {
   updateTripDateUI();
 }
 function onTripDateChanged() {
+  /* v47 — 해외 여행 모드에서는 해외 날짜·일정·링크만 갱신 */
+  if (typeof isOverseasMode === 'function' && isOverseasMode()) { ovOnTripDateChanged(); return; }
   const sEl = $('#tripStart'), eEl = $('#tripEnd');
   if (!sEl || !eEl) return;
   if (sEl.value && !eEl.value) {
@@ -9968,6 +10318,11 @@ function renderTripList(selectedId) {
   sel.innerHTML = `<option value="">📂 저장된 여행 목록 (${arr.length})</option>` + arr.map(t => {
     const c = t.calc || {};
     const date = (t.start && t.end) ? `${t.start.slice(5)}~${t.end.slice(5)}` : nightsLabel(Number(c.nights) || 0);
+    /* v47 — 해외 여행 저장본은 같은 목록에서 「🌏 해외」로 구분 표시 */
+    if (t && (t.kind === 'overseas' || t.overseas)) {
+      const oc = (t.overseas && t.overseas.city) ? String(t.overseas.city) : '해외';
+      return `<option value="${esc(t.id)}">${esc(t.title || '제목 없음')} · 🌏 해외 ${esc(oc)} ${esc(date)}</option>`;
+    }
     const cityName = (CITY_CATALOG[t.city] && CITY_CATALOG[t.city].name) || (CITIES[t.city] && CITIES[t.city].name) || t.city || '';
     return `<option value="${esc(t.id)}">${esc(t.title || '제목 없음')} · ${esc(cityName)} ${esc(date)}</option>`;
   }).join('');
@@ -9976,6 +10331,8 @@ function renderTripList(selectedId) {
   ['#tripLoad', '#tripDelete'].forEach(s => { const b = $(s); if (b) b.disabled = !has; });
 }
 async function saveTrip() {
+  /* v47 — 해외 여행 모드: 해외 여행 스냅샷을 같은 저장 목록(localStorage·IndexedDB)에 저장 */
+  if (typeof isOverseasMode === 'function' && isOverseasMode()) return saveOverseasTrip();
   if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return null; }
   const snap = tripSnapshot();
   /* v25 — 저장 스냅샷을 경량 구조로: actualGpx 좌표 120점 내외 + 다도시 최상위 중복 복사본 제거 */
@@ -10008,6 +10365,8 @@ async function loadTrip(id) {
   const arr = tripStoreRead();
   const t = arr.find(x => x.id === id);
   if (!t) { setTripStatus('불러올 여행을 목록에서 먼저 선택해 주세요.', false); showToast('불러올 여행을 목록에서 선택해 주세요.', true); return; }
+  /* v47 — 🌏 해외 여행 저장본은 해외 모드로 복원 */
+  if (t.kind === 'overseas' || t.overseas) { if (typeof loadOverseasTrip === 'function') { await loadOverseasTrip(t); } return; }
   if (Array.isArray(t.segments) && t.segments.length > 1 && typeof loadTripMulti === 'function') {
     const done = await loadTripMulti(t);
     if (done) return;
@@ -10158,6 +10517,7 @@ async function deleteTrip() {
   if (!_w) return;
   /* v29 — 저장된 여행을 지우면 연결된 갤러리(IndexedDB trip:<id>|도시)도 함께 정리한다 */
   if (typeof tripGalleryOnDeleteTrip === 'function') { try { await tripGalleryOnDeleteTrip(id); } catch (e) { } }
+  if (typeof ovOnTripDeleted === 'function') ovOnTripDeleted(id);
   if (currentTripId === id) {
     currentTripId = null;
     if (typeof tripGalleryRefresh === 'function') { try { tripGalleryRefresh(); } catch (e) { } }
@@ -16458,6 +16818,1068 @@ function csApplyStayInputToPanels(si) {
 window.__v45 = {
   airbnbSearchUrl: airbnbSearchUrl, ytSearchUrl: ytSearchUrl, agodaUrl: agodaUrl,
   staySearchCtx: staySearchCtx, renderStaySearchBar: renderStaySearchBar, customStayTypeLabel: customStayTypeLabel
+};
+
+/* =========================================================
+   v47 — 🌏 해외 여행 모드
+   · 국내 24개 시·군(기존 v46 로직·저장 여행·샘플·다도시 + 전체보기)은 그대로 두고,
+     상단 모드 전환(🇰🇷 국내 / 🌏 해외)으로 해외여행 전용 플래너(#overseasPanel)를 연다.
+   · 임의 가격·시간·좌표 0건: 사용자가 직접 입력한 도시·날짜·인원·환율·금액만 계산한다.
+   ========================================================= */
+let ovMode = false;
+let ovEditingItemId = null;
+let ovTripId = null;   // 🌏 해외 여행 저장본 id — 국내 currentTripId 와 분리(서로 덮어쓰지 않음)
+let _ovSeq = 0;
+let _ovFetchBusy = false;
+function ovId(p) { return 'ov' + (p || '') + '_' + (++_ovSeq) + '_' + Date.now().toString(36); }
+
+const OV_CURRENCIES = [
+  { code: 'JPY', label: 'JPY (100엔 기준)', unit: 100, unitLabel: '100엔' },
+  { code: 'USD', label: 'USD (1달러)', unit: 1, unitLabel: '1달러' },
+  { code: 'EUR', label: 'EUR (1유로)', unit: 1, unitLabel: '1유로' },
+  { code: 'TWD', label: 'TWD (1대만달러)', unit: 1, unitLabel: '1대만달러' },
+  { code: 'THB', label: 'THB (1바트)', unit: 1, unitLabel: '1바트' },
+  { code: 'VND', label: 'VND (100동 기준)', unit: 100, unitLabel: '100동' },
+  { code: 'SGD', label: 'SGD (1싱가포르달러)', unit: 1, unitLabel: '1싱가포르달러' },
+  { code: 'GBP', label: 'GBP (1파운드)', unit: 1, unitLabel: '1파운드' },
+  { code: 'AUD', label: 'AUD (1호주달러)', unit: 1, unitLabel: '1호주달러' },
+  { code: 'PHP', label: 'PHP (1페소)', unit: 1, unitLabel: '1페소' },
+  { code: 'CUSTOM', label: '기타 직접 입력', unit: 1, unitLabel: '1단위' }
+];
+const OV_POPULAR = [
+  { name: '도쿄', cur: 'JPY', code: 'TYO' },
+  { name: '오사카', cur: 'JPY', code: 'OSA' },
+  { name: '후쿠오카', cur: 'JPY', code: 'FUK' },
+  { name: '타이베이', cur: 'TWD', code: 'TPE' },
+  { name: '방콕', cur: 'THB', code: 'BKK' },
+  { name: '다낭', cur: 'VND', code: 'DAD' },
+  { name: '싱가포르', cur: 'SGD', code: 'SIN' },
+  { name: '파리', cur: 'EUR', code: 'PAR' },
+  { name: '런던', cur: 'GBP', code: 'LON' },
+  { name: '로마', cur: 'EUR', code: 'ROM' },
+  { name: '뉴욕', cur: 'USD', code: 'NYC' },
+  { name: 'LA', cur: 'USD', code: 'LAX' },
+  { name: '시드니', cur: 'AUD', code: 'SYD' },
+  { name: '괌', cur: 'USD', code: 'GUM' },
+  { name: '세부', cur: 'PHP', code: 'CEB' }
+];
+const OV_CITY_CODES = { '도쿄': 'TYO', '오사카': 'OSA', '후쿠오카': 'FUK', '타이베이': 'TPE', '방콕': 'BKK', '다낭': 'DAD', '싱가포르': 'SIN', '파리': 'PAR', '런던': 'LON', '로마': 'ROM', '뉴욕': 'NYC', 'LA': 'LAX', '로스앤젤레스': 'LAX', 'LAX': 'LAX', '시드니': 'SYD', '괌': 'GUM', '세부': 'CEB' };
+const OV_CATS = [
+  { id: 'flight', label: '✈️ 항공권' },
+  { id: 'stay', label: '🏨 숙소(에어비앤비/호텔)' },
+  { id: 'transit', label: '🚇 현지 교통·패스' },
+  { id: 'food', label: '🍜 식비' },
+  { id: 'sight', label: '🎟️ 관광·입장·투어' },
+  { id: 'shop', label: '🛍️ 쇼핑' },
+  { id: 'sim', label: '📱 통신(eSIM/유심)' },
+  { id: 'ins', label: '🛡️ 여행자보험' },
+  { id: 'other', label: '💵 기타' }
+];
+const OV_DEFAULT_CHECKS = [
+  '여권 유효기간(6개월+) 확인',
+  '비자/ESTA/eTA/입국신고서 확인',
+  '여행자보험',
+  'eSIM/로밍',
+  '트래블카드/현지 현금',
+  '돼지코 어댑터',
+  '항공권/숙소 바우처 저장',
+  '상비약'
+];
+const OV_LINK_DEFS = [
+  { key: 'flights', label: '✈️ 항공권(구글 플라이트)' },
+  { key: 'skyscanner', label: '✈️ 스카이스캐너' },
+  { key: 'airbnb', label: '🏡 에어비앤비' },
+  { key: 'agoda', label: '🏨 아고다' },
+  { key: 'booking', label: '🛏️ 부킹닷컴' },
+  { key: 'gmaps', label: '🗺️ 구글맵' },
+  { key: 'ytTravel', label: '▶ 유튜브 여행' },
+  { key: 'ytFood', label: '▶ 유튜브 맛집' },
+  { key: 'ytStay', label: '▶ 유튜브 숙소' }
+];
+const OV = {
+  city: '', currency: 'JPY', customCode: '',
+  rates: {}, rateMeta: {}, rateFetchMsg: null,
+  budget: 0,
+  items: [], itin: [], checks: [], checksInit: false
+};
+
+/* ---------- 공통 도우미 ---------- */
+function ovNormCode(c) { return String(c == null ? '' : c).trim().toUpperCase(); }
+function ovUnit(code) { code = ovNormCode(code); return (code === 'JPY' || code === 'VND') ? 100 : 1; }
+function ovActiveCode() { return OV.currency === 'CUSTOM' ? ovNormCode(OV.customCode) : ovNormCode(OV.currency); }
+function ovCurDef(code) {
+  code = ovNormCode(code);
+  const k = OV_CURRENCIES.find(x => x.code === code && code !== 'CUSTOM');
+  if (k) return k;
+  return { code: code, label: code || '통화 미선택', unit: ovUnit(code), unitLabel: ((ovUnit(code) === 100 ? '100' : '1') + ' ' + (code || '')).trim() };
+}
+function ovCurLabel(code) {
+  code = ovNormCode(code);
+  if (code === 'KRW') return 'KRW (원화)';
+  const k = OV_CURRENCIES.find(x => x.code === code && code !== 'CUSTOM');
+  if (k) return k.label;
+  return `${code} (직접 입력 통화 · ${ovUnit(code) === 100 ? '100' : '1'}${code} 기준)`;
+}
+function ovRate(code) { const k = ovNormCode(code); const r = Number(OV.rates[k]); return (isFinite(r) && r > 0) ? r : 0; }
+function ovFmtWon(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+function ovFmtNum(n) { const r = Math.round((Number(n) || 0) * 100) / 100; return r.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
+function ovFmtRate(n) { const r = Math.round((Number(n) || 0) * 100) / 100; return r.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
+function ovParseNum(v) {
+  const s = String(v == null ? '' : v).replace(/,/g, '').trim();
+  if (!s) return NaN;
+  if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+  const n = Number(s);
+  return isFinite(n) ? n : NaN;
+}
+function ovSafeLink(v) {
+  v = String(v == null ? '' : v).trim();
+  if (!v || v.length > 500) return '';
+  if (!/^https?:\/\//i.test(v)) return '';
+  try { const u = new URL(v); if (u.protocol !== 'http:' && u.protocol !== 'https:') return ''; } catch (e) { return ''; }
+  return v;
+}
+/* 외화 → 원화: 1원 단위 반올림. 환율이 없으면 0원(임의 환율 금지) */
+function ovConvert(amount, code) {
+  code = ovNormCode(code);
+  const a = Number(amount) || 0;
+  if (!code || code === 'KRW') return Math.round(a);
+  const r = ovRate(code);
+  if (!r) return 0;
+  return Math.round((a * r) / ovUnit(code) + 1e-9);
+}
+function ovPeople() {
+  const v = (typeof calcState !== 'undefined' && calcState) ? calcState.people : 0;
+  return Math.max(0, Math.min(10, Math.round(Number(v) || 0)));
+}
+function ovDiff() {
+  const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
+  if (!s || !e) return null;
+  const d1 = parseISODate(s), d2 = parseISODate(e);
+  if (!d1 || !d2) return null;
+  return Math.round((d2 - d1) / 86400000);
+}
+function ovNights() { const d = ovDiff(); return (d != null && d >= 0) ? d : null; }
+function ovDayCount() { const d = ovDiff(); return (d != null && d >= 0) ? d + 1 : 1; }
+function ovYymmdd(iso) { const s = String(iso || ''); return s.length === 10 ? s.slice(2, 4) + s.slice(5, 7) + s.slice(8, 10) : ''; }
+
+/* ---------- 경비 항목 계산 ---------- */
+function ovItemQty(it) {
+  const q = Number(it && it.qty);
+  return (isFinite(q) && q >= 1) ? Math.round(q) : 1;
+}
+function ovItemTotal(it) {
+  return Math.max(0, Number(it && it.amount) || 0) * ovItemQty(it) + Math.max(0, Number(it && it.extra) || 0);
+}
+function ovItemKRW(it) { return ovConvert(ovItemTotal(it), it && it.cur); }
+function ovMissingRate(it) { const c = ovNormCode(it && it.cur); return c !== 'KRW' && !ovRate(c); }
+function ovTotals() {
+  const byCat = {};
+  let total = 0;
+  (OV.items || []).forEach(it => {
+    const k = ovItemKRW(it);
+    total += k;
+    if (!byCat[it.cat]) byCat[it.cat] = { krw: 0, count: 0 };
+    byCat[it.cat].krw += k; byCat[it.cat].count++;
+  });
+  const budget = Math.max(0, Math.round(Number(OV.budget) || 0));
+  const people = ovPeople();
+  const perPerson = people > 0 ? Math.round(total / people) : 0;
+  const perPersonBudget = (budget > 0 && people > 0) ? Math.round(budget / people) : 0;
+  return { total, budget, left: budget - total, people, perPerson, perPersonBudget, byCat, count: (OV.items || []).length };
+}
+
+/* ---------- 공식 검색 링크 ---------- */
+function ovCityCode(city) {
+  const raw = String(city || '').trim();
+  if (!raw) return '';
+  if (OV_CITY_CODES[raw]) return OV_CITY_CODES[raw];
+  const hit = OV_POPULAR.find(x => x.name === raw.replace(/\s+/g, ''));
+  return hit ? hit.code : '';
+}
+function ovPlaceMapUrl(name) {
+  const q = [String(OV.city || '').trim(), String(name || '').trim()].filter(Boolean).join(' ');
+  return q ? 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q) : 'https://www.google.com/maps';
+}
+function ovPlaceYtUrl(name) {
+  const parts = [String(OV.city || '').trim(), String(name || '').trim()].filter(Boolean);
+  return ytSearchUrl(parts.length ? parts : ['해외여행']);
+}
+function ovLinks() {
+  const city = String(OV.city || '').replace(/\s+/g, ' ').trim();
+  const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
+  const d = ovDiff();
+  const validDates = !!(s && e && d != null && d >= 0);
+  const nights = validDates ? d : null;
+  const people = ovPeople();
+  const code = ovCityCode(city);
+  const encCity = encodeURIComponent(city);
+  const flightsQ = city ? ('Flights to ' + city + (validDates ? ` from ${s} to ${e}` : '')) : '';
+  const links = {
+    flights: 'https://www.google.com/travel/flights?hl=ko' + (flightsQ ? '&q=' + encodeURIComponent(flightsQ) : ''),
+    skyscanner: (function () {
+      if (!code) return 'https://www.skyscanner.co.kr/';
+      const p = ['adultsv2=' + (people || 1)];
+      if (validDates) p.push('rtn=1');
+      p.push('cabinclass=economy', 'currency=KRW', 'locale=ko-KR');
+      return 'https://www.skyscanner.co.kr/transport/flights/sel/' + code + '/' + (validDates ? ovYymmdd(s) + '/' + ovYymmdd(e) + '/' : '') + '?' + p.join('&');
+    })(),
+    airbnb: city ? airbnbSearchUrl(city, { checkin: validDates ? s : '', checkout: validDates ? e : '', adults: people }) : 'https://www.airbnb.co.kr/',
+    agoda: city ? (agodaUrl(city) + (validDates ? '&checkIn=' + encodeURIComponent(s) : '') + (validDates && nights > 0 ? '&los=' + nights : '') + (people ? '&adults=' + people + '&rooms=1' : '')) : 'https://www.agoda.com/ko-kr/',
+    booking: city ? ('https://www.booking.com/searchresults.ko.html?ss=' + encCity + (validDates ? `&checkin=${s}&checkout=${e}` : '') + (people ? `&group_adults=${people}&no_rooms=1&group_children=0` : '') + '&selected_currency=KRW') : 'https://www.booking.com/index.ko.html',
+    gmaps: city ? 'https://www.google.com/maps/search/?api=1&query=' + encCity : 'https://www.google.com/maps',
+    ytTravel: ytSearchUrl(city ? [city, '여행'] : ['해외여행']),
+    ytFood: ytSearchUrl(city ? [city, '맛집'] : ['해외여행', '맛집']),
+    ytStay: ytSearchUrl(city ? [city, '숙소'] : ['해외여행', '숙소'])
+  };
+  return { city, start: s, end: e, validDates, nights, people, code, links };
+}
+
+/* ---------- 날짜 · 인원 연동 ---------- */
+function ovDateLineHTML() {
+  const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
+  if (s && e) {
+    const d = ovDiff();
+    if (d != null && d >= 0) return `📅 <b>${esc(fmtDateKR(s))} ~ ${esc(fmtDateKR(e))}</b> · <b>${esc(nightsLabel(d))}</b> <span class="small">(해외여행 · ${d + 1}일 일정)</span>`;
+    return '⚠️ 귀국일이 출발일보다 앞섭니다 — 날짜를 다시 골라 주세요.';
+  }
+  if (s) return `📅 출발일 <b>${esc(fmtDateKR(s))}</b> — 귀국일을 고르면 박수와 일정 일차 수가 자동으로 맞춰집니다.`;
+  return '📅 날짜를 고르면 박수(예: 1/1~1/5 → 4박 5일)와 일정 일차 수가 자동으로 맞춰집니다. <span class="muted">아직 기간을 고르지 않았습니다.</span>';
+}
+function ovUpdateDateUI() {
+  const html = ovDateLineHTML();
+  const el = document.getElementById('tripNights'); if (el) el.innerHTML = html;
+  const dl = document.getElementById('ovDateLine'); if (dl) dl.innerHTML = html;
+  const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
+  const os = document.getElementById('ovStart'), oe = document.getElementById('ovEnd');
+  if (os && document.activeElement !== os) os.value = s;
+  if (oe && document.activeElement !== oe) oe.value = e;
+}
+/* onTripDateChanged()가 해외 모드에서 호출하는 지점 — 국내 calcState.nights·SEGMENTS 는 건드리지 않는다 */
+function ovOnTripDateChanged() {
+  const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
+  if (s && e) {
+    const d = ovDiff();
+    if (d == null || d < 0) { if (typeof setTripStatus === 'function') setTripStatus('귀국일은 출발일과 같거나 이후여야 합니다.', false); }
+  }
+  ovUpdateDateUI();
+  ovRenderItin();
+  ovRenderLinks();
+  if (!($('#reportModal') || {}).hidden) ovRenderReport();
+}
+
+/* ---------- 렌더링 ---------- */
+function ovInitDefaults() {
+  if (!OV.checksInit) {
+    OV.checksInit = true;
+    if (!Array.isArray(OV.checks) || !OV.checks.length) OV.checks = OV_DEFAULT_CHECKS.map(t => ({ id: ovId('chk'), text: t, done: false }));
+  }
+}
+function ovRenderChipsActive() {
+  const cur = String(OV.city || '').trim();
+  $$('#ovCityChips .ov-chip').forEach(b => b.classList.toggle('on', b.dataset.ovCity === cur));
+}
+function ovSyncItemCurSelect(reset) {
+  const el = document.getElementById('ovItemCur'); if (!el) return;
+  const def = ovActiveCode() || 'KRW';
+  const cur = reset ? def : (el.value || def);
+  const codes = ['KRW', ...OV_CURRENCIES.filter(c => c.code !== 'CUSTOM').map(c => c.code)];
+  if (def && codes.indexOf(def) < 0) codes.push(def);
+  (OV.items || []).forEach(it => { const c = ovNormCode(it.cur); if (c && codes.indexOf(c) < 0) codes.push(c); });
+  el.innerHTML = codes.map(c => `<option value="${esc(c)}">${esc(ovCurLabel(c))}</option>`).join('');
+  el.value = codes.indexOf(cur) >= 0 ? cur : def;
+}
+function ovRateHintText() {
+  const code = ovActiveCode();
+  if (!code) return '통화를 골라 주세요 — 「기타 직접 입력」은 통화 코드(예: CNY)를 먼저 적어 주세요.';
+  const d = ovCurDef(code);
+  const base = ovUnit(code) === 100
+    ? `⚠️ ${code}는 ${d.unitLabel} 기준입니다 — ${d.unitLabel}당 원화를 입력하세요. 계산: 금액 × 환율 ÷ 100 (1원 단위 반올림).`
+    : `${d.unitLabel}당 원화를 입력하세요. 계산: 금액 × 환율 (1원 단위 반올림).`;
+  return base + ' 실시간 참고 환율은 참고용 · 실제 결제 환율과 다를 수 있음.';
+}
+function ovRenderRateStatus() {
+  const st = document.getElementById('ovRateStatus'); if (!st) return;
+  const code = ovActiveCode();
+  const r = code ? ovRate(code) : 0;
+  if (OV.rateFetchMsg && OV.rateFetchMsg.code === code) { st.className = 'ov-ratestatus warn'; st.textContent = OV.rateFetchMsg.text; return; }
+  if (!code) { st.className = 'ov-ratestatus warn'; st.textContent = '통화 미선택 — 통화를 고르거나 기타 통화 코드를 입력해 주세요.'; return; }
+  const meta = OV.rateMeta[code] || null;
+  if (r && meta && meta.src && meta.src !== '직접 입력') {
+    st.className = 'ov-ratestatus';
+    st.textContent = `🔄 참고 환율 적용됨 — ${ovCurDef(code).unitLabel} = ${ovFmtRate(r)}원 · 출처 ${meta.src}${meta.at ? ' · 기준 시각 ' + meta.at : ''} · 참고용 · 실제 결제 환율과 다를 수 있음`;
+  } else if (r) {
+    st.className = 'ov-ratestatus';
+    st.textContent = `✏️ 직접 입력 환율 — ${ovCurDef(code).unitLabel} = ${ovFmtRate(r)}원 · 참고용 · 실제 결제 환율과 다를 수 있음`;
+  } else {
+    st.className = 'ov-ratestatus warn';
+    st.textContent = '환율 미입력 — 직접 입력하거나 「🔄 실시간 참고 환율 불러오기」를 눌러 주세요. (환율 입력 전에는 외화 금액이 0원으로 계산됩니다)';
+  }
+}
+function ovRenderRateUI() {
+  const code = ovActiveCode();
+  const d = code ? ovCurDef(code) : null;
+  const lbl = document.getElementById('ovRateLabel');
+  const inp = document.getElementById('ovRate');
+  const cw = document.getElementById('ovCustomWrap');
+  if (cw) cw.hidden = OV.currency !== 'CUSTOM';
+  if (lbl) lbl.textContent = code ? `환율 직접 입력 — ${d.unitLabel}당 원화(원)` : '환율 직접 입력 — 통화 코드를 먼저 입력';
+  const hint = document.getElementById('ovRateHint'); if (hint) hint.textContent = ovRateHintText();
+  if (inp && document.activeElement !== inp) inp.value = (code && ovRate(code)) ? String(ovRate(code)) : '';
+  const sel = document.getElementById('ovCurrency'); if (sel && sel.value !== OV.currency) sel.value = OV.currency;
+  const cc = document.getElementById('ovCustomCode'); if (cc && document.activeElement !== cc) cc.value = OV.customCode || '';
+  ovRenderRateStatus();
+  ovRenderCalcLabels();
+  ovRenderCalc();
+}
+function ovRenderCalcLabels() {
+  const code = ovActiveCode();
+  const lbl = document.getElementById('ovCalcAmtLbl'); if (lbl) lbl.textContent = (code || '외화') + ' 금액';
+}
+function ovRenderCalc() {
+  const inp = document.getElementById('ovCalcAmt'), out = document.getElementById('ovCalcOut');
+  if (!out) return;
+  const code = ovActiveCode();
+  const amt = ovParseNum(inp ? inp.value : '');
+  if (!code) { out.textContent = '통화를 선택하거나 기타 통화 코드를 입력하세요.'; window.__ovCalc = null; return; }
+  const d = ovCurDef(code), r = ovRate(code);
+  if (!r) { out.textContent = `환율을 먼저 입력하세요 — ${d.unitLabel}당 원화.`; window.__ovCalc = { code, amt: isFinite(amt) ? amt : null, krw: null }; return; }
+  if (!(amt > 0)) { out.textContent = `금액을 입력하면 원화로 계산합니다 (${d.unitLabel} = ${ovFmtRate(r)}원 기준 · 1원 단위 반올림).`; window.__ovCalc = { code, amt: null, krw: null }; return; }
+  const krw = ovConvert(amt, code);
+  out.textContent = `${ovFmtNum(amt)} ${code} = ${ovFmtWon(krw)} (${d.unitLabel} = ${ovFmtRate(r)}원 · 1원 단위 반올림)`;
+  window.__ovCalc = { code, amt, rate: r, unit: ovUnit(code), krw };
+}
+function ovItemRowHTML(it) {
+  const cat = OV_CATS.find(c => c.id === it.cat) || OV_CATS[OV_CATS.length - 1];
+  const cur = ovNormCode(it.cur) || 'KRW';
+  const qty = ovItemQty(it);
+  const tot = ovItemTotal(it);
+  const krw = ovItemKRW(it);
+  const miss = ovMissingRate(it);
+  let calc;
+  if (cur === 'KRW') {
+    calc = `${ovFmtNum(it.amount)}원` + (it.qty != null ? ` × ${qty}` : '') + (Number(it.extra) > 0 ? ` + 추가 ${ovFmtNum(it.extra)}원` : '') + ` = ${ovFmtNum(tot)}원`;
+  } else {
+    calc = `${ovFmtNum(it.amount)} ${cur}` + (it.qty != null ? ` × ${qty}` : '') + (Number(it.extra) > 0 ? ` + 추가 ${ovFmtNum(it.extra)} ${cur}` : '') + ` = ${ovFmtNum(tot)} ${cur}`;
+    if (miss) calc += ' → <span class="ov-warn">환율 미입력 (0원)</span>';
+    else calc += ` → ${ovFmtWon(krw)} <span class="ov-rate-note">(${ovUnit(cur) === 100 ? '100단위' : '1단위'} ${ovFmtRate(ovRate(cur))}원 기준)</span>`;
+  }
+  const safeLink = ovSafeLink(it.link);
+  const map = ovPlaceMapUrl(it.name), yt = ovPlaceYtUrl(it.name);
+  return `<div class="ov-item${ovEditingItemId === it.id ? ' editing' : ''}" data-ov-item="${esc(it.id)}" data-ov-item-cat="${esc(it.cat)}" data-ov-item-cur="${esc(cur)}">
+    <div class="ov-item-main">
+      <span class="ov-item-cat">${esc(cat.label)}</span>
+      <b class="ov-item-name">${esc(it.name)}</b>
+      <span class="ov-item-krw${miss ? ' ov-warn' : ''}">${miss ? '환율 미입력 → 0원' : ovFmtWon(krw)}</span>
+    </div>
+    <div class="ov-item-sub">${calc}</div>
+    ${it.memo ? `<div class="ov-item-memo">📝 ${esc(it.memo)}</div>` : ''}
+    <div class="ov-item-actions">
+      <a class="ov-mini" href="${esc(map)}" target="_blank" rel="noopener" data-ov-map="1">🗺️ 구글맵</a>
+      <a class="ov-mini" href="${esc(yt)}" target="_blank" rel="noopener" data-ov-yt="1">▶ 유튜브</a>
+      ${safeLink ? `<a class="ov-mini" href="${esc(safeLink)}" target="_blank" rel="noopener" data-ov-item-link="1">🔗 예약 링크</a>` : ''}
+      <button type="button" class="ov-mini" data-ov-item-edit="${esc(it.id)}">✏️ 수정</button>
+      <button type="button" class="ov-mini ov-del" data-ov-item-del="${esc(it.id)}">🗑️ 삭제</button>
+    </div>
+  </div>`;
+}
+function ovRenderCost() {
+  const sum = document.getElementById('ovSummary');
+  const catBox = document.getElementById('ovCatSummary');
+  const list = document.getElementById('ovItemList');
+  const T = ovTotals();
+  if (sum) {
+    const pct = T.budget > 0 ? Math.round((T.total / T.budget) * 1000) / 10 : null;
+    const leftCls = T.budget > 0 ? (T.left >= 0 ? 'ov-pos' : 'ov-neg') : '';
+    sum.innerHTML = `<div class="ov-sum-grid">
+      <div data-ov-sum="budget"><span>총 예산</span><b>${T.budget > 0 ? ovFmtWon(T.budget) : '미입력'}</b>${T.budget > 0 && T.people > 0 ? `<small>1인당 예산 ${ovFmtWon(T.perPersonBudget)}</small>` : ''}</div>
+      <div data-ov-sum="total"><span>총 지출</span><b>${ovFmtWon(T.total)}</b><small>${T.people > 0 ? `1인당 ${ovFmtWon(T.perPerson)} · ${T.people}명` : '1인당 — (인원 미입력)'}</small></div>
+      <div data-ov-sum="left"><span>${T.budget > 0 && T.left < 0 ? '모자란 예산' : '남은 예산'}</span><b class="${leftCls}">${T.budget > 0 ? ovFmtWon(Math.abs(T.left)) : '—'}</b><small>${pct === null ? '예산 미입력' : `예산 사용률 ${pct}%`}</small></div>
+      <div data-ov-sum="count"><span>경비 항목</span><b>${T.count}개</b><small>외화 ${(OV.items || []).filter(x => ovNormCode(x.cur) !== 'KRW').length} · 원화 ${(OV.items || []).filter(x => ovNormCode(x.cur) === 'KRW').length}</small></div>
+    </div>`;
+  }
+  if (catBox) {
+    if (!(OV.items || []).length) catBox.innerHTML = '<p class="ov-empty">아직 추가한 경비 항목이 없습니다 — 직접 입력해 추가하세요. (임의 금액 0원)</p>';
+    else catBox.innerHTML = OV_CATS.filter(c => T.byCat[c.id] && T.byCat[c.id].count).map(c =>
+      `<div class="ov-catrow" data-ov-catsum="${esc(c.id)}"><span class="ov-cat-nm">${esc(c.label)}</span><span class="ov-cat-ct">${T.byCat[c.id].count}개</span><b>${ovFmtWon(T.byCat[c.id].krw)}</b></div>`
+    ).join('') + `<div class="ov-catrow" data-ov-catsum="total"><span class="ov-cat-nm"><b>합계</b></span><span class="ov-cat-ct">${T.count}개</span><b>${ovFmtWon(T.total)}</b></div>`;
+  }
+  if (list) list.innerHTML = (OV.items || []).length ? OV.items.map(ovItemRowHTML).join('') : '';
+  window.__ovTotals47 = T;
+}
+function ovSyncItinDayOptions() {
+  const sel = document.getElementById('ovItinDay'); if (!sel) return;
+  const n = ovDayCount();
+  const keep = Math.min(Math.max(1, Number(sel.value) || 1), n);
+  const startIso = ($('#tripStart') || {}).value || '';
+  let h = '';
+  for (let d = 1; d <= n; d++) {
+    const iso = startIso ? addDaysISO(startIso, d - 1) : '';
+    h += `<option value="${d}">${d}일차${iso ? ' · ' + esc(fmtDateKR(iso)) : ''}</option>`;
+  }
+  sel.innerHTML = h;
+  sel.value = String(keep);
+}
+function ovItinRowHTML(x, i, len) {
+  const link = ovSafeLink(x.link);
+  const map = ovPlaceMapUrl(x.place), yt = ovPlaceYtUrl(x.place);
+  return `<div class="ov-sit" data-ov-sit="${esc(x.id)}">
+    <span class="ov-sit-time">${x.time ? esc(x.time) : '시간 메모 없음'}</span>
+    <b class="ov-sit-place">${esc(x.place)}</b>
+    ${x.memo ? `<span class="ov-sit-memo">📝 ${esc(x.memo)}</span>` : ''}
+    <span class="ov-sit-acts">
+      <button type="button" class="ov-mini" data-ov-sit-up="${esc(x.id)}"${i === 0 ? ' disabled' : ''} aria-label="순서 위로">▲</button>
+      <button type="button" class="ov-mini" data-ov-sit-down="${esc(x.id)}"${i === len - 1 ? ' disabled' : ''} aria-label="순서 아래로">▼</button>
+      <a class="ov-mini" href="${esc(map)}" target="_blank" rel="noopener" data-ov-map="1">🗺️ 구글맵</a>
+      <a class="ov-mini" href="${esc(yt)}" target="_blank" rel="noopener" data-ov-yt="1">▶ 유튜브</a>
+      ${link ? `<a class="ov-mini" href="${esc(link)}" target="_blank" rel="noopener" data-ov-sit-link="1">🔗 링크</a>` : ''}
+      <button type="button" class="ov-mini ov-del" data-ov-sit-del="${esc(x.id)}" aria-label="${esc(x.place)} 삭제">🗑️</button>
+    </span>
+  </div>`;
+}
+function ovRenderItin() {
+  ovSyncItinDayOptions();
+  const box = document.getElementById('ovItinDays'); if (!box) return;
+  const base = ovDayCount();
+  let maxDay = base; (OV.itin || []).forEach(x => { if (x.day > maxDay) maxDay = x.day; });
+  const startIso = ($('#tripStart') || {}).value || '';
+  let h = '';
+  for (let d = 1; d <= maxDay; d++) {
+    const list = (OV.itin || []).filter(x => x.day === d);
+    const iso = startIso ? addDaysISO(startIso, d - 1) : '';
+    const outOfRange = d > base;
+    h += `<div class="ov-day" data-ov-day="${d}">
+      <div class="ov-day-head"><b>Day ${d}</b>${iso ? `<span>${esc(fmtDateKR(iso))}</span>` : ''}${outOfRange ? '<span class="ov-warn">기간 밖</span>' : ''}<span class="ov-day-count">${list.length ? list.length + '곳' : '아직 없음'}</span></div>
+      <div class="ov-day-items">${list.length ? list.map((x, i) => ovItinRowHTML(x, i, list.length)).join('') : '<p class="ov-empty">위 「+ 일정 추가」에서 이 날의 방문 장소를 추가하세요.</p>'}</div>
+    </div>`;
+  }
+  box.innerHTML = h;
+}
+function ovRenderLinks() {
+  const box = document.getElementById('ovLinks'); if (!box) return null;
+  const ctx = ovLinks();
+  box.innerHTML = OV_LINK_DEFS.map(d => `<a class="ov-linkbtn" id="ovLink_${d.key}" data-ov-link="${d.key}" href="${esc(ctx.links[d.key])}" target="_blank" rel="noopener">${esc(d.label)}</a>`).join('');
+  const hint = document.getElementById('ovLinksHint');
+  if (hint) {
+    const bits = [];
+    bits.push(ctx.city ? `🌏 ${ctx.city}` : '🌏 도시 미입력');
+    bits.push(ctx.validDates ? `📅 ${ctx.start} ~ ${ctx.end} (${ctx.nights}박 ${ctx.nights + 1}일)` : ((ctx.start || ctx.end) ? '📅 날짜 확인 필요' : '📅 날짜 미선택'));
+    bits.push(ctx.people ? `👥 ${ctx.people}명` : '👥 인원 미선택');
+    bits.push(ctx.code ? `스카이스캐너 도시 코드 ${ctx.code} (서울 출발 기준)` : '스카이스캐너는 도시 코드가 있는 인기 도시만 자동 연결(그 외에는 첫 화면)');
+    hint.textContent = bits.join(' · ') + ' — 각 버튼은 공식 검색 페이지를 새 탭에서 엽니다.';
+  }
+  window.__ovLinks47 = ctx;
+  return ctx;
+}
+function ovRenderChecks() {
+  ovInitDefaults();
+  const list = document.getElementById('ovCheckList');
+  const bar = document.getElementById('ovCheckBar');
+  const arr = OV.checks || [];
+  const done = arr.filter(x => x.done).length;
+  if (bar) bar.textContent = `✅ ${done} / ${arr.length} 완료`;
+  if (list) list.innerHTML = arr.map(x => `<li class="${x.done ? 'done' : ''}" data-ov-check="${esc(x.id)}">
+      <label><input type="checkbox" data-ov-check-toggle="${esc(x.id)}"${x.done ? ' checked' : ''}><span>${esc(x.text)}</span></label>
+      <button type="button" class="ov-mini ov-del" data-ov-check-del="${esc(x.id)}" aria-label="${esc(x.text)} 삭제">🗑️</button>
+    </li>`).join('');
+}
+function ovSyncInputs() {
+  const ci = document.getElementById('ovCity'); if (ci && document.activeElement !== ci) ci.value = OV.city || '';
+  const op = document.getElementById('ovPeople'); if (op && document.activeElement !== op) op.value = ovPeople() > 0 ? ovPeople() : '';
+  const os = document.getElementById('ovStart'), oe = document.getElementById('ovEnd');
+  if (os) os.value = ($('#tripStart') || {}).value || '';
+  if (oe) oe.value = ($('#tripEnd') || {}).value || '';
+  ovRenderRateUI();
+  const budget = document.getElementById('ovBudget');
+  if (budget && document.activeElement !== budget) budget.value = OV.budget > 0 ? ovFmtNum(OV.budget) : '';
+  ovSyncItemCurSelect(false);
+}
+function ovRenderAll() {
+  ovRenderChipsActive();
+  ovRenderRateUI();
+  ovRenderCost();
+  ovRenderItin();
+  ovRenderLinks();
+  ovRenderChecks();
+  ovUpdateDateUI();
+}
+
+/* ---------- 모드 전환 ---------- */
+function isOverseasMode() { return ovMode === true; }
+function setOverseasMode(on) {
+  on = !!on;
+  const was = ovMode;
+  ovMode = on;
+  document.body.classList.toggle('overseas-mode', on);
+  const panel = document.getElementById('overseasPanel');
+  if (panel) panel.hidden = !on;
+  const bd = document.getElementById('modeDomestic'), bo = document.getElementById('modeOverseas');
+  if (bd) { bd.classList.toggle('on', !on); bd.setAttribute('aria-selected', String(!on)); }
+  if (bo) { bo.classList.toggle('on', on); bo.setAttribute('aria-selected', String(on)); }
+  if (on) {
+    if (typeof closeReport === 'function' && !($('#reportModal') || {}).hidden) closeReport();
+    ovInitDefaults();
+    ovSyncInputs();
+    ovRenderAll();
+    const ts = document.getElementById('tripSave'); if (ts) ts.disabled = false;
+  } else if (was) {
+    if (typeof closeReport === 'function' && !($('#reportModal') || {}).hidden) closeReport();
+    if (typeof updateStartGuide === 'function') updateStartGuide();
+    if (typeof updateTripDateUI === 'function') updateTripDateUI();
+  }
+  window.__ovMode = on;
+  return ovMode;
+}
+
+/* ---------- 경비 항목 추가/수정/삭제 ---------- */
+function ovFormMsg(id, text, cls) {
+  const msg = document.getElementById(id);
+  if (msg) { msg.textContent = text; msg.className = 'ov-formmsg' + (cls ? ' ' + cls : ''); }
+}
+function ovClearItemForm() {
+  ['ovItemName', 'ovItemAmt', 'ovItemQty', 'ovItemExtra', 'ovItemMemo', 'ovItemLink'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+}
+function ovSubmitItem() {
+  const gv = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const cat = gv('ovItemCat') || 'other';
+  const name = String(gv('ovItemName') || '').trim().slice(0, 60);
+  const cur = ovNormCode(gv('ovItemCur') || ovActiveCode() || 'KRW');
+  const amt = ovParseNum(gv('ovItemAmt'));
+  const qtyRaw = String(gv('ovItemQty') || '').trim();
+  let qty = null;
+  if (qtyRaw !== '') {
+    const qn = Number(qtyRaw);
+    if (!isFinite(qn) || qn < 1) { ovFormMsg('ovItemMsg', '수량/박수/인원은 1 이상의 숫자로 입력해 주세요.', 'warn'); return null; }
+    qty = Math.min(99, Math.round(qn));
+  }
+  const extRaw = String(gv('ovItemExtra') || '').trim();
+  let extra = 0;
+  if (extRaw !== '') {
+    const en = ovParseNum(extRaw);
+    if (!isFinite(en)) { ovFormMsg('ovItemMsg', '추가 비용은 숫자로 입력해 주세요 (비우면 0원).', 'warn'); return null; }
+    extra = en;
+  }
+  const memo = String(gv('ovItemMemo') || '').trim().slice(0, 120);
+  const linkRaw = String(gv('ovItemLink') || '').trim();
+  const link = ovSafeLink(linkRaw);
+  if (!name) { ovFormMsg('ovItemMsg', '이름을 입력해 주세요.', 'warn'); return null; }
+  if (!OV_CATS.some(c => c.id === cat)) { ovFormMsg('ovItemMsg', '카테고리를 골라 주세요.', 'warn'); return null; }
+  if (!(amt > 0)) { ovFormMsg('ovItemMsg', '금액을 0보다 큰 숫자로 입력해 주세요.', 'warn'); return null; }
+  if (linkRaw && !link) { ovFormMsg('ovItemMsg', '링크는 http:// 또는 https:// 주소만 넣을 수 있습니다.', 'warn'); return null; }
+  const wasEdit = !!ovEditingItemId;
+  const item = { id: ovEditingItemId || ovId('it'), cat, name, cur, amount: amt, qty, extra, memo, link };
+  if (wasEdit) {
+    const i = OV.items.findIndex(x => x.id === ovEditingItemId);
+    if (i >= 0) OV.items[i] = item; else OV.items.push(item);
+    ovEditingItemId = null;
+    const btn = document.getElementById('ovItemAdd'); if (btn) btn.textContent = '+ 경비 항목 추가';
+    const cb = document.getElementById('ovItemCancel'); if (cb) cb.hidden = true;
+  } else OV.items.push(item);
+  ovClearItemForm();
+  const tot = ovItemTotal(item);
+  const miss = ovMissingRate(item);
+  ovFormMsg('ovItemMsg', `✅ ${wasEdit ? '수정됨' : '추가됨'} — ${cur === 'KRW' ? ovFmtNum(tot) + '원' : ovFmtNum(tot) + ' ' + cur + (miss ? ' → 환율 미입력 (0원)' : ' → ' + ovFmtWon(ovItemKRW(item)))}`, 'ok');
+  ovRenderCost();
+  ovSyncItemCurSelect(false);
+  if (!($('#reportModal') || {}).hidden) ovRenderReport();
+  return item;
+}
+function ovStartItemEdit(id) {
+  const it = (OV.items || []).find(x => x.id === id); if (!it) return;
+  ovEditingItemId = id;
+  const setV = (eid, v) => { const el = document.getElementById(eid); if (el) el.value = v; };
+  setV('ovItemCat', it.cat);
+  setV('ovItemName', it.name);
+  ovSyncItemCurSelect(false);
+  setV('ovItemCur', ovNormCode(it.cur) || 'KRW');
+  setV('ovItemAmt', String(it.amount));
+  setV('ovItemQty', it.qty != null ? String(it.qty) : '');
+  setV('ovItemExtra', Number(it.extra) > 0 ? String(it.extra) : '');
+  setV('ovItemMemo', it.memo || '');
+  setV('ovItemLink', it.link || '');
+  const btn = document.getElementById('ovItemAdd'); if (btn) btn.textContent = '✏️ 수정 저장';
+  const cb = document.getElementById('ovItemCancel'); if (cb) cb.hidden = false;
+  ovFormMsg('ovItemMsg', `✏️ 「${it.name}」 수정 중 — 값을 고친 뒤 「✏️ 수정 저장」을 누르세요.`, '');
+  ovRenderCost();
+  const form = document.getElementById('ovItemForm'); if (form && form.scrollIntoView) { try { form.scrollIntoView({ block: 'nearest' }); } catch (e) { } }
+}
+function ovCancelItemEdit() {
+  ovEditingItemId = null;
+  ovClearItemForm();
+  const btn = document.getElementById('ovItemAdd'); if (btn) btn.textContent = '+ 경비 항목 추가';
+  const cb = document.getElementById('ovItemCancel'); if (cb) cb.hidden = true;
+  ovFormMsg('ovItemMsg', '', '');
+  ovRenderCost();
+}
+function ovDeleteItem(id) {
+  const it = (OV.items || []).find(x => x.id === id); if (!it) return;
+  OV.items = OV.items.filter(x => x.id !== id);
+  if (ovEditingItemId === id) ovCancelItemEdit();
+  ovRenderCost();
+  if (!($('#reportModal') || {}).hidden) ovRenderReport();
+  if (typeof showToast === 'function') showToast(`🗑️ 「${it.name}」 항목을 삭제했습니다.`);
+}
+
+/* ---------- 일정 플래너 ---------- */
+function ovSubmitItin() {
+  const gv = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const day = Math.max(1, Math.round(Number(gv('ovItinDay')) || 1));
+  const place = String(gv('ovItinPlace') || '').trim().slice(0, 60);
+  const time = String(gv('ovItinTime') || '').trim().slice(0, 40);
+  const memo = String(gv('ovItinMemo') || '').trim().slice(0, 120);
+  const linkRaw = String(gv('ovItinLink') || '').trim();
+  const link = ovSafeLink(linkRaw);
+  if (!place) { ovFormMsg('ovItinMsg', '방문 장소를 입력해 주세요.', 'warn'); return null; }
+  if (linkRaw && !link) { ovFormMsg('ovItinMsg', '링크는 http:// 또는 https:// 주소만 넣을 수 있습니다.', 'warn'); return null; }
+  const it = { id: ovId('sit'), day, place, time, memo, link };
+  OV.itin.push(it);
+  ['ovItinPlace', 'ovItinTime', 'ovItinMemo', 'ovItinLink'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  ovFormMsg('ovItinMsg', `✅ ${day}일차에 「${place}」 추가됨`, 'ok');
+  ovRenderItin();
+  if (!($('#reportModal') || {}).hidden) ovRenderReport();
+  return it;
+}
+function ovItinMove(id, dir) {
+  const cur = (OV.itin || []).find(x => x.id === id); if (!cur) return;
+  const idxs = OV.itin.map((x, i) => x.day === cur.day ? i : -1).filter(i => i >= 0);
+  const k = idxs.indexOf(OV.itin.indexOf(cur));
+  const t = k + dir;
+  if (k < 0 || t < 0 || t >= idxs.length) return;
+  const a = idxs[k], b = idxs[t];
+  const tmp = OV.itin[a]; OV.itin[a] = OV.itin[b]; OV.itin[b] = tmp;
+  ovRenderItin();
+  if (!($('#reportModal') || {}).hidden) ovRenderReport();
+}
+function ovDeleteItin(id) {
+  const x = (OV.itin || []).find(y => y.id === id); if (!x) return;
+  OV.itin = OV.itin.filter(y => y.id !== id);
+  ovRenderItin();
+  if (!($('#reportModal') || {}).hidden) ovRenderReport();
+  if (typeof showToast === 'function') showToast(`🗑️ 「${x.place}」 일정을 삭제했습니다.`);
+}
+
+/* ---------- 준비 체크리스트 ---------- */
+function ovAddCheck() {
+  const inp = document.getElementById('ovCheckNew');
+  const text = String((inp || {}).value || '').trim().slice(0, 60);
+  if (!text) { if (typeof showToast === 'function') showToast('추가할 준비물을 입력해 주세요.', true); return null; }
+  const it = { id: ovId('chk'), text, done: false };
+  OV.checks.push(it);
+  if (inp) inp.value = '';
+  ovRenderChecks();
+  return it;
+}
+
+/* ---------- 실시간 참고 환율 (무료·무인증 공개 API) ---------- */
+async function ovFetchRate() {
+  if (_ovFetchBusy) return null;
+  const code = ovActiveCode();
+  if (!code) { OV.rateFetchMsg = { code: '', text: '통화 코드를 먼저 입력해 주세요 (기타 직접 입력).' }; ovRenderRateStatus(); return null; }
+  _ovFetchBusy = true;
+  const btn = document.getElementById('ovRateFetch'); if (btn) btn.disabled = true;
+  const st = document.getElementById('ovRateStatus');
+  if (st) { st.className = 'ov-ratestatus'; st.textContent = '🔄 참고 환율 불러오는 중…'; }
+  try {
+    const res = await fetch('https://open.er-api.com/v6/latest/KRW', { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    if (!data || data.result !== 'success' || !data.rates || !(Number(data.rates[code]) > 0)) throw new Error('환율 정보 없음');
+    const per1 = 1 / Number(data.rates[code]);
+    const unit = ovUnit(code);
+    const rate = Math.round(per1 * unit * 100) / 100;
+    if (!(rate > 0)) throw new Error('환율 계산 오류');
+    OV.rates[code] = rate;
+    OV.rateMeta[code] = { src: 'open.er-api.com (ExchangeRate-API 무료 공개 API)', at: data.time_last_update_utc || '', fetchedAt: new Date().toISOString(), rawRate: Number(data.rates[code]) };
+    OV.rateFetchMsg = null;
+    _ovFetchBusy = false;
+    if (btn) btn.disabled = false;
+    ovRenderRateUI(); ovRenderCost();
+    if (!($('#reportModal') || {}).hidden) ovRenderReport();
+    return { ok: true, code, rate, rawRate: Number(data.rates[code]), unit };
+  } catch (e) {
+    /* 실패·오프라인: 안내 문구만 띄우고 기존 입력값 보존 */
+    OV.rateFetchMsg = { code, text: '⚠️ 실시간 참고 환율을 불러오지 못했습니다 — 인터넷 연결을 확인하거나 환율을 직접 입력해 주세요. 직접 입력한 기존 값은 그대로 유지됩니다.' };
+    _ovFetchBusy = false;
+    if (btn) btn.disabled = false;
+    ovRenderRateUI();
+    return { ok: false, code, error: String((e && e.message) || e) };
+  }
+}
+
+/* ---------- 해외 최종 보고서 ---------- */
+function ovOpenReport() {
+  ovRenderReport();
+  const m = $('#reportModal');
+  if (m) { m.hidden = false; document.body.style.overflow = 'hidden'; const x = $('#rpClose'); if (x) x.focus(); }
+}
+function ovRenderReport() {
+  const body = document.getElementById('rpBody'); if (!body) return null;
+  const T = ovTotals();
+  const city = String(OV.city || '').trim();
+  const titleIn = (typeof currentTripTitle === 'function') ? currentTripTitle() : '';
+  const title = titleIn || (city ? city + ' 여행' : '해외 여행');
+  const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
+  const d = ovDiff();
+  const validDates = !!(s && e && d != null && d >= 0);
+  const datesTxt = validDates ? `${fmtDateKR(s)} ~ ${fmtDateKR(e)} · ${nightsLabel(d)} (${d + 1}일)` : (s ? `${fmtDateKR(s)} ~ (귀국일 미정)` : '미지정 — 기간 미선택');
+  const code = ovActiveCode();
+  const curLabel = OV.currency === 'CUSTOM' ? ('기타 직접 입력' + (code ? ' (' + code + ')' : '')) : ((OV_CURRENCIES.find(x => x.code === OV.currency) || {}).label || OV.currency);
+  const usedCodes = Array.from(new Set((OV.items || []).map(it => ovNormCode(it.cur)).filter(c => c && c !== 'KRW')));
+  if (code && usedCodes.indexOf(code) < 0 && (OV.items || []).length) usedCodes.unshift(code);
+  const rateLines = usedCodes.map(c => `${ovCurDef(c).unitLabel} = ${ovRate(c) ? ovFmtRate(ovRate(c)) + '원' : '환율 미입력'}${ovRate(c) ? ' (' + ((OV.rateMeta[c] && OV.rateMeta[c].src) || '직접 입력') + ((OV.rateMeta[c] && OV.rateMeta[c].at) ? ' · ' + OV.rateMeta[c].at : '') + ')' : ''}`);
+  const pct = T.budget > 0 ? Math.round((T.total / T.budget) * 1000) / 10 : null;
+  const leftShow = T.budget > 0 ? (T.left >= 0 ? ovFmtWon(T.left) : ovFmtWon(-T.left)) : '—';
+  const sub = document.getElementById('rpSub');
+  if (sub) sub.textContent = `${title} · 🌏 ${city || '도시 미입력'} · ${validDates ? nightsLabel(d) : '기간 미선택'} · ${T.people ? T.people + '명' : '인원 미선택'} · ${new Date().toLocaleDateString('ko-KR')} 기준`;
+
+  const itemRows = (OV.items || []).map(it => {
+    const cat = (OV_CATS.find(c => c.id === it.cat) || {}).label || '💵 기타';
+    const cur = ovNormCode(it.cur) || 'KRW';
+    const qty = ovItemQty(it);
+    const tot = ovItemTotal(it);
+    const krw = ovItemKRW(it);
+    const miss = ovMissingRate(it);
+    const orig = cur === 'KRW'
+      ? `${ovFmtNum(it.amount)}원` + (it.qty != null ? ` × ${qty}` : '') + (Number(it.extra) > 0 ? ` + 추가 ${ovFmtNum(it.extra)}원` : '') + ` = ${ovFmtNum(tot)}원`
+      : `${ovFmtNum(it.amount)} ${cur}` + (it.qty != null ? ` × ${qty}` : '') + (Number(it.extra) > 0 ? ` + 추가 ${ovFmtNum(it.extra)} ${cur}` : '') + ` = ${ovFmtNum(tot)} ${cur}`;
+    const link = ovSafeLink(it.link);
+    const memoTxt = it.memo ? '📝 ' + esc(it.memo) : '';
+    const linkHtml = link ? `<a class="rp-linkbtn" href="${esc(link)}" target="_blank" rel="noopener">🔗 예약 링크 열기</a>` : '';
+    const memoRow = (memoTxt || linkHtml) ? `<tr class="rp-memorow"><td colspan="4" class="rp-memocell">${memoTxt}${memoTxt && linkHtml ? ' ' : ''}${linkHtml}</td></tr>` : '';
+    return `<tr class="rp-itemrow" data-ov-rp-row="${esc(it.id)}"><td><b>${esc(cat)}</b></td><td>${esc(it.name)}</td><td class="ov-rp-orig">${esc(orig)}</td><td class="num">${miss ? '<span class="ov-warn">환율 미입력 · 0원</span>' : ovFmtWon(krw)}</td></tr>${memoRow}`;
+  }).join('');
+  const catRows = OV_CATS.filter(c => T.byCat[c.id] && T.byCat[c.id].count).map(c => `<tr><td><b>${esc(c.label)}</b></td><td class="num">${T.byCat[c.id].count}개</td><td class="num"><b>${ovFmtWon(T.byCat[c.id].krw)}</b></td></tr>`).join('');
+
+  const days = {};
+  (OV.itin || []).forEach(x => { (days[x.day] = days[x.day] || []).push(x); });
+  const dayKeys = Object.keys(days).map(Number).sort((a, b) => a - b);
+  const itinHtml = dayKeys.length ? dayKeys.map(dn => `<div class="ov-rp-day" data-ov-rp-day="${dn}"><b>Day ${dn}</b>${(validDates && dn <= d + 1) ? ' · ' + esc(fmtDateKR(addDaysISO(s, dn - 1))) : ''}<ul>${days[dn].map(x => `<li>${x.time ? `<b>${esc(x.time)}</b> — ` : ''}${esc(x.place)}${x.memo ? ` <span class="ov-rate-note">(${esc(x.memo)})</span>` : ''}${ovSafeLink(x.link) ? ` <a href="${esc(ovSafeLink(x.link))}" target="_blank" rel="noopener">🔗 링크</a>` : ''}</li>`).join('')}</ul></div>`).join('') : '<div class="small muted" style="font-weight:700">등록한 일정이 없습니다.</div>';
+  const chkHtml = (OV.checks || []).map(x => `<li>${x.done ? '☑' : '☐'} ${esc(x.text)}</li>`).join('') || '<li>등록한 준비물이 없습니다.</li>';
+  const linkList = (OV.items || []).filter(it => ovSafeLink(it.link)).map(it => `<li><b>${esc(it.name)}</b> — <a href="${esc(ovSafeLink(it.link))}" target="_blank" rel="noopener">${esc(ovSafeLink(it.link))}</a></li>`).join('')
+    + (OV.itin || []).filter(x => ovSafeLink(x.link)).map(x => `<li><b>${esc(x.place)}</b> — <a href="${esc(ovSafeLink(x.link))}" target="_blank" rel="noopener">${esc(ovSafeLink(x.link))}</a></li>`).join('');
+
+  body.innerHTML = `
+    <div class="rp-sec">
+      <h4>🧳 해외 여행 개요</h4>
+      <dl class="rp-kv">
+        <dt>여행 제목</dt><dd><b>${esc(title)}</b></dd>
+        <dt>여행 날짜</dt><dd>${esc(datesTxt)}</dd>
+        <dt>여행지</dt><dd>🌏 해외 · ${esc(city || '도시 미입력')}</dd>
+        <dt>인원수</dt><dd>${T.people ? T.people + '명' : '미선택'}</dd>
+        <dt>통화</dt><dd>${esc(curLabel)}</dd>
+        <dt>적용 환율</dt><dd>${rateLines.length ? esc(rateLines.join(' · ')) : '환율 미입력 — 직접 입력 기준'}</dd>
+      </dl>
+    </div>
+
+    <div class="rp-sec">
+      <h4>💰 예산 요약</h4>
+      <dl class="rp-kv">
+        <dt>총 예산</dt><dd>${T.budget > 0 ? ovFmtWon(T.budget) : '미입력'}</dd>
+        <dt>총 지출</dt><dd><b data-ov-rp-total="${T.total}">${ovFmtWon(T.total)}</b>${T.people ? ` (1인당 ${ovFmtWon(T.perPerson)})` : ' (인원 미선택)'}</dd>
+        <dt>${T.budget > 0 && T.left < 0 ? '모자란 예산' : '남은 예산'}</dt>
+        <dd class="${T.budget > 0 ? (T.left >= 0 ? 'pos' : 'neg') : ''}" style="font-weight:900;color:${T.budget > 0 ? (T.left >= 0 ? '#1f8a5b' : '#c0392b') : 'inherit'}" data-ov-rp-left="${T.budget > 0 ? T.left : ''}">${leftShow}</dd>
+        <dt>예산 사용률</dt><dd>${pct === null ? '—' : pct + '%'}</dd>
+      </dl>
+    </div>
+
+    <div class="rp-sec" style="padding-bottom:4px">
+      <h4>🧾 상세 경비 지출 내역 — 외화 원문 · 원화 환산 (1원 단위)</h4>
+      <div class="rp-tablewrap">
+        <table class="rp-table ov-rp-table">
+          <thead><tr><th>분류</th><th>항목</th><th>외화 원문</th><th class="num">원화 환산</th></tr></thead>
+          <tbody>
+            ${itemRows || '<tr><td colspan="4" class="small muted" style="padding:10px 9px">아직 입력한 경비 항목이 없습니다 — 총 지출 0원.</td></tr>'}
+          </tbody>
+          <tfoot><tr><td colspan="3" style="text-align:right"><b>합계</b></td><td class="num" data-ov-rp-foot="${T.total}"><b>${ovFmtWon(T.total)}</b></td></tr></tfoot>
+        </table>
+      </div>
+    </div>
+
+    ${catRows ? `<div class="rp-sec" style="padding-bottom:4px">
+      <h4>📊 카테고리별 소계</h4>
+      <div class="rp-tablewrap">
+        <table class="rp-table ov-rp-table">
+          <thead><tr><th colspan="2">카테고리</th><th class="num">금액</th></tr></thead>
+          <tbody>${catRows}</tbody>
+        </table>
+      </div>
+    </div>` : ''}
+
+    <div class="rp-total"><span>총 여행 경비</span><span>${ovFmtWon(T.total)} <span class="small" style="font-weight:800">${T.people ? `/ ${T.people}명 · 1인당 ${ovFmtWon(T.perPerson)}` : '/ 인원 미선택'}</span></span></div>
+
+    <div class="rp-sec">
+      <h4>🗓️ 해외 일정 (Day 1 ~ Day N)</h4>
+      ${itinHtml}
+    </div>
+
+    <div class="rp-sec">
+      <h4>✅ 해외 준비 체크리스트</h4>
+      <ul class="ov-rp-checks">${chkHtml}</ul>
+    </div>
+
+    ${linkList ? `<div class="rp-sec">
+      <h4>🔗 예약·참고 링크</h4>
+      <ul class="ov-rp-checks">${linkList}</ul>
+    </div>` : ''}`;
+  window.__ovReport47 = { title, city, datesTxt, total: T.total, perPerson: T.perPerson, budget: T.budget, left: T.left, people: T.people, count: T.count, currency: code, rates: Object.assign({}, OV.rates) };
+  return window.__ovReport47;
+}
+
+/* ---------- 저장 · 불러오기 (기존 여행 목록과 같은 저장소) ---------- */
+function ovDefaultTitle() {
+  const c = String(OV.city || '').trim();
+  const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
+  if (c && s && e) return `${c} 여행 ${s.slice(5).replace('-', '.')}~${e.slice(5).replace('-', '.')}`;
+  if (c) return `${c} 여행`;
+  return '해외 여행';
+}
+function ovSnapshot() {
+  const s = ($('#tripStart') || {}).value || '', e = ($('#tripEnd') || {}).value || '';
+  return {
+    id: ovTripId || ('trip-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+    kind: 'overseas',
+    title: (typeof currentTripTitle === 'function' ? currentTripTitle() : ''),
+    start: s, end: e,
+    savedAt: new Date().toISOString(),
+    city: '',
+    overseas: {
+      city: String(OV.city || '').trim().slice(0, 40),
+      currency: OV.currency,
+      customCode: OV.customCode || '',
+      rates: Object.assign({}, OV.rates),
+      rateMeta: JSON.parse(JSON.stringify(OV.rateMeta || {})),
+      budget: Math.max(0, Math.round(Number(OV.budget) || 0)),
+      items: (OV.items || []).map(it => ({ id: String(it.id), cat: String(it.cat), name: String(it.name), cur: String(it.cur), amount: Number(it.amount) || 0, qty: (it.qty == null ? null : Number(it.qty)), extra: Number(it.extra) || 0, memo: String(it.memo || ''), link: ovSafeLink(it.link) })),
+      itin: (OV.itin || []).map(x => ({ id: String(x.id), day: Math.max(1, Math.round(Number(x.day) || 1)), place: String(x.place || ''), time: String(x.time || ''), memo: String(x.memo || ''), link: ovSafeLink(x.link) })),
+      checks: (OV.checks || []).map(x => ({ id: String(x.id), text: String(x.text || ''), done: !!x.done }))
+    },
+    calc: { people: ovPeople(), nights: ovNights(), transport: '', transportOther: 0, stay: '', budget: Math.max(0, Math.round(Number(OV.budget) || 0)), autoEstimate: false, gradePref: '', stayPinned: '' }
+  };
+}
+async function saveOverseasTrip() {
+  const snap = ovSnapshot();
+  if (!snap.title) {
+    snap.title = ovDefaultTitle();
+    const ti = $('#tripTitle'); if (ti) ti.value = snap.title;
+  }
+  const arr = tripStoreRead();
+  let idx = ovTripId ? arr.findIndex(t => t.id === ovTripId) : -1;
+  if (idx < 0) idx = arr.findIndex(t => (t.kind === 'overseas' || t.overseas) && (t.title || '') === snap.title);
+  if (idx >= 0) { snap.id = arr[idx].id; arr[idx] = snap; } else arr.push(snap);
+  const savedMode = await tripStoreWrite(arr);
+  if (!savedMode) return null;
+  ovTripId = snap.id;
+  if (typeof renderTripList === 'function') renderTripList(snap.id);
+  const modeNote = (savedMode === 'idb') ? ' · 브라우저 저장소(IndexedDB)에 안전하게 보관' : (savedMode === 'ls-compact' ? ' · 경량화해 저장' : '');
+  if (typeof setTripStatus === 'function') setTripStatus(`💾 「${snap.title}」 저장 완료 — 저장된 여행 ${arr.length}개 (${new Date(snap.savedAt).toLocaleTimeString('ko-KR')})${modeNote}`, true);
+  if (typeof showToast === 'function') showToast(`💾 「${snap.title}」 해외 여행을 저장했습니다.`);
+  return snap;
+}
+async function loadOverseasTrip(t) {
+  if (!t) return false;
+  const o = t.overseas || {};
+  if (typeof pt44SampleExit === 'function') { try { pt44SampleExit(); } catch (e) { } }
+  if (typeof allSegsExit === 'function') { try { allSegsExit({ silent: true }); } catch (e) { } }
+  setOverseasMode(true);
+  const ti = $('#tripTitle'); if (ti) ti.value = t.title || '';
+  const sEl = $('#tripStart'), eEl = $('#tripEnd');
+  if (sEl) sEl.value = t.start || '';
+  if (eEl) eEl.value = t.end || '';
+  const c = t.calc || {};
+  const pv = Math.round(Number(c.people) || 0);
+  calcState.people = pv > 0 ? Math.max(1, Math.min(10, pv)) : 0;
+  const cp = $('#cPeople'); if (cp) cp.value = calcState.people > 0 ? calcState.people : '';
+  OV.city = String(o.city || '').slice(0, 40);
+  OV.currency = OV_CURRENCIES.some(x => x.code === o.currency) ? o.currency : 'JPY';
+  OV.customCode = String(o.customCode || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6);
+  OV.rates = {}; OV.rateMeta = {}; OV.rateFetchMsg = null;
+  if (o.rates && typeof o.rates === 'object') Object.keys(o.rates).forEach(k => { const n = Number(o.rates[k]); if (isFinite(n) && n > 0) OV.rates[ovNormCode(k)] = Math.round(n * 100) / 100; });
+  if (o.rateMeta && typeof o.rateMeta === 'object') { try { OV.rateMeta = JSON.parse(JSON.stringify(o.rateMeta)); } catch (e) { OV.rateMeta = {}; } }
+  OV.budget = Math.max(0, Math.round(Number(o.budget) || 0));
+  OV.items = (Array.isArray(o.items) ? o.items : []).map(it => ({
+    id: String(it.id || ovId('it')), cat: (OV_CATS.some(c2 => c2.id === it.cat) ? it.cat : 'other'),
+    name: String(it.name || '').slice(0, 60), cur: ovNormCode(it.cur) || 'KRW',
+    amount: Math.max(0, Number(it.amount) || 0),
+    qty: (it.qty == null || it.qty === '' || !isFinite(Number(it.qty)) || Number(it.qty) < 1) ? null : Math.min(99, Math.round(Number(it.qty))),
+    extra: Math.max(0, Number(it.extra) || 0), memo: String(it.memo || '').slice(0, 120), link: ovSafeLink(it.link)
+  })).filter(x => x.name);
+  OV.itin = (Array.isArray(o.itin) ? o.itin : []).map(x => ({ id: String(x.id || ovId('sit')), day: Math.max(1, Math.round(Number(x.day) || 1)), place: String(x.place || '').slice(0, 60), time: String(x.time || '').slice(0, 40), memo: String(x.memo || '').slice(0, 120), link: ovSafeLink(x.link) })).filter(x => x.place);
+  OV.checks = (Array.isArray(o.checks) ? o.checks : []).map(x => ({ id: String(x.id || ovId('chk')), text: String(x.text || '').slice(0, 60), done: !!x.done })).filter(x => x.text);
+  OV.checksInit = true;
+  ovEditingItemId = null;
+  ovTripId = t.id;
+  const btn = document.getElementById('ovItemAdd'); if (btn) btn.textContent = '+ 경비 항목 추가';
+  const cb = document.getElementById('ovItemCancel'); if (cb) cb.hidden = true;
+  ovSyncInputs();
+  ovRenderAll();
+  if (typeof renderTripList === 'function') renderTripList(t.id);
+  const when = t.savedAt ? new Date(t.savedAt).toLocaleString('ko-KR') : '';
+  if (typeof setTripStatus === 'function') setTripStatus(`📂 「${t.title}」 해외 여행 불러오기 완료${when ? ` (${when} 저장)` : ''} — 도시·날짜·인원·통화·환율·경비 항목·일정·체크리스트 복원`, true);
+  if (typeof showToast === 'function') showToast(`📂 「${t.title}」 해외 여행을 불러왔습니다.`);
+  return true;
+}
+
+function ovOnTripDeleted(id) { if (ovTripId === id) ovTripId = null; }
+
+/* ---------- 이벤트 연결 ---------- */
+function ovBind() {
+  const md = document.getElementById('modeDomestic'), mo = document.getElementById('modeOverseas');
+  if (md) md.addEventListener('click', () => setOverseasMode(false));
+  if (mo) mo.addEventListener('click', () => setOverseasMode(true));
+
+  const tabs = document.getElementById('ovTabs');
+  if (tabs) tabs.addEventListener('click', e => {
+    const b = e.target.closest('button[data-ov-target]'); if (!b) return;
+    $$('#ovTabs .ov-tab').forEach(x => { const on = x === b; x.classList.toggle('on', on); x.setAttribute('aria-selected', String(on)); });
+    const el = document.getElementById(b.dataset.ovTarget);
+    if (el) { const top = el.getBoundingClientRect().top + window.scrollY - 10; window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' }); }
+  });
+
+  const chips = document.getElementById('ovCityChips');
+  if (chips) chips.addEventListener('click', e => {
+    const b = e.target.closest('button[data-ov-city]'); if (!b) return;
+    const name = b.dataset.ovCity, cur = b.dataset.ovCur;
+    OV.city = name;
+    const ci = document.getElementById('ovCity'); if (ci) ci.value = name;
+    OV.currency = cur; OV.rateFetchMsg = null;
+    const cs = document.getElementById('ovCurrency'); if (cs) cs.value = cur;
+    ovSyncItemCurSelect(true);
+    ovRenderChipsActive(); ovRenderRateUI(); ovRenderCost(); ovRenderItin(); ovRenderLinks();
+    if (typeof showToast === 'function') showToast(`🌏 ${name} 선택 — 기본 통화 ${cur}. 환율·금액은 직접 입력해 주세요.`);
+  });
+
+  const city = document.getElementById('ovCity');
+  if (city) city.addEventListener('input', e => {
+    OV.city = String(e.target.value || '').slice(0, 40);
+    ovRenderChipsActive(); ovRenderLinks(); ovRenderCost(); ovRenderItin();
+  });
+
+  const ppl = document.getElementById('ovPeople');
+  if (ppl) ppl.addEventListener('input', e => {
+    const raw = String(e.target.value || '').trim();
+    let v = raw === '' ? 0 : Math.round(Number(raw) || 0);
+    v = Math.max(0, Math.min(10, v));
+    calcState.people = v;
+    const cp = document.getElementById('cPeople'); if (cp) cp.value = v > 0 ? v : '';
+    ovRenderCost(); ovRenderLinks();
+    if (!($('#reportModal') || {}).hidden) ovRenderReport();
+  });
+  const cpEl = document.getElementById('cPeople');
+  if (cpEl) cpEl.addEventListener('input', () => {
+    if (!isOverseasMode()) return;
+    /* 이 리스너는 boot()의 bindCalc 리스너보다 먼저 붙으므로 calcState.people 도 여기서 함께 맞춘다 */
+    const raw = String(cpEl.value || '').trim();
+    let v = raw === '' ? 0 : Math.round(Number(raw) || 0);
+    v = Math.max(0, Math.min(10, v));
+    calcState.people = v;
+    const op = document.getElementById('ovPeople');
+    if (op) op.value = v > 0 ? v : '';
+    ovRenderCost(); ovRenderLinks();
+  });
+
+  const os = document.getElementById('ovStart'), oe = document.getElementById('ovEnd');
+  [['ovStart', 'tripStart'], ['ovEnd', 'tripEnd']].forEach(pair => {
+    const el = document.getElementById(pair[0]); if (!el) return;
+    const sync = e => { const t = document.getElementById(pair[1]); if (t) t.value = e.target.value; if (isOverseasMode()) onTripDateChanged(); };
+    el.addEventListener('change', sync);
+    el.addEventListener('input', sync);
+  });
+  /* 위 🧳 내 여행 날짜 입력칸(input 이벤트 포함)도 해외 모드에서 바로 반영 */
+  ['tripStart', 'tripEnd'].forEach(id => {
+    const el = document.getElementById(id); if (!el) return;
+    el.addEventListener('input', () => { if (isOverseasMode()) onTripDateChanged(); });
+  });
+
+  const cs = document.getElementById('ovCurrency');
+  if (cs) cs.addEventListener('change', e => {
+    OV.currency = e.target.value; OV.rateFetchMsg = null;
+    ovSyncItemCurSelect(true); ovRenderRateUI(); ovRenderCost();
+  });
+  const cc = document.getElementById('ovCustomCode');
+  if (cc) cc.addEventListener('input', e => {
+    OV.customCode = String(e.target.value || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 6);
+    if (e.target.value !== OV.customCode) e.target.value = OV.customCode;
+    OV.rateFetchMsg = null;
+    ovRenderRateUI(); ovRenderCost();
+  });
+  const rate = document.getElementById('ovRate');
+  if (rate) rate.addEventListener('input', e => {
+    const code = ovActiveCode(); if (!code) return;
+    const n = ovParseNum(e.target.value);
+    if (isFinite(n) && n > 0) { OV.rates[code] = Math.round(n * 100) / 100; OV.rateMeta[code] = { src: '직접 입력' }; }
+    else { delete OV.rates[code]; delete OV.rateMeta[code]; }
+    OV.rateFetchMsg = null;
+    ovRenderRateStatus(); ovRenderCalc(); ovRenderCost();
+  });
+  const fetchBtn = document.getElementById('ovRateFetch');
+  if (fetchBtn) fetchBtn.addEventListener('click', ovFetchRate);
+  const calcAmt = document.getElementById('ovCalcAmt');
+  if (calcAmt) calcAmt.addEventListener('input', ovRenderCalc);
+  const budget = document.getElementById('ovBudget');
+  if (budget) budget.addEventListener('input', e => {
+    if (typeof moneyFormatLive === 'function') moneyFormatLive(e.target);
+    OV.budget = Math.max(0, Math.round(ovParseNum(e.target.value) || 0));
+    ovRenderCost();
+  });
+
+  const addBtn = document.getElementById('ovItemAdd');
+  if (addBtn) addBtn.addEventListener('click', ovSubmitItem);
+  const cancelBtn = document.getElementById('ovItemCancel');
+  if (cancelBtn) cancelBtn.addEventListener('click', ovCancelItemEdit);
+  const itemList = document.getElementById('ovItemList');
+  if (itemList) itemList.addEventListener('click', e => {
+    const ed = e.target.closest('[data-ov-item-edit]'); if (ed) { ovStartItemEdit(ed.dataset.ovItemEdit); return; }
+    const del = e.target.closest('[data-ov-item-del]'); if (del) { ovDeleteItem(del.dataset.ovItemDel); return; }
+  });
+
+  const itinAdd = document.getElementById('ovItinAdd');
+  if (itinAdd) itinAdd.addEventListener('click', ovSubmitItin);
+  const itinDays = document.getElementById('ovItinDays');
+  if (itinDays) itinDays.addEventListener('click', e => {
+    const up = e.target.closest('[data-ov-sit-up]'); if (up) { ovItinMove(up.dataset.ovSitUp, -1); return; }
+    const dn = e.target.closest('[data-ov-sit-down]'); if (dn) { ovItinMove(dn.dataset.ovSitDown, 1); return; }
+    const del = e.target.closest('[data-ov-sit-del]'); if (del) { ovDeleteItin(del.dataset.ovSitDel); return; }
+  });
+
+  const checkList = document.getElementById('ovCheckList');
+  if (checkList) {
+    checkList.addEventListener('change', e => {
+      const cb = e.target.closest('[data-ov-check-toggle]'); if (!cb) return;
+      const it = (OV.checks || []).find(x => x.id === cb.dataset.ovCheckToggle); if (!it) return;
+      it.done = !!cb.checked; ovRenderChecks();
+      if (!($('#reportModal') || {}).hidden) ovRenderReport();
+    });
+    checkList.addEventListener('click', e => {
+      const b = e.target.closest('[data-ov-check-del]'); if (!b) return;
+      OV.checks = (OV.checks || []).filter(x => x.id !== b.dataset.ovCheckDel); ovRenderChecks();
+    });
+  }
+  const checkAdd = document.getElementById('ovCheckAdd');
+  if (checkAdd) checkAdd.addEventListener('click', ovAddCheck);
+  const checkNew = document.getElementById('ovCheckNew');
+  if (checkNew) checkNew.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ovAddCheck(); } });
+}
+
+function ovInit() {
+  const cs = document.getElementById('ovCurrency');
+  if (cs) cs.innerHTML = OV_CURRENCIES.map(c => `<option value="${esc(c.code)}">${esc(c.label)}</option>`).join('');
+  const cat = document.getElementById('ovItemCat');
+  if (cat) cat.innerHTML = OV_CATS.map(c => `<option value="${esc(c.id)}">${esc(c.label)}</option>`).join('');
+  const chips = document.getElementById('ovCityChips');
+  if (chips) chips.innerHTML = OV_POPULAR.map(c => `<button type="button" class="ov-chip" data-ov-city="${esc(c.name)}" data-ov-cur="${esc(c.cur)}">${esc(c.name)}</button>`).join('');
+  ovBind();
+  ovSyncInputs();
+  ovRenderAll();
+}
+ovInit();
+
+/* 테스트·진단용 */
+window.__ov47 = {
+  isMode: isOverseasMode, setMode: setOverseasMode,
+  state: OV, unit: ovUnit, rate: ovRate, convert: ovConvert, totals: ovTotals,
+  links: ovLinks, renderLinks: ovRenderLinks, renderAll: ovRenderAll, renderCost: ovRenderCost,
+  snapshot: ovSnapshot, itemKRW: ovItemKRW, itemTotal: ovItemTotal,
+  defaultChecks: OV_DEFAULT_CHECKS, popular: OV_POPULAR, currencies: OV_CURRENCIES, cats: OV_CATS, linkDefs: OV_LINK_DEFS,
+  cityCode: ovCityCode, fetchRate: ovFetchRate, report: ovRenderReport
 };
 
 </script>
