@@ -2860,50 +2860,77 @@
     .pt57-btn .pt57-sub{font-size:11px;}
   }
 
-  /* ================= v58 — 카드별 스크롤 말풍선 가이드 (오른쪽 아래 ↑ 버튼 바로 위) ================= */
-  .pt58-guide{
-    position:fixed;right:16px;bottom:74px;z-index:49; /* ↑ 버튼(bottom:18px+44px) 위 12px, 버튼(z:50)은 가리지 않음 */
-    width:max-content;max-width:260px;padding:11px 13px 10px;border-radius:14px;
-    background:var(--pt50-bg-kffffffa950);border:1px solid var(--pt50-bd-bfdcf4);
+  /* ================= v59 — 카드 우상단 작은 ? 버튼 + 클릭 팝오버 (v58 하단 말풍선 대체) ================= */
+  .pt59-card{position:relative;}
+  .pt59-headpad{padding-right:26px;} /* 카드 제목·배지 줄이 ? 버튼과 겹치지 않게 */
+  .pt59-planbar{padding-right:30px;}
+  .pt59-help-btn{
+    position:absolute;top:10px;right:10px;z-index:6;
+    width:24px;height:24px;padding:0;margin:0;border-radius:50%;
+    display:inline-flex;align-items:center;justify-content:center;
+    border:1px solid var(--pt50-bd-bcdcf7);background:var(--pt50-bg-eaf5ff);color:var(--pt50-fg-1c5f9e);
+    font-size:13px;font-weight:900;line-height:1;font-family:inherit;
+    cursor:pointer;opacity:.88;-webkit-tap-highlight-color:transparent;
+    box-shadow:0 1px 3px var(--pt50-sh-k2369a0a140);
+    transition:opacity .15s ease,border-color .15s ease,background .15s ease;
+  }
+  .pt59-help-btn:hover{opacity:1;border-color:var(--pt50-bd-8cc4ec);background:var(--pt50-bg-d9edff);}
+  .pt59-help-btn:focus-visible{outline:2px solid var(--pt50-bd-8cc4ec);outline-offset:2px;}
+  .pt59-help-btn[aria-expanded="true"]{opacity:1;border-color:var(--pt50-bd-8cc4ec);background:var(--pt50-bg-d9edff);}
+  .pt59-help-btn.pt59-inline{position:relative;top:auto;right:auto;flex:0 0 auto;}
+  .pt59-dot{
+    position:absolute;top:-2px;right:-2px;width:8px;height:8px;border-radius:50%;
+    background:var(--pt50-bg-f08c1a);border:1px solid var(--pt50-bg-ffffff);
+    box-shadow:0 0 0 1px var(--pt50-sh-k2369a0a140);
+    display:none;pointer-events:none;
+  }
+  .pt59-help-btn.has-left .pt59-dot{display:block;}
+  body.no-city .pt59-help-btn,
+  body.overseas-mode .pt59-help-btn,
+  body.v49-on .pt59-help-btn{display:none!important;}
+  .pt59-popover{
+    position:fixed;left:0;top:0;z-index:75;
+    width:min(300px,calc(100vw - 16px));max-width:calc(100vw - 16px);box-sizing:border-box;
+    padding:11px 13px 10px;border-radius:14px;
+    background:var(--pt50-bg-kffffffa970);border:1px solid var(--pt50-bd-bfdcf4);
     box-shadow:var(--shadow);-webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
     color:var(--ink);font-size:12px;line-height:1.45;text-align:left;
-    pointer-events:none; /* 말풍선은 본문 조작을 막지 않음 — 닫기 ✕ 버튼만 pointer-events:auto */
-    opacity:0;transform:translateY(8px) scale(.98);visibility:hidden;
-    transition:opacity .2s ease,transform .2s ease,visibility 0s linear .2s;
+    opacity:0;transform:translateY(-4px) scale(.98);visibility:hidden;pointer-events:none;
+    transition:opacity .15s ease,transform .15s ease,visibility 0s linear .15s;
     will-change:opacity,transform;
   }
-  .pt58-guide.on{opacity:1;transform:none;visibility:visible;transition:opacity .2s ease,transform .2s ease,visibility 0s;}
-  .pt58-guide::after{ /* ↑ 버튼을 가리키는 작은 꼬리 삼각형 */
-    content:"";position:absolute;right:16px;bottom:-7px;width:12px;height:12px;
-    background:var(--pt50-bg-kffffffa950);border-right:1px solid var(--pt50-bd-bfdcf4);border-bottom:1px solid var(--pt50-bd-bfdcf4);
-    transform:rotate(45deg);border-radius:0 0 3px 0;
+  .pt59-popover.on{opacity:1;transform:none;visibility:visible;pointer-events:auto;transition:opacity .15s ease,transform .15s ease,visibility 0s;}
+  .pt59-popover::before{ /* ? 버튼을 가리키는 작은 꼬리 */
+    content:"";position:absolute;left:var(--pt59-tail-x,20px);top:-6px;width:10px;height:10px;
+    background:var(--pt50-bg-kffffffa970);border-left:1px solid var(--pt50-bd-bfdcf4);border-top:1px solid var(--pt50-bd-bfdcf4);
+    transform:rotate(45deg);border-radius:2px 0 0 0;pointer-events:none;
   }
-  .pt58-head{display:flex;align-items:flex-start;gap:5px;margin-bottom:6px;}
-  .pt58-title{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:900;line-height:1.3;color:var(--pt50-fg-0b568f);word-break:keep-all;overflow-wrap:anywhere;}
-  .pt58-badge{flex:0 0 auto;display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;line-height:1.2;padding:2px 7px;border-radius:999px;white-space:nowrap;border:1px solid transparent;}
-  .pt58-badge.left{color:var(--pt50-fg-8a4b00);background:var(--pt50-bg-fff6e6);border-color:var(--pt50-bd-f3ddb5);}
-  .pt58-badge.done{color:var(--pt50-fg-0d6b45);background:var(--pt50-bg-eafaf1);border-color:var(--pt50-bd-b6e3ce);}
-  .pt58-badge.info{color:var(--pt50-fg-1c5f9e);background:var(--pt50-bg-eaf5ff);border-color:var(--pt50-bd-bcdcf7);}
-  .pt58-x{pointer-events:auto;flex:0 0 auto;width:20px;height:20px;margin:-2px -4px 0 0;padding:0;border-radius:7px;border:1px solid var(--pt50-bd-bfdcf4);background:var(--pt50-bg-ffffff);color:var(--ink-3);font-size:10.5px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;}
-  .pt58-x:hover{color:var(--ink);}
-  .pt58-x:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
-  .pt58-list{display:grid;gap:3px;margin:0 0 6px;padding:0;list-style:none;}
-  .pt58-list:empty{display:none;}
-  .pt58-item{display:flex;align-items:flex-start;gap:5px;font-size:11.7px;font-weight:700;line-height:1.4;}
-  .pt58-mark{flex:0 0 auto;font-size:11.3px;font-weight:900;line-height:1.45;}
-  .pt58-tx{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere;}
-  .pt58-item.ok .pt58-mark{color:var(--pt50-fg-0d6b45);}
-  .pt58-item.ok .pt58-tx{color:var(--ink-2);}
-  .pt58-item.no .pt58-mark{color:var(--pt50-fg-8a4b00);}
-  .pt58-item.no .pt58-tx{color:var(--ink);}
-  .pt58-item.info .pt58-mark{color:var(--pt50-fg-1c5f9e);}
-  .pt58-item.info .pt58-tx{color:var(--ink-3);}
-  .pt58-desc{font-size:11px;font-weight:700;line-height:1.42;color:var(--ink-3);border-top:1px dashed var(--pt50-bd-dbe7f1);padding-top:6px;word-break:keep-all;overflow-wrap:anywhere;}
-  .pt58-desc:empty{display:none;}
+  .pt59-popover[data-pt59-place="above"]::before{top:auto;bottom:-6px;transform:rotate(225deg);}
+  .pt59-phead{display:flex;align-items:flex-start;gap:5px;margin-bottom:6px;}
+  .pt59-ptitle{flex:1 1 auto;min-width:0;font-size:12.5px;font-weight:900;line-height:1.3;color:var(--pt50-fg-0b568f);word-break:keep-all;overflow-wrap:anywhere;}
+  .pt59-badge{flex:0 0 auto;display:inline-flex;align-items:center;font-size:10.5px;font-weight:900;line-height:1.2;padding:2px 7px;border-radius:999px;white-space:nowrap;border:1px solid transparent;}
+  .pt59-badge.left{color:var(--pt50-fg-8a4b00);background:var(--pt50-bg-fff6e6);border-color:var(--pt50-bd-f3ddb5);}
+  .pt59-badge.done{color:var(--pt50-fg-0d6b45);background:var(--pt50-bg-eafaf1);border-color:var(--pt50-bd-b6e3ce);}
+  .pt59-badge.info{color:var(--pt50-fg-1c5f9e);background:var(--pt50-bg-eaf5ff);border-color:var(--pt50-bd-bcdcf7);}
+  .pt59-x{flex:0 0 auto;width:20px;height:20px;margin:-2px -4px 0 0;padding:0;border-radius:7px;border:1px solid var(--pt50-bd-bfdcf4);background:var(--pt50-bg-ffffff);color:var(--ink-3);font-size:10.5px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;}
+  .pt59-x:hover{color:var(--ink);}
+  .pt59-x:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .pt59-list{display:grid;gap:3px;margin:0 0 6px;padding:0;list-style:none;}
+  .pt59-list:empty{display:none;}
+  .pt59-item{display:flex;align-items:flex-start;gap:5px;font-size:11.7px;font-weight:700;line-height:1.4;}
+  .pt59-mark{flex:0 0 auto;font-size:11.3px;font-weight:900;line-height:1.45;}
+  .pt59-tx{flex:1 1 auto;min-width:0;word-break:keep-all;overflow-wrap:anywhere;}
+  .pt59-item.ok .pt59-mark{color:var(--pt50-fg-0d6b45);}
+  .pt59-item.ok .pt59-tx{color:var(--ink-2);}
+  .pt59-item.no .pt59-mark{color:var(--pt50-fg-8a4b00);}
+  .pt59-item.no .pt59-tx{color:var(--ink);}
+  .pt59-item.info .pt59-mark{color:var(--pt50-fg-1c5f9e);}
+  .pt59-item.info .pt59-tx{color:var(--ink-3);}
+  .pt59-desc{font-size:11px;font-weight:700;line-height:1.42;color:var(--ink-3);border-top:1px dashed var(--pt50-bd-dbe7f1);padding-top:6px;word-break:keep-all;overflow-wrap:anywhere;}
+  .pt59-desc:empty{display:none;}
   @media(max-width:560px){
-    .pt58-guide{max-width:min(248px,calc(100vw - 28px));padding:10px 11px 9px;}
-    .pt58-title{font-size:12px;}
-    .pt58-item{font-size:11.4px;}
+    .pt59-ptitle{font-size:12px;}
+    .pt59-item{font-size:11.4px;}
   }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
@@ -22010,24 +22037,26 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
   window.__v57 = { sections: S.map(function (s) { return s.id; }) };
 })();
 </script>
-<!-- ================= v58 — 카드별 스크롤 말풍선 가이드 (오른쪽 아래 ↑ 버튼 바로 위) =================
-     · 국내 24개 시·군 상세 화면에서 1~9단계 각 카드/구간이 화면에 들어오는 순간 말풍선이 나타나고 벗어나면 사라집니다.
-     · 각 체크 항목은 현재 화면(DOM·앱 상태)을 실시간으로 읽어 ✅ 완료 / ☐ 미선택 으로 표시합니다. -->
-<div class="pt58-guide" id="pt58Guide" aria-hidden="true" role="note" aria-label="단계별 선택 안내 말풍선">
-  <div class="pt58-head">
-    <div class="pt58-title" id="pt58Title"></div>
-    <span class="pt58-badge info" id="pt58Badge" hidden></span>
-    <button type="button" class="pt58-x" id="pt58Close" aria-label="이 안내 닫기" title="이 카드에서는 닫기">✕</button>
+<!-- ================= v59 — 카드 우상단 작은 ? 버튼 + 클릭 팝오버 (v58 하단 말풍선 대체) =================
+     · 국내 24개 시·군 상세의 1~9단계 12개 카드 오른쪽 위 구석에 작은 ? 버튼을 두고, 누를 때만 그 아래에 설명 팝오버를 띄웁니다.
+     · 각 체크 항목은 현재 화면(DOM·앱 상태)을 실시간으로 읽어 ✅ 완료 / ☐ 미선택 으로 표시하고, 미선택이 남은 카드는 ? 버튼 위에 작은 주황 점을 보여 줍니다. -->
+<div class="pt59-popover" id="pt59Popover" role="dialog" aria-label="카드별 선택 안내" aria-hidden="true">
+  <div class="pt59-phead">
+    <div class="pt59-ptitle" id="pt59Title"></div>
+    <span class="pt59-badge info" id="pt59Badge" hidden></span>
+    <button type="button" class="pt59-x" id="pt59Close" aria-label="안내 닫기" title="닫기">✕</button>
   </div>
-  <ul class="pt58-list" id="pt58List"></ul>
-  <div class="pt58-desc" id="pt58Desc"></div>
+  <ul class="pt59-list" id="pt59List"></ul>
+  <div class="pt59-desc" id="pt59Desc"></div>
 </div>
 <script>
-/* ================= v58 — 카드별 스크롤 말풍선 가이드 =================
-   · IntersectionObserver + 스크롤 rAF로 '지금 화면에서 읽는 카드' 1개만 골라 말풍선을 띄웁니다(중복 팝업 금지).
-   · 체크 항목은 현재 DOM/앱 상태를 그대로 읽어 ✅ 완료 / ☐ 미선택 으로 갱신하고, 남은 개수를 배지로 보여 줍니다.
-   · ✕ 를 누르면 그 카드에 머무는 동안만 닫히고, 다른 카드로 가거나 벗어났다 돌아오면 다시 뜹니다.
-   · 국내 상세가 아닐 때(시작 화면·해외·8단계 플래너·모달 열림)는 숨깁니다. */
+/* ================= v59 — 카드 우상단 작은 ? 버튼 + 클릭 팝오버 =================
+   · 국내 24개 시·군 상세의 12개 카드(이동·교통수단 routebar / 여행 갤러리 / 1~6·7 교통·9 경비 섹션 /
+     8 일정의 「일정에 담은 항목」 #planBar · 「내 코스 만들기」 #courseBuilder) 오른쪽 위 구석에 작은 ? 버튼을 둡니다.
+   · ? 를 누를 때만 그 버튼 아래 오른쪽 정렬로 제목·남은 개수 배지·실시간 ✅/☐ 체크 목록·한 줄 설명 팝오버를 띄웁니다.
+   · 체크 항목은 현재 DOM/앱 상태를 그대로 읽어 실시간 갱신하고, 미선택이 남은 카드는 ? 버튼 위에 작은 주황 점만 표시합니다.
+   · ✕ · 바깥 클릭 · Esc · 같은 ? 버튼 다시 클릭 시 닫히고, 다른 ? 를 누르면 이전 팝오버는 닫고 새것만 엽니다(동시에 1개).
+   · 시작 화면(no-city)·해외·8단계 플래너(v49-on)에서는 ? 버튼을 숨깁니다. */
 (function () {
   function $(id) { return document.getElementById(id); }
   function hasVal(id) { var el = $(id); return !!(el && String(el.value || '').trim()); }
@@ -22080,7 +22109,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
 
   var CARDS = [
     {
-      key: 'move', title: '🚗 이동 · 교통수단 선택',
+      key: 'move', title: '🚗 이동 · 교통수단 선택', host: 'route',
       el: function () { return document.querySelector('header.hero section.routebar'); },
       desc: '선택한 조건이 9. 경비와 일정 이동시간에 자동 반영돼요.',
       items: [
@@ -22090,7 +22119,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 'gallery', title: '🖼️ 여행 갤러리',
+      key: 'gallery', title: '🖼️ 여행 갤러리', host: 'gallery',
       el: function () { return $('tripGallery'); },
       desc: '사진은 서버가 아닌 내 기기에만 안전하게 저장돼요.',
       items: [
@@ -22098,7 +22127,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 's1', title: '🏛️ 1. 여행지 기본정보',
+      key: 's1', title: '🏛️ 1. 여행지 기본정보', host: 'sec',
       el: function () { return $('s1'); },
       desc: '도시 기본 정보와 계절별 특징을 확인한 뒤 2. 날씨로 이어가세요.',
       items: [
@@ -22106,7 +22135,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 's2', title: '🌦️ 2. 날씨와 여행 적기',
+      key: 's2', title: '🌦️ 2. 날씨와 여행 적기', host: 'sec',
       el: function () { return $('s2'); },
       desc: '주간 예보와 20년 평균으로 여행 적기와 대비 요령을 확인하세요.',
       items: [
@@ -22114,7 +22143,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 's3', title: '⭐ 3. 주요 관광명소',
+      key: 's3', title: '⭐ 3. 주요 관광명소', host: 'sec',
       el: function () { return $('s3'); },
       desc: '체크한 관광지는 8. 일정과 9. 경비 입장료에 자동 반영돼요.',
       items: [
@@ -22122,7 +22151,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 's4', title: '🍽️ 4. 현지 음식 · 맛집',
+      key: 's4', title: '🍽️ 4. 현지 음식 · 맛집', host: 'sec',
       el: function () { return $('s4'); },
       desc: '체크한 맛집은 일정 식사와 경비 식비에 자동 반영돼요.',
       items: [
@@ -22130,7 +22159,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 's5', title: '🛏️ 5. 숙박 정보',
+      key: 's5', title: '🛏️ 5. 숙박 정보', host: 'sec',
       el: function () { return $('s5'); },
       desc: '숙소를 고르면 9. 경비 숙박비에 자동 합산돼요.',
       items: [
@@ -22138,7 +22167,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 's6', title: '📸 6. 사진 촬영 명소',
+      key: 's6', title: '📸 6. 사진 촬영 명소', host: 'sec',
       el: function () { return $('s6'); },
       desc: '일출·일몰·야경 시간과 촬영 팁을 확인하세요.',
       items: [
@@ -22146,7 +22175,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 's8', title: '🚌 7. 교통 및 이동 정보',
+      key: 's8', title: '🚌 7. 교통 및 이동 정보', host: 'sec',
       el: function () { return $('s8'); },
       desc: '출발지 기준 왕복 시간·요금과 시내 이동 수단을 확인하세요.',
       items: [
@@ -22155,7 +22184,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 'plan', title: '📋 일정에 담은 항목',
+      key: 'plan', title: '📋 일정에 담은 항목', host: 'planbar',
       el: function () { return $('planBar'); },
       desc: '관광명소·사진명소가 같은 곳은 자동으로 1개로 합쳐져요.',
       items: [
@@ -22164,7 +22193,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 'course', title: '⏰ 코스 시간 · 생성',
+      key: 'course', title: '⏰ 코스 시간 · 생성', host: 'course',
       el: function () { return $('courseBuilder'); },
       desc: '설정한 시간 안에 최단 동선으로 일차를 자동 배치해요.',
       items: [
@@ -22173,7 +22202,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       ]
     },
     {
-      key: 's9', title: '💰 9. 여행 경비 · 자동 계산기',
+      key: 's9', title: '💰 9. 여행 경비 · 자동 계산기', host: 'sec',
       el: function () { return $('s9'); },
       desc: '고른 조건이 1원 단위로 자동 합산되고 예산 사용률을 보여줘요.',
       items: [
@@ -22184,157 +22213,228 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     }
   ];
 
-  var box = $('pt58Guide'), titleEl = $('pt58Title'), badgeEl = $('pt58Badge'), listEl = $('pt58List'), descEl = $('pt58Desc'), closeBtn = $('pt58Close');
-  if (!box || !titleEl || !listEl) return;
+  var pop = $('pt59Popover'), titleEl = $('pt59Title'), badgeEl = $('pt59Badge'), listEl = $('pt59List'), descEl = $('pt59Desc'), closeBtn = $('pt59Close');
+  if (!pop || !titleEl || !listEl) return;
 
-  var activeKey = null, dismissedKey = null, lastSig = '', lastCard = null;
-  var tmr = null, rafPending = false;
+  var btnMap = {};
+  var openKey = null, lastSig = '', tmr = null, rafPending = false;
 
+  function cardByKey(key) {
+    for (var i = 0; i < CARDS.length; i++) if (CARDS[i].key === key) return CARDS[i];
+    return null;
+  }
   function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
-  function guideContextOk() {
-    var b = document.body; if (!b) return false;
-    try { if (typeof CITY === 'undefined' || !CITY) return false; } catch (e) { return false; }
-    if (b.classList.contains('no-city') || b.classList.contains('overseas-mode') || b.classList.contains('v49-on')) return false;
-    if (document.querySelector('.modal:not([hidden])')) return false;
-    return true;
+  function makeBtn(key) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pt59-help-btn';
+    b.dataset.pt59Key = key;
+    b.setAttribute('aria-haspopup', 'dialog');
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-label', '선택 안내 보기');
+    b.title = '선택 안내 보기';
+    b.innerHTML = '?<span class="pt59-dot" aria-hidden="true"></span>';
+    return b;
   }
 
-  function topSafePx() {
-    var top = 0;
-    var qn = document.querySelector('nav.quick');
-    if (qn) {
-      var cs = getComputedStyle(qn), r = qn.getBoundingClientRect();
-      if (cs.display !== 'none' && cs.visibility !== 'hidden' && r.height > 0 && r.top > -2 && r.bottom > 0 && r.bottom < 320) top = Math.max(top, r.bottom);
+  function ensureHost(card, el) {
+    if (card.host === 'sec') {
+      el.classList.add('pt59-card');
+      var h = el.querySelector(':scope > .sec-head');
+      if (h) h.classList.add('pt59-headpad');
+    } else if (card.host === 'route') {
+      el.classList.add('pt59-card');
+    } else if (card.host === 'course') {
+      el.classList.add('pt59-card');
+      var h4 = el.querySelector(':scope > h4');
+      if (h4) h4.classList.add('pt59-headpad');
+    } else if (card.host === 'planbar') {
+      el.classList.add('pt59-card', 'pt59-planbar');
     }
-    var gb = $('pt50GlassBar');
-    if (gb) {
-      var cs2 = getComputedStyle(gb), r2 = gb.getBoundingClientRect();
-      if (cs2.display !== 'none' && cs2.visibility !== 'hidden' && r2.height > 0 && r2.top > -2 && r2.bottom > 0 && r2.bottom < 320) top = Math.max(top, r2.bottom);
-    }
-    return Math.max(0, top);
   }
 
-  /* 지금 화면에서 읽는 카드 1개 고르기: 카드가 화면의 읽기 기준선(상단 고정 바 아래 15% 지점)을 지나면 그 카드,
-     아니면 화면에 가장 많이 보이는 카드. 카드가 화면을 벗어나면 null(말풍선 숨김). */
-  function pickBest() {
-    if (!guideContextOk()) return null;
-    var vh = window.innerHeight || document.documentElement.clientHeight || 1;
-    var topSafe = topSafePx() + 6;
-    var bottomSafe = vh - 4;
-    var yLine = topSafe + Math.max(70, (vh - topSafe) * 0.15);
-    var cands = [];
-    for (var i = 0; i < CARDS.length; i++) {
-      var c = CARDS[i], el = null;
-      try { el = c.el(); } catch (e) { el = null; }
-      if (!el) continue;
-      var cs = getComputedStyle(el);
-      if (cs.display === 'none' || cs.visibility === 'hidden') continue;
-      var r = el.getBoundingClientRect();
-      if (r.width <= 0 || r.height <= 0) continue;
-      var vt = Math.max(r.top, topSafe), vb = Math.min(r.bottom, bottomSafe);
-      var ov = vb - vt;
-      if (ov <= 0) continue;
-      var need = (r.height <= 200) ? Math.min(44, r.height * 0.5) : Math.max(180, Math.min(r.height * 0.35, 420));
-      if (ov < need) continue;
-      var hasLine = (vt <= yLine && vb >= yLine + 6);
-      cands.push({ c: c, ov: ov, hasLine: hasLine, i: i });
+  /* 카드마다 ? 버튼 1개 유지 — #planBar 는 renderPlanBar() 가 innerHTML 을 다시 그리면 버튼도 다시 붙입니다. */
+  function ensureBtn(card) {
+    var key = card.key, el = null;
+    try { el = card.el(); } catch (e) { el = null; }
+    if (!el) return null;
+    var cur = btnMap[key];
+    if (cur && cur.isConnected && el.contains(cur)) {
+      return cur;
     }
-    if (!cands.length) return null;
-    var lineCands = cands.filter(function (x) { return x.hasLine; });
-    var pool = lineCands.length ? lineCands : cands;
-    pool.sort(function (a, b) { return (b.ov - a.ov) || (a.i - b.i); });
-    return pool[0].c;
+    if (cur && cur.parentNode) { try { cur.parentNode.removeChild(cur); } catch (e) { } }
+    var b = makeBtn(key);
+    ensureHost(card, el);
+    if (card.host === 'gallery') {
+      var acts = el.querySelector('.tg-actions');
+      var addBtn = $('tgAddBtn');
+      if (acts) {
+        b.classList.add('pt59-inline');
+        if (addBtn && addBtn.parentNode === acts) acts.insertBefore(b, addBtn);
+        else acts.appendChild(b);
+      } else {
+        el.appendChild(b);
+      }
+    } else {
+      el.appendChild(b);
+    }
+    btnMap[key] = b;
+    if (openKey === key) b.setAttribute('aria-expanded', 'true');
+    return b;
   }
 
-  function renderCard(card) {
+  function computeCard(card) {
     var items = card.items || [], rows = [], checks = 0, done = 0;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
       if (it.info) {
-        rows.push('<li class="pt58-item info"><span class="pt58-mark" aria-hidden="true">·</span><span class="pt58-tx">' + esc(it.t) + '</span></li>');
+        rows.push('<li class="pt59-item info"><span class="pt59-mark" aria-hidden="true">·</span><span class="pt59-tx">' + esc(it.t) + '</span></li>');
         continue;
       }
       checks++;
       var ok = false;
       try { ok = !!it.ok(); } catch (e) { ok = false; }
       if (ok) done++;
-      rows.push('<li class="pt58-item ' + (ok ? 'ok' : 'no') + '" data-pt58-ok="' + (ok ? '1' : '0') + '"><span class="pt58-mark" aria-hidden="true">' + (ok ? '✅' : '☐') + '</span><span class="pt58-tx">' + esc(it.t) + '</span></li>');
+      rows.push('<li class="pt59-item ' + (ok ? 'ok' : 'no') + '" data-pt59-ok="' + (ok ? '1' : '0') + '"><span class="pt59-mark" aria-hidden="true">' + (ok ? '✅' : '☐') + '</span><span class="pt59-tx">' + esc(it.t) + '</span></li>');
     }
-    var left = checks - done;
+    return { rows: rows.join(''), checks: checks, done: done, left: checks - done };
+  }
+
+  function renderPopover(card) {
+    var st = computeCard(card);
     var badgeHtml, badgeCls;
-    if (!checks) { badgeHtml = '안내'; badgeCls = 'info'; }
-    else if (left > 0) { badgeHtml = '아직 ' + left + '개 남음'; badgeCls = 'left'; }
+    if (!st.checks) { badgeHtml = '안내'; badgeCls = 'info'; }
+    else if (st.left > 0) { badgeHtml = '아직 ' + st.left + '개 남음'; badgeCls = 'left'; }
     else { badgeHtml = '✅ 모두 선택 완료'; badgeCls = 'done'; }
-    var sig = card.key + '|' + done + '/' + checks + '|' + rows.join('');
+    var sig = card.key + '|' + st.done + '/' + st.checks + '|' + st.rows;
     if (sig === lastSig) return;
     lastSig = sig;
     titleEl.textContent = card.title;
     badgeEl.textContent = badgeHtml;
-    badgeEl.className = 'pt58-badge ' + badgeCls;
+    badgeEl.className = 'pt59-badge ' + badgeCls;
     badgeEl.hidden = false;
-    listEl.innerHTML = rows.join('');
+    listEl.innerHTML = st.rows;
     descEl.textContent = card.desc || '';
-    box.dataset.pt58Key = card.key;
-    box.dataset.pt58Done = String(done);
-    box.dataset.pt58Total = String(checks);
-    box.dataset.pt58Left = String(left);
+    pop.dataset.pt59Key = card.key;
+    pop.dataset.pt59Done = String(st.done);
+    pop.dataset.pt59Total = String(st.checks);
+    pop.dataset.pt59Left = String(st.left);
   }
 
-  function show() {
-    if (!box.classList.contains('on')) box.classList.add('on');
-    box.setAttribute('aria-hidden', 'false');
-  }
-  function hide() {
-    if (box.classList.contains('on')) box.classList.remove('on');
-    box.setAttribute('aria-hidden', 'true');
-  }
-
-  function applyActive(card) {
-    var key = card ? card.key : null;
-    if (key !== activeKey) {
-      activeKey = key;
-      if (dismissedKey && dismissedKey !== key) dismissedKey = null;
+  /* ? 버튼 바로 아래 오른쪽 정렬 — 화면 오른쪽/아래를 넘지 않게 자동 보정, 아래가 좁으면 위로 뒤집기 */
+  function positionPopover() {
+    if (!openKey) return;
+    var card = cardByKey(openKey);
+    if (!card) { close(); return; }
+    var btn = btnMap[openKey];
+    if (!btn || !btn.isConnected) { try { btn = ensureBtn(card); } catch (e) { btn = null; } } /* #planBar 재렌더 직후 scroll 이 먼저 와도 버튼을 다시 붙여 유지 */
+    if (!btn || !btn.isConnected) { close(); return; }
+    var cs = getComputedStyle(btn);
+    if (cs.display === 'none' || cs.visibility === 'hidden') { close(); return; }
+    var r = btn.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) { close(); return; }
+    var vw = document.documentElement.clientWidth || window.innerWidth || 1;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 1;
+    if (r.bottom < 0 || r.top > vh) { close(); return; } /* 버튼이 화면 밖으로 스크롤되면 닫힘 */
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var m = 8;
+    var left = r.right - pw;                  /* ? 버튼 오른쪽 끝에 맞춤 정렬 */
+    if (left + pw > vw - m) left = vw - m - pw;
+    if (left < m) left = m;
+    var top = r.bottom + 6, place = 'below';
+    if (top + ph > vh - m) {
+      var up = r.top - 6 - ph;
+      if (up >= m) { top = up; place = 'above'; }
+      else { top = Math.max(m, vh - m - ph); }
     }
-    if (!card || dismissedKey === key) { hide(); return; }
-    lastCard = card;
-    renderCard(card);
-    show();
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+    pop.dataset.pt59Place = place;
+    var tail = Math.round(r.left + r.width / 2 - left - 5);
+    tail = Math.max(12, Math.min(pw - 14, tail));
+    pop.style.setProperty('--pt59-tail-x', tail + 'px');
   }
 
-  function update() { applyActive(pickBest()); }
+  function open(key) {
+    var card = cardByKey(key); if (!card) return;
+    if (openKey && btnMap[openKey]) btnMap[openKey].setAttribute('aria-expanded', 'false');
+    openKey = key;
+    lastSig = '';
+    var b = btnMap[key];
+    renderPopover(card);
+    pop.classList.add('on');
+    pop.setAttribute('aria-hidden', 'false');
+    if (b) b.setAttribute('aria-expanded', 'true');
+    positionPopover();
+  }
+  function close() {
+    if (openKey && btnMap[openKey]) btnMap[openKey].setAttribute('aria-expanded', 'false');
+    openKey = null;
+    pop.classList.remove('on');
+    pop.setAttribute('aria-hidden', 'true');
+  }
+  function toggle(btn) {
+    if (!btn) return;
+    var key = btn.dataset.pt59Key;
+    if (openKey === key) { close(); return; }
+    open(key);
+  }
+
+  /* 12개 카드의 주황 점 + 열린 팝오버 내용을 현재 DOM/앱 상태에서 다시 계산 */
+  function refreshAll() {
+    for (var i = 0; i < CARDS.length; i++) {
+      var card = CARDS[i];
+      var b = null;
+      try { b = ensureBtn(card); } catch (e) { b = null; }
+      if (!b) continue;
+      var st = computeCard(card);
+      b.classList.toggle('has-left', st.left > 0);
+      b.dataset.pt59Done = String(st.done);
+      b.dataset.pt59Total = String(st.checks);
+      b.dataset.pt59Left = String(st.left);
+      var label = card.title + ' — ' + (!st.checks ? '안내' : (st.left > 0 ? ('아직 ' + st.left + '개 남음') : '모두 선택 완료')) + ' · 선택 안내 보기';
+      b.setAttribute('aria-label', label);
+      b.title = label;
+    }
+    if (openKey) {
+      var oc = cardByKey(openKey), ob = btnMap[openKey];
+      if (!oc || !ob || !ob.isConnected) { close(); return; }
+      renderPopover(oc);
+      positionPopover();
+    }
+  }
   function schedule(delay) {
     if (tmr) return;
-    tmr = setTimeout(function () { tmr = null; update(); }, delay == null ? 30 : delay);
+    tmr = setTimeout(function () { tmr = null; refreshAll(); }, delay == null ? 30 : delay);
   }
   function onScroll() {
     if (rafPending) return;
     rafPending = true;
     var raf = window.requestAnimationFrame || function (fn) { return setTimeout(fn, 16); };
-    raf(function () { rafPending = false; update(); });
+    raf(function () { rafPending = false; if (openKey) positionPopover(); });
   }
 
-  if (closeBtn) closeBtn.addEventListener('click', function (e) {
-    e.preventDefault(); e.stopPropagation();
-    if (activeKey) dismissedKey = activeKey;
-    hide();
+  /* 클릭 — ? 버튼 토글 / 바깥 클릭·✕ 닫기 */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var b = t.closest('.pt59-help-btn');
+    if (b) { e.preventDefault(); toggle(b); return; }
+    if (openKey && !(pop.contains(t))) close();
+  }, true);
+  if (closeBtn) closeBtn.addEventListener('click', function (e) { e.preventDefault(); e.stopPropagation(); close(); });
+  document.addEventListener('keydown', function (e) {
+    if ((e.key === 'Escape' || e.key === 'Esc') && openKey) close();
   });
 
   window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('resize', function () { schedule(60); });
-  document.addEventListener('click', function () { schedule(70); }, true);
-  document.addEventListener('change', function () { schedule(70); }, true);
-  document.addEventListener('input', function () { schedule(70); }, true);
+  window.addEventListener('resize', function () { schedule(60); if (openKey) positionPopover(); });
+  document.addEventListener('click', function () { schedule(60); }, true);
+  document.addEventListener('change', function () { schedule(60); }, true);
+  document.addEventListener('input', function () { schedule(60); }, true);
 
-  /* IntersectionObserver — 카드가 화면에 드나드는 순간을 즉시 감지해 갱신(탭 전환·렌더 변화 포함) */
-  if (window.IntersectionObserver) {
-    try {
-      var io = new IntersectionObserver(function () { schedule(40); }, { root: null, rootMargin: '0px', threshold: [0, 0.1, 0.3, 0.6, 0.9] });
-      CARDS.forEach(function (c) { try { var el = c.el(); if (el) io.observe(el); } catch (e) { } });
-    } catch (e) { }
-  }
-
-  /* 가벼운 DOM 변화 감시 — 체크·입력·코스 생성 결과가 바뀌는 즉시 상태 배지 갱신 */
+  /* 가벼운 DOM 변화 감시 — 체크·입력·코스 생성 결과·일정 목록 재렌더가 바뀌는 즉시 주황 점과 팝오버 갱신 */
   if (window.MutationObserver) {
     var obsList = ['planBar', 'courseOut', 'dayTimes', 'allSegsDayTimes', 'pickGrid', 'pickCount', 'tgCount', 'tgGrid', 'topTransportOpts', 'localModeOpts', 'attrList', 'foodList', 'stayList', 'photoList', 'customStay5', 'maAttrList', 'maFoodList', 'maPhotoList', 'cNights', 'cPeople', 'cBudget', 'originSelect', 'citySelect', 'tripStart', 'tripEnd', 'tripTitle', 'courseDays'];
     var mo = new MutationObserver(function () { schedule(80); });
@@ -22344,25 +22444,44 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     Array.prototype.forEach.call(document.querySelectorAll('.modal'), function (m) { watch(m, { attributes: true, attributeFilter: ['hidden', 'class'] }); });
   }
 
-  window.__v58 = {
+  window.__v59 = {
     cards: CARDS.map(function (c) { return { key: c.key, title: c.title }; }),
-    refresh: update,
+    refresh: refreshAll,
+    openKey: function () { return openKey; },
+    toggle: function (key) { toggle(btnMap[key]); },
+    close: close,
     state: function () {
-      var b = $('pt58Guide');
       return {
-        key: activeKey, shown: !!(b && b.classList.contains('on')), dismissed: dismissedKey,
+        openKey: openKey, shown: !!(pop && pop.classList.contains('on')),
         title: titleEl ? titleEl.textContent : '', badge: badgeEl ? badgeEl.textContent : '',
-        done: b && b.dataset.pt58Done != null ? Number(b.dataset.pt58Done) : null,
-        total: b && b.dataset.pt58Total != null ? Number(b.dataset.pt58Total) : null,
-        left: b && b.dataset.pt58Left != null ? Number(b.dataset.pt58Left) : null
+        desc: descEl ? descEl.textContent : '',
+        done: pop && pop.dataset.pt59Done != null ? Number(pop.dataset.pt59Done) : null,
+        total: pop && pop.dataset.pt59Total != null ? Number(pop.dataset.pt59Total) : null,
+        left: pop && pop.dataset.pt59Left != null ? Number(pop.dataset.pt59Left) : null,
+        place: pop ? pop.dataset.pt59Place : null
       };
+    },
+    buttons: function () {
+      var out = {};
+      CARDS.forEach(function (c) {
+        var b = btnMap[c.key];
+        if (!b) { out[c.key] = null; return; }
+        var r = b.getBoundingClientRect(), cs = getComputedStyle(b);
+        out[c.key] = {
+          connected: !!b.isConnected, left: b.dataset.pt59Left != null ? Number(b.dataset.pt59Left) : null,
+          dot: b.classList.contains('has-left'), expanded: b.getAttribute('aria-expanded'),
+          x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height),
+          right: Math.round(r.right), bottom: Math.round(r.bottom), display: cs.display, vis: cs.visibility
+        };
+      });
+      return out;
     }
   };
 
-  update();
-  setTimeout(update, 180);
-  setTimeout(update, 700);
-  setTimeout(update, 1600);
+  refreshAll();
+  setTimeout(refreshAll, 180);
+  setTimeout(refreshAll, 700);
+  setTimeout(refreshAll, 1600);
 })();
 </script>
 </body>
