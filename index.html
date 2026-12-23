@@ -2864,6 +2864,7 @@
   .pt59-card{position:relative;}
   .pt59-headpad{padding-right:26px;} /* 카드 제목·배지 줄이 ? 버튼과 겹치지 않게 */
   .pt59-planbar{padding-right:30px;}
+  .pt59-abroute{padding-top:40px;} /* v63 — A→B 이동수단 카드: ? 버튼 자리를 위쪽에 따로 확보해 도착 B 드롭다운과 겹치지 않게 */
   .pt59-help-btn{
     position:absolute;top:10px;right:10px;z-index:6;
     width:24px;height:24px;padding:0;margin:0;border-radius:50%;
@@ -22178,6 +22179,13 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       desc: '이 카드는 도시까지 오는 길과 시내 이동수단의 특징·요금을 참고하는 안내예요. (실제 선택은 맨 위 \'여행 교통수단\'·\'현지 이동 수단\' 칸에서 해요)\n[오는 길] 출발지 → 여행지\n• KTX·기차: 왕복 승차권 기준(일반실·1인)\n• 고속·시외버스: 왕복 승차권 기준(일반석·1인)\n• 자가용: 왕복 유류비 + 통행료(4명당 1대 기준 추정)\n• 렌트(쏘카·롯데): 일일 60,000원 × 일수 + 왕복 유류·통행료(추정)\n• 항공·여객선(제주): 항공 왕복 또는 항구까지 대중교통 + 여객선 승선료\n• 기타: 직접 입력한 금액을 그대로 반영\n• 아래 타일은 도시별 KTX역·터미널·시외버스·자가용/렌터카의 위치·시간·요금 안내예요.\n[시내 이동수단] 관광지 사이 이동\n• 대중교통: 시내버스·지하철 요금 × 구간 수(1.5km 이하는 도보 무료, 환승 할인 미반영)\n• 자가용: 시내 이동 거리 × 약 142원/km 유류비(주차비 별도)\n• 렌터카: 일일 60,000원 × 일수 + 유류비\n• 택시: 기본요금 + 거리요금(심야·복합할증 미반영 추정)\n• 아래 타일은 도시별 시내버스·택시·렌터카 요금과 이용 팁이에요.',
       items: []
     },
+    /* v63 — 7. 교통의 'A 관광지 → B 관광지 이동수단' 계산기 카드(독립 계산기: 일정·경비 미반영) */
+    {
+      key: 'abroute', title: '🧭 A 관광지 → B 관광지 이동수단', host: 'ab',
+      el: function () { return document.querySelector('#s8 .route-picker'); },
+      desc: '두 관광지 사이의 이동 거리·시간·예상 요금을 미리 비교해 보는 계산기예요. (여기서 골라도 8. 일정이나 9. 경비 금액은 바뀌지 않아요)\n① 출발 A와 도착 B를 고르거나 가운데 ⇄ 버튼으로 서로 바꿀 수 있어요.\n② 아래 요약 칩과 표에서 시내버스·택시·도보·자가용 중 어느 게 빠르고 저렴한지 한눈에 비교해 보세요. (도보는 2.4km 이하, 자가용은 2.5km 이상일 때 표에 나와요)\n③ 거리는 지도 좌표의 직선거리에 1.32를 곱한 어림값이고, 요금도 실제 도로·환승 할증·주차비를 반영하지 않은 추정치예요. (아주 가까운 곳은 0.0km·기본요금으로 보일 수 있어요)',
+      items: []
+    },
     {
       key: 'plan', title: '📋 일정에 담은 항목', host: 'planbar',
       el: function () { return $('planBar'); },
@@ -22295,6 +22303,9 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       if (h4) h4.classList.add('pt59-headpad');
     } else if (card.host === 'planbar') {
       el.classList.add('pt59-card', 'pt59-planbar');
+    } else if (card.host === 'ab') {
+      /* v63 — A 관광지 → B 관광지 이동수단 계산기 박스: 위쪽에 ? 버튼 자리를 따로 둠 */
+      el.classList.add('pt59-card', 'pt59-abroute');
     } else if (card.host === 'sub') {
       /* v61 — 하위 입력·기능 박스(수기 입력 박스·코스 지도·맞춤 일정·기타 경비) */
       el.classList.add('pt59-card');
