@@ -1,10 +1,10 @@
-/* 완벽한 여행 v57 — 서비스워커(오프라인 · 앱 설치 지원)
+/* 완벽한 여행 v58 — 서비스워커(오프라인 · 앱 설치 지원)
    · 첫 화면(index.html)과 핵심 파일(manifest·Leaflet·아이콘·catalog)만 먼저 저장하고 바로 활성화합니다.
    · 앱을 열 때(창 이동)는 저장해 둔 index.html 을 즉시 보여 주고, 새 화면은 뒤에서 조용히 갱신합니다(stale-while-revalidate).
      → 네트워크를 기다리며 시작 화면(스플래시)이 멈추는 일이 없습니다.
    · cities/*.json 도시 자료는 한 번 불러올 때 저장해 두고, 다음에는 저장본을 바로 보여 준 뒤 뒤에서 갱신합니다.
    · 다른 사이트(지도 타일·위키미디어 사진·Open-Meteo 날씨 등) 요청은 저장하지 않습니다. */
-const VERSION = 'perfect-travel-57-v1';
+const VERSION = 'perfect-travel-58-v1';
 const CORE = [
   './index.html',
   './manifest.json',
