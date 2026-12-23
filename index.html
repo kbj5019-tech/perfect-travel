@@ -2912,6 +2912,8 @@
   .pt59-badge.left{color:var(--pt50-fg-8a4b00);background:var(--pt50-bg-fff6e6);border-color:var(--pt50-bd-f3ddb5);}
   .pt59-badge.done{color:var(--pt50-fg-0d6b45);background:var(--pt50-bg-eafaf1);border-color:var(--pt50-bd-b6e3ce);}
   .pt59-badge.info{color:var(--pt50-fg-1c5f9e);background:var(--pt50-bg-eaf5ff);border-color:var(--pt50-bd-bcdcf7);}
+  .pt59-badge[hidden]{display:none;}
+  .pt59-popover.pt59-info .pt59-desc{border-top:0;padding-top:0;font-size:11.8px;}
   .pt59-x{flex:0 0 auto;width:20px;height:20px;margin:-2px -4px 0 0;padding:0;border-radius:7px;border:1px solid var(--pt50-bd-bfdcf4);background:var(--pt50-bg-ffffff);color:var(--ink-3);font-size:10.5px;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center;}
   .pt59-x:hover{color:var(--ink);}
   .pt59-x:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
@@ -22121,26 +22123,20 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     {
       key: 'gallery', title: '🖼️ 여행 갤러리', host: 'gallery',
       el: function () { return $('tripGallery'); },
-      desc: '사진은 서버가 아닌 내 기기에만 안전하게 저장돼요.',
-      items: [
-        { t: '+ 사진 등록 / 수정으로 내 사진 추가', ok: galleryOk }
-      ]
+      desc: '선택 사항이에요. [+ 사진 등록 / 수정]으로 추가한 사진은 서버가 아니라 내 기기에만 안전하게 저장돼요.',
+      items: []
     },
     {
       key: 's1', title: '🏛️ 1. 여행지 기본정보', host: 'sec',
       el: function () { return $('s1'); },
-      desc: '도시 기본 정보와 계절별 특징을 확인한 뒤 2. 날씨로 이어가세요.',
-      items: [
-        { t: '출발일·돌아오는 날 입력', ok: datesOk }
-      ]
+      desc: '도시 기본 정보와 권역·계절별 특징을 살펴보는 안내 카드예요. 확인한 뒤 아래 [다음 단계로 →]로 2. 날씨로 넘어가세요.',
+      items: []
     },
     {
       key: 's2', title: '🌦️ 2. 날씨와 여행 적기', host: 'sec',
       el: function () { return $('s2'); },
-      desc: '주간 예보와 20년 평균으로 여행 적기와 대비 요령을 확인하세요.',
-      items: [
-        { t: '여행 날짜(출발일·돌아오는 날) 입력', ok: datesOk }
-      ]
+      desc: '월별 기온·강수와 여행 적기를 참고해 일정을 잡는 안내 카드예요. (날짜 변경은 위쪽 \'내 여행\' 칸에서 해요.)',
+      items: []
     },
     {
       key: 's3', title: '⭐ 3. 주요 관광명소', host: 'sec',
@@ -22304,7 +22300,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
   function renderPopover(card) {
     var st = computeCard(card);
     var badgeHtml, badgeCls;
-    if (!st.checks) { badgeHtml = '안내'; badgeCls = 'info'; }
+    if (!st.checks) { badgeHtml = ''; badgeCls = ''; }
     else if (st.left > 0) { badgeHtml = '아직 ' + st.left + '개 남음'; badgeCls = 'left'; }
     else { badgeHtml = '✅ 모두 선택 완료'; badgeCls = 'done'; }
     var sig = card.key + '|' + st.done + '/' + st.checks + '|' + st.rows;
@@ -22312,8 +22308,9 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     lastSig = sig;
     titleEl.textContent = card.title;
     badgeEl.textContent = badgeHtml;
-    badgeEl.className = 'pt59-badge ' + badgeCls;
-    badgeEl.hidden = false;
+    badgeEl.className = 'pt59-badge' + (badgeCls ? ' ' + badgeCls : '');
+    badgeEl.hidden = !st.checks;
+    pop.classList.toggle('pt59-info', !st.checks);
     listEl.innerHTML = st.rows;
     descEl.textContent = card.desc || '';
     pop.dataset.pt59Key = card.key;
@@ -22389,11 +22386,11 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       try { b = ensureBtn(card); } catch (e) { b = null; }
       if (!b) continue;
       var st = computeCard(card);
-      b.classList.toggle('has-left', st.left > 0);
+      b.classList.toggle('has-left', st.checks > 0 && st.left > 0);
       b.dataset.pt59Done = String(st.done);
       b.dataset.pt59Total = String(st.checks);
       b.dataset.pt59Left = String(st.left);
-      var label = card.title + ' — ' + (!st.checks ? '안내' : (st.left > 0 ? ('아직 ' + st.left + '개 남음') : '모두 선택 완료')) + ' · 선택 안내 보기';
+      var label = card.title + ' — ' + (!st.checks ? '설명 보기' : ((st.left > 0 ? ('아직 ' + st.left + '개 남음') : '모두 선택 완료') + ' · 선택 안내 보기'));
       b.setAttribute('aria-label', label);
       b.title = label;
     }
