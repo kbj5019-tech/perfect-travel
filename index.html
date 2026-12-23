@@ -2539,31 +2539,73 @@
     .skin-menu{min-width:176px;}
     .skin-opt{padding:8px 9px;font-size:12.5px;}
   }
-  /* v51 — 💾 저장 · 전체 펼치기가 스킨 뒤로 온 뒤 반응형 정리 */
+  /* ================= v52 — 유리 헤더 1줄 정렬 · 버튼 순서: 앱 설치 → 최종 여행 보고서 → 저장 → 사용법 → 전체 펼치기 → 🎨 스킨 ================= */
+  /* 기존 래퍼(.bl-actions·.glass-nav-actions)는 display:contents 로 레이아웃에서 풀고, 각 버튼을 order 로 정렬한다.
+     숨김 규칙(body.no-city/.overseas-mode/.v49-full → .glass-nav-actions display:none!important, html.pwa-standalone → #btnPwaInstall)은 그대로 동작한다. */
+  .pt50-glassbar .brandline{flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:6px;min-width:0;}
+  .pt50-glassbar .brandline .bl-actions,
+  .pt50-glassbar .brandline .glass-nav-actions{display:contents;}
+  .pt50-glassbar .brandline .bl-text{order:0;flex:0 1 auto;min-width:0;overflow:hidden;}
+  .pt50-glassbar .brandline .bl-text .brand-title{display:block;overflow:hidden;text-overflow:ellipsis;}
+  .pt50-glassbar .brandline #btnPwaInstall{order:1;}
+  .pt50-glassbar .brandline #reportTop{order:2;margin-left:0;}
+  .pt50-glassbar .brandline #navSaveBtn{order:3;}
+  .pt50-glassbar .brandline #btnGuide{order:4;}
+  .pt50-glassbar .brandline #navExpandToggle{order:5;}
+  .pt50-glassbar .brandline .skinbox{order:6;}
+  .pt50-glassbar .brandline #btnPwaInstall,
+  .pt50-glassbar .brandline #reportTop,
+  .pt50-glassbar .brandline #btnGuide,
+  .pt50-glassbar .brandline #navSaveBtn,
+  .pt50-glassbar .brandline #navExpandToggle,
+  .pt50-glassbar .brandline .skin-btn{white-space:nowrap;}
+  .pt50-glassbar .brandline .gb-ic{font-size:1em;line-height:1;}
+  /* 모바일·좁은 화면(≤767px): 도시를 고른 뒤·해외 모드는 제목을 접는다(나머지 버튼 순서·한 줄 유지) */
   @media(max-width:767px){
-    /* 모바일·좁은 화면(≤767px): 도시를 고른 뒤·해외 모드에서 제목을 접고 깔끔한 2줄 — 1줄 최종 여행 보고서·앱 설치·사용법 / 2줄 스킨·💾 저장·전체 펼치기 */
-    body:not(.no-city) .pt50-glassbar .brandline .bl-text,
+    body:not(.no-city):not(.overseas-mode) .pt50-glassbar .brandline .bl-text,
     body.overseas-mode .pt50-glassbar .brandline .bl-text{display:none;}
-    body:not(.no-city) .pt50-glassbar .brandline .bl-actions,
-    body.overseas-mode .pt50-glassbar .brandline .bl-actions{flex:1 1 100%;justify-content:flex-start;margin-left:0;}
-    body:not(.no-city) .pt50-glassbar .brandline #reportTop,
-    body.overseas-mode .pt50-glassbar .brandline #reportTop{margin-left:0;}
-    body:not(.no-city):not(.overseas-mode) .pt50-glassbar .brandline{gap:6px 8px;}
-    /* 2줄 왼쪽 정렬이므로 스킨 메뉴는 스킨 버튼 왼쪽 기준으로 오른쪽 펼침 — 화면 밖으로 나가지 않게 */
-    body:not(.no-city) .pt50-glassbar .skin-menu,
-    body.overseas-mode .pt50-glassbar .skin-menu{left:0;right:auto;}
-    .pt50-glassbar .glass-nav-actions{gap:5px;}
   }
+  /* 태블릿·PC 컴팩트(561~860px — 720~800px 포함): 제목·6버튼 한 줄 */
   @media(min-width:561px) and (max-width:860px){
-    /* 561~860px(태블릿 세로 800 포함): 컴팩트 크기 — 768~860px은 한 줄, 561~767px은 2줄 */
-    .pt50-glassbar .brandline{gap:8px 8px;}
-    .pt50-glassbar .brandline #reportTop{padding:7px 10px;font-size:12px;}
-    .pt50-glassbar .brandline #btnPwaInstall{padding:7px 9px;font-size:12px;}
-    .pt50-glassbar .brandline #btnGuide{padding:7px 9px;font-size:12px;}
-    .pt50-glassbar .skin-btn{padding:6px 10px;font-size:11.5px;}
-    .pt50-glassbar .glass-nav-actions{gap:5px;}
-    .pt50-glassbar .glass-nav-actions .navsave{font-size:11.5px;padding:6px 9px;}
-    .pt50-glassbar .glass-nav-actions .navtoggle{font-size:11.5px;padding:6px 9px;}
+    .pt50-glassbar .brandline{gap:4px;}
+    .pt50-glassbar .brandline .brand-title{font-size:17px;}
+    .pt50-glassbar .brandline #reportTop{padding:6px 9px;font-size:11.5px;border-radius:10px;}
+    .pt50-glassbar .brandline #btnPwaInstall{padding:6px 8px;font-size:11.5px;border-radius:10px;}
+    .pt50-glassbar .brandline #btnGuide{padding:6px 8px;font-size:11.5px;border-radius:10px;}
+    .pt50-glassbar .brandline .skin-btn{padding:5px 8px;font-size:11px;gap:4px;}
+    .pt50-glassbar .brandline #navSaveBtn{font-size:11px;padding:5px 8px;}
+    .pt50-glassbar .brandline #navExpandToggle{font-size:11px;padding:5px 8px;}
+  }
+  /* 모바일(≤560px): 이모지 아이콘을 접고 최소 간격으로 6버튼 한 줄 컴팩트(넘치면 가로 스크롤) */
+  @media(max-width:560px){
+    .pt50-glassbar .pt50-gb-inner{padding:6px 8px;}
+    .pt50-glassbar .brandline{gap:3px;overflow-x:auto;scrollbar-width:none;-ms-overflow-style:none;}
+    .pt50-glassbar .brandline::-webkit-scrollbar{display:none;}
+    .pt50-glassbar .brandline .brand-title{font-size:15px;}
+    .pt50-glassbar .brandline .gb-ic{display:none;}
+    .pt50-glassbar .brandline #reportTop{padding:6px 7px;font-size:11px;border-radius:9px;}
+    .pt50-glassbar .brandline #btnPwaInstall{padding:6px 7px;font-size:11px;border-radius:9px;}
+    .pt50-glassbar .brandline #btnGuide{padding:6px 7px;font-size:11px;border-radius:9px;}
+    .pt50-glassbar .brandline #navSaveBtn{font-size:11px;padding:6px 8px;}
+    .pt50-glassbar .brandline #navExpandToggle{font-size:11px;padding:6px 8px;}
+    .pt50-glassbar .brandline .skin-btn{padding:5px 7px;font-size:10.5px;gap:3px;}
+    .pt50-glassbar .brandline .skin-btn .skin-car{display:none;}
+  }
+  /* 아주 좁은 폰(≤400px, 375·390 포함)에서도 6버튼 한 줄 유지 */
+  @media(max-width:400px){
+    .pt50-glassbar .pt50-gb-inner{padding:6px 4px;}
+    .pt50-glassbar .brandline{gap:1px;}
+    .pt50-glassbar .brandline #reportTop,
+    .pt50-glassbar .brandline #btnPwaInstall,
+    .pt50-glassbar .brandline #btnGuide,
+    .pt50-glassbar .brandline #navSaveBtn,
+    .pt50-glassbar .brandline #navExpandToggle{font-size:10px;padding:5px 5px;}
+    .pt50-glassbar .brandline .skin-btn{font-size:10px;padding:5px 6px;}
+    .pt50-glassbar .brandline #reportTop{padding:6px 6px;font-size:10.5px;}
+    .pt50-glassbar .brandline #btnPwaInstall{padding:6px 6px;font-size:10.5px;}
+    .pt50-glassbar .brandline #btnGuide{padding:6px 6px;font-size:10.5px;}
+    .pt50-glassbar .brandline #navExpandToggle{padding:6px 7px;font-size:10.5px;}
+    .pt50-glassbar .brandline #navSaveBtn{padding:6px 7px;font-size:10.5px;}
   }
   @media print{ .pt50-glassbar{position:static;} }
 
@@ -2716,9 +2758,9 @@
 <div class="brandline">
       <span class="bl-text"><span class="brand-title" id="brandTitle">완벽한 여행</span></span>
       <div class="bl-actions">
-        <button type="button" class="btn primary" id="reportTop">📄 최종 여행 보고서</button>
-        <button type="button" class="btn" id="btnPwaInstall" aria-label="완벽한 여행 앱 설치" title="휴대폰·PC에 앱처럼 설치합니다">📲 앱 설치</button>
-        <button type="button" class="btn" id="btnGuide" aria-label="완벽한 여행 사용 안내" title="여행을 시작하는 방법(사용 안내)을 팝업으로 봅니다" aria-haspopup="dialog" aria-controls="guideModal">📖 사용법</button>
+        <button type="button" class="btn primary" id="reportTop"><span class="gb-ic" aria-hidden="true">📄</span> 최종 여행 보고서</button>
+        <button type="button" class="btn" id="btnPwaInstall" aria-label="완벽한 여행 앱 설치" title="휴대폰·PC에 앱처럼 설치합니다"><span class="gb-ic" aria-hidden="true">📲</span> 앱 설치</button>
+        <button type="button" class="btn" id="btnGuide" aria-label="완벽한 여행 사용 안내" title="여행을 시작하는 방법(사용 안내)을 팝업으로 봅니다" aria-haspopup="dialog" aria-controls="guideModal"><span class="gb-ic" aria-hidden="true">📖</span> 사용법</button>
       </div>
       <div class="skinbox" id="skinBox" aria-label="화면 스킨 선택">
         <button type="button" class="skin-btn" id="skinBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="skinMenu" title="화면 스킨 바꾸기 — 자동(4계절) / 봄·여름·가을·겨울 / 다크">
@@ -2735,7 +2777,7 @@
       </div>
       <!-- v51: 💾 저장 · 전체 펼치기 — 상단 빠른 탭 바(nav.quick)에서 유리 헤더의 스킨 버튼(#skinBtn) 바로 뒤로 이동 -->
       <div class="glass-nav-actions" id="glassQuickActions">
-        <button type="button" class="navsave" id="navSaveBtn" aria-label="현재 여행 저장" title="현재 여행 저장 — 9. 경비의 「현재 여행 저장」과 같은 저장(IndexedDB 포함)">💾 저장</button>
+        <button type="button" class="navsave" id="navSaveBtn" aria-label="현재 여행 저장" title="현재 여행 저장 — 9. 경비의 「현재 여행 저장」과 같은 저장(IndexedDB 포함)"><span class="gb-ic" aria-hidden="true">💾</span> 저장</button>
         <button type="button" class="navtoggle" id="navExpandToggle" aria-pressed="false" title="1~9단계를 한꺼번에 펼쳐 봅니다">전체 펼치기</button>
       </div>
     </div>
@@ -21478,7 +21520,9 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', P.THEME[r.skin] || P.THEME.summer);
     // 라벨 · 선택 표시
-    if (txt) txt.textContent = (r.mode === 'auto') ? ('자동(' + P.LABEL[r.season] + ')') : P.LABEL[r.skin];
+    /* v52 — 모바일(≤560px)에서는 유리 헤더 한 줄에 들어가도록 자동 라벨을 '겨울'처럼 짧게 */
+    var shortLbl = !!(window.matchMedia && window.matchMedia('(max-width:560px)').matches);
+    if (txt) txt.textContent = (r.mode === 'auto') ? (shortLbl ? P.LABEL[r.season] : ('자동(' + P.LABEL[r.season] + ')')) : P.LABEL[r.skin];
     btn.setAttribute('title', '화면 스킨 바꾸기 — 지금 ' + (r.mode === 'auto' ? ('자동 ' + P.LABEL[r.season]) : P.LABEL[r.skin]));
     btn.setAttribute('aria-label', '화면 스킨: ' + (r.mode === 'auto' ? ('자동 ' + P.LABEL[r.season]) : P.LABEL[r.skin]) + ' — 눌러서 바꾸기');
     opts.forEach(function (o) {
@@ -21536,6 +21580,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
   });
   // 다른 창(월 바뀜 등)에서 돌아올 때 자동 스킨이면 현재 계절로 다시 맞춤
   window.addEventListener('focus', function () { if (P.choice === 'auto') paint('auto', new Date().getMonth() + 1); });
+  window.addEventListener('resize', function () { if (P.choice === 'auto') paint('auto', new Date().getMonth() + 1); }); /* v52 — 560px 경계에서 짧은/긴 스킨 라벨 전환 */
   document.addEventListener('visibilitychange', function () { if (!document.hidden && P.choice === 'auto') paint('auto', new Date().getMonth() + 1); });
 
   window.__pt50.setChoice = setChoice;
