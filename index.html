@@ -2756,6 +2756,9 @@
   #v49Step8Home,#v49ReportHome{min-height:42px;padding:9px 16px;font-size:13.5px;}
   .v53-report-actions{margin-top:10px;display:flex;justify-content:flex-end;}
   @media(max-width:560px){ .v53-edit1{min-height:42px;padding:9px 14px;font-size:13px;} .v49-applied .v53-edit1{flex:1 1 auto;} .v53-report-actions .v49-btn{flex:1 1 auto;} }
+  /* ④ 통화 한글명이 잘리지 않게 ③ 금액 입력 옆 통화 선택 칸을 넓힘 (USD 미국 달러 · SGD 싱가포르 달러 등) */
+  .v49-wonwrap select.v49-in{flex:0 0 132px!important;font-size:11.5px;padding-left:6px;padding-right:2px;}
+  @media(max-width:560px){ .v49-wonwrap select.v49-in{flex:0 0 104px!important;font-size:11px;padding-left:5px;padding-right:2px;} }
   /* ⑤ 플래너 하단 독 위로 토스트를 올려 가림 방지 */
   body.v49-full .toast{bottom:calc(var(--v49-dock-h, 96px) + 18px + env(safe-area-inset-bottom,0px));}
   /* ③ 최종 여행 보고서 모달 — 항상 헤더(✕ 닫기)가 보이도록 z-index·상단 여백·동적 뷰포트·sticky 헤더 */
