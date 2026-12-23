@@ -2769,6 +2769,52 @@
   #v49ReportModal .v49-mhead h3{font-size:15px;line-height:1.3;}
   #v49ReportModal .v49-mclose{flex:0 0 auto;min-height:40px;padding:8px 14px;font-size:13.5px;white-space:nowrap;border-width:1.5px;box-shadow:0 1px 4px var(--pt50-sh-k0f3d5ea100);}
   #v49ReportModal .v49-mbody{flex:1 1 auto;min-height:0;overscroll-behavior:contain;}
+
+  /* ================= v54 — ①~⑧ 8단계 메뉴 상단 고정 + 🌍 해외 여행 = 8단계 플래너 단일 화면 ================= */
+  :root{ --v54-steps-h:57px; }
+  /* ①~⑧ 8단계 메뉴 바: 국내 nav.quick 과 같은 맨 위(top:0) 고정 유리 바 */
+  body.v49-on{padding-top:var(--v54-steps-h,57px)!important;}
+  body.v49-on nav.quick{display:none!important;}
+  body.v49-on .pt50-glassbar{top:var(--v54-steps-h,57px)!important;}
+  body.v49-on #v49Steps{
+    position:fixed;top:0;left:0;right:0;z-index:42;margin:0;
+    padding:8px max(16px, calc((100vw - 1120px)/2 + 16px));
+    display:flex;flex-wrap:nowrap;align-items:center;gap:8px;min-width:0;
+    overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;-webkit-overflow-scrolling:touch;
+    background:var(--pt50-bar-bg);border-bottom:1px solid var(--pt50-bar-bd);
+    -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);
+    box-sizing:border-box;
+  }
+  body.v49-on #v49Steps::-webkit-scrollbar{display:none;}
+  body.v49-on #v49Steps .v49-step{
+    display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap;
+    border:1px solid var(--pt50-bd-bcdcf7);background:var(--pt50-bg-ffffff);color:var(--pt50-fg-22415e);
+    border-radius:999px;padding:9px 13px 9px 9px;font-size:13.5px;font-weight:800;line-height:1.2;cursor:pointer;transition:.15s ease;
+  }
+  body.v49-on #v49Steps .v49-step:hover{border-color:var(--pt50-bd-7fb6ea);color:var(--pt50-fg-0b568f);}
+  body.v49-on #v49Steps .v49-step-no{
+    display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+    background:var(--pt50-bg-e3f2ff);color:var(--pt50-fg-1c5f9e);font-size:11px;font-weight:900;flex:0 0 auto;
+  }
+  body.v49-on #v49Steps .v49-step.done{background:var(--pt50-bg-eafaf1);border-color:var(--pt50-bd-b6e3ce);color:var(--pt50-fg-0d6b45);}
+  body.v49-on #v49Steps .v49-step.done .v49-step-no{background:var(--pt50-bg-1f8a5b);color:var(--pt50-fg-ffffff);}
+  body.v49-on #v49Steps .v49-step.on{background:linear-gradient(135deg,var(--sky-500),var(--sky-600));border-color:var(--sky-600);color:var(--pt50-fg-ffffff);box-shadow:0 6px 16px var(--pt50-sh-k2b73b8a250);}
+  body.v49-on #v49Steps .v49-step.on .v49-step-no{background:var(--pt50-bg-kffffffa300);color:var(--pt50-fg-ffffff);}
+  body.v49-on #v49Steps .v49-step:focus-visible{outline:2px solid var(--sky-400);outline-offset:2px;}
+  @media(max-width:560px){
+    body.v49-on #v49Steps{padding:6px 10px;gap:6px;}
+    body.v49-on #v49Steps .v49-step{padding:8px 11px 8px 7px;font-size:12.5px;gap:5px;}
+    body.v49-on #v49Steps .v49-step-no{width:19px;height:19px;font-size:10.5px;}
+  }
+  /* 🌍 해외 여행 = 8단계 여정 플래너 단일 화면: 본문 맨 위에 「내 여행 저장/불러오기/삭제」 바 + 국내/해외 전환 스위치 유지 */
+  body.overseas-mode.v49-full .tripbar{display:block!important;padding:7px 10px;margin-top:8px;}
+  body.overseas-mode.v49-full .tripbar .tb-head,
+  body.overseas-mode.v49-full .tripbar .tb-row:not(.tb-actions),
+  body.overseas-mode.v49-full .tripbar .tb-nights,
+  body.overseas-mode.v49-full .tripbar .tb-status{display:none!important;}
+  body.overseas-mode.v49-full .tripbar .tb-actions{margin:0;}
+  body.overseas-mode #v49ClassicBtn{display:none!important;}
+  body.overseas-mode #overseasPanel{display:none!important;}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -11202,8 +11248,12 @@ function renderTripList(selectedId) {
   ['#tripLoad', '#tripDelete'].forEach(s => { const b = $(s); if (b) b.disabled = !has; });
 }
 async function saveTrip() {
-  /* v47 — 해외 여행 모드: 해외 여행 스냅샷을 같은 저장 목록(localStorage·IndexedDB)에 저장 */
-  if (typeof isOverseasMode === 'function' && isOverseasMode()) return saveOverseasTrip();
+  /* v54 — 해외 모드도 8단계 플래너 단일 화면이므로 플래너 저장본(v49)으로 저장 */
+  if (typeof isOverseasMode === 'function' && isOverseasMode()) {
+    if (typeof v49SaveTrip === 'function' && typeof v49DestMeta === 'function' && v49DestMeta()) return v49SaveTrip();
+    if (typeof v49SaveTrip === 'function') return v49SaveTrip();
+    return saveOverseasTrip();
+  }
   if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return null; }
   const snap = tripSnapshot();
   /* v25 — 저장 스냅샷을 경량 구조로: actualGpx 좌표 120점 내외 + 다도시 최상위 중복 복사본 제거 */
@@ -11237,6 +11287,9 @@ async function loadTrip(id) {
   const arr = tripStoreRead();
   const t = arr.find(x => x.id === id);
   if (!t) { setTripStatus('불러올 여행을 목록에서 먼저 선택해 주세요.', false); showToast('불러올 여행을 목록에서 선택해 주세요.', true); return; }
+  /* v54 — 해외 모드에서 국내 저장본을 불러오면 국내 모드로 전환(해외 저장본이면 해외 단일 화면 유지) */
+  const _ovTrip54 = (t.kind === 'v49' && t.v49 && t.v49.dest && typeof V49_DEST !== 'undefined' && V49_DEST[t.v49.dest] && V49_DEST[t.v49.dest].type === 'ov') || t.kind === 'overseas' || !!t.overseas;
+  if (!_ovTrip54 && typeof isOverseasMode === 'function' && isOverseasMode() && typeof setOverseasMode === 'function') setOverseasMode(false);
   /* v49 — 🧭 8단계 여정 플래너 저장본은 플래너로 복원 */
   if (t.kind === 'v49' && t.v49) { if (typeof v49LoadTrip === 'function') { await v49LoadTrip(t); } return; }
   /* v47 — 🌏 해외 여행 저장본은 해외 모드로 복원 */
@@ -18345,27 +18398,37 @@ function ovRenderAll() {
 
 /* ---------- 모드 전환 ---------- */
 function isOverseasMode() { return ovMode === true; }
-function setOverseasMode(on) {
-  if (typeof v49ExitToClassic === 'function') v49ExitToClassic(true);
-  on = !!on;
-  const was = ovMode;
-  ovMode = on;
+/* v54 — 해외 모드 상태만 전환(화면 전환 없음): 저장본 복원·초기화에서 해외/국내 크롬을 맞출 때 사용 */
+function v54OverseasModeFlag(on) {
+  on = !!on; ovMode = on; window.__ovMode = on;
   document.body.classList.toggle('overseas-mode', on);
-  const panel = document.getElementById('overseasPanel');
-  if (panel) panel.hidden = !on;
   const bd = document.getElementById('modeDomestic'), bo = document.getElementById('modeOverseas');
   if (bd) { bd.classList.toggle('on', !on); bd.setAttribute('aria-selected', String(!on)); }
   if (bo) { bo.classList.toggle('on', on); bo.setAttribute('aria-selected', String(on)); }
+  return ovMode;
+}
+function setOverseasMode(on) {
+  on = !!on;
+  const was = ovMode;
+  v54OverseasModeFlag(on);
+  const panel = document.getElementById('overseasPanel');
+  if (panel) panel.hidden = true; /* v54 — 해외 여행은 8단계 플래너 단일 화면으로 통합(구버전 패널은 데이터 보관용, 화면에 표시하지 않음) */
   if (on) {
     if (typeof closeReport === 'function' && !($('#reportModal') || {}).hidden) closeReport();
     ovInitDefaults();
     ovSyncInputs();
     ovRenderAll();
     const ts = document.getElementById('tripSave'); if (ts) ts.disabled = false;
-  } else if (was) {
-    if (typeof closeReport === 'function' && !($('#reportModal') || {}).hidden) closeReport();
-    if (typeof updateStartGuide === 'function') updateStartGuide();
-    if (typeof updateTripDateUI === 'function') updateTripDateUI();
+    /* v54 — 🌍 해외 여행 탭 = 바로 ①~⑧ 8단계 여정 플래너 단일 화면(구분: 해외 자동 선택) */
+    if (typeof v49OpenOverseasUnified === 'function') v49OpenOverseasUnified();
+  } else {
+    if (typeof v49ExitToClassic === 'function') v49ExitToClassic(true);
+    if (typeof v49DomesticLandingRestore === 'function') v49DomesticLandingRestore();
+    if (was) {
+      if (typeof closeReport === 'function' && !($('#reportModal') || {}).hidden) closeReport();
+      if (typeof updateStartGuide === 'function') updateStartGuide();
+      if (typeof updateTripDateUI === 'function') updateTripDateUI();
+    }
   }
   window.__ovMode = on;
   return ovMode;
@@ -19817,6 +19880,7 @@ function v49RenderAll() {
   document.body.classList.toggle('v49-full', !!V49.started);
   document.body.classList.toggle('v49-land', !V49.started);
   v49RenderStepsBar(); v49RenderQuickbar(); v49RenderStep(); v49RenderTray(); v49RenderDock(); v49UpdateDock();
+  try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { } /* v54 — ①~⑧ 고정 바 높이 실측 */
 }
 function v49GoStep(n) {
   n = v49Int(n, 1, 8);
@@ -19831,7 +19895,8 @@ function v49GoStep(n) {
   if (n === 8) v49LoadRevDraft();
   if (n === 4 && v49IsDom()) v49EnsureDom();
   v49RenderAll(); v49Persist();
-  try { const root = v49El('v49Root'); if (root) { const gb = document.getElementById('pt50GlassBar'); let off = 8; if (gb && getComputedStyle(gb).display !== 'none') off = (parseFloat(getComputedStyle(gb).top) || 0) + gb.offsetHeight + 8; window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - off), behavior: 'auto' }); } } catch (e) { } /* v51 — 유리 헤더(sticky top + 높이) 아래로 플래너 머리글을 가리지 않게 */
+  try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { }
+  try { const root = v49El('v49Root'); if (root) { const gb = document.getElementById('pt50GlassBar'); let off = 8; if (gb && getComputedStyle(gb).display !== 'none') off = (parseFloat(getComputedStyle(gb).top) || 0) + gb.offsetHeight + 8; window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.scrollY - off), behavior: 'auto' }); } } catch (e) { } /* v54 — 상단 ①~⑧ 고정 바 + 유리 헤더 높이 아래로 정확히 */
 }
 function v49Say(scope, msg, warn) {
   if (scope === 'travel') {
@@ -20009,11 +20074,16 @@ function v49Step2HTML() {
     '<button type="button" class="v49-chip' + (f.style === 'all' ? ' on' : '') + '" data-v49-fstyle="all">전체</button>' +
     V49_STYLES.map(function (s) { return '<button type="button" class="v49-chip' + (f.style === s.k ? ' on' : '') + '" data-v49-fstyle="' + esc(s.k) + '">' + esc(s.l) + '</button>'; }).join('');
   const cards = list.length ? list.map(function (d) { return v49DestCardHTML(d, fs); }).join('') : '<div class="v49-empty">조건에 맞는 여행지가 없어요 — 조건 초기화를 누르거나 칩을 넓혀 보세요.</div>';
+  /* v54 — 구버전 해외 플래너의 「인기 도시 빠른 선택」을 ② 여행지 탐색에 흡수 */
+  const popRow = (fs.scope !== 'dom') ? ('<div class="v49-filter-row" id="v49PopRow"><span class="v49-flabel">인기 도시</span><div class="v49-chips">' + ((typeof OV_POPULAR !== 'undefined') ? OV_POPULAR : []).map(function (p) {
+    return '<button type="button" class="v49-chip' + ((String(f.q || '').trim() === p.name) ? ' on' : '') + '" data-v49-popcity="' + esc(p.name) + '">' + esc(p.name) + '</button>';
+  }).join('') + '</div></div>') : '';
   return '<div class="v49-panel">' +
     '<div class="v49-ph"><span class="v49-pnum">2</span><h3 class="v49-ptitle">조건 압축 여행지 탐색 · 비교 → 최종 여행지 확정</h3></div>' +
     '<p class="v49-psub">①에서 고른 구분·시기·<b>어떤 여행?(컨셉)</b>이 아래 필터에 <b>자동 반영</b>됩니다. 카드에 <b>✨ 컨셉 N개 일치</b>가 많은 순서로 정렬되고, 마음에 드는 곳은 <b>+ 비교 담기(최대 3곳)</b>로 나란히 비교한 뒤 <b>이 여행지로 확정!</b>을 누르세요.</p>' +
     '<div class="v49-filters">' +
     '<div class="v49-filter-row"><input id="v49Search" class="v49-in v49-money" type="text" style="flex:1 1 190px;max-width:340px" placeholder="🔎 여행지·명소·스타일 검색 (예: 온천, 바다)" aria-label="여행지 검색" autocomplete="off" value="' + esc(f.q || '') + '"><button type="button" class="v49-btn sm" data-v49-freset="1" id="v49FilterReset">↺ 조건 초기화</button></div>' +
+    popRow +
     '<div class="v49-filter-row"><span class="v49-flabel">구분</span><div class="v49-chips">' + scopeChips + '</div></div>' +
     '<div class="v49-filter-row"><span class="v49-flabel">권역</span><div class="v49-chips">' + regionChips + '</div></div>' +
     '<div class="v49-filter-row"><span class="v49-flabel">계절</span><div class="v49-chips">' + seasonChips + '</div></div>' +
@@ -20976,9 +21046,13 @@ function v49ApplyDestNow(m) {
     showToast('📍 「' + m.name + '」 여행지로 확정했습니다 — ③ 교통·숙소로 이어집니다.' + (extraMsg || ''));
   };
   if (m.type === 'dom') {
+    /* v54 — 해외 단일 화면에서 국내 여행지를 확정하면 국내 모드로 전환 */
+    if (document.body.classList.contains('overseas-mode') && typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(false);
     v49ApplyDomesticFresh(m).then(function () { finish(); }).catch(function () { finish(); });
     v49Persist(); v49RenderAll();
   } else {
+    /* v54 — 국내 플래너에서 해외 여행지를 확정하면 해외 단일 화면 크롬으로 */
+    if (!document.body.classList.contains('overseas-mode') && typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(true);
     v49ConfirmOverseas(m);
     finish();
   }
@@ -21051,9 +21125,10 @@ async function v49LoadTrip(t) {
   v49LoadSnap(t.v49);
   V49.started = true; V49.tripId = t.id;
   if (!V49.step || V49.step < 1 || V49.step > 8) V49.step = 1;
-  document.body.classList.remove('overseas-mode');
-  document.body.classList.remove('v49-land'); document.body.classList.add('v49-on', 'v49-full');
   const m = v49DestMeta();
+  /* v54 — 해외 여행지 저장본이면 해외 모드 단일 화면 크롬(유리 헤더·모드 스위치·빠른 저장 바) 유지 */
+  if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(!!(m && m.type === 'ov')); else document.body.classList.remove('overseas-mode');
+  document.body.classList.remove('v49-land'); document.body.classList.add('v49-on', 'v49-full');
   if (m) {
     if (m.type === 'dom') { await v49RestoreDomestic(m, t.v49); }
     else { v49ConfirmOverseas(m); }
@@ -21076,7 +21151,34 @@ function v49ExitToClassic(silent) {
   const rm = v49El('v49ReportModal'); if (rm) rm.hidden = true;
   if (document.body.style.overflow === 'hidden') document.body.style.overflow = '';
   try { if (typeof syncQuickNavHeight === 'function') syncQuickNavHeight(); } catch (e) { }
+  /* v54 — 해외 모드는 8단계 플래너가 곧 화면이므로 잠시 숨기지 않고 그대로 다시 열어 둔다 */
+  if (document.body.classList.contains('overseas-mode') && typeof v49OpenOverseasUnified === 'function') {
+    try { v49OpenOverseasUnified(); } catch (e) { }
+  }
   return true;
+}
+/* v54 — 🌍 해외 여행 탭: 바로 ①~⑧ 8단계 여행 여정 플래너 단일 화면(구분 = 해외 자동 선택) */
+function v49OpenOverseasUnified() {
+  V49.concept.scope = 'ov';
+  V49.filters.scope = 'auto'; V49.filters.region = 'all';
+  if (!V49.started) { V49.started = true; V49.step = 1; }
+  const m = v49DestMeta();
+  /* 여행지가 아직 없거나 국내 여행지면 ① 컨셉부터 시작(해외 여행지가 이미 확정돼 있으면 그 단계 유지) */
+  if (!(m && m.type === 'ov')) V49.step = 1;
+  if (!V49.step || V49.step < 1 || V49.step > 8) V49.step = 1;
+  document.body.classList.remove('v49-land'); document.body.classList.add('v49-on', 'v49-full');
+  if (V49.step === 6) v49SyncChecks();
+  if (V49.step === 8) v49LoadRevDraft();
+  v49RenderAll(); v49Persist();
+  try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { }
+  try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { }
+}
+/* v54 — 🇰🇷 국내 탭으로 돌아올 때: 도시 미선택이면 처음처럼 플래너 랜딩(한 줄 입력) 표시, 도시가 있으면 기존 국내 상세 그대로 */
+function v49DomesticLandingRestore() {
+  if (typeof CITY !== 'undefined' && CITY) return;
+  document.body.classList.add('v49-on', 'v49-land'); document.body.classList.remove('v49-full');
+  const dk = v49El('v49Dock'); if (dk) dk.hidden = true;
+  try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { }
 }
 function v49EnterPlanner() {
   /* v51 — 국내 상세·해외 여행·초기 화면 어디서 눌러도 플래너가 화면에 바로 열리게:
@@ -21089,6 +21191,7 @@ function v49EnterPlanner() {
   try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { }
 }
 function v49OpenClassic(sectionId) {
+  if (document.body.classList.contains('overseas-mode')) return; /* v54 — 해외는 8단계 플래너 단일 화면 */
   v49ExitToClassic();
   if (typeof CITY === 'undefined' || !CITY) { v49GoStep(2); return; }
   if (sectionId && typeof showSection === 'function') { try { showSection(sectionId); } catch (e) { } }
@@ -21100,6 +21203,7 @@ function v49NewJourney() {
   v49LoadSnap(v49Defaults());
   V49.tripId = null; V49._guess = '';
   try { localStorage.removeItem(V49_STATE_KEY); } catch (e) { }
+  if (document.body.classList.contains('overseas-mode')) { v49OpenOverseasUnified(); showToast('🆕 새 여정을 시작합니다. ① 조건부터 골라 보세요.'); return; } /* v54 — 해외 단일 화면 유지 */
   document.body.classList.add('v49-on', 'v49-land'); document.body.classList.remove('v49-full');
   v49QuickMsg('');
   v49RenderAll(); v49Persist();
@@ -21108,7 +21212,7 @@ function v49NewJourney() {
 
 /* ---------------- 이벤트 ---------------- */
 function v49OnRootClick(e) {
-  const t = e.target && e.target.closest ? e.target.closest('[data-v49-step],[data-v49-edit1],[data-v49-home],[data-v49-scope],[data-v49-comp],[data-v49-people-minus],[data-v49-people-plus],[data-v49-when],[data-v49-budget-mode],[data-v49-budget-quick],[data-v49-detail],[data-v49-course-toggle],[data-v49-course-make],[data-v49-course-clear],[data-v49-final-cost],[data-v49-final-report],[data-v49-final-save],[data-v49-style],[data-v49-pace],[data-v49-next],[data-v49-prev],[data-v49-fscope],[data-v49-fregion],[data-v49-fseason],[data-v49-fstyle],[data-v49-freset],[data-v49-cmp-add],[data-v49-cmp-rem],[data-v49-cmp-open],[data-v49-cmp-clear],[data-v49-confirm],[data-v49-cmp-confirm],[data-v49-transit-type],[data-v49-dommove],[data-v49-stay-add],[data-v49-stay-del],[data-v49-p4tab],[data-v49-addpick],[data-v49-pick-add],[data-v49-pick-del],[data-v49-pick-day],[data-v49-dayplace],[data-v49-itinday],[data-v49-itin-add],[data-v49-itin-del],[data-v49-itin-up],[data-v49-itin-down],[data-v49-chk-add],[data-v49-chk-del],[data-v49-chk-regen],[data-v49-star],[data-v49-season],[data-v49-rev-save],[data-v49-rev-edit],[data-v49-rev-del],[data-v49-act-fill],[data-v49-budget-apply],[data-v49-rate-fetch],[data-v49-classic],[data-v49-random],[data-v49-sample],[data-v49-dock-report]') : null;
+  const t = e.target && e.target.closest ? e.target.closest('[data-v49-step],[data-v49-edit1],[data-v49-home],[data-v49-scope],[data-v49-comp],[data-v49-people-minus],[data-v49-people-plus],[data-v49-when],[data-v49-budget-mode],[data-v49-budget-quick],[data-v49-detail],[data-v49-course-toggle],[data-v49-course-make],[data-v49-course-clear],[data-v49-final-cost],[data-v49-final-report],[data-v49-final-save],[data-v49-style],[data-v49-pace],[data-v49-next],[data-v49-prev],[data-v49-fscope],[data-v49-fregion],[data-v49-fseason],[data-v49-fstyle],[data-v49-freset],[data-v49-popcity],[data-v49-cmp-add],[data-v49-cmp-rem],[data-v49-cmp-open],[data-v49-cmp-clear],[data-v49-confirm],[data-v49-cmp-confirm],[data-v49-transit-type],[data-v49-dommove],[data-v49-stay-add],[data-v49-stay-del],[data-v49-p4tab],[data-v49-addpick],[data-v49-pick-add],[data-v49-pick-del],[data-v49-pick-day],[data-v49-dayplace],[data-v49-itinday],[data-v49-itin-add],[data-v49-itin-del],[data-v49-itin-up],[data-v49-itin-down],[data-v49-chk-add],[data-v49-chk-del],[data-v49-chk-regen],[data-v49-star],[data-v49-season],[data-v49-rev-save],[data-v49-rev-edit],[data-v49-rev-del],[data-v49-act-fill],[data-v49-budget-apply],[data-v49-rate-fetch],[data-v49-classic],[data-v49-random],[data-v49-sample],[data-v49-dock-report]') : null;
   if (!t) return;
   const d = t.dataset;
   if (d.v49Edit1) { e.preventDefault(); v49EditStep1(); return; }
@@ -21172,10 +21276,16 @@ function v49OnRootClick(e) {
     const cur = V49.step;
     if (cur === 1) { V49.filters.scope = 'auto'; V49.filters.season = 'auto'; V49.filters.style = 'auto'; V49.filters.region = 'all'; V49.filters.q = ''; }
     if (cur >= 2 && cur < 3 && !V49.dest) { v49Say('travel', '② 카드에서 「이 여행지로 확정!」을 먼저 눌러 주세요.'); showToast('② 카드에서 「이 여행지로 확정!」을 먼저 눌러 주세요.', true); return; }
+    /* v54 — ① 구분(국내/해외)과 이미 확정한 여행지 유형이 다르면 그 구분의 여행지를 다시 확정하게 */
+    if (cur === 2 && V49.dest) {
+      const dm = v49DestMeta(), sc = V49.concept.scope;
+      if (dm && sc !== 'all' && dm.type !== sc) { showToast('② 카드에서 ' + (sc === 'ov' ? '해외' : '국내') + ' 여행지를 「이 여행지로 확정!」으로 먼저 골라 주세요.', true); return; }
+    }
     v49GoStep(cur + 1); return;
   }
   if (d.v49Prev) { v49GoStep(V49.step - 1); return; }
   if (d.v49Fscope) { V49.filters.scope = d.v49Fscope; V49.filters.region = 'all'; v49RenderStep(); return; }
+  if (d.v49Popcity) { V49.filters.scope = 'ov'; V49.filters.region = 'all'; V49.filters.q = d.v49Popcity; v49RenderStep(); return; } /* v54 — 인기 도시 빠른 선택 */
   if (d.v49Fregion) { V49.filters.region = d.v49Fregion; v49RenderStep(); return; }
   if (d.v49Fseason) { V49.filters.season = d.v49Fseason; v49RenderStep(); return; }
   if (d.v49Fstyle) { V49.filters.style = d.v49Fstyle; v49RenderStep(); return; }
@@ -21455,7 +21565,7 @@ function v49Bind() {
     });
   }
   const entry = v49El('v49EntryBtn'); if (entry) entry.addEventListener('click', function () { v49EnterPlanner(); });
-  const cb = v49El('v49ClassicBtn'); if (cb) cb.addEventListener('click', function () { v49ExitToClassic(); try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { } showToast('📋 기존 상세 화면으로 이동했습니다 — 상단 🧭 버튼으로 플래너에 다시 올 수 있어요.'); });
+  const cb = v49El('v49ClassicBtn'); if (cb) cb.addEventListener('click', function () { if (document.body.classList.contains('overseas-mode')) return; /* v54 — 해외는 8단계 플래너 단일 화면 */ v49ExitToClassic(); try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { } showToast('📋 기존 상세 화면으로 이동했습니다 — 상단 🧭 버튼으로 플래너에 다시 올 수 있어요.'); });
   const nb = v49El('v49NewBtn'); if (nb) nb.addEventListener('click', v49NewJourney);
   const qgo = v49El('v49QuickGo'); if (qgo) qgo.addEventListener('click', v49QuickGo);
   const qi = v49El('v49Quick');
@@ -21521,7 +21631,7 @@ function v49Init() {
     const m = v49DestMeta();
     if (m) {
       if (m.type === 'dom') v49RestoreDomestic(m, { domSnap: V49.domSnap }).then(function () { if (V49.step === 4) v49RenderStep(); window.__v49DomApplied = window.__v49DomApplied || null; });
-      else v49ConfirmOverseas(m);
+      else { v49ConfirmOverseas(m); if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(true); }
     }
     v49SyncChecks();
     v49RenderAll();
@@ -21530,6 +21640,7 @@ function v49Init() {
     document.body.classList.add('v49-on', 'v49-land'); document.body.classList.remove('v49-full');
     v49RenderAll();
   }
+  try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { }
   window.__v49Ready = true;
 }
 
@@ -21653,6 +21764,32 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
   paint(P.choice, P.month);
 })();
 
+</script>
+<script>
+/* ================= v54 블록 — ①~⑧ 8단계 상단 고정 바 높이 실측 =================
+   · body.v49-on 이면 #v49Steps 가 position:fixed;top:0 → 그 실제 높이를 --v54-steps-h 로 설정
+   · 유리 헤더(#pt50GlassBar sticky top) · body padding-top · 단계 이동 스크롤 오프셋이 이 값을 쓴다 */
+(function () {
+  function syncV54StepsHeight() {
+    var el = document.getElementById('v49Steps');
+    if (!el) return 0;
+    var on = document.body.classList.contains('v49-on');
+    var h = 0;
+    if (on) { var cs = getComputedStyle(el); if (cs.display !== 'none') h = Math.round(el.getBoundingClientRect().height); }
+    if (h > 0) document.documentElement.style.setProperty('--v54-steps-h', h + 'px');
+    window.__v54StepsH = h;
+    return h;
+  }
+  window.syncV54StepsHeight = syncV54StepsHeight;
+  var el = document.getElementById('v49Steps');
+  if (!el) return;
+  syncV54StepsHeight();
+  try { if (window.ResizeObserver) new ResizeObserver(function () { syncV54StepsHeight(); }).observe(el); } catch (e) { }
+  window.addEventListener('resize', syncV54StepsHeight, { passive: true });
+  window.addEventListener('orientationchange', function () { setTimeout(syncV54StepsHeight, 80); });
+  window.addEventListener('load', syncV54StepsHeight);
+  document.addEventListener('click', function () { setTimeout(syncV54StepsHeight, 0); });
+})();
 </script>
 </body>
 </html>
