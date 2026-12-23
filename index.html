@@ -19947,8 +19947,8 @@ function v49Step1HTML() {
       Array.from({ length: 12 }, function (_, i) { const m = i + 1; return '<option value="' + m + '"' + (Number(c.month) === m ? ' selected' : '') + '>' + m + '월</option>'; }).join('') + '</select></div>';
   } else if (c.whenMode === 'date') {
     const end = c.start ? addDaysISO(c.start, v49Int(c.nights, 0, 14)) : '';
-    whenExtra = '<div class="v49-field" style="max-width:180px"><label for="v49Start">출발일</label><input type="date" id="v49Start" class="v49-in" value="' + esc(c.start || '') + '"></div>' +
-      '<div class="v49-field" style="max-width:180px"><label>돌아오는 날</label><div class="v49-in" id="v49EndShow" style="background:var(--pt50-bg-f0f6fb)">' + esc(end ? fmtDateKR(end) : '출발일을 고르면 자동 계산') + '</div></div>';
+    whenExtra = '<div class="v49-field" style="flex:0 1 190px;min-width:170px;max-width:210px"><label for="v49Start">출발일</label><input type="date" id="v49Start" class="v49-in" value="' + esc(c.start || '') + '"></div>' +
+      '<div class="v49-field" style="flex:0 1 190px;min-width:150px;max-width:210px"><label>돌아오는 날</label><div class="v49-in" id="v49EndShow" style="background:var(--pt50-bg-f0f6fb)">' + esc(end ? fmtDateKR(end) : '출발일을 고르면 자동 계산') + '</div></div>';
   }
   const nightsSel = '<select id="v49Nights" class="v49-in">' + Array.from({ length: 15 }, function (_, n) {
     return '<option value="' + n + '"' + (v49Int(c.nights, 0, 14) === n ? ' selected' : '') + '>' + (n === 0 ? '당일 (0박)' : n + '박 ' + (n + 1) + '일') + '</option>';
@@ -19981,8 +19981,8 @@ function v49Step1HTML() {
     '<div class="v49-row"><span class="v49-lbl" style="min-width:44px">인원</span>' +
     '<div class="v49-stepper"><button type="button" data-v49-people-minus="1" aria-label="인원 줄이기">−</button><b id="v49PeopleVal">' + v49Int(c.people, 1, 10) + '명</b><button type="button" data-v49-people-plus="1" aria-label="인원 늘리기">+</button></div>' +
     '<span class="v49-note" style="margin:0">1명 이상 · 예산(1인 기준)과 1인당 금액에 반영</span></div>' +
+    '<div class="v49-row" style="margin-top:9px"><span class="v49-lbl" style="min-width:44px">박수</span><div style="flex:0 1 190px;min-width:150px">' + nightsSel + '</div><span class="v49-note" style="margin:0">당일 ~ 14박 15일 · ⑤ 일정 DAY 탭 수가 자동으로 맞춰집니다</span></div>' +
     '<div class="v49-row" style="margin-top:9px"><span class="v49-lbl" style="min-width:44px">시기</span><div class="v49-chips">' + whenChips + '</div>' + whenExtra + '</div>' +
-    '<div class="v49-row"><span class="v49-lbl" style="min-width:44px">박수</span><div style="flex:0 1 190px;min-width:150px">' + nightsSel + '</div><span class="v49-note" style="margin:0">당일 ~ 14박 15일 · ⑤ 일정 DAY 탭 수가 자동으로 맞춰집니다</span></div>' +
     '<div class="v49-row" style="margin-top:9px"><span class="v49-lbl" style="min-width:44px">예산</span><div class="v49-chips">' + budgetChips + '</div>' +
     '<span class="v49-wonwrap" style="flex:0 1 210px"><label class="sr-only" for="v49Budget">예산 금액</label><input id="v49Budget" class="v49-in v49-money" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 800,000" value="' + esc(c.budget ? moneyStr(c.budget) : '') + '"><span class="v49-won">원</span></span>' +
     '<span class="v49-note" id="v49BudgetNote" style="margin:0">' + budgetNote + '</span></div>' +
