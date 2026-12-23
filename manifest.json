@@ -1,13 +1,13 @@
 {
   "name": "완벽한 여행",
   "short_name": "완벽한여행",
-  "description": "대한민국 24개 시·군 여행 준비 — 관광명소·맛집·숙박·사진명소·교통·일정·경비를 9단계로. 최단동선 코스 지도와 1원 단위 경비 계산, 오프라인 지원.",
+  "description": "🧭 8단계 여행 여정 플래너 — 여행 컨셉과 조건으로 국내 24개 시·군·해외 36개 도시를 좁혀 확정하고, 교통·숙소·세부 선택·일정·준비물·1원 단위 예산 정산·여행지 평가까지. 최단동선 코스 지도·오프라인 지원.",
   "lang": "ko",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "theme_color": "#d9eeff",
+  "theme_color": "#0f3d5e",
   "background_color": "#f4fbff",
   "icons": [
     {
