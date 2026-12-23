@@ -4,7 +4,7 @@
      → 네트워크를 기다리며 시작 화면(스플래시)이 멈추는 일이 없습니다.
    · cities/*.json 도시 자료는 한 번 불러올 때 저장해 두고, 다음에는 저장본을 바로 보여 준 뒤 뒤에서 갱신합니다.
    · 다른 사이트(지도 타일·위키미디어 사진·Open-Meteo 날씨 등) 요청은 저장하지 않습니다. */
-const VERSION = 'perfect-travel-63-v1';
+const VERSION = 'perfect-travel-64-v1';
 const CORE = [
   './index.html',
   './manifest.json',

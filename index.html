@@ -819,6 +819,11 @@
   .tb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;}
   .tb-title{font-size:13.5px;font-weight:900;color:var(--sky-700);margin:0;}
   .tb-sub{font-size:11.5px;color:var(--ink-3);font-weight:700;}
+  /* v64 — 🧹 입력 초기화 버튼 (내 여행 카드 우상단, 저장된 여행 목록은 보존) */
+  .tb-reset{margin-left:auto;flex:0 0 auto;align-self:center;padding:5px 11px;border:1px solid var(--pt50-bd-bcdcf7);border-radius:10px;background:var(--pt50-bg-ffffff);color:var(--pt50-fg-1c5f9e);font:inherit;font-size:13px;font-weight:900;line-height:1.3;white-space:nowrap;cursor:pointer;}
+  .tb-reset:hover{background:var(--pt50-bg-eaf5ff);border-color:var(--sky-400);}
+  .tb-reset:active{transform:translateY(1px);}
+  .tb-reset:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
   .tb-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;}
   .tb-row > label{font-size:12px;font-weight:800;color:var(--ink-2);}
   #tripTitle{flex:1 1 200px;min-width:0;width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:11px;font:inherit;font-size:13px;font-weight:800;color:var(--ink);background:var(--pt50-bg-ffffff);}
@@ -2982,6 +2987,7 @@
       <div class="tb-head">
         <h2 class="tb-title" id="tbTitle">🧳 내 여행</h2>
         <span class="tb-sub">제목·날짜를 정하고 저장하면 언제든 목록에서 불러옵니다</span>
+        <button type="button" class="tb-reset" id="btnResetTripInputs" aria-label="현재 화면에 입력한 내용만 초기화 (저장된 여행 목록은 그대로 유지)" title="현재 화면에 입력한 내용만 초기화합니다 — 저장된 여행 목록은 그대로 안전하게 남아 있어요">입력 초기화</button>
       </div>
       <div class="tb-row">
         <label class="sr-only" for="tripTitle">여행 제목</label>
@@ -11584,9 +11590,99 @@ async function deleteTrip() {
   setTripStatus(`🗑️ 「${t.title}」을(를) 저장 목록에서 삭제했습니다. (남은 저장 ${next.length}개)`, true);
   showToast('🗑️ 저장된 여행을 목록에서 삭제했습니다.');
 }
+/* v64 — 🧹 「입력 초기화」: 현재 화면의 입력·선택값만 빈 초기 상태로 되돌린다.
+   ⚠️ 절대 원칙 — 저장된 여행 목록(tripStore)·갤러리(IndexedDB)·보관 자료는 조금도 건드리지 않는다(쓰기 없음). */
+function resetCurrentTripInputs() {
+  const arrBefore = tripStoreRead();
+  const nSaved = arrBefore.length;
+  const ok = window.confirm(
+    '현재 화면에 입력한 내용만 초기화할까요?\n' +
+    '(제목·날짜·출발지·교통수단·체크 항목·직접 입력·코스·경비)\n\n' +
+    '※ 저장된 여행 목록(' + nSaved + '개)은 그대로 안전하게 남아 있어요.'
+  );
+  if (!ok) return false;
+
+  /* 해외 여행 모드(8단계 플래너 단일 화면): 제목·날짜 입력칸과 저장본 연결만 해제 */
+  if (typeof isOverseasMode === 'function' && isOverseasMode()) {
+    currentTripId = null;
+    try { if (typeof ovTripId !== 'undefined') ovTripId = null; } catch (e) { }
+    ['tripTitle', 'tripStart', 'tripEnd'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+    try { if (typeof ovUpdateDateUI === 'function') ovUpdateDateUI(); } catch (e) { }
+    renderTripList('');
+    setTripStatus('🧹 현재 입력을 초기화했어요. 저장된 여행 목록(' + nSaved + '개)은 그대로 남아 있어요.', true);
+    showToast('🧹 현재 입력을 초기화했어요.');
+    return true;
+  }
+
+  /* 1) 다도시 구간(여행지 목록)은 유지하고 박수(nights)만 비운다 */
+  const segsKeep = (typeof SEGMENTS !== 'undefined' && SEGMENTS.length)
+    ? SEGMENTS.map(s => ({ cityId: s.cityId, nights: null }))
+    : null;
+  const activeKeep = (typeof segActive !== 'undefined') ? segActive : 0;
+
+  /* 전체보기·샘플 여행 상태 해제 */
+  if (typeof allSegsExit === 'function') { try { allSegsExit({ silent: true }); } catch (e) { } }
+  if (typeof pt44SampleExit === 'function') { try { pt44SampleExit(); } catch (e) { } }
+
+  /* 2) 작업 상태(체크 항목·직접 입력·수기 숙소·기타 경비·메모·코스·일차 시간·구간 예산 등)와
+        제목·날짜·인원·박수·교통수단·예산 입력칸 초기화 — resetTripStateCore()는 저장된 여행 목록(tripStore)을 건드리지 않는다 */
+  resetTripStateCore();
+
+  /* 3) 구간(여행지) 목록 복원 — 박수만 비운 상태 */
+  if (segsKeep && segsKeep.length) {
+    SEGMENTS.length = 0;
+    segsKeep.forEach(s => SEGMENTS.push(s));
+    segActive = Math.max(0, Math.min(activeKeep, SEGMENTS.length - 1));
+  }
+  /* 출발지 초기화 */
+  origin = null; customName = '';
+  if (typeof miFilterReset === 'function') { try { miFilterReset(); } catch (e) { } }
+  if (typeof TS_SEG_OPEN !== 'undefined') { try { TS_SEG_OPEN.clear(); } catch (e) { } }
+  window.__multiItinView = 'all';
+  window.__cmAllOn = false;
+  window.__tripSummary = { multi: false };
+
+  /* 4) 현재 도시 화면을 빈 초기 상태로 다시 그린다 */
+  if (typeof CITY !== 'undefined' && CITY) {
+    picks = planStore(CITY.id).attr;
+    if (typeof renderOrigin === 'function') renderOrigin();
+    if (typeof renderTransport === 'function') renderTransport();
+    if (typeof initRoute === 'function') initRoute();
+    if (typeof renderCalcControls === 'function') renderCalcControls();
+    if (typeof renderDirectMisc === 'function') renderDirectMisc();
+    if (typeof renderMemoBox === 'function') renderMemoBox();
+    if (typeof renderManualItems === 'function') renderManualItems();
+    if (typeof renderCustomStay === 'function') renderCustomStay();
+    if (typeof renderStayNotice === 'function') renderStayNotice();
+    if (typeof renderPlanBar === 'function') renderPlanBar();
+    if (typeof renderLocalMode === 'function') renderLocalMode();
+    if (typeof renderFerryUI === 'function') { try { renderFerryUI(); } catch (e) { } }
+    if (typeof renderSegBudgetBox === 'function') renderSegBudgetBox();
+    if (typeof syncChkDOM === 'function') syncChkDOM();
+    if (typeof refreshPlanUI === 'function') refreshPlanUI();
+    if (typeof computeCost === 'function') computeCost();
+    if (typeof renderSegBar === 'function') renderSegBar();
+    if (typeof updateNavBadges === 'function') updateNavBadges();
+    if (typeof updateSectionTitles === 'function') updateSectionTitles();
+    if (typeof renderCourseMapBox === 'function') { try { renderCourseMapBox(); } catch (e) { } }
+  }
+  if (typeof updateTripDateUI === 'function') updateTripDateUI();
+  if (typeof updateStartGuide === 'function') updateStartGuide();
+  if (typeof applyNavTab === 'function') applyNavTab();
+
+  /* 5) 저장된 여행 목록은 그대로 — 드롭다운을 다시 그려 선택만 해제(개수·항목 100% 동일) */
+  renderTripList('');
+  setTripStatus('🧹 현재 입력을 초기화했어요. 저장된 여행 목록(' + nSaved + '개)은 그대로 남아 있어요.', true);
+  showToast('🧹 현재 입력을 초기화했어요.');
+  /* 6) ? 설명 카드의 주황 점·팝오버 상태 즉시 갱신 */
+  try { if (window.__v59 && typeof window.__v59.refresh === 'function') { window.__v59.refresh(); setTimeout(window.__v59.refresh, 60); } } catch (e) { }
+  return true;
+}
 function initTrip() {
   const save = $('#tripSave'), load = $('#tripLoad'), del = $('#tripDelete'), sel = $('#tripList');
   if (save) save.addEventListener('click', saveTrip);
+  const resetBtn = $('#btnResetTripInputs');
+  if (resetBtn) resetBtn.addEventListener('click', resetCurrentTripInputs);
   /* 9. 경비 결과 카드 하단 「💾 현재 여행 저장」 — 상단 #tripSave와 완전히 같은 saveTrip에 연결 */
   const save2 = $('#reportSave');
   if (save2) save2.addEventListener('click', saveTrip);
