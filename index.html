@@ -1916,6 +1916,10 @@
   .mode-btn{border:0;background:transparent;border-radius:10px;padding:7px 13px;font-size:13px;font-weight:900;color:var(--ink-2);cursor:pointer;white-space:nowrap;line-height:1.3;}
   .mode-btn.on{background:linear-gradient(135deg,var(--sky-500),var(--sky-600));color:var(--pt50-fg-ffffff);box-shadow:0 2px 8px var(--pt50-sh-k2b73b8a260);}
   .mode-btn:focus-visible{outline:2px solid var(--sky-400);outline-offset:2px;}
+  /* v56 — 모드 박스 안에 🇰🇷 국내 · 🌍 해외 · 📂 불러오기 3버튼 한 줄 배치 */
+  .mode-switch .mode-sep{width:1px;align-self:stretch;margin:5px 1px;background:var(--pt50-bd-bcdcf7);flex:0 0 auto;}
+  .mode-switch .mode-btn.mode-load{border:1px solid var(--pt50-bd-bcdcf7);background:var(--pt50-bg-eaf4fc);color:var(--pt50-fg-1c5f9e);}
+  .mode-switch .mode-btn.mode-load:hover{background:var(--pt50-bg-d8ebfc);}
   @media(max-width:560px){ .mode-switch{gap:4px;} .mode-btn{font-size:12px;padding:6px 10px;} }
   body.overseas-mode{padding-top:0;}
   body.overseas-mode nav.quick,
@@ -2124,6 +2128,7 @@
   body.v49-land .routebar > .rb-line,
   body.v49-land .routebar > .segbar{display:none !important;}
   body.v49-land .routebar{padding:10px 11px 11px;}
+  body.v49-land .routebar > .v49-entry{display:none !important;} /* v56 — 첫 화면에는 바로 아래 플래너 카드가 있으므로 중복 입장 버튼·화살표 설명 숨김 */
   body.v49-land .sg-sample-note{display:none !important;}
   /* v49-full: 플래너에 집중하도록 기존 국내 상세·퀵메뉴 숨김 (법적 안내 푸터는 유지) */
   body.v49-full #main > section.card,
@@ -2189,6 +2194,8 @@
   .v49-pnum{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:24px;padding:0 6px;border-radius:8px;background:var(--v49-deep);color:var(--pt50-fg-ffffff);font-size:12px;font-weight:900;flex:0 0 auto;}
   .v49-ptitle{margin:0;font-size:15.5px;font-weight:900;color:var(--v49-ink);line-height:1.3;letter-spacing:-.01em;}
   .v49-psub{margin:0;font-size:12px;font-weight:700;color:var(--v49-mute);line-height:1.45;}
+  /* v56 — ① 컨셉 제목 옆 읽기 전용 구분 배지(위 국내/해외 스위치와 항상 일치) */
+  .v56-scope-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:900;background:var(--pt50-bg-e3f2ff);color:var(--pt50-fg-1c5f9e);border:1px solid var(--pt50-bd-bcdcf7);white-space:nowrap;line-height:1.3;}
   .v49-subh{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin:12px 0 6px;font-size:13px;font-weight:900;color:var(--v49-deep);min-width:0;}
   .v49-subh:first-child{margin-top:0;}
   .v49-subh .v49-mini-note{font-size:11.5px;font-weight:700;color:var(--v49-mute);}
@@ -2806,6 +2813,12 @@
     body.v49-on #v49Steps .v49-step{padding:8px 11px 8px 7px;font-size:12.5px;gap:5px;}
     body.v49-on #v49Steps .v49-step-no{width:19px;height:19px;font-size:10.5px;}
   }
+  /* v56 — 태블릿 800px(폰트 폭이 넓은 실기기 포함)에서도 ①~⑧ 8개가 잘림 없이 한 줄에 모두 보이도록 살짝 컴팩트하게 */
+  @media(min-width:561px) and (max-width:920px){
+    body.v49-on #v49Steps{padding:6px 12px;gap:4px;}
+    body.v49-on #v49Steps .v49-step{padding:7px 10px 7px 7px;font-size:12.5px;gap:5px;}
+    body.v49-on #v49Steps .v49-step-no{width:18px;height:18px;font-size:10px;}
+  }
   /* 🌍 해외 여행 = 8단계 여정 플래너 단일 화면: 본문 맨 위에 「내 여행 저장/불러오기/삭제」 바 + 국내/해외 전환 스위치 유지 */
   body.overseas-mode.v49-full .tripbar{display:block!important;padding:7px 10px;margin-top:8px;}
   body.overseas-mode.v49-full .tripbar .tb-head,
@@ -2814,7 +2827,20 @@
   body.overseas-mode.v49-full .tripbar .tb-status{display:none!important;}
   body.overseas-mode.v49-full .tripbar .tb-actions{margin:0;}
   body.overseas-mode #v49ClassicBtn{display:none!important;}
+  body.no-city #v49ClassicBtn{display:none!important;} /* v56 — 확정한 국내 상세가 있을 때만 📋 상세 화면 표시 */
   body.overseas-mode #overseasPanel{display:none!important;}
+  /* v56 — 📂 불러오기 모달(저장된 여행 목록) */
+  #v56LoadModal .v49-mpanel{max-width:560px;}
+  #v56LoadModal .v56-empty{padding:18px 8px 10px;text-align:center;color:var(--v49-mute);font-size:13px;line-height:1.6;}
+  #v56LoadModal .v56-empty-ic{font-size:34px;line-height:1;margin-bottom:6px;}
+  #v56LoadModal .v56-empty b{display:block;font-size:15px;font-weight:900;color:var(--v49-ink);margin-bottom:4px;}
+  #v56LoadModal .v56-empty p{margin:0;}
+  #v56LoadModal .v56-tr{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 10px;padding:9px 10px;border:1px solid var(--pt50-bd-d5e6f2);border-radius:12px;background:var(--pt50-bg-fbfdff);}
+  #v56LoadModal .v56-tr + .v56-tr{margin-top:7px;}
+  #v56LoadModal .v56-trmain{flex:1 1 200px;min-width:0;display:flex;flex-direction:column;gap:2px;}
+  #v56LoadModal .v56-trmain b{font-size:13.5px;font-weight:900;color:var(--v49-ink);overflow-wrap:anywhere;}
+  #v56LoadModal .v56-trsub{font-size:11.5px;font-weight:700;color:var(--v49-mute);overflow-wrap:anywhere;}
+  #v56LoadModal .v56-tr .v49-btn{flex:0 0 auto;}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -2886,9 +2912,11 @@
     <!-- 최상단 — 출발지 ~ 여행지 + 여행 교통수단 -->
     <section class="routebar" aria-labelledby="rbTitle">
       <!-- v47 — 🇰🇷 국내 24개 시·군 / 🌏 해외 여행(직접 입력) 모드 전환 -->
-      <div class="mode-switch" id="travelModeSwitch" role="tablist" aria-label="여행 모드 선택 (국내·해외)">
-        <button type="button" class="mode-btn on" id="modeDomestic" role="tab" aria-selected="true" data-mode="domestic" aria-controls="main">🇰🇷 국내 24개 시·군</button>
-        <button type="button" class="mode-btn" id="modeOverseas" role="tab" aria-selected="false" data-mode="overseas" aria-controls="overseasPanel">🌏 해외 여행 (직접 입력)</button>
+      <div class="mode-switch" id="travelModeSwitch" role="group" aria-label="여행 모드 선택과 저장된 여행 불러오기">
+        <button type="button" class="mode-btn on" id="modeDomestic" role="tab" aria-selected="true" data-mode="domestic" aria-controls="main" title="국내 24개 시·군">🇰🇷 국내</button>
+        <button type="button" class="mode-btn" id="modeOverseas" role="tab" aria-selected="false" data-mode="overseas" aria-controls="overseasPanel" title="해외 여행">🌍 해외</button>
+        <span class="mode-sep" aria-hidden="true"></span>
+        <button type="button" class="mode-btn mode-load" id="modeLoadBtn" title="저장된 여행 목록에서 불러오기">📂 불러오기</button>
       </div>
       <div class="v49-entry" id="v49EntryBar"><button type="button" class="v49-entry-btn" id="v49EntryBtn" title="8단계 여정 플래너 열기">🧭 8단계 여정 플래너</button><span class="v49-entry-sub">컨셉 → 여행지 → 교통·숙소 → 세부선택 → 일정 → 준비물 → 예산 → 평가</span></div>
       <h1 class="rb-title" id="rbTitle">
@@ -3775,7 +3803,6 @@
           <button type="button" class="v49-hbtn" id="v49NewBtn" title="새 여정 시작 (저장 여행·평가 기록은 유지)">🆕 새 여정</button>
         </div>
       </div>
-      <p class="v49-tagline">컨셉을 정하고 조건을 고르면 여행지가 좁혀집니다 — 교통·숙소 → 세부 선택 → 일정 → 준비물 → 예산 → 평가까지, 앞 단계의 선택이 그대로 이어집니다.</p>
       <div class="v49-steps" id="v49Steps" role="tablist" aria-label="8단계 여정 진행"></div>
       <div class="v49-quickbar">
         <label class="sr-only" for="v49Quick">한 줄 빠른 입력 — 예: 오사카 3박 4일, 맛집·쇼핑 위주로</label>
@@ -3812,6 +3839,14 @@
   <div class="v49-mpanel">
     <div class="v49-mhead"><h3 id="v49RpTitle">📄 최종 여행 보고서</h3><button type="button" class="v49-mclose" id="v49ReportClose">✕ 닫기</button></div>
     <div class="v49-mbody" id="v49ReportBody"></div>
+  </div>
+</div>
+
+<!-- v56 — 📂 불러오기 모달: 저장된 여행 목록(국내·해외·8단계 여정) -->
+<div class="v49-modal" id="v56LoadModal" hidden role="dialog" aria-modal="true" aria-labelledby="v56LoadTitle">
+  <div class="v49-mpanel">
+    <div class="v49-mhead"><h3 id="v56LoadTitle">📂 저장된 여행 불러오기</h3><button type="button" class="v49-mclose" id="v56LoadClose">✕ 닫기</button></div>
+    <div class="v49-mbody" id="v56LoadBody"></div>
   </div>
 </div>
 
@@ -18411,6 +18446,7 @@ function setOverseasMode(on) {
   on = !!on;
   const was = ovMode;
   v54OverseasModeFlag(on);
+  if (typeof v56SetScope === 'function') v56SetScope(on ? 'ov' : 'dom'); /* v56 — 위 국내/해외 버튼 ↔ ① 구분 항상 일치 */
   const panel = document.getElementById('overseasPanel');
   if (panel) panel.hidden = true; /* v54 — 해외 여행은 8단계 플래너 단일 화면으로 통합(구버전 패널은 데이터 보관용, 화면에 표시하지 않음) */
   if (on) {
@@ -19263,7 +19299,7 @@ const V49_CHECK_CATS = [
 function v49Defaults() {
   return {
     started: false, step: 1, itinDay: 1, p4tab: 'attr', _guess: '',
-    concept: { quick: '', scope: 'all', companion: '', people: 2, whenMode: 'undecided', month: 0, start: '', nights: 2, budgetMode: 'total', budget: 0, styles: [], pace: 'normal', paceManual: false, budgetQuick: '',
+    concept: { quick: '', scope: 'dom', companion: '', people: 2, whenMode: 'undecided', month: 0, start: '', nights: 2, budgetMode: 'total', budget: 0, styles: [], pace: 'normal', paceManual: false, budgetQuick: '',
       detail: { distance: 'any', stay: '', fitness: '', weather: 'any', difficulty: 'any' } },
     filters: { q: '', scope: 'auto', region: 'all', season: 'auto', style: 'auto' },
     compare: [], dest: null,
@@ -19391,6 +19427,16 @@ function v49QuickBudgetMatch(amt) {
 }
 function v49CompanionLabel() { const c = V49_COMPANIONS.find(function (x) { return x.v === V49.concept.companion; }); return c ? c.ic + ' ' + c.l : '동행 미선택'; }
 function v49ScopeLabel() { const s = V49.concept.scope; return s === 'dom' ? '🇰🇷 국내' : (s === 'ov' ? '🌏 해외' : '🌏 전체(국내+해외)'); }
+/* v56 — 위 🇰🇷 국내 / 🌍 해외 스위치 = ① 구분의 유일한 기준: 모드를 바꾸면 ① 구분(scope)도 항상 같은 값으로 맞춘다 */
+function v56SetScope(scope) {
+  scope = (scope === 'ov') ? 'ov' : 'dom';
+  V49.concept.scope = scope;
+  V49.filters.scope = 'auto'; V49.filters.region = 'all';
+  const m = v49DestMeta();
+  if (m && ((m.type === 'dom' ? 'dom' : 'ov') !== scope)) { V49.dest = null; V49.compare = []; }
+  if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(scope === 'ov');
+  return scope;
+}
 function v49PeriodLabel() {
   const c = V49.concept, d = v49Dates();
   const per = nightsLabel(v49Int(c.nights, 0, 14));
@@ -19425,6 +19471,7 @@ function v49LoadSnap(snap) {
   const base = v49Defaults();
   v49Merge(base, snap || {});
   base.concept.styles = v49StyleNorm(base.concept.styles);
+  if (base.concept.scope !== 'dom' && base.concept.scope !== 'ov') base.concept.scope = (typeof isOverseasMode === 'function' && isOverseasMode()) ? 'ov' : 'dom'; /* v56 — 예전 'all' 저장본 호환 */
   base._guess = (snap && snap._guess) || '';
   base.domSnap = (snap && snap.domSnap) || null;   /* 국내 체크 상태·계산 스냅샷은 기본 키에 없으므로 따로 보존 */
   V49 = base;
@@ -19485,7 +19532,7 @@ function v49ParseQuick(text) {
   if (/여유|느긋|천천히/.test(raw)) parsed.pace = 'relaxed'; else if (/알차|빡세|빽빽|최대한/.test(raw)) parsed.pace = 'packed';
 
   const bits = [];
-  if (parsed.scope) { c.scope = parsed.scope; bits.push(parsed.scope === 'dom' ? '국내' : '해외'); }
+  if (parsed.scope) { if (typeof v56SetScope === 'function') v56SetScope(parsed.scope); c.scope = parsed.scope; bits.push(parsed.scope === 'dom' ? '국내' : '해외'); }
   if (parsed.destKey) { V49._guess = parsed.destKey; bits.push('여행지 후보 ' + V49_DEST[parsed.destKey].name); }
   if (parsed.nights != null) { c.nights = parsed.nights; bits.push(nightsLabel(parsed.nights)); }
   if (parsed.styles.length) { parsed.styles.forEach(function (s) { if (c.styles.indexOf(s) < 0) c.styles.push(s); }); bits.push('어떤 여행? ' + parsed.styles.map(v49StyleLabel).join('·')); }
@@ -19932,9 +19979,8 @@ function v49ConceptSummaryText() {
 }
 function v49Step1HTML() {
   const c = V49.concept;
-  const scopeChips = [['all', '🌏 전체'], ['dom', '🇰🇷 국내'], ['ov', '🌏 해외']].map(function (p) {
-    return '<button type="button" class="v49-chip' + (c.scope === p[0] ? ' on' : '') + '" data-v49-scope="' + p[0] + '">' + p[1] + '</button>';
-  }).join('');
+  /* v56 — 구분(국내/해외)은 위 🇰🇷 국내 / 🌍 해외 버튼 하나로만 바꾼다: ① 안의 중복 구분 칩 줄은 빼고 읽기 전용 배지만 표시 */
+  const scopeBadge = '<span class="v56-scope-badge" id="v49ScopeBadge" title="위 🇰🇷 국내 / 🌍 해외 버튼으로 바꿀 수 있어요">구분 · ' + (c.scope === 'ov' ? '🌍 해외' : '🇰🇷 국내') + '</span>';
   const compChips = V49_COMPANIONS.map(function (x) {
     return '<button type="button" class="v49-chip' + (c.companion === x.v ? ' on' : '') + '" data-v49-comp="' + x.v + '">' + x.ic + ' ' + esc(x.l) + '</button>';
   }).join('');
@@ -19974,10 +20020,9 @@ function v49Step1HTML() {
   const tb = v49TotalBudget();
   const budgetNote = tb ? '예상 총 예산 <b>' + esc(v49Won(tb)) + '</b>' + (c.budgetMode === 'perPerson' ? ' (1인 ' + esc(v49Won(c.budget)) + ' × ' + v49Int(c.people, 1, 10) + '명)' : '') : '금액을 입력하면 총 예산이 ⑦ 예산 정산에 반영됩니다.';
   return '<div class="v49-panel">' +
-    '<div class="v49-ph"><span class="v49-pnum">1</span><h3 class="v49-ptitle">여행 컨셉 · 기본 조건</h3></div>' +
+    '<div class="v49-ph"><span class="v49-pnum">1</span><h3 class="v49-ptitle">여행 컨셉 · 기본 조건</h3>' + scopeBadge + '</div>' +
     '<p class="v49-psub">위 한 줄 입력으로 조건을 자동으로 채웠다면 여기서 다듬으세요. 고른 조건은 ② 여행지 압축과 ⑥ 준비물·⑦ 예산에 그대로 이어집니다.</p>' +
-    '<div class="v49-row"><span class="v49-lbl" style="min-width:44px">구분</span><div class="v49-chips">' + scopeChips + '</div></div>' +
-    '<div class="v49-row" style="margin-top:9px"><span class="v49-lbl" style="min-width:44px">동행</span><div class="v49-chips">' + compChips + '</div></div>' +
+    '<div class="v49-row"><span class="v49-lbl" style="min-width:44px">동행</span><div class="v49-chips">' + compChips + '</div></div>' +
     '<div class="v49-row"><span class="v49-lbl" style="min-width:44px">인원</span>' +
     '<div class="v49-stepper"><button type="button" data-v49-people-minus="1" aria-label="인원 줄이기">−</button><b id="v49PeopleVal">' + v49Int(c.people, 1, 10) + '명</b><button type="button" data-v49-people-plus="1" aria-label="인원 늘리기">+</button></div>' +
     '<span class="v49-note" style="margin:0">1명 이상 · 예산(1인 기준)과 1인당 금액에 반영</span></div>' +
@@ -21033,6 +21078,7 @@ function v49ConfirmDest(key) {
   v49ApplyDestNow(m);
 }
 function v49ApplyDestNow(m) {
+  if (typeof v56SetScope === 'function') v56SetScope(m.type === 'dom' ? 'dom' : 'ov'); /* v56 — 확정 여행지 유형과 위 모드·① 구분 일치 */
   /* v53 — 확정 시 상단 한 줄 입력에 이전 샘플·다른 도시 문구가 남지 않게 확정한 여행지명으로 갱신 */
   const q = String(V49.concept.quick || '').trim();
   if (q) {
@@ -21065,6 +21111,7 @@ function v49RandomPick() {
   const d = pool[Math.floor(Math.random() * pool.length)];
   const c = V49.concept;
   c.scope = d.type === 'dom' ? 'dom' : 'ov';
+  if (typeof v56SetScope === 'function') v56SetScope(c.scope);
   V49._guess = d.key;
   if (!c.styles.length) c.styles = v49StyleNorm(d.styles.slice(0, 2));
   if (!c.companion) c.companion = 'couple';
@@ -21080,6 +21127,7 @@ function v49Sample() {
   const c = V49.concept;
   c.quick = '오사카 3박 4일, 맛집·쇼핑 위주로';
   c.scope = 'ov'; c.companion = 'couple'; c.people = 2; c.whenMode = 'month'; c.month = 4; c.nights = 3; c.budgetMode = 'total'; c.budget = 1200000; c.budgetQuick = ''; c.styles = ['foodie', 'shopnight']; c.pace = 'normal'; c.paceManual = false;
+  if (typeof v56SetScope === 'function') v56SetScope('ov');
   V49._guess = 'ov:osaka';
   V49.filters = { q: '', scope: 'auto', region: 'all', season: 'auto', style: 'auto' };
   V49.compare = []; V49.started = true; V49.step = 2;
@@ -21128,6 +21176,7 @@ async function v49LoadTrip(t) {
   const m = v49DestMeta();
   /* v54 — 해외 여행지 저장본이면 해외 모드 단일 화면 크롬(유리 헤더·모드 스위치·빠른 저장 바) 유지 */
   if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(!!(m && m.type === 'ov')); else document.body.classList.remove('overseas-mode');
+  V49.concept.scope = (m && m.type === 'ov') ? 'ov' : 'dom'; /* v56 — 불러온 저장본의 구분을 위 모드·① 구분에 일치 */
   document.body.classList.remove('v49-land'); document.body.classList.add('v49-on', 'v49-full');
   if (m) {
     if (m.type === 'dom') { await v49RestoreDomestic(m, t.v49); }
@@ -21163,6 +21212,8 @@ function v49OpenOverseasUnified() {
   V49.filters.scope = 'auto'; V49.filters.region = 'all';
   if (!V49.started) { V49.started = true; V49.step = 1; }
   const m = v49DestMeta();
+  /* v56 — 국내 여행지가 확정된 채 해외로 바꾸면 구분과 맞지 않으므로 확정 여행지는 비운다 */
+  if (m && m.type !== 'ov') { V49.dest = null; V49.compare = []; }
   /* 여행지가 아직 없거나 국내 여행지면 ① 컨셉부터 시작(해외 여행지가 이미 확정돼 있으면 그 단계 유지) */
   if (!(m && m.type === 'ov')) V49.step = 1;
   if (!V49.step || V49.step < 1 || V49.step > 8) V49.step = 1;
@@ -21175,9 +21226,12 @@ function v49OpenOverseasUnified() {
 }
 /* v54 — 🇰🇷 국내 탭으로 돌아올 때: 도시 미선택이면 처음처럼 플래너 랜딩(한 줄 입력) 표시, 도시가 있으면 기존 국내 상세 그대로 */
 function v49DomesticLandingRestore() {
+  V49.concept.scope = 'dom'; V49.filters.scope = 'auto'; V49.filters.region = 'all';
   if (typeof CITY !== 'undefined' && CITY) return;
-  document.body.classList.add('v49-on', 'v49-land'); document.body.classList.remove('v49-full');
-  const dk = v49El('v49Dock'); if (dk) dk.hidden = true;
+  /* v56 — 도시 미확정 국내 첫 화면: 플래너를 처음 랜딩 상태로 되돌려 위 🇰🇷 국내 버튼 ↔ ① 구분(국내)이 항상 일치 */
+  V49.started = false; V49.step = 1; V49.compare = [];
+  const m = v49DestMeta(); if (m && m.type !== 'dom') V49.dest = null;
+  v49RenderAll(); v49Persist();
   try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { }
 }
 function v49EnterPlanner() {
@@ -21203,9 +21257,10 @@ function v49NewJourney() {
   v49LoadSnap(v49Defaults());
   V49.tripId = null; V49._guess = '';
   try { localStorage.removeItem(V49_STATE_KEY); } catch (e) { }
+  const qi56 = v49El('v49Quick'); if (qi56) { qi56.value = ''; try { qi56.blur(); } catch (e) { } } /* v56 — 포커스가 남아 있어도 이전 잔류 입력(예: 태국 9박 10일)을 확실히 초기화 */
+  v49QuickMsg('');
   if (document.body.classList.contains('overseas-mode')) { v49OpenOverseasUnified(); showToast('🆕 새 여정을 시작합니다. ① 조건부터 골라 보세요.'); return; } /* v54 — 해외 단일 화면 유지 */
   document.body.classList.add('v49-on', 'v49-land'); document.body.classList.remove('v49-full');
-  v49QuickMsg('');
   v49RenderAll(); v49Persist();
   showToast('🆕 새 여정을 시작합니다. 위 한 줄 입력이나 ① 조건부터 골라 보세요.');
 }
@@ -21222,7 +21277,7 @@ function v49OnRootClick(e) {
   if (d.v49Random) { e.preventDefault(); v49RandomPick(); return; }
   if (d.v49Sample) { e.preventDefault(); v49Sample(); return; }
   if (d.v49DockReport) { e.preventDefault(); v49OpenReport(); return; }
-  if (d.v49Scope) { V49.concept.scope = d.v49Scope; V49.filters.scope = 'auto'; V49.filters.region = 'all'; v49AfterStateChange(); v49RenderStep(); return; }
+  if (d.v49Scope) { if (typeof v56SetScope === 'function') v56SetScope(d.v49Scope); else { V49.concept.scope = d.v49Scope; V49.filters.scope = 'auto'; V49.filters.region = 'all'; } v49AfterStateChange(); v49RenderStep(); return; }
   if (d.v49Comp) { V49.concept.companion = (V49.concept.companion === d.v49Comp) ? '' : d.v49Comp; v49AfterStateChange(); if (V49.step === 6) v49SyncChecks(); v49RenderStep(); return; }
   if (d.v49PeopleMinus) { V49.concept.people = Math.max(1, v49Int(V49.concept.people, 1, 10) - 1); v49AfterStateChange(); v49RenderStep(); return; }
   if (d.v49PeoplePlus) { V49.concept.people = Math.min(10, v49Int(V49.concept.people, 1, 10) + 1); v49AfterStateChange(); v49RenderStep(); return; }
@@ -21629,6 +21684,8 @@ function v49Init() {
     V49.started = true;
     document.body.classList.add('v49-on', 'v49-full'); document.body.classList.remove('v49-land');
     const m = v49DestMeta();
+    V49.concept.scope = m ? (m.type === 'dom' ? 'dom' : 'ov') : (V49.concept.scope === 'ov' ? 'ov' : 'dom'); /* v56 — 위 모드·① 구분 일치 */
+    if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(V49.concept.scope === 'ov');
     if (m) {
       if (m.type === 'dom') v49RestoreDomestic(m, { domSnap: V49.domSnap }).then(function () { if (V49.step === 4) v49RenderStep(); window.__v49DomApplied = window.__v49DomApplied || null; });
       else { v49ConfirmOverseas(m); if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(true); }
@@ -21789,6 +21846,62 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
   window.addEventListener('orientationchange', function () { setTimeout(syncV54StepsHeight, 80); });
   window.addEventListener('load', syncV54StepsHeight);
   document.addEventListener('click', function () { setTimeout(syncV54StepsHeight, 0); });
+})();
+</script>
+<script>
+/* ================= v56 블록 — 📂 불러오기 모달(국내·해외·8단계 여정 저장본 목록) =================
+   · 첫 화면 모드 박스의 「📂 불러오기」 버튼 → 저장된 여행을 최신순 목록으로 보여 주고 바로 불러온다
+   · 저장된 여행이 없으면 「저장된 여행이 아직 없어요」 친절 안내 */
+(function () {
+  function e56(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function readArr() { try { return (typeof tripStoreRead === 'function') ? tripStoreRead() : []; } catch (e) { return []; } }
+  function subOf(t) {
+    t = t || {};
+    var out = '';
+    if (t.kind === 'v49' && t.v49) {
+      var vc = (t.v49.dest && typeof V49_DEST !== 'undefined' && V49_DEST[t.v49.dest]) ? V49_DEST[t.v49.dest] : null;
+      var c = t.v49.concept || {};
+      out = '🧭 8단계 여정 · ' + (vc ? (vc.type === 'dom' ? '🇰🇷 국내 ' : '🌏 해외 ') + vc.name : '여행지 미확정');
+      if (c.nights != null && typeof nightsLabel === 'function') out += ' · ' + nightsLabel(Number(c.nights) || 0);
+    } else if (t.kind === 'overseas' || t.overseas) {
+      out = '🌏 해외 · ' + ((t.overseas && t.overseas.city) ? String(t.overseas.city) : '직접 입력');
+      if (t.start && t.end) out += ' · ' + String(t.start).slice(5) + '~' + String(t.end).slice(5);
+    } else {
+      var cn = (typeof CITY_CATALOG !== 'undefined' && CITY_CATALOG[t.city] && CITY_CATALOG[t.city].name) || (t.city || '국내');
+      out = '🇰🇷 국내 · ' + cn;
+      if (t.start && t.end) out += ' · ' + String(t.start).slice(5) + '~' + String(t.end).slice(5);
+    }
+    if (t.savedAt) { var d = new Date(t.savedAt); if (!isNaN(d.getTime())) out += ' · ' + d.toLocaleDateString('ko-KR') + ' 저장'; }
+    return out;
+  }
+  function render() {
+    var body = document.getElementById('v56LoadBody'); if (!body) return 0;
+    var arr = readArr().slice().sort(function (a, b) { return (Date.parse(b && b.savedAt) || 0) - (Date.parse(a && a.savedAt) || 0); });
+    if (!arr.length) {
+      body.innerHTML = '<div class="v56-empty"><div class="v56-empty-ic" aria-hidden="true">📭</div><b>저장된 여행이 아직 없어요</b><p>여행을 저장하면 여기에 모여서 언제든 다시 불러올 수 있어요.<br>① 컨셉에서 조건을 고르고 💾 저장을 눌러 보세요.</p></div>';
+      return 0;
+    }
+    body.innerHTML = arr.map(function (t) {
+      return '<div class="v56-tr"><div class="v56-trmain"><b>' + e56(t.title || '제목 없음') + '</b><span class="v56-trsub">' + e56(subOf(t)) + '</span></div>' +
+        '<button type="button" class="v49-btn sm primary" data-v56-load="' + e56(t.id) + '">📂 불러오기</button></div>';
+    }).join('');
+    return arr.length;
+  }
+  function open() { render(); var m = document.getElementById('v56LoadModal'); if (m) m.hidden = false; }
+  function close() { var m = document.getElementById('v56LoadModal'); if (m) m.hidden = true; }
+  function bind() {
+    var b = document.getElementById('modeLoadBtn'); if (b) b.addEventListener('click', open);
+    var c = document.getElementById('v56LoadClose'); if (c) c.addEventListener('click', close);
+    var m = document.getElementById('v56LoadModal');
+    if (m) m.addEventListener('click', function (ev) {
+      if (ev.target === m) { close(); return; }
+      var lb = ev.target && ev.target.closest ? ev.target.closest('[data-v56-load]') : null;
+      if (lb) { var id = lb.getAttribute('data-v56-load'); close(); try { if (typeof loadTrip === 'function') loadTrip(id); } catch (e) { } }
+    });
+    document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var mm = document.getElementById('v56LoadModal'); if (mm && !mm.hidden) close(); } });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+  window.__v56 = { open: open, close: close, render: render, subOf: subOf };
 })();
 </script>
 </body>
