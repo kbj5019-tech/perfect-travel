@@ -900,6 +900,19 @@
   .tother input:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
   .tother .to-won{font-size:11.5px;font-weight:800;color:var(--ink-2);}
   .tother .to-hint{font-size:11px;font-weight:700;color:var(--ink-3);flex:1 1 180px;line-height:1.45;}
+  /* v66 — 여행 교통수단 세부 드롭다운(대중교통·렌트 업체) + 미지원 경고 */
+  .trans-subrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:8px;padding:8px 10px;border:1px solid var(--pt50-bd-bcdcf7);background:var(--pt50-bg-f4faff);border-radius:11px;}
+  .trans-subrow[hidden]{display:none;}
+  .trans-subrow .ts-lbl{font-size:11.8px;font-weight:900;color:var(--sky-700);white-space:nowrap;}
+  .trans-subrow select{flex:1 1 200px;min-width:0;max-width:100%;padding:8px 10px;border:1px solid var(--pt50-bd-8cc4ec);border-radius:9px;font:inherit;font-size:13px;font-weight:800;color:var(--ink);background:var(--pt50-bg-ffffff);}
+  .trans-subrow select:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .trans-subrow .ts-hint{font-size:11px;font-weight:700;color:var(--ink-3);flex:1 1 100%;line-height:1.45;overflow-wrap:anywhere;}
+  .trans-warn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:8px;padding:9px 11px;border:1.5px solid var(--pt50-bd-e2a33a);border-left:5px solid var(--pt50-bg-e8962a);background:var(--pt50-bg-fff7e8);border-radius:11px;color:var(--pt50-fg-8a5308);font-size:12.6px;font-weight:800;line-height:1.5;}
+  .trans-warn[hidden]{display:none;}
+  .trans-warn .tw-msg{flex:1 1 220px;min-width:0;overflow-wrap:anywhere;}
+  .trans-warn .tw-btn{flex:0 0 auto;border:1.5px solid var(--pt50-bg-e8962a);background:var(--pt50-bg-ffffff);color:var(--pt50-fg-8a5308);border-radius:9px;padding:6px 10px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;white-space:nowrap;}
+  .trans-warn .tw-btn:hover{background:var(--pt50-bg-fff3c4);}
+  .trans-warn .tw-btn:focus-visible{outline:2px solid var(--sky-400);outline-offset:2px;}
 
   /* ================= v10: 상단 여행 교통수단(9. 경비와 양방향 동기화) · 9. 경비 저장 버튼 ================= */
   .lm-group{margin-top:9px;}
@@ -3060,7 +3073,7 @@
       <div class="localmode" id="localMode">
         <div class="lm-head">
           <span class="lm-title">🚗 인원수/여행교통수단 등록</span>
-          <span class="lm-sub"><b>여행 교통수단</b>(왕복)과 <b>현지 이동 수단</b>은 <b>따로 독립적으로</b> 고릅니다 — 한쪽을 눌러도 다른 쪽은 그대로 유지됩니다. <b>9. 경비</b>의 <b>교통(왕복)</b>은 여행 교통수단(렌트 → 렌트비+왕복 유류·통행료, KTX·버스 → 왕복 승차권) 기준, <b>현지 이동</b>은 현지 이동 수단(대중교통·자가용·렌터카·택시) 기준으로 계산됩니다. 현지 이동 수단을 아직 고르지 않았을 때만 여행 교통수단에 맞는 기본값이 한 번 채워지며, 언제든 바꿀 수 있습니다.</span>
+          <span class="lm-sub"><b>여행 교통수단</b>(왕복)과 <b>현지 이동 수단</b>은 <b>따로 독립적으로</b> 고릅니다 — 한쪽을 눌러도 다른 쪽은 그대로 유지됩니다. 여행 교통수단은 <b>대중교통</b>(드롭다운: 기차 KTX·ITX·무궁화 / 고속버스 / 시외버스 / 지하철)·<b>자가용</b>·<b>렌트</b>(드롭다운: 롯데렌터카·쏘카·SK렌터카·그린카)·<b>기타</b> 중에서 고르고, <b>9. 경비</b>의 <b>교통(왕복)</b>은 여행 교통수단(렌트 → 업체 1일 참고 대여료 × 일수 + 왕복 유류·통행료, 대중교통 → 왕복 승차권) 기준, <b>현지 이동</b>은 현지 이동 수단(대중교통·자가용·렌터카·택시) 기준으로 계산됩니다. 고른 수단·업체가 그 지역에 없으면 ⚠️ 경고가 뜨고 0원(미지원)으로 처리되며, <b>[기타]</b>로 직접 금액을 등록할 수 있습니다. 현지 이동 수단을 아직 고르지 않았을 때만 여행 교통수단에 맞는 기본값이 한 번 채워지며, 언제든 바꿀 수 있습니다.</span>
         </div>
         <!-- v65 — 인원 스텝퍼(9. 경비 #cPeople 과 실시간 양방향 동기화) -->
         <div class="lm-group lm-people" id="topPeopleBox">
@@ -3080,6 +3093,16 @@
             <span class="small" id="topTransportLink" style="font-weight:800;color:var(--pt50-fg-1c5f9e)"></span>
           </div>
           <div class="lm-seg" id="topTransportOpts" role="group" aria-label="여행 교통수단 선택"></div>
+          <div class="trans-subrow" id="topTransSubRow" hidden>
+            <label class="ts-lbl" for="topPubTransitSub">대중교통 선택</label>
+            <select id="topPubTransitSub" aria-label="대중교통 세부 수단 (고속버스·시외버스·기차)"></select>
+          </div>
+          <div class="trans-subrow" id="topTransRentRow" hidden>
+            <label class="ts-lbl" for="topRentProviderSub">렌트 업체 선택</label>
+            <select id="topRentProviderSub" aria-label="렌트 업체 (롯데렌터카·쏘카·SK렌터카·그린카)"></select>
+            <span class="ts-hint"></span>
+          </div>
+          <div class="trans-warn" id="topTransWarn" role="alert" hidden></div>
           <div class="cartrip-line" id="topCarLine" aria-live="polite"></div>
           <div class="tother" id="topTransportOtherWrap">
             <span class="to-lbl" id="topTransportOtherLbl">기타 금액</span>
@@ -3762,6 +3785,16 @@
         <div class="field">
           <label>여행 교통수단 <span class="small muted" id="calcOriginLabel"></span> <span class="small" id="transportLink" style="font-weight:800;color:var(--pt50-fg-1c5f9e)"></span></label>
           <div class="seg" id="cTransport" role="group" aria-label="여행 교통수단"></div>
+          <div class="trans-subrow" id="transSubRow" hidden>
+            <label class="ts-lbl" for="pubTransitSub">대중교통 선택</label>
+            <select id="pubTransitSub" aria-label="대중교통 세부 수단 (고속버스·시외버스·기차)"></select>
+          </div>
+          <div class="trans-subrow" id="transRentRow" hidden>
+            <label class="ts-lbl" for="rentProviderSub">렌트 업체 선택</label>
+            <select id="rentProviderSub" aria-label="렌트 업체 (롯데렌터카·쏘카·SK렌터카·그린카)"></select>
+            <span class="ts-hint"></span>
+          </div>
+          <div class="trans-warn" id="transWarn" role="alert" hidden></div>
           <div class="cartrip-line" id="cCarLine" aria-live="polite"></div>
           <div class="tother" id="cTransportOtherWrap">
             <span class="to-lbl" id="cTransportOtherLbl">기타 금액</span>
@@ -5626,24 +5659,252 @@ function cityStayOpts() {
   if (!base.some(s => s.v === '기타')) base.push({ v: '기타', price: 0, label: '기타' });
   return base;
 }
+/* =========================================================
+   v66 — 여행 교통수단 4버튼(대중교통 · 자가용 · 렌트 · 기타) + 세부 드롭다운
+     · 대중교통 드롭다운: 기차(KTX·ITX·무궁화) / 고속버스 / 시외버스 / 지하철(수도권 전철)
+       (제주는 항공 / 여객선, 제주 포함 다도시는 둘 다)
+     · 렌트 드롭다운: 롯데렌터카 / 쏘카 / SK렌터카 / 그린카
+     · 도시별 미지원 수단·업체는 ⚠️ 경고 + 0원(미지원) + [기타]로 직접 금액 등록 안내
+   ========================================================= */
+const TRANSIT_SUB_OPTS = [
+  { v: '기차', label: '기차 (KTX·ITX·무궁화)' },
+  { v: '고속버스', label: '고속버스' },
+  { v: '시외버스', label: '시외버스' },
+  { v: '지하철', label: '지하철 (수도권 전철)' }
+];
+const JEJU_TRANSIT_SUB_OPTS = [
+  { v: '항공', label: '항공' },
+  { v: '여객선', label: '여객선' }
+];
+/* 렌트 4개사 — 1일(24시간) 준중형 기준 참고 대여료(추정값, 2026-12 공개 요금·비교 정보 기준).
+   · 롯데렌터카: 아반떼(준중형) 24시간 검색가 약 78,000원(2026-03 여수 검색 보도) · 공식 정상요금은 12만원대
+   · 쏘카: 준중형·소형 SUV 24시간 약 55,000원(특가)~95,000원(경주) — 주행요금(km당 240~270원) 별도
+   · SK렌터카: 롯데 대비 5~10% 낮은 경우가 많고 소형 24시간 6만원대(2026-12 렌터카 비교)
+   · 그린카: 분당 약 155원(쏘카 약 170원) 수준의 카셰어링 — 주행요금 별도
+   ※ 날짜·지역·차종·보험·성수기에 따라 실제 요금은 달라지므로 예약 화면에서 확인해야 합니다. */
+const RENT_PROVIDERS = [
+  { v: '롯데렌터카', perDay: 78000, note: '준중형 아반떼 24시간 검색가 약 78,000원(2026-03)·보험 기본 포함' },
+  { v: '쏘카', perDay: 65000, note: '준중형·소형 SUV 24시간 55,000~95,000원대·주행요금 별도' },
+  { v: 'SK렌터카', perDay: 72000, note: '소형 24시간 6만원대·롯데 대비 5~10% 낮은 사례' },
+  { v: '그린카', perDay: 60000, note: '분당 약 155원(쏘카 약 170원) 카셰어링·주행요금 별도' }
+];
+/* 도시별 대중교통 취항(지원) 여부 — 도시 JSON transport.incoming(역·터미널 안내)과 공개 자료 기준
+   rail=기차역, express=고속버스 터미널, intercity=시외버스 터미널, subway=수도권 전철(지하철역) */
+const CITY_TRANSIT_AVAIL = {
+  andong:    { rail: true,  express: true,  intercity: true,  subway: false },
+  busan:     { rail: true,  express: true,  intercity: true,  subway: false },
+  buyeo:     { rail: false, express: true,  intercity: true,  subway: false },
+  chuncheon: { rail: true,  express: true,  intercity: true,  subway: false },
+  chungju:   { rail: true,  express: true,  intercity: true,  subway: false },
+  damyang:   { rail: false, express: true,  intercity: true,  subway: false },
+  danyang:   { rail: true,  express: false, intercity: true,  subway: false },
+  gangneung: { rail: true,  express: true,  intercity: true,  subway: false },
+  gapyeong:  { rail: true,  express: false, intercity: true,  subway: true  },
+  geoje:     { rail: false, express: true,  intercity: true,  subway: false },
+  gongju:    { rail: true,  express: true,  intercity: true,  subway: false },
+  gyeongju:  { rail: true,  express: true,  intercity: true,  subway: false },
+  incheon:   { rail: true,  express: true,  intercity: true,  subway: true  },
+  jeju:      { rail: false, express: false, intercity: false, subway: false },
+  jeonju:    { rail: true,  express: true,  intercity: true,  subway: false },
+  pohang:    { rail: true,  express: true,  intercity: true,  subway: false },
+  seosan:    { rail: false, express: false, intercity: true,  subway: false },
+  seoul:     { rail: true,  express: true,  intercity: true,  subway: true  },
+  sokcho:    { rail: false, express: true,  intercity: true,  subway: false },
+  suncheon:  { rail: true,  express: true,  intercity: true,  subway: false },
+  suwon:     { rail: true,  express: true,  intercity: true,  subway: true  },
+  taean:     { rail: false, express: true,  intercity: true,  subway: false },
+  tongyeong: { rail: false, express: true,  intercity: true,  subway: false },
+  yeosu:     { rail: true,  express: true,  intercity: true,  subway: false }
+};
+/* 렌트 업체 지점·차고지가 확인되지 않는 도시(2026-12 공개 자료: 충남 자동차대여업소 목록·그린카 충남 시·군 DB·쏘카 지역 페이지)
+   · 부여: 롯데렌탈·SK렌터카 부여 영업소 없음(가까운 지점 공주·논산), 그린카 충남 시·군 목록에 부여군 없음, 쏘카 지역 페이지 없음 */
+const CITY_RENT_UNAVAIL = { buyeo: ['롯데렌터카', '쏘카', 'SK렌터카', '그린카'] };
+
+function isMultiJejuTransit() {
+  return typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1 && SEGMENTS.some(s => s.cityId === 'jeju');
+}
+function isJejuTransitCtx() {
+  return isMultiJejuTransit() || (typeof CITY !== 'undefined' && !!CITY && CITY.id === 'jeju');
+}
+function cityTransitSubOpts() {
+  if (!isJejuTransitCtx()) return TRANSIT_SUB_OPTS;
+  return isMultiJejuTransit() ? JEJU_TRANSIT_SUB_OPTS.concat(TRANSIT_SUB_OPTS) : JEJU_TRANSIT_SUB_OPTS;
+}
+function cityTransCats() {
+  const jejuOnly = typeof CITY !== 'undefined' && !!CITY && CITY.id === 'jeju' && !(typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1);
+  return [
+    { cat: '대중교통', label: jejuOnly ? '대중교통 (항공·여객선)' : '대중교통' },
+    { cat: '자가용', label: isJejuTransitCtx() ? '자가용(차량 선적)' : '자가용' },
+    { cat: '렌트', label: '렌트' },
+    { cat: '기타', label: '기타' }
+  ];
+}
+function transCat(v) {
+  v = String(v || '');
+  if (!v) return '';
+  if (v === '기타') return '기타';
+  if (/^렌트/.test(v)) return '렌트';
+  if (/자가용/.test(v)) return '자가용';
+  return '대중교통';
+}
+function transSubOf(v) {
+  v = String(v || '');
+  if (!v) return '';
+  if (v === '기차' || /KTX|ITX|무궁화|기차/.test(v)) return '기차';
+  if (v === '고속버스') return '고속버스';
+  if (v === '시외버스' || v === '버스') return '시외버스';
+  if (v === '지하철' || v === '전철') return '지하철';
+  if (v === '항공') return '항공';
+  if (v === '여객선') return '여객선';
+  return '';
+}
+function isBusTrans(v) { v = String(v || ''); return v === '고속버스' || v === '시외버스'; }
+function isRailTrans(v) { v = String(v || ''); return v === '기차' || v === '지하철'; }
+/* 예전 저장본의 교통수단 값(KTX·ITX-청춘·전철·버스·시외버스·렌트(쏘카·롯데) 등)을 새 값으로 자연 매핑 */
+function normalizeTransportValue(v) {
+  v = String(v || '').trim();
+  if (!v) return '';
+  if (v === '기타') return '기타';
+  if (/^렌트/.test(v)) return '렌트';
+  if (/자가용/.test(v)) return isJejuTransitCtx() ? '자가용(차량 선적)' : '자가용';
+  const sub = transSubOf(v);
+  return sub || '';
+}
 function cityTransOpts() {
-  let base = (CITY.transOpts || ['KTX', '고속버스', '자가용']).slice();
-  /* v27 — 제주가 포함된 다도시 여행: 포함된 모든 도시의 여행 교통수단을 합쳐 고른다
-     (예: 전주+제주 → KTX·고속버스·자가용·항공·여객선·자가용(차량 선적)) — 구간을 바꿔도 선택이 지워지지 않는다 */
-  if (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1) {
-    const ids = SEGMENTS.map(s => s.cityId);
-    const hasJeju = ids.some(id => id === 'jeju');
-    const hasMain = ids.some(id => id !== 'jeju');
-    const order = ['KTX', '고속버스', '자가용', '항공', '여객선', '자가용(차량 선적)'];
-    const set = new Set(base);
-    if (hasJeju) ['항공', '여객선', '자가용(차량 선적)'].forEach(v => set.add(v));
-    if (hasMain) ['KTX', '고속버스', '자가용'].forEach(v => set.add(v));
-    base = order.filter(v => set.has(v)).concat(Array.from(set).filter(v => !order.includes(v)));
+  const out = [];
+  cityTransitSubOpts().forEach(o => out.push(o.v));
+  out.push(isJejuTransitCtx() ? '자가용(차량 선적)' : '자가용');
+  out.push('렌트');
+  out.push('기타');
+  return out;
+}
+function rentProviderInfo(name) { return RENT_PROVIDERS.find(p => p.v === name) || RENT_PROVIDERS[0]; }
+function rentProviderName() {
+  const p = calcState.rentProvider;
+  return RENT_PROVIDERS.some(x => x.v === p) ? p : RENT_PROVIDERS[0].v;
+}
+function transitSupported(cityId, sub) {
+  const a = CITY_TRANSIT_AVAIL[cityId];
+  if (!a) return true;
+  if (sub === '기차') return !!a.rail;
+  if (sub === '고속버스') return !!a.express;
+  if (sub === '시외버스') return !!a.intercity;
+  if (sub === '지하철') return !!a.subway;
+  if (sub === '항공' || sub === '여객선') return cityId === 'jeju';
+  return true;
+}
+function rentSupported(cityId, prov) {
+  const arr = CITY_RENT_UNAVAIL[cityId];
+  return !(arr && arr.indexOf(prov) >= 0);
+}
+function transDisplayName(v) {
+  v = String(v || '');
+  if (!v) return '';
+  const c = transCat(v);
+  if (c === '렌트') return `렌트(${rentProviderName()})`;
+  if (c === '기타') return '기타';
+  if (v === '지하철') return '지하철(수도권 전철)';
+  return v;
+}
+function multiCheckCities() {
+  if (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1) return SEGMENTS.map(s => s.cityId);
+  return (typeof CITY !== 'undefined' && CITY) ? [CITY.id] : [];
+}
+function cityNameOfId(cid) { return (typeof CITIES !== 'undefined' && CITIES[cid] && CITIES[cid].name) || (typeof CITY !== 'undefined' && CITY && CITY.id === cid && CITY.name) || cid; }
+/* 선택한 여행 교통수단이 이 도시(다도시면 모든 구간)에서 미지원인지 판정 — 미지원이면 {kind, sub, provider, cityIds, msg} */
+function transUnsupportedInfo(v) {
+  v = String(v || '');
+  if (!v || v === '기타' || /자가용/.test(v)) return null;
+  const cityIds = multiCheckCities();
+  if (!cityIds.length) return null;
+  if (/^렌트/.test(v)) {
+    const prov = rentProviderName();
+    const bad = cityIds.filter(cid => !rentSupported(cid, prov));
+    if (!bad.length) return null;
+    const names = bad.map(cityNameOfId).join('·');
+    const anyProv = RENT_PROVIDERS.some(p => bad.every(cid => rentSupported(cid, p.v)));
+    const msg = anyProv
+      ? `${names}에는 ${prov} 지점·차고지가 확인되지 않아요 — 다른 렌트 업체를 선택하거나, [기타]로 직접 금액을 등록해 주세요.`
+      : `${names}에는 렌트 4개 업체(롯데렌터카·쏘카·SK렌터카·그린카) 지점·차고지가 확인되지 않아요 — [기타]로 직접 금액을 등록해 주세요.`;
+    return { kind: 'rent', sub: prov, provider: prov, cityIds: bad, msg: msg };
   }
-  /* 모든 도시 공통 — 기존 교통수단 뒤에 렌트(쏘카·롯데) 버튼과 기타(수기 금액) 추가 */
-  if (!base.some(v => /렌트/.test(v))) base.push('렌트(쏘카·롯데)');
-  if (base.indexOf('기타') < 0) base.push('기타');
-  return base;
+  if (transCat(v) !== '대중교통') return null;
+  const sub = transSubOf(v);
+  if (!sub) return null;
+  const bad = cityIds.filter(cid => !transitSupported(cid, sub));
+  if (!bad.length) return null;
+  const names = bad.map(cityNameOfId).join('·');
+  const place = sub === '기차' ? '기차역' : sub === '지하철' ? '지하철역' : sub === '고속버스' ? '고속버스 터미널' : sub === '시외버스' ? '시외버스 터미널' : sub;
+  let alts = cityTransitSubOpts().filter(o => o.v !== sub && bad.every(cid => transitSupported(cid, o.v))).map(o => o.label.replace(/\s*\(.*$/, ''));
+  if (bad.some(cid => cid === 'jeju') && cityTransitSubOpts().every(o => o.v !== '항공')) alts = alts.concat(['항공', '여객선']);
+  const lastAlt = alts.length ? alts[alts.length - 1] : '';
+  const lastCh = lastAlt.slice(-1), lc = lastCh ? lastCh.charCodeAt(0) : 0;
+  const altJosa = (lc >= 0xAC00 && lc <= 0xD7A3 && ((lc - 0xAC00) % 28 !== 0)) ? '이나' : '나';
+  const altTxt = alts.length ? ' ' + alts.join('·') + altJosa : ' 다른 수단을 선택하거나';
+  const tail = `${altTxt} 자가용·렌트를 선택하거나, [기타]로 직접 금액을 등록해 주세요.`;
+  const msg = sub === '지하철'
+    ? `여행 교통수단 지하철은 수도권(서울·인천·수원·가평) 전철만 지원해요 — ${names}에서는${tail}`
+    : `${names}에는 ${place}이 없어요 —${tail}`;
+  return { kind: 'transit', sub, cityIds: bad, msg: msg };
+}
+/* 저장본 불러오기 — 예전 값(KTX·시외버스·렌트(쏘카·롯데) 등)도 새 드롭다운 상태로 자연 매핑 */
+function restoreCalcTransport(c) {
+  c = c || {};
+  const allSubs = TRANSIT_SUB_OPTS.concat(JEJU_TRANSIT_SUB_OPTS);
+  calcState.transitSub = (c.transitSub && allSubs.some(o => o.v === c.transitSub)) ? c.transitSub : '';
+  calcState.rentProvider = RENT_PROVIDERS.some(p => p.v === c.rentProvider) ? c.rentProvider : '';
+  const raw = String(c.transport || '');
+  let v = normalizeTransportValue(raw);
+  if (v && cityTransOpts().indexOf(v) < 0) v = '';
+  calcState.transport = v;
+  if (transCat(v) === '대중교통') calcState.transitSub = transSubOf(v);
+  if (transCat(v) === '렌트' && !calcState.rentProvider) calcState.rentProvider = RENT_PROVIDERS[0].v;
+}
+/* v66 — 두 곳(상단 #topTransportOpts · 9. 경비 #cTransport)의 4버튼 + 세부 드롭다운 + 미지원 경고를 함께 그린다 */
+function renderTransControls() {
+  const cat = transCat(calcState.transport);
+  const items = cityTransCats().map(c => ({ v: c.cat, label: c.label }));
+  segButtons($('#cTransport'), items, cat, 'transport');
+  segButtons($('#topTransportOpts'), items, cat, 'topTransport');
+  const subs = cityTransitSubOpts();
+  const subNow = transSubOf(calcState.transport);
+  const provNow = rentProviderName();
+  const cityIds = multiCheckCities();
+  [['#pubTransitSub', '#transSubRow', '#rentProviderSub', '#transRentRow', '#transWarn', 'calc'],
+   ['#topPubTransitSub', '#topTransSubRow', '#topRentProviderSub', '#topTransRentRow', '#topTransWarn', 'top']].forEach(([selSub, selSubRow, selRent, selRentRow, selWarn, side]) => {
+    const subEl = $(selSub), subRow = $(selSubRow), rentEl = $(selRent), rentRow = $(selRentRow);
+    if (subEl) {
+      subEl.innerHTML = subs.map(o => {
+        const ok = cityIds.every(cid => transitSupported(cid, o.v));
+        return `<option value="${esc(o.v)}">${esc(o.label)}${ok ? '' : ' — 이 지역 미지원'}</option>`;
+      }).join('');
+      if (subNow && subs.some(o => o.v === subNow)) subEl.value = subNow;
+    }
+    if (subRow) subRow.hidden = cat !== '대중교통';
+    if (rentEl) {
+      rentEl.innerHTML = RENT_PROVIDERS.map(p => {
+        const ok = cityIds.every(cid => rentSupported(cid, p.v));
+        return `<option value="${esc(p.v)}">${esc(p.v)} · 1일 약 ${won(p.perDay)}${ok ? '' : ' — 이 지역 미지원'}</option>`;
+      }).join('');
+      rentEl.value = provNow;
+    }
+    if (rentRow) {
+      rentRow.hidden = cat !== '렌트';
+      const hint = rentRow.querySelector('.ts-hint');
+      if (hint) hint.textContent = `${provNow} — ${rentProviderInfo(provNow).note} · 1일 약 ${won(rentProviderInfo(provNow).perDay)} × 일수 × 대수 + 왕복 유류·통행료(추정, 제주는 현지 픽업) · 4개사 1일 참고: 롯데렌터카 ${won(78000)} · 쏘카 ${won(65000)} · SK렌터카 ${won(72000)} · 그린카 ${won(60000)} · 실제 요금은 예약 화면에서 확인`;
+    }
+    const warnBox = $(selWarn);
+    if (warnBox) {
+      const info = transUnsupportedInfo(calcState.transport);
+      if (info) {
+        warnBox.hidden = false;
+        warnBox.innerHTML = `<span class="tw-msg">⚠️ ${esc(info.msg)}</span><button type="button" class="tw-btn" data-trans-other="${side}">기타로 직접 입력</button>`;
+      } else {
+        warnBox.hidden = true;
+        warnBox.innerHTML = '';
+      }
+    }
+  });
 }
 
 function segButtons(container, items, active, group) {
@@ -5698,7 +5959,11 @@ function staySrcLabelText() {
 }
 function renderCalcControls() {
   if (typeof CITY === 'undefined' || !CITY) return;
+  /* v66 — 교통수단 값 정규화(예전 값 → 새 드롭다운 값) · 세부 수단·렌트 업체 기억값 정리 */
+  calcState.transport = normalizeTransportValue(calcState.transport);
   if (calcState.transport && cityTransOpts().indexOf(calcState.transport) < 0) calcState.transport = '';
+  if (calcState.transitSub && !TRANSIT_SUB_OPTS.concat(JEJU_TRANSIT_SUB_OPTS).some(o => o.v === calcState.transitSub)) calcState.transitSub = '';
+  if (calcState.rentProvider && !RENT_PROVIDERS.some(p => p.v === calcState.rentProvider)) calcState.rentProvider = '';
   const so = cityStayOpts();
   syncStayGrade();
   if (calcState.stay && !so.some(s => s.v === calcState.stay)) calcState.stay = '';
@@ -5711,9 +5976,8 @@ function renderCalcControls() {
   const decN = $('#cNightsDec'), incN = $('#cNightsInc');
   if (decN) decN.disabled = !nightsSet || nightsVal <= 0;
   if (incN) incN.disabled = nightsSet && nightsVal >= SEG_NIGHTS_MAX;
-  segButtons($('#cTransport'), cityTransOpts(), calcState.transport, 'transport');
-  /* 상단 여행 교통수단 카드 — 9. 경비와 같은 버튼·같은 상태(양방향 동기화) */
-  segButtons($('#topTransportOpts'), cityTransOpts(), calcState.transport, 'topTransport');
+  /* v66 — 여행 교통수단 4버튼(대중교통·자가용·렌트·기타) + 세부 드롭다운 + 미지원 경고 (9. 경비·상단 양방향) */
+  renderTransControls();
   segButtons($('#cStay'), so.map(s => ({ v: s.v, label: s.label })), calcState.stay, 'stay');
   const cpe = $('#cPeople');
   if (cpe && document.activeElement !== cpe) cpe.value = Number(calcState.people) > 0 ? calcState.people : '';
@@ -5735,11 +5999,14 @@ function renderCalcControls() {
   const sl = $('#staySrcLabel');
   if (sl) sl.textContent = staySrcLabelText();
   const tcur = String(calcState.transport || '');
+  const tUnsupCur = transUnsupportedInfo(tcur);
   let tmsg = '';
   /* v20 — 여행 교통수단과 현지 이동 수단은 따로 독립 선택 (서로 덮어쓰지 않는다) */
+  /* v66 — 고른 수단·업체명과 미지원 경고를 두 곳의 링크 문구에 함께 표시 */
   if (!tcur) tmsg = '— 미선택';
+  else if (tUnsupCur) tmsg = `— ⚠️ 미지원(${tUnsupCur.kind === 'rent' ? tUnsupCur.provider : tUnsupCur.sub}) · [기타]로 직접 금액 등록 필요`;
   else if (/기타/.test(tcur)) tmsg = '— 직접 입력한 금액을 교통비로 반영';
-  else tmsg = (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1) ? `— 다도시 여행: 여행 교통수단은 전체 합산에 1회 반영 · 현지 이동: ${localMode || '미선택'}(따로 선택)` : `— 왕복 교통비 기준 · 현지 이동: ${localMode || '미선택'}(따로 선택)`;
+  else tmsg = (typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1) ? `— ${transDisplayName(tcur)} · 다도시 여행: 여행 교통수단은 전체 합산에 1회 반영 · 현지 이동: ${localMode || '미선택'}(따로 선택)` : `— ${transDisplayName(tcur)} 왕복 교통비 기준 · 현지 이동: ${localMode || '미선택'}(따로 선택)`;
   const tl = $('#transportLink'); if (tl) tl.textContent = tmsg;
   const ttl = $('#topTransportLink'); if (ttl) ttl.textContent = tmsg;
   ['#cTransportOtherWrap', '#topTransportOtherWrap'].forEach(s => {
@@ -5790,14 +6057,21 @@ function computeCost() {
   let carLine = '';   // v14 — 자가용 왕복 주행거리·유류비·통행료(상단·9. 경비·보고서 공통 문구)
   let transportTotal = null;   // 총액 직접 지정(기타 수기 금액 · 렌트 요금)
   const tSel = String(calcState.transport || '');
+  /* v66 — 고른 수단·렌트 업체가 이 지역(다도시면 모든 구간)에 없는 경우: 가짜 요금을 청구하지 않고 0원(미지원) + [기타] 안내 */
+  const tUnsup = transUnsupportedInfo(tSel);
   if (!tSel) {
     transportPer = 0; transportTotal = null;
     transportLabel = '여행 교통수단 미선택';
     transportNote = '여행 교통수단을 고르면 왕복 교통비가 계산됩니다.';
+  } else if (tUnsup) {
+    transportPer = 0; transportTotal = null;
+    const uName = tUnsup.kind === 'rent' ? `렌트(${rentProviderName()})` : tUnsup.sub;
+    transportLabel = `${uName} (미지원 — ${tUnsup.cityIds.map(cityNameOfId).join('·')})`;
+    transportNote = `⚠️ 미지원 — ${tUnsup.msg}`;
   } else if (!o) {
     transportPer = 0;
     transportTotal = (tSel === '기타') ? Math.max(0, Math.round(Number(calcState.transportOther) || 0)) : null;
-    transportLabel = tSel === '기타' ? '기타 교통 (직접 입력)' : `${tSel} (출발지 미선택)`;
+    transportLabel = tSel === '기타' ? '기타 교통 (직접 입력)' : `${transDisplayName(tSel)} (출발지 미선택)`;
     transportNote = tSel === '기타'
       ? (transportTotal > 0 ? `직접 입력한 여행 교통수단 비용 ${won(transportTotal)}을 그대로 반영` : '기타 금액을 입력하면 그 금액이 여행 교통수단 비용으로 반영됩니다')
       : '출발지를 고르면 왕복 교통비가 계산됩니다.';
@@ -5814,19 +6088,20 @@ function computeCost() {
     transportLabel = `${CITY.name} 현지 출발 (왕복 교통비 0원)`;
     transportNote = `${CITY.name} 현지 출발 — 왕복 교통비 0원 (현지 이동비만 반영)`;
   } else if (/^렌트/.test(tSel)) {
-    /* 렌트(쏘카·롯데) — 일일 렌트 요금 × 일수 + 왕복 통행료·유류(추정) */
+    /* v66 — 렌트(롯데렌터카·쏘카·SK렌터카·그린카): 업체별 1일 참고 대여료(추정) × 일수 × 대수 + 왕복 통행료·유류(추정) */
+    const prov = rentProviderName(), pInfo = rentProviderInfo(prov);
     const cars = Math.max(1, Math.ceil(nEff / 4));
     const rentDays = Math.max(1, days);
-    const rent = LOCAL_CFG.rentPerDay * rentDays * cars;
+    const rent = pInfo.perDay * rentDays * cars;
     if (isJeju) {
       transportTotal = rent;
-      transportLabel = `렌터카(쏘카·롯데) ${rentDays}일 (제주 현지 픽업)`;
-      transportNote = `제주 현지 렌터카 — 일일 ${won(LOCAL_CFG.rentPerDay)} × ${rentDays}일 × ${cars}대(추정) · 항공·여객선은 별도`;
+      transportLabel = `${prov} 렌터카 ${rentDays}일 (제주 현지 픽업)`;
+      transportNote = `제주 현지 렌터카(${prov}) — 1일 참고 ${won(pInfo.perDay)} × ${rentDays}일 × ${cars}대(추정 · ${pInfo.note}) · 주행요금·유류 별도 · 항공·여객선은 별도`;
     } else {
       const roundTrip = (r.car.toll * 2 + r.car.fuel * 2) * cars;
       transportTotal = rent + roundTrip;
-      transportLabel = `렌터카(쏘카·롯데) 왕복·${rentDays}일 (${o.name}→${CITY.name})`;
-      transportNote = `렌터카 왕복 — 일일 ${won(LOCAL_CFG.rentPerDay)} × ${rentDays}일 × ${cars}대 + 왕복 통행료 ${won(r.car.toll * 2)}·유류 ${won(r.car.fuel * 2)} × ${cars}대(추정)`;
+      transportLabel = `${prov} 렌터카 왕복·${rentDays}일 (${o.name}→${CITY.name})`;
+      transportNote = `${prov} 렌터카 왕복 — 1일 참고 ${won(pInfo.perDay)} × ${rentDays}일 × ${cars}대 + 왕복 통행료 ${won(r.car.toll * 2)}·유류 ${won(r.car.fuel * 2)} × ${cars}대(추정 · ${pInfo.note} · 실제 요금은 예약 화면 확인)`;
     }
   } else if (isJeju === false && /^자가용/.test(tSel)) {
     const cars = Math.max(1, Math.ceil(nEff / 4));
@@ -5873,18 +6148,32 @@ function computeCost() {
       transportLabel = `여객선 왕복 (${o.name}→제주)`;
       transportNote = `${o.name} 출발 여객선 편도 ${won(fare)} 왕복 ${won(fare * 2)} (이코노미·성인, 유류할증료 별도)`;
     }
-  } else if (tSel === '고속버스') {
+  } else if (isBusTrans(tSel)) {
+    /* v66 — 고속버스 / 시외버스 드롭다운 각각 (거리 기반 버스 운임 r.bus.fare × 왕복) */
+    const bl = tSel === '고속버스' ? '고속버스' : '시외버스';
     transportPer = r.bus.fare * 2;
-    transportLabel = `고속·시외버스 왕복 (${o.name}→${CITY.name})`;
-    transportNote = `${o.name} 출발 고속·시외버스 왕복 ${won(r.bus.fare * 2)} (${r.bus.est ? '추정' : '일반석 기준'})`;
+    transportLabel = `${bl} 왕복 (${o.name}→${CITY.name})`;
+    transportNote = `${o.name} 출발 ${bl} 왕복 ${won(r.bus.fare * 2)} (${r.bus.est ? '추정' : '일반석 기준'} · ${r.bus.text || ''})`;
+  } else if (tSel === '지하철') {
+    /* v66 — 지하철(수도권 전철): 전철 운임 r.rail.fare × 왕복 */
+    transportPer = r.rail.fare * 2;
+    transportLabel = `지하철(수도권 전철) 왕복 (${o.name}→${CITY.name})`;
+    transportNote = `${o.name} 출발 수도권 전철 왕복 ${won(r.rail.fare * 2)} (${r.rail.est ? '추정' : '교통카드 기준'} · ${r.rail.text || ''})`;
+  } else if (tSel === '기차') {
+    /* v66 — 기차(KTX·ITX·무궁화): 철도 운임 r.rail.fare × 왕복 */
+    const tl = (r.rail.kind && !/버스/.test(r.rail.kind)) ? r.rail.kind : 'KTX';
+    transportPer = r.rail.fare * 2;
+    transportLabel = `기차(${tl}) 왕복 (${o.name}→${CITY.name})`;
+    transportNote = `${o.name} 출발 기차(${tl}) 왕복 ${won(r.rail.fare * 2)} (${r.rail.est ? '추정' : '일반실 기준'} · ${r.rail.text || ''})`;
   } else {
+    /* 제주 항공 등 */
     const tl = isJeju ? '항공' : (r.rail.kind || 'KTX');
     transportPer = r.rail.fare * 2;
     transportLabel = `${tl} 왕복 (${o.name}→${CITY.name})`;
     transportNote = `${o.name} 출발 ${tl} 왕복 ${won(r.rail.fare * 2)} (${r.rail.est ? '추정' : '일반실 기준'})`;
   }
 
-  if (typeof multiAdjustTransport === 'function') {
+  if (typeof multiAdjustTransport === 'function' && !tUnsup) {
     const __mAdj = multiAdjustTransport({ transportLabel, transportNote, carLine, o, r, tSel, isSelf });
     if (__mAdj) { transportLabel = __mAdj.transportLabel; transportNote = __mAdj.transportNote; carLine = __mAdj.carLine; }
   }
@@ -6067,6 +6356,9 @@ function computeCost() {
     directMiscRows: directRows, directMiscSum: directSum,
     localMode, localNote: loc.note, transportLabel, transportNote, isSelf, carLine,
     transport: tSel, transportTotal: groups.transport, transportOther: Math.max(0, Math.round(Number(calcState.transportOther) || 0)),
+    /* v66 — 교통수단 세부(대중교통 하위·렌트 업체)와 미지원 경고(상단 요약·9. 경비·보고서 공통) */
+    transitSub: transSubOf(tSel), rentProvider: /^렌트/.test(tSel) ? rentProviderName() : '',
+    transportDisplay: transDisplayName(tSel), transportUnsupported: tUnsup ? { kind: tUnsup.kind, sub: tUnsup.sub, provider: tUnsup.provider || '', cityIds: tUnsup.cityIds.slice(), msg: tUnsup.msg } : null,
     excluded: exclCount(),
     multi: __isMultiSeg
   };
@@ -6076,8 +6368,8 @@ function computeCost() {
   const row = (nm, amt, extra) => `<div class="bdrow"><span class="nm">${nm}${extra ? ` <span class="small muted">${extra}</span>` : ''}</span><span class="amt">${won(amt)}</span></div>`;
   const stayCleanSum = stayRows.reduce((a, r) => a + (r.custom ? (Number(r.cleaning) || 0) : 0), 0);
   const stayExtra = (stayRows.length ? esc(stayRows.map(s => s.name).join(' + ')) : '') + (stayCleanSum > 0 ? ` · 청소비·수수료 ${won(stayCleanSum)} 포함` : '');
-  const trIcon = !tSel ? '🚦' : (tSel === '기타' ? '🧾' : (/^렌트/.test(tSel) ? '🔑' : (/자가용\(차량 선적\)/.test(tSel) ? '🚗' : (tSel === '여객선' ? '🚢' : (isJeju ? '✈️' : '🚄')))));
-  const trExtra = __isMultiSeg ? '전체 합산에서 1회 계산' : (!tSel ? '미선택' : (tSel === '기타' ? '기타·직접 입력' : (/^렌트/.test(tSel) ? `렌트 왕복·${days}일` : (o ? `왕복·${n}명` : '출발지 미선택'))));
+  const trIcon = !tSel ? '🚦' : (tSel === '기타' ? '🧾' : (/^렌트/.test(tSel) ? '🔑' : (/자가용\(차량 선적\)/.test(tSel) ? '🚗' : (tSel === '여객선' ? '🚢' : (isJeju ? '✈️' : (isBusTrans(tSel) ? '🚌' : (tSel === '지하철' ? '🚇' : '🚄')))))));
+  const trExtra = tUnsup ? `⚠️ 미지원 · ${tUnsup.kind === 'rent' ? tUnsup.provider : tUnsup.sub}` : (__isMultiSeg ? '전체 합산에서 1회 계산' : (!tSel ? '미선택' : (tSel === '기타' ? '기타·직접 입력' : (/^렌트/.test(tSel) ? `${rentProviderName()} 렌트 왕복·${days}일` : (isBusTrans(tSel) ? `${tSel} 왕복·${n}명` : (o ? `${transDisplayName(tSel)} 왕복·${n}명` : '출발지 미선택'))))));
   const lmDef = LOCAL_MODES.find(m => m.v === localMode) || { ic: '🚌' };
   $('#rBreak').innerHTML =
     row(`${trIcon} 교통 <span class="small muted">(${trExtra})</span>`, groups.transport, '')
@@ -6185,29 +6477,84 @@ function computeCost() {
      (자가용→자가용 · 렌트→렌터카 · 대중교통(KTX·고속버스·항공·여객선)→대중교통 · 기타→채우지 않음).
      한 번 채워진 뒤에는 여행 교통수단을 바꿔도 그대로 유지된다. */
 function setTravelTransport(v) {
+  /* v66 — 4버튼(대중교통·자가용·렌트·기타)과 세부 값(기차·고속버스·시외버스·지하철·항공·여객선) 모두 받는다 */
   v = String(v || '');
-  if (!v || cityTransOpts().indexOf(v) < 0) return;
-  calcState.transport = v;
-  if (v === '기타') {
+  if (!v) return;
+  let next = '';
+  if (v === '대중교통') {
+    /* 드롭다운에서 마지막으로 고른 세부 수단을 기억해 다시 고른다. 없으면 이 도시에서 실제 가능한 첫 수단(기차 → 고속버스 → 시외버스 → 지하철 → 항공 → 여객선) */
+    const subs = cityTransitSubOpts();
+    const cityIds = multiCheckCities();
+    let sub = transSubOf(calcState.transport) || calcState.transitSub || '';
+    if (!sub || !subs.some(o => o.v === sub)) {
+      const first = subs.find(o => cityIds.every(cid => transitSupported(cid, o.v)));
+      sub = first ? first.v : (subs[0] ? subs[0].v : '');
+    }
+    if (sub) { next = sub; calcState.transitSub = sub; }
+  } else if (v === '자가용') {
+    next = isJejuTransitCtx() ? '자가용(차량 선적)' : '자가용';
+  } else if (v === '렌트') {
+    next = '렌트';
+    if (!RENT_PROVIDERS.some(p => p.v === calcState.rentProvider)) calcState.rentProvider = RENT_PROVIDERS[0].v;
+  } else if (v === '기타') {
+    next = '기타';
+  } else {
+    next = normalizeTransportValue(v);
+  }
+  if (!next) return;
+  calcState.transport = next;
+  if (transCat(next) === '대중교통' && transSubOf(next)) calcState.transitSub = transSubOf(next);
+  const disp = transDisplayName(next);
+  const uInfo = transUnsupportedInfo(next);
+  if (next === '기타') {
     showToast('🧾 여행 교통수단 「기타」 — 기타 금액을 입력하면 그 금액이 여행 교통수단 비용으로 반영됩니다.');
+  } else if (uInfo) {
+    showToast(`⚠️ ${uInfo.msg}`, true);
   } else if (!localMode) {
-    const lm = localModeForTransport(v);
+    const lm = localModeForTransport(next);
     if (lm) {
       localMode = lm;
       LOCAL_MODE_BY_CITY[CITY.id] = lm;
       const wj = (lm === '렌터카') ? '로' : '으로';
-      showToast(`🚗 여행 교통수단 「${v}」 — 현지 이동 수단은 아직 미선택이라 「${lm}」${wj} 기본으로 채웠습니다. 현지 이동 버튼으로 언제든 바꿀 수 있습니다.`);
+      showToast(`🚗 여행 교통수단 「${disp}」 — 현지 이동 수단은 아직 미선택이라 「${lm}」${wj} 기본으로 채웠습니다. 현지 이동 버튼으로 언제든 바꿀 수 있습니다.`);
     }
   } else {
     const last = String(localMode).charCodeAt(String(localMode).length - 1);
     const pjt = ((last - 0xAC00) % 28 !== 0) ? '은' : '는';   // 받침 유무에 따른 조사 (대중교통·자가용 → 은, 렌터카·택시 → 는)
-    showToast(`🚗 여행 교통수단 「${v}」 선택 — 현지 이동 수단 「${localMode}」${pjt} 그대로 유지합니다(따로 선택).`);
+    showToast(`🚗 여행 교통수단 「${disp}」 선택 — 현지 이동 수단 「${localMode}」${pjt} 그대로 유지합니다(따로 선택).`);
   }
   renderLocalMode();
   renderCalcControls();
   computeCost();
   if (typeof buildCourse === 'function' && typeof planHasAny === 'function' && planHasAny()) buildCourse();
   if (!($('#reportModal') || {}).hidden) renderReport();
+}
+/* v66 — 대중교통 세부 드롭다운(기차·고속버스·시외버스·지하철) / 렌트 업체 드롭다운 변경 */
+function setTransitSubValue(v) {
+  v = String(v || '');
+  if (!cityTransitSubOpts().some(o => o.v === v)) return;
+  calcState.transitSub = v;
+  calcState.transport = v;
+  renderLocalMode();
+  renderCalcControls();
+  computeCost();
+  if (typeof buildCourse === 'function' && typeof planHasAny === 'function' && planHasAny()) buildCourse();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+  const inf = transUnsupportedInfo(v);
+  if (inf) showToast('⚠️ ' + inf.msg, true);
+}
+function setRentProviderValue(v) {
+  v = String(v || '');
+  if (!RENT_PROVIDERS.some(p => p.v === v)) return;
+  calcState.rentProvider = v;
+  calcState.transport = '렌트';
+  renderLocalMode();
+  renderCalcControls();
+  computeCost();
+  if (typeof buildCourse === 'function' && typeof planHasAny === 'function' && planHasAny()) buildCourse();
+  if (!($('#reportModal') || {}).hidden) renderReport();
+  const inf = transUnsupportedInfo('렌트');
+  if (inf) showToast('⚠️ ' + inf.msg, true);
 }
 function bindCalc() {
   /* v65 — 인원 스텝퍼: 9. 경비(#cPeople)와 상단 「인원수/여행교통수단 등록」(#topPeople) 양방향 실시간 동기화 */
@@ -6263,6 +6610,28 @@ function bindCalc() {
     box.addEventListener('click', e => {
       const b = e.target.closest('button[data-value]'); if (!b) return;
       setTravelTransport(b.dataset.value);
+    });
+  });
+  /* v66 — 대중교통 세부 수단 · 렌트 업체 드롭다운(9. 경비·상단 양방향) + 미지원 경고의 [기타로 직접 입력] 버튼 */
+  ['#pubTransitSub', '#topPubTransitSub'].forEach(sel => {
+    const el = $(sel); if (!el) return;
+    el.addEventListener('change', e => setTransitSubValue(e.target.value));
+  });
+  ['#rentProviderSub', '#topRentProviderSub'].forEach(sel => {
+    const el = $(sel); if (!el) return;
+    el.addEventListener('change', e => setRentProviderValue(e.target.value));
+  });
+  ['#transWarn', '#topTransWarn'].forEach(sel => {
+    const box = $(sel); if (!box) return;
+    box.addEventListener('click', e => {
+      const b = e.target.closest('.tw-btn'); if (!b) return;
+      const side = b.dataset.transOther;
+      setTravelTransport('기타');
+      const inp = side === 'top' ? $('#topTransportOther') : $('#cTransportOther');
+      if (inp) {
+        try { inp.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (er) { }
+        setTimeout(() => { try { inp.focus(); if (inp.select) inp.select(); } catch (er) { } }, 80);
+      }
     });
   });
   /* 기타 — 금액을 직접 적으면 자동 콤마 + 「기타」 자동 선택 + 교통비로 그대로 반영
@@ -8669,6 +9038,7 @@ function resetTripStateCore() {
   /* v23 — 도시 전환·처음 상태로 되돌릴 때 일차별 시작·마감 시간도 기본값으로 초기화 */
   try { Object.keys(DAY_TIMES).forEach(k => delete DAY_TIMES[k]); } catch (e) {}
   calcState.people = 0; calcState.nights = null; calcState.transport = ''; calcState.transportOther = 0;
+  calcState.transitSub = ''; calcState.rentProvider = '';
   calcState.stay = ''; calcState.budget = 0; calcState.autoEstimate = false;
   calcState.gradePref = ''; calcState.stayPinned = ''; calcState.stayAuto = false;
   localMode = '';
@@ -10095,11 +10465,15 @@ let localMode = '';          // v19 — 처음에는 현지 이동 수단 미선
 const LOCAL_CFG = { rentPerDay: 60000, fuelPerKm: 142, parkPerDay: 3000, taxiDefaultKm: 6, legsWalkKm: 1.5 };
 /* 현지 이동 수단 → 9. 경비「여행 교통수단」 대응값 */
 function transportForLocal(mode) {
-  const opts = cityTransOpts() || [];
-  if (!opts.length) return '';
-  if (mode === '자가용') return opts.find(v => v === '자가용') || opts.find(v => /자가용/.test(v)) || '';
-  if (mode === '렌터카') return opts.find(v => /렌트/.test(v)) || '';
-  if (mode === '대중교통') return opts.find(v => !/자가용|렌트|기타/.test(v)) || '';
+  /* v66 — 현지 이동 수단 → 여행 교통수단 세부 값 */
+  if (mode === '자가용') return isJejuTransitCtx() ? '자가용(차량 선적)' : '자가용';
+  if (mode === '렌터카') return '렌트';
+  if (mode === '대중교통') {
+    const subs = cityTransitSubOpts();
+    const cityIds = multiCheckCities();
+    const first = subs.find(o => cityIds.every(cid => transitSupported(cid, o.v)));
+    return first ? first.v : (subs[0] ? subs[0].v : '');
+  }
   return '';
 }
 /* 9. 경비「여행 교통수단」 → 현지 이동 수단 대응값 (기타는 현지 이동을 바꾸지 않는다) */
@@ -11341,7 +11715,7 @@ function tripSnapshot() {
     city: CITY.id,
     origin: origin ? (origin.custom ? { custom: true, name: origin.name } : { id: origin.id }) : null,
     localMode,
-    calc: { people: calcState.people, nights: (typeof segTotalNights === 'function') ? segTotalNights() : calcState.nights, transport: calcState.transport, transportOther: Math.max(0, Math.round(Number(calcState.transportOther) || 0)), stay: calcState.stay, budget: calcState.budget, autoEstimate: !!calcState.autoEstimate, gradePref: calcState.gradePref || '', stayPinned: calcState.stayPinned || '' },
+    calc: { people: calcState.people, nights: (typeof segTotalNights === 'function') ? segTotalNights() : calcState.nights, transport: calcState.transport, transitSub: calcState.transitSub || '', rentProvider: calcState.rentProvider || '', transportOther: Math.max(0, Math.round(Number(calcState.transportOther) || 0)), stay: calcState.stay, budget: calcState.budget, autoEstimate: !!calcState.autoEstimate, gradePref: calcState.gradePref || '', stayPinned: calcState.stayPinned || '' },
     plan: { attr: Array.from(st.attr), food: Array.from(st.food), stay: Array.from(st.stay), photo: Array.from(st.photo) },
     /* v12: 9. 경비 「🧾 기타 경비 직접 입력」 목록 + 입력 중인 값(초안) — 저장·불러오기에 그대로 보존 */
     directMisc: (function () {
@@ -11483,7 +11857,7 @@ async function loadTrip(id) {
   const pv = Math.round(Number(c.people) || 0);
   calcState.people = pv > 0 ? Math.max(1, Math.min(10, pv)) : 0;
   calcState.nights = (c.nights === null || c.nights === undefined || c.nights === '') ? null : Math.max(0, Math.min(30, Math.round(Number(c.nights) || 0)));
-  calcState.transport = (c.transport && cityTransOpts().indexOf(c.transport) >= 0) ? c.transport : '';
+  restoreCalcTransport(c); /* v66 — 예전 저장본(고속버스·시외버스·KTX·렌트(쏘카·롯데) 등)도 새 드롭다운 상태로 자연 매핑 */
   calcState.transportOther = Math.max(0, Math.round(Number(c.transportOther) || 0));
   calcState.stay = (c.stay && cityStayOpts().some(s => s.v === c.stay)) ? c.stay : '';
   calcState.budget = Math.max(0, Math.round(Number(c.budget) || 0));
@@ -13391,7 +13765,7 @@ function segTransferInfoBase(km) {
     const min = Math.max(5, Math.round(km / 70 * 60));
     return { mode: 'car', km, min, cost: fuel, perPerson: 0, label: `약 ${km.toFixed(1)}km · 약 ${min}분 · 유류 약 ${won(fuel)}${cars > 1 ? ` (${cars}대)` : ''}` };
   }
-  const perKm = (tSel === '고속버스') ? 75 : 125;
+  const perKm = isBusTrans(tSel) ? 75 : 125;   /* v66 — 고속버스·시외버스는 버스 운임/km, 기차·지하철은 철도 운임/km */
   const fare = Math.max(1200, Math.round(km * perKm / 100) * 100);
   const min = Math.round(km / 70 * 60 + 15);
   return { mode: 'transit', km, min, cost: fare * nEff, perPerson: fare, fare, label: `약 ${km.toFixed(1)}km · 약 ${tstrJS(min)} · 1인 약 ${won(fare)} (${nEff}명 ${won(fare * nEff)})` };
@@ -13783,7 +14157,7 @@ async function loadTripMulti(t) {
   else if (t.origin && t.origin.id) { const o = ORIGINS.find(x => x.id === t.origin.id); setOrigin(o || null, true); } else setOrigin(null, true);
   const c = t.calc || {};
   const pv = Math.round(Number(c.people) || 0); calcState.people = pv > 0 ? Math.max(1, Math.min(10, pv)) : 0;
-  calcState.transport = (c.transport && cityTransOpts().indexOf(c.transport) >= 0) ? c.transport : '';
+  restoreCalcTransport(c); /* v66 — 예전 저장본(고속버스·시외버스·KTX·렌트(쏘카·롯데) 등)도 새 드롭다운 상태로 자연 매핑 */
   calcState.transportOther = Math.max(0, Math.round(Number(c.transportOther) || 0));
   calcState.stay = (c.stay && cityStayOpts().some(s => s.v === c.stay)) ? c.stay : '';
   calcState.budget = Math.max(0, Math.round(Number(c.budget) || 0));
@@ -13928,6 +14302,14 @@ function tripTransportSummary() {
     const amt = Math.max(0, Math.round(Number(calcState.transportOther) || 0));
     return { amount: amt, label: '기타·직접 입력 (전체 1회)', legs: [{ kind: 'other', title: '🚄 여행 교통수단 (기타·직접 입력)', detail: '전체 1회', amount: amt }] };
   }
+  /* v66 — 고른 수단·업체가 어느 구간 도시에라도 없으면 0원(미지원) + [기타] 안내 */
+  const tUnsupM = transUnsupportedInfo(tSel);
+  if (tUnsupM) {
+    const uName = tUnsupM.kind === 'rent' ? `렌트(${rentProviderName()})` : tUnsupM.sub;
+    const uCity = tUnsupM.cityIds.map(cityNameOfId).join('·');
+    return { amount: 0, label: `${uName} (미지원 — ${uCity})`, detail: `⚠️ 미지원 — ${tUnsupM.msg}`, unsupported: true,
+      legs: [{ kind: 'warn', mode: 'none', title: `⚠️ ${uName} (미지원 — ${uCity})`, detail: `⚠️ 미지원 — ${tUnsupM.msg}`, amount: 0 }] };
+  }
   const o = origin;
   if (!o) return { amount: 0, label: '출발지 미선택', legs: [] };
   const n = Math.max(0, Math.round(Number(calcState.people) || 0));
@@ -13976,7 +14358,7 @@ function tripTransportSummary() {
     }
     if (mode === 'bus') {
       const fare = r.bus.fare; const amt = n > 0 ? fare * n : 0;
-      return { kind, mode: 'bus', title: `${kind === 'out' ? '🚌' : '🏠'} ${fromName} → ${toName} (${dirLabel})`, detail: `고속·시외버스 1인 ${won(fare)}${(r.bus.est ? ' (추정)' : ' (일반석 기준)')} × ${nDisp}`, amount: amt };
+      return { kind, mode: 'bus', title: `${kind === 'out' ? '🚌' : '🏠'} ${fromName} → ${toName} (${dirLabel})`, detail: `${isBusTrans(tSel) ? tSel : '고속·시외버스'} 1인 ${won(fare)}${(r.bus.est ? ' (추정)' : ' (일반석 기준)')} × ${nDisp}`, amount: amt };
     }
     if (mode === 'rail') {
       const kindK = (r.rail && r.rail.kind) || 'KTX';
@@ -13989,15 +14371,16 @@ function tripTransportSummary() {
   };
   const legs = [];
   if (isRent) {
-    const rent = LOCAL_CFG.rentPerDay * Math.max(1, days) * cars;
-    legs.push({ kind: 'rent', mode: 'rent', title: `🔑 렌터카 ${Math.max(1, days)}일 × ${cars}대`, detail: `일일 ${won(LOCAL_CFG.rentPerDay)} × ${Math.max(1, days)}일 × ${cars}대`, amount: rent });
+    const provM = rentProviderName(), pM = rentProviderInfo(provM);
+    const rent = pM.perDay * Math.max(1, days) * cars;
+    legs.push({ kind: 'rent', mode: 'rent', title: `🔑 ${provM} 렌터카 ${Math.max(1, days)}일 × ${cars}대`, detail: `1일 참고 ${won(pM.perDay)} × ${Math.max(1, days)}일 × ${cars}대 (${provM} · 추정)`, amount: rent });
   }
   const outLeg = mkLeg('out', oName, fName, firstId, firstCrossing, modeOut, r1);
   const backLeg = mkLeg('back', lName, oName, lastId, lastCrossing, modeBack, rN);
   legs.push(outLeg);
   legs.push(backLeg);
   const amount = legs.reduce((a, l) => a + (Number(l.amount) || 0), 0);
-  const label = `${tSel} — ` + legs.map(l => `${l.title} ${won(l.amount)}`).join(' + ');
+  const label = `${transDisplayName(tSel)} — ` + legs.map(l => `${l.title} ${won(l.amount)}`).join(' + ');
   return { amount: amount, label: label, legs: legs, modes: { out: modeOut, back: modeBack, firstCrossing: firstCrossing, lastCrossing: lastCrossing } };
 }
 
@@ -14138,7 +14521,7 @@ function renderTripSummary() {
   });
   /* 출발·렌터카 행 → 도시 간 이동 → 귀가 행 (서울→거제 편도 + 거제→통영 + 통영→서울 편도) */
   if (tr && tr.legs && tr.legs.length) {
-    tr.legs.filter(l => l.kind === 'rent' || l.kind === 'out' || l.kind === 'other').forEach(l => {
+    tr.legs.filter(l => l.kind === 'rent' || l.kind === 'out' || l.kind === 'other' || l.kind === 'warn').forEach(l => {
       h += `<div class="ts-row" data-ts="leg-${l.kind}"><span>${esc(l.title)} <span class="small muted">${esc(l.detail || '')}</span></span><span class="amt">${won(l.amount)}</span></div>`;
     });
   } else if (tr) {
@@ -14356,7 +14739,7 @@ function renderReportMulti(rep) {
         <dt>출발지</dt><dd>${origin ? esc(origin.name) + ' → ' + esc(ts.segments[0].name) + ' (편도) … ' + esc(ts.segments[ts.segments.length - 1].name) + ' → ' + esc(origin.name) + ' (귀가 편도)' : '미선택'}</dd>
         <dt>여행 일정</dt><dd>${nightsTxt} · ${daysTot}일 · ${SEGMENTS.length}개 구간</dd>
         <dt>인원수</dt><dd>${peopleSetR ? n + '명' : '미선택'}</dd>
-        <dt>여행 교통수단 (전체 공통)</dt><dd>${esc(calcState.transport || '미선택')}${tr ? ` — ${esc(tr.label)}` : ''}</dd>
+        <dt>여행 교통수단 (전체 공통)</dt><dd>${esc(transDisplayName(calcState.transport) || '미선택')}${tr ? ` — ${esc(tr.label)}` : ''}</dd>
         <dt>현지 이동 수단 (구간별)</dt><dd>${esc(localTxt)}</dd>
         <dt>선택 코스</dt><dd>관광 ${countsAll.attr} · 맛집 ${countsAll.food} · 숙박 ${countsAll.stay} · 사진명소 ${countsAll.photo} (총 ${countsAll.total}곳${countsAll.merged ? ` · 관광·사진 중복 통합 ${countsAll.merged}곳` : ''}${countsAll.off ? ` · 일정에서 제외 ${countsAll.off}곳` : ''})</dd>
       </dl>
@@ -14445,11 +14828,11 @@ function legModeFor(tSel, crossing) {
     if (tSel === '여객선') return 'ferry';
     if (tSel === '항공') return 'air';
     if (/^렌트/.test(tSel)) return 'ferry';   /* 렌터카는 차량 선적 없이 — 여객선 승선(제주 현지 렌터카) */
-    return 'ferry';                           /* KTX·고속버스 등 대중교통 — 항구까지 버스/기차 + 여객선 */
+    return 'ferry';                           /* 기차·고속버스·시외버스·지하철 등 대중교통 — 항구까지 버스/기차 + 여객선 */
   }
   if (/자가용|^렌트/.test(tSel)) return 'car';
-  if (tSel === '고속버스') return 'bus';
-  if (tSel === '항공' || tSel === '여객선' || /KTX/.test(tSel)) return 'rail';
+  if (isBusTrans(tSel) || tSel === '고속버스') return 'bus';
+  if (tSel === '항공' || tSel === '여객선' || isRailTrans(tSel) || /KTX/.test(tSel)) return 'rail';
   return 'rail';
 }
 function cityCoord(c) { c = c || {}; return c.coords || c.start || null; }
@@ -15020,7 +15403,7 @@ function multiReturnInfoBase() {
   const tSel = String(calcState.transport || '');
   let kind = 'rail';
   if (tSel === '자가용' || /^렌트/.test(tSel) || tSel === '') kind = 'car';
-  else if (tSel === '고속버스') kind = 'bus';
+  else if (isBusTrans(tSel)) kind = 'bus';
   else if (tSel === '기타') kind = 'etc';
   else kind = 'rail';
   return { kind, route: r, o: origin, city: CITY };
@@ -15209,13 +15592,13 @@ function multiAdjustTransportBase(x) {
       carLine = `${oName} → ${CITY.name} (출발 편도 · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)}) · 귀가는 마지막 구간 ${lastNm}에서`;
       note = `${oName} → ${CITY.name} 출발 편도(자가용): 약 ${tstrJS(r1.car.time)} · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)} (추정). 귀가는 마지막 구간(${lastNm})에서 출발지로 돌아오며, 전체 교통비는 9. 경비 합산 리스트에 출발·구간 이동·귀가로 나누어 반영합니다.`;
     } else if (/^렌트/.test(tSel)) {
-      label = `렌터카 출발 ${oName} → ${CITY.name} (편도) — 전체 합산에 1회 반영`;
+      label = `${rentProviderName()} 렌터카 출발 ${oName} → ${CITY.name} (편도) — 전체 합산에 1회 반영`;
       carLine = `${oName} → ${CITY.name} (출발 편도 · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)}) · 귀가는 마지막 구간 ${lastNm}에서`;
       note = `${oName} → ${CITY.name} 출발 편도(렌터카): 약 ${tstrJS(r1.car.time)} · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)} (추정). 전체 교통비는 9. 경비 합산 리스트에 반영합니다.`;
-    } else if (tSel === '고속버스') {
-      label = `고속·시외버스 출발 ${oName} → ${CITY.name} (편도) — 전체 합산에 1회 반영`;
+    } else if (isBusTrans(tSel)) {
+      label = `${tSel} 출발 ${oName} → ${CITY.name} (편도) — 전체 합산에 1회 반영`;
       carLine = `${oName} → ${CITY.name} (출발 편도 · 1인 ${won(r1.bus.fare)}) · 귀가는 마지막 구간 ${lastNm}에서`;
-      note = `${oName} → ${CITY.name} 출발 편도(고속·시외버스): 1인 ${won(r1.bus.fare)} (${r1.bus.est ? '추정' : '일반석 기준'}). 전체 교통비는 9. 경비 합산 리스트에 반영합니다.`;
+      note = `${oName} → ${CITY.name} 출발 편도(${tSel}): 1인 ${won(r1.bus.fare)} (${r1.bus.est ? '추정' : '일반석 기준'} · ${r1.bus.text || ''}). 전체 교통비는 9. 경비 합산 리스트에 반영합니다.`;
     } else {
       const kind = isJeju ? '항공' : (r1.rail.kind || 'KTX');
       const fare = r1.rail ? r1.rail.fare : 0;
@@ -15238,7 +15621,7 @@ function multiAdjustTransportBase(x) {
     if (lastCity) { CITY = lastCity; try { rN = getRoute(o); } catch (e) { rN = null; } finally { CITY = pc; } }
     if (rN) {
       if (isCarLike) parts.push(`귀가 ${mv.curName} → ${oName} (편도·자가용): 약 ${tstrJS(rN.car.time)} · ${Math.round(rN.dist)}km · 유류 ${won(rN.car.fuel)} · 통행료 ${won(rN.car.toll)} (추정)`);
-      else if (tSel === '고속버스') parts.push(`귀가 ${mv.curName} → ${oName} (편도·고속버스): 1인 ${won(rN.bus.fare)}`);
+      else if (isBusTrans(tSel)) parts.push(`귀가 ${mv.curName} → ${oName} (편도·${tSel}): 1인 ${won(rN.bus.fare)}`);
       else if (tSel && tSel !== '기타') parts.push(`귀가 ${mv.curName} → ${oName} (편도·${rN.rail.kind || 'KTX'}): 1인 ${won(rN.rail.fare)}`);
       else parts.push(`귀가 ${mv.curName} → ${oName} (편도 약 ${Math.round(rN.dist)}km)`);
     }
@@ -15263,7 +15646,7 @@ function multiTopCarLineHTMLBase() {
     if (!r1) return '';
     const carLike = tSel === '자가용' || /^렌트/.test(tSel);
     if (carLike) return `🚗 ${tSel === '자가용' ? '자가용' : '렌터카'} ${esc(oName)} → ${esc(CITY.name)} (출발 편도 · ${Math.round(r1.dist)}km · 유류 ${won(r1.car.fuel)} · 통행료 ${won(r1.car.toll)}) <span class="small muted">(추정 · 귀가는 마지막 구간 ${esc(lastNm)}에서)</span>`;
-    if (tSel === '고속버스') return `🚌 고속·시외버스 ${esc(oName)} → ${esc(CITY.name)} (출발 편도 · 1인 ${won(r1.bus.fare)}) <span class="small muted">(추정 · 귀가는 마지막 구간 ${esc(lastNm)}에서)</span>`;
+    if (isBusTrans(tSel)) return `🚌 ${esc(tSel)} ${esc(oName)} → ${esc(CITY.name)} (출발 편도 · 1인 ${won(r1.bus.fare)}) <span class="small muted">(추정 · 귀가는 마지막 구간 ${esc(lastNm)}에서)</span>`;
     if (tSel === '기타' || !tSel) return '';
     return `🚄 ${esc(r1.rail.kind || 'KTX')} ${esc(oName)} → ${esc(CITY.name)} (출발 편도 · 1인 ${won(r1.rail.fare)}) <span class="small muted">(추정 · 귀가는 마지막 구간 ${esc(lastNm)}에서)</span>`;
   }
@@ -15280,7 +15663,7 @@ function multiTopCarLineHTMLBase() {
     if (ri && ri.route) {
       const r = ri.route;
       if (isCar) h += ` · 🏠 귀가 ${esc(mv.curName)} → ${esc(oName)} (편도 · ${Math.round(r.dist)}km · 유류 ${won(r.car.fuel)} · 통행료 ${won(r.car.toll)})`;
-      else if (tSel === '고속버스') h += ` · 🏠 귀가 ${esc(mv.curName)} → ${esc(oName)} (편도 · 1인 ${won(r.bus.fare)})`;
+      else if (isBusTrans(tSel)) h += ` · 🏠 귀가 ${esc(mv.curName)} → ${esc(oName)} (편도 · 1인 ${won(r.bus.fare)})`;
       else if (tSel && tSel !== '기타') h += ` · 🏠 귀가 ${esc(mv.curName)} → ${esc(oName)} (편도 · 1인 ${won(r.rail.fare)})`;
       else h += ` · 🏠 귀가 ${esc(mv.curName)} → ${esc(oName)} (편도)`;
     }
@@ -19646,7 +20029,7 @@ function v49DomSnapshot() {
   return {
     city: CITY.id,
     plan: { attr: Array.from(st.attr), food: Array.from(st.food), stay: Array.from(st.stay), photo: Array.from(st.photo) },
-    calc: { people: calcState.people, nights: calcState.nights, budget: calcState.budget, transport: calcState.transport, stay: calcState.stay }
+    calc: { people: calcState.people, nights: calcState.nights, budget: calcState.budget, transport: calcState.transport, transitSub: calcState.transitSub || '', rentProvider: calcState.rentProvider || '', stay: calcState.stay }
   };
 }
 function v49Snapshot() {
@@ -21248,7 +21631,7 @@ async function v49RestoreDomestic(m, snap) {
       st.stay = new Set((ds.plan && ds.plan.stay) || []); st.photo = new Set((ds.plan && ds.plan.photo) || []);
       const cc = ds.calc || {};
       if (cc.people) { calcState.people = v49Int(cc.people, 1, 10); const cp = $('#cPeople'); if (cp) cp.value = calcState.people; }
-      if (cc.transport) calcState.transport = cc.transport;
+      if (cc.transport) restoreCalcTransport(cc); /* v66 — 예전 값도 새 드롭다운 상태로 매핑 */
       if (cc.stay) calcState.stay = cc.stay;
       v49ApplyConceptToDomestic();
       if (typeof refreshPlanUI === 'function') refreshPlanUI();
@@ -22210,11 +22593,16 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     {
       key: 'move', title: '🚗 이동 · 교통수단 선택', host: 'route',
       el: function () { return document.querySelector('header.hero section.routebar'); },
-      desc: '선택한 조건이 9. 경비와 일정 이동시간에 자동 반영돼요.',
+      desc: function () {
+        var tv = String(calcState.transport || '');
+        if (!tv) return '선택한 조건이 9. 경비와 일정 이동시간에 자동 반영돼요.\n[현재 선택] 여행 교통수단: 미선택';
+        var u = (typeof transUnsupportedInfo === 'function') ? transUnsupportedInfo(tv) : null;
+        return '선택한 조건이 9. 경비와 일정 이동시간에 자동 반영돼요.\n[현재 선택] 여행 교통수단: ' + transDisplayName(tv) + (u ? '\n⚠️ ' + u.msg : '');
+      },
       items: [
         { t: '출발지·여행지 선택', ok: originCityOk },
         { t: '인원 입력(1명 이상)', ok: peopleOk },
-        { t: '왕복 교통수단(버스/자가용/렌트 등)', ok: transportOk },
+        { t: '여행 교통수단(대중교통·자가용·렌트·기타)', ok: transportOk },
         { t: '현지 이동 수단(따로 선택)', ok: localModeOk }
       ]
     },
@@ -22272,7 +22660,13 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     {
       key: 's8', title: '🚌 7. 교통 · 이동 안내', host: 'sec',
       el: function () { return $('s8'); },
-      desc: '이 카드는 도시까지 오는 길과 시내 이동수단의 특징·요금을 참고하는 안내예요. (실제 선택은 맨 위 \'여행 교통수단\'·\'현지 이동 수단\' 칸에서 해요)\n[오는 길] 출발지 → 여행지\n• KTX·기차: 왕복 승차권 기준(일반실·1인)\n• 고속·시외버스: 왕복 승차권 기준(일반석·1인)\n• 자가용: 왕복 유류비 + 통행료(4명당 1대 기준 추정)\n• 렌트(쏘카·롯데): 일일 60,000원 × 일수 + 왕복 유류·통행료(추정)\n• 항공·여객선(제주): 항공 왕복 또는 항구까지 대중교통 + 여객선 승선료\n• 기타: 직접 입력한 금액을 그대로 반영\n• 아래 타일은 도시별 KTX역·터미널·시외버스·자가용/렌터카의 위치·시간·요금 안내예요.\n[시내 이동수단] 관광지 사이 이동\n• 대중교통: 시내버스·지하철 요금 × 구간 수(1.5km 이하는 도보 무료, 환승 할인 미반영)\n• 자가용: 시내 이동 거리 × 약 142원/km 유류비(주차비 별도)\n• 렌터카: 일일 60,000원 × 일수 + 유류비\n• 택시: 기본요금 + 거리요금(심야·복합할증 미반영 추정)\n• 아래 타일은 도시별 시내버스·택시·렌터카 요금과 이용 팁이에요.',
+      desc: function () {
+        var base = '이 카드는 도시까지 오는 길과 시내 이동수단의 특징·요금을 참고하는 안내예요. (실제 선택은 맨 위 \'여행 교통수단\'·\'현지 이동 수단\' 칸에서 해요)\n[오는 길] 출발지 → 여행지\n• 대중교통(드롭다운): 기차(KTX·ITX·무궁화) 왕복 승차권(일반실·1인) / 고속버스·시외버스 왕복 승차권(일반석·1인) / 지하철(수도권 전철) 전철 운임 × 왕복\n• 자가용: 왕복 유류비 + 통행료(4명당 1대 기준 추정)\n• 렌트(드롭다운 업체): 롯데렌터카 1일 참고 78,000원 / 쏘카 65,000원 / SK렌터카 72,000원 / 그린카 60,000원(준중형 24시간 추정) × 일수 × 대수 + 왕복 유류·통행료(제주는 현지 픽업)\n• 항공·여객선(제주): 항공 왕복 또는 항구까지 대중교통 + 여객선 승선료\n• 기타: 직접 입력한 금액을 그대로 반영\n• 미지원: 그 지역에 기차역·터미널·지하철역·렌트 지점이 없는 수단·업체를 고르면 ⚠️ 경고와 함께 0원(미지원) 처리 — [기타]로 직접 금액을 등록해 주세요.\n• 아래 타일은 도시별 KTX역·터미널·시외버스·자가용/렌터카의 위치·시간·요금 안내예요.\n[시내 이동수단] 관광지 사이 이동\n• 대중교통: 시내버스·지하철 요금 × 구간 수(1.5km 이하는 도보 무료, 환승 할인 미반영)\n• 자가용: 시내 이동 거리 × 약 142원/km 유류비(주차비 별도)\n• 렌터카: 일일 60,000원 × 일수 + 유류비\n• 택시: 기본요금 + 거리요금(심야·복합할증 미반영 추정)\n• 아래 타일은 도시별 시내버스·택시·렌터카 요금과 이용 팁이에요.';
+        var tv = String(calcState.transport || '');
+        if (!tv) return base + '\n[현재 선택] 여행 교통수단: 미선택';
+        var u = (typeof transUnsupportedInfo === 'function') ? transUnsupportedInfo(tv) : null;
+        return base + '\n[현재 선택] 여행 교통수단: ' + transDisplayName(tv) + (u ? '\n⚠️ ' + u.msg : '');
+      },
       items: []
     },
     /* v63 — 7. 교통의 'A 관광지 → B 관광지 이동수단' 계산기 카드(독립 계산기: 일정·경비 미반영) */
@@ -22462,7 +22856,9 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     if (!st.checks) { badgeHtml = ''; badgeCls = ''; }
     else if (st.left > 0) { badgeHtml = '아직 ' + st.left + '개 남음'; badgeCls = 'left'; }
     else { badgeHtml = '✅ 모두 선택 완료'; badgeCls = 'done'; }
-    var sig = card.key + '|' + st.done + '/' + st.checks + '|' + st.rows;
+    /* v66 — desc 가 함수면(선택한 교통수단·렌트 업체명 실시간 표시) 내용이 바뀔 때마다 다시 그린다 */
+    var descTxt = (typeof card.desc === 'function' ? card.desc() : card.desc) || '';
+    var sig = card.key + '|' + st.done + '/' + st.checks + '|' + st.rows + '|' + (typeof card.desc === 'function' ? descTxt : '');
     if (sig === lastSig) return;
     lastSig = sig;
     titleEl.textContent = card.title;
@@ -22471,7 +22867,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     badgeEl.hidden = !st.checks;
     pop.classList.toggle('pt59-info', !st.checks);
     listEl.innerHTML = st.rows;
-    descEl.textContent = card.desc || '';
+    descEl.textContent = descTxt;
     pop.dataset.pt59Key = card.key;
     pop.dataset.pt59Done = String(st.done);
     pop.dataset.pt59Total = String(st.checks);
