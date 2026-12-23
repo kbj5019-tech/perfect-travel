@@ -2038,6 +2038,28 @@
   .v49-entry-sub{font-size:11.5px;font-weight:800;color:#25648f;}
   body.overseas-mode .routebar > .v49-entry{display:flex !important;}
   @media(max-width:560px){ .v49-entry-sub{display:none;} .v49-entry-btn{font-size:12px;padding:7px 11px;} }
+  /* 세부 조건 접이식 패널 */
+  .v49-more{margin-top:10px;border:1px solid #cfe0ee;border-radius:12px;background:#f7fbff;padding:0 11px;}
+  .v49-more > summary{cursor:pointer;list-style:none;font-size:13px;font-weight:900;color:#0f3d5e;padding:9px 0;display:flex;align-items:center;gap:6px;}
+  .v49-more > summary::-webkit-details-marker{display:none;}
+  .v49-more > summary::before{content:'▸';font-size:12px;color:#145a86;}
+  .v49-more[open] > summary::before{content:'▾';}
+  .v49-more-badge{display:inline-flex;align-items:center;background:#0f3d5e;color:#fff;border-radius:99px;font-size:11px;font-weight:900;padding:2px 8px;}
+  .v49-more-badge.off{background:#dbe8f3;color:#54718a;}
+  .v49-more-body{padding:2px 0 10px;border-top:1px dashed #d3e2ef;}
+  .v49-more-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:flex-start;margin-top:8px;}
+  .v49-applied{font-size:12px;font-weight:800;color:#145a86;background:#eaf4fc;border:1px solid #cfe3f4;border-radius:9px;padding:5px 9px;margin:6px 0 2px;display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+  .v49-applied.none{color:#6a839a;background:#f4f8fb;border-color:#dde8f1;}
+  .v49-tag.gold{background:#fff3cf;color:#7a5a10;border-color:#f0d78a;}
+  /* 공식 예약·검색 링크 허브 */
+  .v49-hub{border:1px solid #cfe0ee;background:linear-gradient(180deg,#f7fbff,#eef6fd);border-radius:12px;padding:9px 11px;margin:8px 0 4px;}
+  .v49-hubgrp{padding:6px 0 4px;border-top:1px dashed #d3e2ef;}
+  .v49-hubgrp:first-of-type{border-top:0;}
+  .v49-hubhead{font-size:12.5px;font-weight:900;color:#0f3d5e;margin-bottom:5px;}
+  .v49-hubbtns{display:flex;flex-wrap:wrap;gap:6px;}
+  .v49-hub .v49-btn.sm{padding:5px 9px;font-size:12px;border-radius:9px;}
+  .v49-bookrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px;flex:1 0 100%;}
+  .v49-bookrow .v49-mini{font-size:10.5px;padding:3px 6px;}
   /* v49-land(새 기본 진입 화면) — 첫 화면에서 플래너가 바로 보이도록 기존 시작 화면의 부가 요소만 접는다.
      테스트·기능에 필요한 출발지/여행지 선택·모드 전환·샘플 버튼·저장 목록은 그대로 보인다. */
   body.v49-land .tripbar .tb-head,
@@ -2304,6 +2326,75 @@
   /* v49 금액 입력칸 포커스 전체 선택 (v48과 동일 동작) */
   .v49-root input.v49-money,.v49-modal input.v49-money,.v49-dock input.v49-money{touch-action:manipulation;}
 
+
+  /* ================= v49 — 국내 '완벽한 여행'과 같은 밝고 시원한 하늘색 테마 (2026-12-23 사용자 지시: 무거운 딥오션 헤더 취소) ================= */
+  :root{ --v49-deep:#1f5a93; --v49-deep2:#2b73b8; --v49-ink:#17324a; --v49-mute:#5b7890; --v49-line:#d3e6f6; --v49-soft:#eef6ff; }
+  .v49-entry-btn{border:1px solid var(--sky-600,#2b73b8);background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));color:#fff;box-shadow:0 3px 10px rgba(43,115,184,.24);}
+  .v49-entry-sub{color:#2b73b8;}
+  .v49-shell{background:#fff;border:1px solid var(--line,#d3e6f6);border-radius:var(--radius,18px);box-shadow:var(--shadow,0 6px 22px rgba(35,105,160,.10));}
+  .v49-head{background:linear-gradient(160deg,#eaf6ff 0%,#d9eeff 55%,#cfe8ff 100%);color:var(--ink,#17324a);border-bottom:1px solid var(--line,#d3e6f6);}
+  .v49-head::after{background:radial-gradient(circle,rgba(255,255,255,.55),rgba(255,255,255,0) 70%);}
+  .v49-title{color:#1f5a93;}
+  .v49-hbtn{border:1px solid #b7d6ee;background:#fff;color:#1f5a93;}
+  .v49-hbtn:hover{background:#e9f4ff;}
+  .v49-hbtn:focus-visible{outline:2px solid var(--sky-600,#2b73b8);}
+  .v49-tagline{color:#3f5871;}
+  .v49-step{border:1px solid var(--line,#d3e6f6);background:#fff;color:#33556f;}
+  .v49-step-no{background:#e6f4ff;color:#1f5a93;}
+  .v49-step.done{background:#e8f7ef;border-color:#a9dcc0;color:#1f7a50;}
+  .v49-step.done .v49-step-no{background:#2bb377;color:#fff;}
+  .v49-step.on{background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));border-color:var(--sky-600,#2b73b8);color:#fff;box-shadow:0 2px 8px rgba(43,115,184,.28);}
+  .v49-step.on .v49-step-no{background:#fff;color:#2b73b8;}
+  .v49-step:focus-visible{outline:2px solid var(--sky-600,#2b73b8);}
+  .v49-quickbar input[type=text]{border:1px solid #c3e2fb;color:var(--ink,#17324a);}
+  .v49-quickbar input[type=text]:focus-visible{outline:2px solid var(--sky-500,#3b8ed6);}
+  .v49-qbtn{border:1px solid #b7d6ee;background:#fff;color:#1f5a93;}
+  .v49-qbtn:hover{background:#e9f4ff;filter:none;}
+  .v49-qbtn.primary{background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));border-color:var(--sky-600,#2b73b8);color:#fff;}
+  .v49-qbtn:focus-visible{outline:2px solid var(--sky-600,#2b73b8);}
+  .v49-quickmsg{color:#1f5a93;}
+  .v49-pnum{background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));}
+  .v49-chip.on{background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));border-color:var(--sky-600,#2b73b8);color:#fff;}
+  .v49-btn.primary{background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));border-color:var(--sky-600,#2b73b8);color:#fff;}
+  .v49-btn.primary:hover{filter:brightness(1.05);}
+  .v49-btn:focus-visible,.v49-mini:focus-visible{outline:2px solid var(--sky-600,#2b73b8);}
+  .v49-daytab.on{background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));border-color:var(--sky-600,#2b73b8);color:#fff;}
+  .v49-tray{background:#fff;color:var(--ink,#17324a);border:1px solid var(--line,#d3e6f6);box-shadow:var(--shadow,0 6px 22px rgba(35,105,160,.14));}
+  .v49-tray .v49-tray-item{background:#eef6ff;color:#1f5a93;}
+  .v49-tray .v49-tray-item button{color:#a3302b;}
+  .v49-dock{background:rgba(255,255,255,.97);color:var(--ink,#17324a);border-top:1px solid var(--line,#d3e6f6);box-shadow:0 -6px 22px rgba(35,105,160,.14);backdrop-filter:blur(6px);}
+  .v49-dock-info{color:#3f5871;}
+  .v49-dock-info b{color:#17324a;}
+  .v49-dock-info .v49-dock-total{color:#2b73b8;}
+  .v49-dock-actions button{border:1px solid #b7d6ee;background:#f4fafe;color:#1f5a93;}
+  .v49-dock-actions button:hover{background:#e6f3fc;}
+  .v49-dock-actions button.primary{background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));border-color:var(--sky-600,#2b73b8);color:#fff;}
+  .v49-dock-actions button:focus-visible{outline:2px solid var(--sky-600,#2b73b8);}
+  .v49-modal{background:rgba(23,50,74,.45);}
+  .v49-mhead{background:linear-gradient(160deg,#eaf6ff,#d9eeff);color:var(--ink,#17324a);border-bottom:1px solid var(--line,#d3e6f6);}
+  .v49-mhead h3{color:#1f5a93;}
+  .v49-mclose{border:1px solid #b7d6ee;background:#fff;color:#1f5a93;}
+  .v49-rp-total{background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));color:#fff;}
+  .v49-more-badge{background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));}
+  .v49-more > summary{color:#1f5a93;} .v49-more > summary::before{color:#2b73b8;}
+  .v49-hubhead{color:#1f5a93;}
+  /* ⑤ 자동 코스 */
+  .v49-course{border:1px solid #cfe0ee;background:linear-gradient(180deg,#f7fbff,#eef6ff);border-radius:12px;padding:9px 11px;margin:0 0 9px;}
+  /* ⑦ 비용 리포트 */
+  .v49-costrep{margin-top:8px;border:1px solid #cfe0ee;background:#f8fbff;border-radius:12px;padding:9px 11px;}
+  .v49-catbar{display:flex;align-items:center;gap:8px;margin-top:6px;min-width:0;}
+  .v49-catbar .lbl{flex:0 0 92px;font-size:11.5px;font-weight:900;color:#33556f;}
+  .v49-catbar .track{flex:1 1 80px;height:10px;border-radius:999px;background:#e1eef9;overflow:hidden;min-width:60px;}
+  .v49-catbar .track i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#5aa9e6,#2b73b8);}
+  .v49-catbar .amt{flex:0 1 auto;font-size:11.5px;font-weight:800;color:#3f5871;text-align:right;white-space:nowrap;}
+  .v49-catbar .amt b{color:#17324a;}
+  .v49-catbar .amt small{font-weight:800;color:#5b7890;}
+  .v49-cbadge{display:inline-flex;align-items:center;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:900;}
+  .v49-cbadge.pos{background:#e8f7ef;color:#1f7a50;border:1px solid #a9dcc0;}
+  .v49-cbadge.neg{background:#fdecea;color:#b3261e;border:1px solid #f2c2be;}
+  .v49-final{margin-top:12px;border-top:1px dashed #cfe0ee;padding-top:9px;}
+  input.v49-sit-time{width:106px;flex:0 0 auto;padding:4px 6px;font-size:12px;min-height:30px;}
+  input.v49-sit-memo{flex:1 1 100%;font-size:11.5px;padding:4px 7px;min-height:30px;}
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -18519,10 +18610,32 @@ window.__ov48 = {
    · 모든 수치는 자체 작성한 여행 탐색용 참고값(월별 쾌적도 1~5)이며 가격·요금은 0원(임의 금액 없음)
    · 타사 텍스트·이미지 복사/크롤링 없음 — CSS 그라데이션·권역 색·이모지만 사용
    ========================================================= */
-const V49_STYLES = ['자연', '맛집', '역사', '문화·예술', '휴양', '액티비티', '쇼핑', '야경', '드라이브', '사진명소'];
+/* 어떤 여행? (컨셉 · 복수 선택) — k: 저장 키, l: 표시 이름, tags: 여행지 옛 스타일 태그 매칭, pace: 추천 속도, any: 어느 여행지든 가능(태그 필터 없음) */
+const V49_STYLES = [
+  { k: 'quiet', l: '조용하고 편안한', tags: ['휴양', '자연'], pace: 'relaxed' },
+  { k: 'activity', l: '액티비티', tags: ['액티비티'] },
+  { k: 'foodie', l: '맛도락 여행', tags: ['맛집'] },
+  { k: 'sight', l: '관광지 순례', tags: ['역사', '문화·예술', '야경'], pace: 'packed' },
+  { k: 'healing', l: '휴식·힐링', tags: ['휴양', '자연'] },
+  { k: 'value', l: '가성비 여행', tags: [], any: true },
+  { k: 'slow', l: '여유 있는 여행', tags: ['휴양', '자연', '드라이브'], any: true, pace: 'relaxed' },
+  { k: 'nature', l: '자연·풍경', tags: ['자연'] },
+  { k: 'history', l: '역사·문화·예술', tags: ['역사', '문화·예술'] },
+  { k: 'shopnight', l: '쇼핑·야경', tags: ['쇼핑', '야경'] },
+  { k: 'drivep', l: '드라이브·사진명소', tags: ['드라이브', '사진명소'] }
+];
+/* 예전 저장본·한 줄 입력 호환 매핑 (옛 스타일 이름 → 새 컨셉 키) */
+const V49_STYLE_LEGACY = { '자연': 'nature', '맛집': 'foodie', '역사': 'history', '문화·예술': 'history', '휴양': 'healing', '액티비티': 'activity', '쇼핑': 'shopnight', '야경': 'shopnight', '드라이브': 'drivep', '사진명소': 'drivep' };
+const V49_TAG_DISPLAY = { '자연': '자연·풍경', '맛집': '맛도락', '역사': '역사', '문화·예술': '문화·예술', '휴양': '휴식·힐링', '액티비티': '액티비티', '쇼핑': '쇼핑', '야경': '야경', '드라이브': '드라이브', '사진명소': '사진명소' };
+/* 예산 빠른 선택 (1인/총 예산 기준에 따라 자동 계산) */
+const V49_BUDGET_QUICK = [
+  { v: '1000000', l: '100만원' }, { v: '2000000', l: '200만원' }, { v: '3000000', l: '300만원' },
+  { v: '4000000', l: '400만원' }, { v: '5000000', l: '500만원 이상' }
+];
 const V49_COMPANIONS = [
-  { v: 'solo', l: '혼자', ic: '🙋' }, { v: 'couple', l: '커플', ic: '💑' }, { v: 'family', l: '가족', ic: '👨‍👩‍👧' },
-  { v: 'kids', l: '아이와 함께', ic: '🧸' }, { v: 'senior', l: '어르신과 함께', ic: '👵' }, { v: 'friends', l: '친구', ic: '👯' }
+  { v: 'solo', l: '혼자', ic: '🙋' }, { v: 'couple', l: '커플', ic: '💑' }, { v: 'friends', l: '친구', ic: '👯' },
+  { v: 'family', l: '가족', ic: '👨‍👩‍👧' }, { v: 'kids', l: '아이와 함께', ic: '🧸' }, { v: 'senior', l: '부모님·어르신', ic: '👵' },
+  { v: 'group', l: '단체·모임', ic: '🎉' }
 ];
 const V49_PACES = [
   { v: 'relaxed', l: '여유롭게', sub: '하루 2~3곳', max: 3 },
@@ -18609,6 +18722,12 @@ const V49_OV_RAW = [
   ['dubai', '두바이', '아랍에미리트', '🇦🇪', '중동·기타', 'AED', 'DXB', [4, 4, 5, 5, 4, 3, 3, 3, 4, 5, 5, 4], ['쇼핑', '야경', '액티비티', '문화·예술', '사진명소'], '직항 약 9시간 30분', '여름 낮은 매우 더워 실내 명소 위주로 계획해요', ['부르즈 할리파', '두바이 몰', '두바이 마리나', '사막 투어'], ['샤와르마', '만두', '아랍 커피', '날짜 디저트'], ['사막 사파리', '크루즈 디너']],
   ['cairo', '카이로', '이집트', '🇪🇬', '중동·기타', 'EGP', 'CAI', [4, 4, 5, 5, 4, 3, 3, 3, 4, 5, 5, 4], ['역사', '문화·예술', '사진명소', '맛집'], '직항 약 12시간', '피라미드·박물관은 오전에 몰고 저녁엔 나일강을 따라 산책해요', ['기자 피라미드', '이집트 박물관', '칸 엘 칼릴리 시장', '나일강'], ['코샤리', '팔라펠', '푸울', '아랍 커피'], ['나일강 크루즈', '사막 사파리']]
 ];
+const V49_CLIMATE = {
+  warm: ['yeosu', 'suncheon', 'busan', 'tongyeong', 'geoje', 'jeju', 'fukuoka', 'okinawa', 'bangkok', 'chiangmai', 'phuket', 'danang', 'hochiminh', 'hanoi', 'singapore', 'bali', 'cebu', 'taipei', 'hongkong', 'rome', 'barcelona', 'la', 'honolulu', 'sydney', 'guam', 'dubai', 'cairo'],
+  snow: ['sokcho', 'tokyo', 'kyoto', 'sapporo', 'shanghai', 'beijing', 'london', 'prague', 'zurich', 'istanbul', 'newyork'],
+  none: ['seoul', 'incheon', 'suwon', 'gapyeong', 'gangneung', 'chuncheon', 'taean', 'seosan', 'chungju', 'danyang', 'gongju', 'buyeo', 'jeonju', 'damyang', 'gyeongju', 'andong', 'pohang', 'osaka', 'melbourne', 'sanfrancisco', 'auckland', 'paris']
+};
+function v49ClimOf(id) { const out = []; if (V49_CLIMATE.none.indexOf(id) >= 0 || V49_CLIMATE.warm.indexOf(id) >= 0) out.push('cool'); if (V49_CLIMATE.warm.indexOf(id) >= 0) out.push('warm'); if (V49_CLIMATE.snow.indexOf(id) >= 0) out.push('snow'); return out.length ? out : ['cool']; }
 const V49_DEST = {};
 (function buildV49Dest() {
   V49_DOM_RAW.forEach(function (r) {
@@ -18617,7 +18736,8 @@ const V49_DEST = {};
       key: 'dom:' + id, type: 'dom', id: id, name: cat.name, flag: cat.emoji || '📍', region: cat.regionGroup || '',
       country: '대한민국', sub: '🇰🇷 ' + (cat.regionGroup || '국내'), cur: 'KRW', code: '',
       months: r[5], styles: r[1], point: r[2], difficulty: r[3], flight: r[4], tip: '기존 국내 24개 시·군 상세 자료(명소·맛집·숙소·사진명소·배값·1원 계산·지도)와 바로 연결됩니다.',
-      spots: [], foods: [], acts: [], c1: (V49_COLOR_DOM[cat.regionGroup] || ['#0f3d5e', '#145a86'])[0], c2: (V49_COLOR_DOM[cat.regionGroup] || ['#0f3d5e', '#145a86'])[1]
+      spots: [], foods: [], acts: [], c1: (V49_COLOR_DOM[cat.regionGroup] || ['#0f3d5e', '#145a86'])[0], c2: (V49_COLOR_DOM[cat.regionGroup] || ['#0f3d5e', '#145a86'])[1],
+      clim: v49ClimOf(id)
     };
   });
   V49_OV_RAW.forEach(function (r) {
@@ -18626,7 +18746,8 @@ const V49_DEST = {};
       key: 'ov:' + id, type: 'ov', id: id, name: r[1], country: r[2], flag: r[3], region: r[4], sub: r[3] + ' ' + r[2], cur: r[5], code: r[6],
       months: r[7], styles: r[8], flight: r[9], tip: r[10], spots: r[11], foods: r[12], acts: r[13],
       point: r[11].slice(0, 3).join(' · '), difficulty: (r[7].reduce(function (a, b) { return a + b; }, 0) >= 50 ? '여유' : '보통'),
-      c1: (V49_COLOR_OV[r[4]] || ['#0f3d5e', '#145a86'])[0], c2: (V49_COLOR_OV[r[4]] || ['#0f3d5e', '#145a86'])[1]
+      c1: (V49_COLOR_OV[r[4]] || ['#0f3d5e', '#145a86'])[0], c2: (V49_COLOR_OV[r[4]] || ['#0f3d5e', '#145a86'])[1],
+      clim: v49ClimOf(id)
     };
   });
 })();
@@ -18657,7 +18778,8 @@ const V49_CHECK_CATS = [
 function v49Defaults() {
   return {
     started: false, step: 1, itinDay: 1, p4tab: 'attr', _guess: '',
-    concept: { quick: '', scope: 'all', companion: '', people: 2, whenMode: 'undecided', month: 0, start: '', nights: 2, budgetMode: 'total', budget: 0, styles: [], pace: 'normal' },
+    concept: { quick: '', scope: 'all', companion: '', people: 2, whenMode: 'undecided', month: 0, start: '', nights: 2, budgetMode: 'total', budget: 0, styles: [], pace: 'normal', paceManual: false, budgetQuick: '',
+      detail: { distance: 'any', stay: '', fitness: '', weather: 'any', difficulty: 'any' } },
     filters: { q: '', scope: 'auto', region: 'all', season: 'auto', style: 'auto' },
     compare: [], dest: null,
     cost3: {
@@ -18669,6 +18791,7 @@ function v49Defaults() {
     stays: [], picks: [], itin: [], checks: [], chkDel: [], chkInit: false,
     actual: { transport: 0, stay: 0, food: 0, sight: 0, sim: 0, other: 0 }, actualEntered: false,
     rateCur: '', rev: { overall: 0, value: 0, transit: 0, food: 0, revisit: 0, season: '', good: '', bad: '', tip: '' },
+    course: { start: '09:00', end: '17:00', excl: [] },
     tripId: null, savedAt: ''
   };
 }
@@ -18710,6 +18833,77 @@ function v49Dates() {
 }
 function v49DayCount() { return Math.max(1, Math.min(15, v49Int(V49.concept.nights, 0, 14) + 1)); }
 function v49PaceObj() { return V49_PACES.find(function (x) { return x.v === V49.concept.pace; }) || V49_PACES[1]; }
+/* ---- 어떤 여행? (컨셉) 헬퍼: 옛 스타일 이름도 새 컨셉 키로 정규화 ---- */
+function v49StyleObj(k) { const key = V49_STYLE_LEGACY[k] || k; return V49_STYLES.find(function (x) { return x.k === key; }) || null; }
+function v49StyleLabel(k) { const o = v49StyleObj(k); return o ? o.l : String(k); }
+function v49StyleNorm(list) { const out = []; (list || []).forEach(function (s) { const o = v49StyleObj(s); if (o && out.indexOf(o.k) < 0) out.push(o.k); }); return out; }
+function v49TagLabel(s) { return V49_TAG_DISPLAY[s] || s; }
+/* 이 여행지가 고른 컨셉에 맞는지 — 태그형 컨셉은 태그 일치, any 컨셉(가성비·여유)은 어느 곳이나 가능 */
+function v49ConceptMatchList(d) {
+  const out = [];
+  v49StyleNorm(V49.concept.styles).forEach(function (k) {
+    const o = v49StyleObj(k); if (!o) return;
+    if (o.any || o.tags.some(function (t) { return d.styles.indexOf(t) >= 0; })) out.push(k);
+  });
+  return out;
+}
+function v49ConceptPaceRec() {
+  const list = v49StyleNorm(V49.concept.styles);
+  for (let i = 0; i < list.length; i++) { const o = v49StyleObj(list[i]); if (o && o.pace) return o.pace; }
+  return '';
+}
+/* ---- 세부 조건 5종 (접이식 · 선택) ---- */
+const V49_DETAIL_OPTS = {
+  distance: [['any', '상관없음'], ['near', '가까운 곳 (3시간 이내)'], ['mid', '중거리 (3~6시간)'], ['far', '장거리 (6시간 이상)']],
+  stay: [['', '선택 안 함'], ['value', '가성비·실속'], ['airbnb', '감성·에어비앤비'], ['hotel', '호텔·리조트'], ['hanok', '한옥·독채·펜션'], ['onsen', '온천·스파']],
+  fitness: [['', '선택 안 함'], ['low', '걷기 적게·이동 편하게'], ['mid', '적당히 걷기'], ['high', '많이 걸어도 OK']],
+  weather: [['any', '상관없음'], ['warm', '따뜻한 곳'], ['cool', '선선·쾌적'], ['snow', '눈·겨울 감성']],
+  difficulty: [['any', '상관없음'], ['easy', '초보도 쉬움(관광 인프라 좋음)'], ['normal', '보통']]
+};
+function v49Detail() {
+  const d = (V49.concept && V49.concept.detail) || {};
+  return { distance: d.distance || 'any', stay: d.stay || '', fitness: d.fitness || '', weather: d.weather || 'any', difficulty: d.difficulty || 'any' };
+}
+function v49DetailLabel(field, val) { const o = (V49_DETAIL_OPTS[field] || []).find(function (x) { return x[0] === val; }); return o ? o[1] : ''; }
+function v49DetailCount() {
+  const d = v49Detail(); let n = 0;
+  if (d.distance !== 'any') n++;
+  if (d.stay) n++;
+  if (d.fitness) n++;
+  if (d.weather !== 'any') n++;
+  if (d.difficulty !== 'any' && V49.concept.scope !== 'dom') n++;
+  return n;
+}
+function v49FlightHours(m) { const mm = String((m && m.flight) || '').match(/(\d+)\s*시간(?:\s*(\d+)\s*분)?/); if (!mm) return 0; return Number(mm[1]) + (mm[2] ? Number(mm[2]) / 60 : 0); }
+function v49DistBucket(m) { const h = v49FlightHours(m); if (!h) return ''; return h <= 3 ? 'near' : (h <= 6 ? 'mid' : 'far'); }
+function v49StayPrefInfo() {
+  const k = v49Detail().stay;
+  const map = {
+    value: { l: '가성비·실속', kw: '가성비 숙소', tip: '역·시장 근처 실속 숙소 위주로 비교해 보세요' },
+    airbnb: { l: '감성·에어비앤비', kw: '에어비앤비 감성 숙소', tip: '에어비앤비 감성 숙소 키워드로 찾아보세요' },
+    hotel: { l: '호텔·리조트', kw: '호텔 리조트', tip: '호텔·리조트 키워드와 성급 조건을 함께 보세요' },
+    hanok: { l: '한옥·독채·펜션', kw: '한옥 독채 펜션', tip: '한옥·독채·펜션 키워드로 찾아보세요' },
+    onsen: { l: '온천·스파', kw: '온천 스파', tip: '온천·스파가 있는 숙소를 키워드로 찾아보세요' }
+  };
+  return (k && map[k]) ? { k: k, l: map[k].l, kw: map[k].kw, tip: map[k].tip } : null;
+}
+function v49FitnessLabel() { return v49DetailLabel('fitness', v49Detail().fitness) || '선택 안 함'; }
+function v49PaceMax() { const p = v49PaceObj().max, f = v49Detail().fitness; return Math.max(2, p + (f === 'high' ? 1 : (f === 'low' ? -1 : 0))); }
+function v49PaceMaxWhy() { const f = v49Detail().fitness; return f === 'low' ? '걷기 적게·이동 편하게 −1곳' : (f === 'high' ? '많이 걸어도 OK +1곳' : ''); }
+function v49DetailActiveList() {
+  const d = v49Detail(), out = [];
+  if (d.distance !== 'any' && V49.concept.scope !== 'dom') out.push('이동 ' + v49DetailLabel('distance', d.distance));
+  if (d.weather !== 'any') out.push('날씨 ' + v49DetailLabel('weather', d.weather));
+  if (d.difficulty !== 'any' && V49.concept.scope !== 'dom') out.push('난이도 ' + v49DetailLabel('difficulty', d.difficulty));
+  if (d.stay) out.push('숙소 ' + v49DetailLabel('stay', d.stay));
+  if (d.fitness) out.push('체력 ' + v49DetailLabel('fitness', d.fitness));
+  return out;
+}
+function v49QuickBudgetMatch(amt) {
+  amt = Math.round(v49Num(amt));
+  const q = V49_BUDGET_QUICK.find(function (x) { return v49Num(x.v) === amt; });
+  return q ? q.v : (amt > 0 ? 'custom' : '');
+}
 function v49CompanionLabel() { const c = V49_COMPANIONS.find(function (x) { return x.v === V49.concept.companion; }); return c ? c.ic + ' ' + c.l : '동행 미선택'; }
 function v49ScopeLabel() { const s = V49.concept.scope; return s === 'dom' ? '🇰🇷 국내' : (s === 'ov' ? '🌏 해외' : '🌏 전체(국내+해외)'); }
 function v49PeriodLabel() {
@@ -18745,6 +18939,7 @@ function v49Persist() {
 function v49LoadSnap(snap) {
   const base = v49Defaults();
   v49Merge(base, snap || {});
+  base.concept.styles = v49StyleNorm(base.concept.styles);
   base._guess = (snap && snap._guess) || '';
   base.domSnap = (snap && snap.domSnap) || null;   /* 국내 체크 상태·계산 스냅샷은 기본 키에 없으므로 따로 보존 */
   V49 = base;
@@ -18762,16 +18957,17 @@ function v49ParseQuick(text) {
   if (!raw) return { ok: false, msg: '한 줄 입력이 비어 있어요. 예: 「오사카 3박 4일, 맛집·쇼핑 위주로」' };
   const parsed = { scope: null, destKey: null, nights: null, styles: [], companion: null, month: 0, budget: null, budgetMode: null, pace: null };
   const kw = {
-    '자연': ['자연', '바다', '해변', '숲', '계곡', '호수', '섬', '오름', '트레킹', '등산', '해안'],
-    '맛집': ['맛집', '먹거리', '먹방', '미식', '로컬푸드', '맛있는'],
-    '역사': ['역사', '유적', '사찰', '궁궐', '성곽', '전통', '한옥', '박물관'],
-    '문화·예술': ['문화', '예술', '미술', '전시', '공연', '뮤지컬', '갤러리', '아트'],
-    '휴양': ['휴양', '휴식', '리조트', '힐링', '온천', '스파', '느긋'],
-    '액티비티': ['액티비티', '레저', '체험', '서핑', '스키', '자전거', '패러글라이딩', '카약', '스노클링'],
-    '쇼핑': ['쇼핑', '아울렛', '백화점', '시장', '면세'],
-    '야경': ['야경', '야시장', '불빛', '일몰', '밤거리'],
-    '드라이브': ['드라이브', '렌터카', '렌트', '자가용', '로드트립'],
-    '사진명소': ['사진', '포토', '인생샷']
+    'quiet': ['조용', '한적', '고즈넉'],
+    'activity': ['액티비티', '레저', '체험', '서핑', '스키', '자전거', '패러글라이딩', '카약', '스노클링'],
+    'foodie': ['맛집', '맛도락', '먹거리', '먹방', '미식', '로컬푸드', '맛있는', '맛투어'],
+    'sight': ['관광지', '순례', '랜드마크', '명소'],
+    'healing': ['휴양', '휴식', '리조트', '힐링', '온천', '스파'],
+    'value': ['가성비', '알뜰', '저렴'],
+    'slow': ['여유', '느긋', '천천히'],
+    'nature': ['자연', '바다', '해변', '숲', '계곡', '호수', '섬', '오름', '트레킹', '등산', '해안'],
+    'history': ['역사', '문화', '예술', '유적', '사찰', '궁궐', '성곽', '전통', '한옥', '박물관', '미술', '전시', '공연', '뮤지컬', '갤러리', '아트'],
+    'shopnight': ['쇼핑', '야경', '야시장', '아울렛', '백화점', '시장', '면세', '불빛', '일몰', '밤거리'],
+    'drivep': ['드라이브', '렌터카', '렌트', '자가용', '로드트립', '사진', '포토', '인생샷']
   };
   Object.keys(kw).forEach(function (st) { if (kw[st].some(function (k) { return raw.indexOf(k) >= 0; })) parsed.styles.push(st); });
   const keys = Object.keys(V49_DEST).sort(function (a, b) { return V49_DEST[b].name.length - V49_DEST[a].name.length; });
@@ -18790,7 +18986,8 @@ function v49ParseQuick(text) {
   else if (/어르신|부모님|노인|할머니|할아버지/.test(raw)) parsed.companion = 'senior';
   else if (/커플|신혼|연인|부부/.test(raw)) parsed.companion = 'couple';
   else if (/가족/.test(raw)) parsed.companion = 'family';
-  else if (/친구|우정|모임/.test(raw)) parsed.companion = 'friends';
+  else if (/단체|모임|동호회|팀\b/.test(raw)) parsed.companion = 'group';
+  else if (/친구|우정/.test(raw)) parsed.companion = 'friends';
   else if (/혼자|혼행|솔로/.test(raw)) parsed.companion = 'solo';
   m = raw.match(/(\d{1,2})\s*월/);
   if (m && Number(m[1]) >= 1 && Number(m[1]) <= 12) parsed.month = Number(m[1]);
@@ -18806,18 +19003,130 @@ function v49ParseQuick(text) {
   if (parsed.scope) { c.scope = parsed.scope; bits.push(parsed.scope === 'dom' ? '국내' : '해외'); }
   if (parsed.destKey) { V49._guess = parsed.destKey; bits.push('여행지 후보 ' + V49_DEST[parsed.destKey].name); }
   if (parsed.nights != null) { c.nights = parsed.nights; bits.push(nightsLabel(parsed.nights)); }
-  if (parsed.styles.length) { parsed.styles.forEach(function (s) { if (c.styles.indexOf(s) < 0) c.styles.push(s); }); bits.push('스타일 ' + parsed.styles.join('·')); }
+  if (parsed.styles.length) { parsed.styles.forEach(function (s) { if (c.styles.indexOf(s) < 0) c.styles.push(s); }); bits.push('어떤 여행? ' + parsed.styles.map(v49StyleLabel).join('·')); }
   if (parsed.companion) { c.companion = parsed.companion; bits.push(v49CompanionLabel()); }
   if (parsed.month) { c.whenMode = 'month'; c.month = parsed.month; bits.push(parsed.month + '월'); }
   if (parsed.budget) { c.budget = parsed.budget; bits.push('예산 ' + v49Won(parsed.budget)); }
   if (parsed.budgetMode) c.budgetMode = parsed.budgetMode;
-  if (parsed.pace) { c.pace = parsed.pace; bits.push('속도 ' + v49PaceObj().l); }
+  if (parsed.pace) { c.pace = parsed.pace; c.paceManual = true; bits.push('속도 ' + v49PaceObj().l); }
+  else if (!c.paceManual) { const rec = v49ConceptPaceRec(); if (rec) { c.pace = rec; bits.push('속도 ' + v49PaceObj().l + '(컨셉 추천)'); } }
   c.quick = raw.slice(0, 120);
   V49.filters.scope = 'auto'; V49.filters.season = 'auto'; V49.filters.style = 'auto'; V49.filters.region = 'all'; V49.filters.q = '';
   return { ok: bits.length > 0, bits: bits, msg: bits.length ? '✨ 한 줄 입력에서 읽었어요: ' + bits.join(' · ') : '입력에서 조건을 찾지 못했어요 — 아래 ①에서 직접 골라 주세요.' };
 }
 
 /* ---------------- 가격(1원 단위) ---------------- */
+
+/* ---------------- 공식 예약·검색 링크 허브 (조건 자동 연동 · 임의 가격 0원) ---------------- */
+const V49_EN = {
+  seoul: 'Seoul', incheon: 'Incheon', suwon: 'Suwon', gapyeong: 'Gapyeong', gangneung: 'Gangneung', sokcho: 'Sokcho', chuncheon: 'Chuncheon',
+  taean: 'Taean', seosan: 'Seosan', chungju: 'Chungju', danyang: 'Danyang', gongju: 'Gongju', buyeo: 'Buyeo', jeonju: 'Jeonju', yeosu: 'Yeosu',
+  suncheon: 'Suncheon', damyang: 'Damyang', gyeongju: 'Gyeongju', busan: 'Busan', andong: 'Andong', tongyeong: 'Tongyeong', geoje: 'Geoje', pohang: 'Pohang', jeju: 'Jeju',
+  tokyo: 'Tokyo', osaka: 'Osaka', kyoto: 'Kyoto', fukuoka: 'Fukuoka', sapporo: 'Sapporo', okinawa: 'Okinawa',
+  bangkok: 'Bangkok', chiangmai: 'Chiang Mai', phuket: 'Phuket', danang: 'Da Nang', hochiminh: 'Ho Chi Minh City', hanoi: 'Hanoi', singapore: 'Singapore', bali: 'Bali', cebu: 'Cebu',
+  taipei: 'Taipei', hongkong: 'Hong Kong', shanghai: 'Shanghai', beijing: 'Beijing',
+  paris: 'Paris', london: 'London', rome: 'Rome', barcelona: 'Barcelona', prague: 'Prague', zurich: 'Zurich', istanbul: 'Istanbul',
+  newyork: 'New York', la: 'Los Angeles', sanfrancisco: 'San Francisco', honolulu: 'Honolulu',
+  sydney: 'Sydney', melbourne: 'Melbourne', guam: 'Guam', auckland: 'Auckland', dubai: 'Dubai', cairo: 'Cairo'
+};
+const V49_CUR_KR = {
+  JPY: '일본 엔', USD: '미국 달러', EUR: '유로', TWD: '대만 달러', THB: '태국 바트', VND: '베트남 동', SGD: '싱가포르 달러', GBP: '영국 파운드',
+  AUD: '호주 달러', PHP: '필리핀 페소', HKD: '홍콩 달러', CNY: '중국 위안', CZK: '체코 코루나', CHF: '스위스 프랑', TRY: '터키 리라',
+  IDR: '인도네시아 루피아', NZD: '뉴질랜드 달러', AED: '아랍에미리트 디르함', EGP: '이집트 파운드'
+};
+function v49EnName(m) { return (m && V49_EN[m.id]) ? V49_EN[m.id] : (m ? m.name : ''); }
+function v49Yymmdd(iso) { const s = String(iso || ''); return (s.length === 10) ? s.slice(2, 4) + s.slice(5, 7) + s.slice(8, 10) : ''; }
+function v49HubLinks() {
+  const m = v49DestMeta(); if (!m) return null;
+  const enRaw = v49EnName(m), en = encodeURIComponent(enRaw), ko = encodeURIComponent(m.name);
+  const d = v49Dates(), hasDates = !!(d.start && d.end);
+  const nights = v49Int(V49.concept.nights, 0, 14), los = Math.max(1, nights);
+  const people = v49Int(V49.concept.people, 1, 10);
+  const code = m.code || '', cur = m.cur || 'KRW', curKr = V49_CUR_KR[cur] || cur;
+  const budget = v49TotalBudget(), budgetTxt = budget ? (budget.toLocaleString('ko-KR') + '원') : '';
+  const dt = function (pre, a, b) { return hasDates ? (pre + a + b) : ''; };
+  const L = {};
+  /* 숙소 (도시 · 체크인/아웃 · 인원) */
+  L.airbnb = 'https://www.airbnb.co.kr/s/' + en + '/homes?adults=' + people + (hasDates ? '&checkin=' + d.start + '&checkout=' + d.end : '');
+  L.agoda = 'https://www.agoda.com/ko-kr/search?textToSearch=' + en + (hasDates ? '&checkIn=' + d.start + '&los=' + los : '') + '&adults=' + people + '&rooms=1';
+  L.booking = 'https://www.booking.com/searchresults.ko.html?ss=' + en + (hasDates ? '&checkin=' + d.start + '&checkout=' + d.end : '') + '&group_adults=' + people + '&no_rooms=1&group_children=0&selected_currency=KRW';
+  L.trip = 'https://kr.trip.com/hotels/list?cityName=' + en + (hasDates ? '&checkIn=' + d.start + '&checkOut=' + d.end : '') + '&adult=' + people;
+  L.hotels = 'https://kr.hotels.com/Hotel-Search?destination=' + en + (hasDates ? '&startDate=' + d.start + '&endDate=' + d.end : '') + '&adults=' + people;
+  L.yanolja = 'https://www.yanolja.com/search/' + encodeURIComponent(m.name + ' 숙소');
+  /* 항공 (도시 · 날짜 · 인원) */
+  const fq = 'Flights to ' + enRaw + (hasDates ? ' from Seoul ' + d.start + ' to ' + d.end : '') + ' ' + people + ' adults';
+  L.gflight = 'https://www.google.com/travel/flights?hl=ko&q=' + encodeURIComponent(fq);
+  L.skyscanner = 'https://www.skyscanner.co.kr/transport/flights/sel/' + encodeURIComponent(code) + '/' + (hasDates ? v49Yymmdd(d.start) + '/' + v49Yymmdd(d.end) + '/' : '') + '?adultsv2=' + people + '&cabinclass=economy&currency=KRW&locale=ko-KR';
+  /* 렌터카 */
+  L.kayakCar = 'https://www.kayak.co.kr/cars/' + en + (hasDates ? '/' + d.start + '/' + d.end : '') + '?sort=price_a';
+  L.rentalcars = 'https://www.rentalcars.com/ko/search?location=' + en + '&dropLocation=' + en + (hasDates ? '&pickUpDate=' + d.start + '&pickUpTime=10:00&dropOffDate=' + d.end + '&dropOffTime=10:00' : '') + '&driverAge=30';
+  L.klookCar = 'https://www.klook.com/ko/search/result/?query=' + encodeURIComponent(m.name + ' 렌터카');
+  /* 대중교통·철도·패스 */
+  L.rome2rio = 'https://www.rome2rio.com/s/Seoul/' + en;
+  L.klookPass = 'https://www.klook.com/ko/search/result/?query=' + encodeURIComponent(m.name + ' 교통패스');
+  L.mrtPass = 'https://www.myrealtrip.com/offers?q=' + encodeURIComponent(m.name + ' 패스');
+  /* 택시·공항픽업 */
+  L.klookPickup = 'https://www.klook.com/ko/search/result/?query=' + encodeURIComponent(m.name + ' 공항 픽업');
+  L.mrtPickup = 'https://www.myrealtrip.com/offers?q=' + encodeURIComponent(m.name + ' 공항 픽업');
+  /* 길찾기 */
+  L.gmap = 'https://www.google.com/maps/search/?api=1&query=' + en;
+  /* 환전 (통화 · 금액) */
+  L.naverFx = 'https://search.naver.com/search.naver?query=' + encodeURIComponent(curKr + ' 환율' + (budgetTxt ? ' ' + budgetTxt : ''));
+  L.mibank = 'https://exchange.mibank.me/saving?currency_cd=' + encodeURIComponent(cur);
+  L.googleFx = 'https://www.google.com/search?q=' + encodeURIComponent((budget ? String(budget) : '') + ' ' + cur + ' to KRW');
+  /* 관광지·투어·액티비티 (도시) */
+  L.klookTour = 'https://www.klook.com/ko/search/result/?query=' + encodeURIComponent(m.name + ' 투어');
+  L.mrtTour = 'https://www.myrealtrip.com/offers?q=' + encodeURIComponent(m.name + ' 투어');
+  L.kkdayTour = 'https://www.kkday.com/ko/product/productlist?keyword=' + encodeURIComponent(m.name + ' 투어');
+  L.gygTour = 'https://www.getyourguide.com/s/?q=' + encodeURIComponent(m.name + ' 투어');
+  return { city: m.name, en: enRaw, code: code, cur: cur, curKr: curKr, hasDates: hasDates, start: hasDates ? d.start : '', end: hasDates ? d.end : '', nights: nights, people: people, budget: budget, budgetTxt: budgetTxt, links: L };
+}
+function v49PickBookLinks(name) {
+  const m = v49DestMeta(); if (!m) return null;
+  const q = m.name + ' ' + String(name || '').trim();
+  const eq = encodeURIComponent(q);
+  return {
+    klook: 'https://www.klook.com/ko/search/result/?query=' + eq,
+    mrt: 'https://www.myrealtrip.com/offers?q=' + eq,
+    kkday: 'https://www.kkday.com/ko/product/productlist?keyword=' + eq,
+    gyg: 'https://www.getyourguide.com/s/?q=' + eq
+  };
+}
+function v49HubHTML() {
+  const m = v49DestMeta(); if (!m) return '';
+  const h = v49HubLinks(), L = h.links, ov = m.type === 'ov';
+  const A = function (id, label, href, cls) { return '<a class="v49-btn sm' + (cls ? ' ' + cls : '') + '" id="' + id + '" data-v49-hub="' + id + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>'; };
+  const grp = function (title, sub, inner) { return '<div class="v49-hubgrp"><div class="v49-hubhead">' + title + ' <span class="v49-mini-note">' + sub + '</span></div><div class="v49-hubbtns">' + inner + '</div></div>'; };
+  let out = '<div class="v49-hub" id="v49Hub" aria-label="조건 연동 공식 예약·검색 허브">' +
+    '<div class="v49-subh" style="margin-top:10px">🔗 조건 연동 공식 예약·검색 허브 <span class="v49-mini-note">' + esc(m.flag + ' ' + m.name + (h.en && h.en !== m.name ? ' (' + h.en + ')' : '')) + ' · ' + (h.hasDates ? esc(h.start + ' ~ ' + h.end + ' · ' + nightsLabel(h.nights)) : '날짜 미정(① 출발일을 고르면 반영)') + ' · ' + h.people + '명' + (ov ? ' · ' + esc(h.cur) : '') + '</span></div>' +
+    '<p class="v49-note" style="margin-top:0">①~②에서 고른 도시·날짜·인원·통화·예산이 링크에 <b>URL 파라미터로 들어가</b> 클릭 한 번에 <b>검색 결과 화면</b>이 새 탭으로 열립니다. 모든 링크는 공식 검색 페이지만 열며, 요금·재고는 사이트에서 직접 확인합니다(임의 가격 0원).</p>';
+  /* 숙소 */
+  let s = A('v49hkAirbnb', '🏡 에어비앤비', L.airbnb) + A('v49hkAgoda', '🏨 아고다', L.agoda) + A('v49hkBooking', '🛏️ 부킹닷컴', L.booking) + A('v49hkTrip', '🧳 트립닷컴', L.trip) + A('v49hkHotels', '🏩 호텔스닷컴', L.hotels) + (ov ? '' : A('v49hkYanolja', '🛎️ 야놀자', L.yanolja));
+  out += grp('🏨 숙소 검색', (h.hasDates ? esc(h.start) + ' ~ ' + esc(h.end) + ' · ' : '') + h.people + '명', s);
+  if (ov) {
+    /* 항공 */
+    out += grp('✈️ 항공권', esc(h.start ? h.start + ' ~ ' + h.end + ' · ' : '') + h.people + '명', A('v49hkGflight', '✈️ 구글 플라이트', L.gflight) + A('v49hkSkyscanner', '✈️ 스카이스캐너', L.skyscanner));
+    /* 렌터카 */
+    out += grp('🚗 렌터카', '인수·반납 ' + (h.hasDates ? esc(h.start + ' ~ ' + h.end) : '날짜 미정'), A('v49hkKayak', '🚗 카약 렌터카', L.kayakCar) + A('v49hkRentalcars', '🔑 렌터카스', L.rentalcars) + A('v49hkKlookCar', '🎫 Klook 렌터카', L.klookCar));
+    /* 대중교통·패스 */
+    out += grp('🚆 대중교통·철도·패스', '서울 → ' + esc(m.name) + ' 경로·패스 검색', A('v49hkRome2rio', '🧭 Rome2Rio 경로', L.rome2rio) + A('v49hkKlookPass', '🎫 Klook 교통패스', L.klookPass) + A('v49hkMrtPass', '🧳 마이리얼트립 패스', L.mrtPass));
+    /* 택시·공항픽업 */
+    out += grp('🚕 택시·공항픽업', esc(m.name) + ' 공항 픽업 검색', A('v49hkKlookPickup', '🎫 Klook 공항픽업', L.klookPickup) + A('v49hkMrtPickup', '🧳 마이리얼트립 공항픽업', L.mrtPickup));
+    /* 길찾기 */
+    out += grp('🗺️ 길찾기', esc(m.name), A('v49hkGmap', '🗺️ Google 지도', L.gmap));
+    /* 환전 */
+    out += grp('💱 환전', esc(h.curKr + ' (' + h.cur + ')') + (h.budgetTxt ? ' · 예산 ' + esc(h.budgetTxt) : ' · 예산 미입력'), A('v49hkNaverFx', '💱 네이버 환율·환전', L.naverFx) + A('v49hkMibank', '🏦 마이뱅크 환율비교', L.mibank) + A('v49hkGoogleFx', '🌐 구글 환율', L.googleFx)) +
+      '<p class="v49-note" id="v49HubFxNote">선택한 통화 <b>' + esc(h.curKr + ' (' + h.cur + ')') + '</b>' + (h.budgetTxt ? ' · 예산 <b>' + esc(h.budgetTxt) + '</b>' : ' · 예산 미입력') + ' 기준 검색 링크입니다. 실제 우대율·수수료는 은행/앱(트래블월렛·트래블로그 등)에서 확인하세요.</p>';
+  } else {
+    out += grp('🚗 렌터카·대중교통', esc(m.name) + ' 렌터카·패스 검색', A('v49hkKlookCar', '🎫 Klook 렌터카', L.klookCar) + A('v49hkKlookPass', '🎫 Klook 교통패스', L.klookPass) + A('v49hkMrtPass', '🧳 마이리얼트립 패스', L.mrtPass)) +
+      grp('🗺️ 길찾기', esc(m.name), A('v49hkGmap', '🗺️ Google 지도', L.gmap));
+  }
+  /* 관광지·투어·액티비티 */
+  out += grp('🎟️ 관광지·투어·액티비티 예약', esc(m.name) + ' 투어·티켓 검색', A('v49hkKlookTour', '🎫 Klook', L.klookTour) + A('v49hkMrtTour', '🧳 마이리얼트립', L.mrtTour) + A('v49hkKkday', '🎡 KKday', L.kkdayTour) + A('v49hkGyg', '🎟️ GetYourGuide', L.gygTour));
+  out += '</div>';
+  return out;
+}
+
 function v49CurCodes() {
   const m = v49DestMeta(), arr = ['KRW'];
   if (m && m.cur && m.cur !== 'KRW') arr.push(m.cur);
@@ -18913,6 +19222,24 @@ function v49AutoChecks() {
   const comp = V49.concept.companion;
   if (comp === 'kids') { push('kids1', 'pack', '아이 상비약·체온계'); push('kids2', 'pack', '간식·물티슈'); push('kids3', 'book', '유아차·아이 의자 확인'); }
   if (comp === 'senior') { push('sen1', 'pack', '어르신 상비약·처방약'); push('sen2', 'pack', '편한 신발'); push('sen3', 'book', '중간 휴식이 있는 여유 일정 예약'); }
+  if (comp === 'group') push('grp1', 'book', '단체 예약·좌석·인원 확인');
+  const fit = v49Detail().fitness;
+  if (fit === 'low') { push('fit1', 'pack', '편한 신발·쿠션 깔창'); push('fit2', 'book', '이동 편한 교통·적은 도보 동선 확인'); }
+  else if (fit === 'mid') push('fit1', 'pack', '편한 신발');
+  else if (fit === 'high') { push('fit1', 'pack', '편한 신발·무릎 보호대'); push('fit3', 'pack', '물병·보조배터리·파스'); }
+  /* 어떤 여행?(컨셉)에 맞춘 준비물 */
+  const cs = v49StyleNorm(V49.concept.styles);
+  if (cs.indexOf('activity') >= 0) { push('act1', 'pack', '편한 복장·운동화'); push('act2', 'book', '액티비티 안전보험·장비 확인'); }
+  if (cs.indexOf('value') >= 0) push('val1', 'book', '무료 명소·교통패스·가성비 숙소 비교 확인');
+  if (cs.indexOf('foodie') >= 0) push('food1', 'book', '먹고 싶은 맛집 예약·웨이팅 확인');
+  if (cs.indexOf('sight') >= 0) push('sight1', 'book', '핵심 명소 입장권 사전 예약');
+  if (cs.indexOf('quiet') >= 0) push('quiet1', 'book', '조용한 숙소·한적한 시간대 확인');
+  if (cs.indexOf('healing') >= 0) push('heal1', 'book', '온천·리조트 예약·수건 확인');
+  if (cs.indexOf('slow') >= 0) push('slow1', 'book', '하루 2~3곳 여유 동선 확인');
+  if (cs.indexOf('history') >= 0) push('hist1', 'book', '해설·가이드·관람 시간 확인');
+  if (cs.indexOf('shopnight') >= 0) push('shop1', 'book', '쇼핑 목록·면세점·야경 시간 확인');
+  if (cs.indexOf('drivep') >= 0) push('drv1', 'book', '주유·주차·드라이브 코스 확인');
+  if (cs.indexOf('nature') >= 0) push('nat1', 'pack', '등산화·우비·모기 기피제(트레킹 대비)');
   return arr;
 }
 function v49SyncChecks() {
@@ -18954,8 +19281,22 @@ function v49CityPass(d, fs) {
     const s = V49_SEASONS.find(function (x) { return x.v === fs.season; });
     if (s) { const avg = s.months.reduce(function (a, m) { return a + d.months[m - 1]; }, 0) / s.months.length; if (avg < 3.5) return false; }
   }
-  if (fs.style === '__concept') { if (!V49.concept.styles.some(function (s) { return d.styles.indexOf(s) >= 0; })) return false; }
-  else if (fs.style !== 'all') { if (d.styles.indexOf(fs.style) < 0) return false; }
+  if (fs.style === '__concept') {
+    /* 태그형으로 고른 컨셉이 하나라도 있으면 그 태그 중 하나는 맞아야 통과 (가성비·여유 같은 any 컨셉은 모든 곳 가능) */
+    const tagSel = v49StyleNorm(V49.concept.styles).map(v49StyleObj).filter(function (o) { return o && !o.any && o.tags.length; });
+    if (tagSel.length && !tagSel.some(function (o) { return o.tags.some(function (t) { return d.styles.indexOf(t) >= 0; }); })) return false;
+  }
+  else if (fs.style !== 'all') {
+    const fo = v49StyleObj(fs.style);
+    if (!fo || !(fo.any || fo.tags.some(function (t) { return d.styles.indexOf(t) >= 0; }))) return false;
+  }
+  const dt = v49Detail();
+  if (d.type === 'ov') {
+    if (dt.distance !== 'any' && v49DistBucket(d) !== dt.distance) return false;
+    if (dt.difficulty === 'easy' && d.difficulty !== '여유') return false;
+    if (dt.difficulty === 'normal' && d.difficulty !== '보통') return false;
+  }
+  if (dt.weather !== 'any') { const cl = d.clim || []; if (cl.indexOf(dt.weather) < 0) return false; }
   if (fs.q) {
     const hay = [d.name, d.country, d.region, d.point, d.tip, d.styles.join(' '), d.spots.join(' '), d.foods.join(' '), (d.acts || []).join(' ')].join(' ').toLowerCase();
     if (hay.indexOf(fs.q) < 0) return false;
@@ -18968,7 +19309,7 @@ function v49FilteredDest() {
   const score = function (d) {
     let s = 0;
     if (fs.month) s += (d.months[fs.month - 1] || 0) * 10;
-    if (V49.concept.styles.length) s += V49.concept.styles.filter(function (st) { return d.styles.indexOf(st) >= 0; }).length * 12;
+    if (V49.concept.styles.length) { const ml = v49ConceptMatchList(d); s += ml.length * 10 + ml.filter(function (k) { const o = v49StyleObj(k); return o && !o.any && o.tags.some(function (t) { return d.styles.indexOf(t) >= 0; }); }).length * 8; }
     if (V49._guess === d.key) s += 100;
     return s;
   };
@@ -19080,9 +19421,9 @@ function v49ConceptSummaryText() {
   if (c.whenMode === 'month' && c.month) parts.push(c.month + '월');
   else if (c.whenMode === 'date' && c.start) parts.push(fmtDateKR(c.start));
   parts.push(nightsLabel(v49Int(c.nights, 0, 14)));
-  if (v49TotalBudget()) parts.push('예산 ' + v49Won(v49TotalBudget()));
-  if (c.styles.length) parts.push('스타일 ' + c.styles.join('·'));
-  parts.push('속도 ' + v49PaceObj().l);
+  if (v49TotalBudget()) parts.push('예산 ' + v49Won(v49TotalBudget()) + (c.budgetQuick === '5000000' ? '(500만원 이상 기준)' : ''));
+  if (c.styles.length) parts.push('어떤 여행? ' + v49StyleNorm(c.styles).map(v49StyleLabel).join('·'));
+  parts.push('속도 ' + v49PaceObj().l + (c.paceManual ? '' : (v49ConceptPaceRec() ? ' (컨셉 추천)' : '')));
   return parts.join(' · ');
 }
 function v49Step1HTML() {
@@ -19110,12 +19451,22 @@ function v49Step1HTML() {
   }).join('') + '</select>';
   const budgetChips = '<button type="button" class="v49-chip' + (c.budgetMode === 'perPerson' ? ' on' : '') + '" data-v49-budget-mode="perPerson">1인 예산</button>' +
     '<button type="button" class="v49-chip' + (c.budgetMode === 'total' ? ' on' : '') + '" data-v49-budget-mode="total">총 예산</button>';
+  const selStyles = v49StyleNorm(c.styles);
   const styleChips = V49_STYLES.map(function (s) {
-    return '<button type="button" class="v49-chip' + (c.styles.indexOf(s) >= 0 ? ' on' : '') + '" data-v49-style="' + esc(s) + '" aria-pressed="' + (c.styles.indexOf(s) >= 0) + '">' + esc(s) + '</button>';
+    const on = selStyles.indexOf(s.k) >= 0;
+    return '<button type="button" class="v49-chip' + (on ? ' on' : '') + '" data-v49-style="' + esc(s.k) + '" aria-pressed="' + on + '">' + esc(s.l) + '</button>';
   }).join('');
   const paceChips = V49_PACES.map(function (p) {
     return '<button type="button" class="v49-chip' + (c.pace === p.v ? ' on' : '') + '" data-v49-pace="' + p.v + '">' + esc(p.l) + ' <small style="font-weight:700">(' + esc(p.sub) + ')</small></button>';
   }).join('');
+  const recPace = v49ConceptPaceRec();
+  const recPaceObj = recPace ? (V49_PACES.find(function (x) { return x.v === recPace; }) || null) : null;
+  const paceRecNote = recPaceObj ? ('<span class="v49-note" id="v49PaceRec" data-rec="' + esc(recPace) + '" style="margin:0">✨ 컨셉 추천 속도: <b>' + esc(recPaceObj.l) + '</b>' + (c.paceManual ? ' — 직접 고른 속도를 유지합니다' : (c.pace === recPace ? ' — 자동 적용됨' : '')) + '</span>') : '<span class="v49-note" id="v49PaceRec" style="margin:0">컨셉(조용하고 편안한·여유 있는 여행 → 여유롭게 / 관광지 순례 → 알차게)을 고르면 추천 속도가 자동으로 맞춰집니다</span>';
+  const bqSelected = c.budgetQuick || v49QuickBudgetMatch(c.budget);
+  const budgetQuickChips = V49_BUDGET_QUICK.map(function (q) {
+    return '<button type="button" class="v49-chip' + (bqSelected === q.v ? ' on' : '') + '" data-v49-budget-quick="' + q.v + '" aria-pressed="' + (bqSelected === q.v) + '">' + esc(q.l) + '</button>';
+  }).join('') + '<button type="button" class="v49-chip' + (bqSelected === 'custom' ? ' on' : '') + '" data-v49-budget-quick="custom">✏️ 직접입력</button>';
+  const budgetQuickNote = bqSelected === '5000000' ? '「500만원 이상」 기준 — 5,000,000원' + (c.budgetMode === 'perPerson' ? ' × ' + v49Int(c.people, 1, 10) + '명 = ' + esc(v49Won(5000000 * v49Int(c.people, 1, 10))) : '') + '으로 잡고 필요하면 직접 더 올리세요' : (c.budgetMode === 'perPerson' ? '1인 예산 기준 — 누르면 1인 × 인원 수 = 총 예산으로 계산됩니다' : '총 예산 기준 — 누른 금액 그대로 총 예산에 반영됩니다');
   const tb = v49TotalBudget();
   const budgetNote = tb ? '예상 총 예산 <b>' + esc(v49Won(tb)) + '</b>' + (c.budgetMode === 'perPerson' ? ' (1인 ' + esc(v49Won(c.budget)) + ' × ' + v49Int(c.people, 1, 10) + '명)' : '') : '금액을 입력하면 총 예산이 ⑦ 예산 정산에 반영됩니다.';
   return '<div class="v49-panel">' +
@@ -19131,8 +19482,35 @@ function v49Step1HTML() {
     '<div class="v49-row" style="margin-top:9px"><span class="v49-lbl" style="min-width:44px">예산</span><div class="v49-chips">' + budgetChips + '</div>' +
     '<span class="v49-wonwrap" style="flex:0 1 210px"><label class="sr-only" for="v49Budget">예산 금액</label><input id="v49Budget" class="v49-in v49-money" type="text" inputmode="numeric" autocomplete="off" placeholder="예: 800,000" value="' + esc(c.budget ? moneyStr(c.budget) : '') + '"><span class="v49-won">원</span></span>' +
     '<span class="v49-note" id="v49BudgetNote" style="margin:0">' + budgetNote + '</span></div>' +
-    '<div class="v49-row" style="margin-top:9px"><span class="v49-lbl" style="min-width:44px">스타일</span><div class="v49-chips" id="v49StyleChips">' + styleChips + '</div></div>' +
+    '<div class="v49-row" style="margin-top:6px"><span class="v49-lbl" style="min-width:44px">빠른 예산</span><div class="v49-chips" id="v49BudgetQuick">' + budgetQuickChips + '</div>' +
+    '<span class="v49-note" id="v49BudgetQuickNote" style="margin:0">' + esc(budgetQuickNote) + '</span></div>' +
+    '<div class="v49-row" style="margin-top:9px"><span class="v49-lbl" style="min-width:44px">어떤 여행?</span><div class="v49-chips" id="v49StyleChips">' + styleChips + '</div></div>' +
+    '<div class="v49-row"><span class="v49-note" style="margin:0 0 2px 44px">컨셉 · 복수 선택 (② 여행지 매칭과 ⑤ 추천 속도·⑥ 준비물로 이어집니다)</span></div>' +
     '<div class="v49-row"><span class="v49-lbl" style="min-width:44px">속도</span><div class="v49-chips">' + paceChips + '</div></div>' +
+    '<div class="v49-row" style="margin-top:2px"><span style="min-width:44px;display:inline-block"></span>' + paceRecNote + '</div>' +
+    (function () {
+      const dt = v49Detail(), n = v49DetailCount(), open = !!V49._moreOpen;
+      const chipsOf = function (field) {
+        return '<div class="v49-chips">' + V49_DETAIL_OPTS[field].map(function (p) {
+          const on = dt[field] === p[0];
+          return '<button type="button" class="v49-chip' + (on ? ' on' : '') + '" data-v49-detail="' + field + '" data-v49-dval="' + esc(p[0]) + '" aria-pressed="' + on + '">' + esc(p[1]) + '</button>';
+        }).join('') + '</div>';
+      };
+      const grp = function (title, field, sub) {
+        return '<div class="v49-more-row"><span class="v49-lbl" style="min-width:104px">' + title + '</span><div style="flex:1 1 240px">' + chipsOf(field) + (sub ? '<span class="v49-note" style="margin:2px 0 0">' + sub + '</span>' : '') + '</div></div>';
+      };
+      const showDiff = V49.concept.scope !== 'dom';
+      return '<details class="v49-more" id="v49More"' + (open ? ' open' : '') + '>' +
+        '<summary id="v49MoreSum">➕ 세부 조건 더 고르기 (선택)' + (n ? ' <span class="v49-more-badge" id="v49MoreBadge">' + n + '개 선택</span>' : ' <span class="v49-more-badge off" id="v49MoreBadge">0</span>') + '</summary>' +
+        '<div class="v49-more-body">' +
+        '<p class="v49-note" style="margin:0 0 4px">고르지 않아도 되고, 고르면 ② 여행지 필터·③ 숙소 검색·⑤ 일정 속도·⑥ 준비물에 함께 반영됩니다.</p>' +
+        grp('1. 이동 거리·비행', 'distance', '서울 출발 기준 비행시간으로 ② 해외 도시를 거릅니다(국내는 해당 없음)') +
+        grp('2. 숙소 취향', 'stay', '③ 숙소 공식 검색 키워드·추천 링크와 최종 보고서에 반영') +
+        grp('3. 걷기·체력 강도', 'fitness', '⑤ 하루 권장 장소 수(과밀 기준)와 ⑥ 준비물에 반영') +
+        grp('4. 원하는 날씨 분위기', 'weather', '② 도시의 계절·기후 태그로 거릅니다') +
+        (showDiff ? grp('5. 해외 여행 난이도', 'difficulty', '② 해외 도시의 난이도(쉬움=여유·인프라 좋음)로 거릅니다') : '') +
+        '</div></details>';
+    })() +
     '<div class="v49-summary" id="v49Step1Summary">🧭 ' + esc(v49ConceptSummaryText()) + '</div>' +
     '<div class="v49-row" style="margin-top:10px;justify-content:flex-end"><button type="button" class="v49-btn primary" data-v49-next="1" id="v49Step1Next">② 조건에 맞는 여행지 보기 →</button></div>' +
     '<!-- 랜덤·샘플은 ①에서 → ②로 이어지는 첫 화면 버튼 -->' +
@@ -19165,7 +19543,8 @@ function v49DestCardHTML(d, fs) {
   const isConf = V49.dest === d.key;
   const rev = v49ReviewOf(d.key);
   const revBadge = rev ? '<span class="v49-rbadge" data-v49-revbadge="' + esc(d.key) + '">★ 내 평가 ' + Number(rev.overall || 0).toFixed(1) + '</span>' : '';
-  const tags = d.styles.map(function (s) { return '<span class="v49-tag">' + esc(s) + '</span>'; }).join('');
+  const cm = V49.concept.styles.length ? v49ConceptMatchList(d) : [];
+  const tags = (cm.length ? '<span class="v49-tag gold" data-v49-cmatch="' + cm.length + '" title="' + esc(cm.map(v49StyleLabel).join(' · ')) + '">✨ 컨셉 ' + cm.length + '개 일치</span>' : '') + d.styles.map(function (s) { return '<span class="v49-tag">' + esc(v49TagLabel(s)) + '</span>'; }).join('');
   return '<article class="v49-card' + (isConf ? ' confirmed' : '') + '" data-v49-card="' + esc(d.key) + '" style="--c1:' + d.c1 + ';--c2:' + d.c2 + '">' +
     '<div class="v49-card-band"></div><div class="v49-card-in">' +
     '<div class="v49-card-top"><span class="v49-flag" aria-hidden="true">' + esc(d.flag) + '</span>' +
@@ -19192,20 +19571,21 @@ function v49Step2HTML() {
   const seasonChips = '<button type="button" class="v49-chip' + (f.season === 'auto' ? ' on' : '') + '" data-v49-fseason="auto">✨ ① 시기' + (fs.month ? ' (' + fs.month + '월)' : '') + '</button>' +
     '<button type="button" class="v49-chip' + (f.season === 'all' ? ' on' : '') + '" data-v49-fseason="all">전체</button>' +
     V49_SEASONS.map(function (s) { return '<button type="button" class="v49-chip' + (f.season === s.v ? ' on' : '') + '" data-v49-fseason="' + s.v + '">' + s.l + '</button>'; }).join('');
-  let styleChips = '<button type="button" class="v49-chip' + (f.style === 'auto' ? ' on' : '') + '" data-v49-fstyle="auto">' + (V49.concept.styles.length ? '✨ 내 스타일 (' + esc(V49.concept.styles.join('·')) + ')' : '✨ ① 스타일') + '</button>' +
+  let styleChips = '<button type="button" class="v49-chip' + (f.style === 'auto' ? ' on' : '') + '" data-v49-fstyle="auto">' + (V49.concept.styles.length ? '✨ 내 컨셉 (' + esc(v49StyleNorm(V49.concept.styles).map(v49StyleLabel).join('·')) + ')' : '✨ ① 컨셉') + '</button>' +
     '<button type="button" class="v49-chip' + (f.style === 'all' ? ' on' : '') + '" data-v49-fstyle="all">전체</button>' +
-    V49_STYLES.map(function (s) { return '<button type="button" class="v49-chip' + (f.style === s ? ' on' : '') + '" data-v49-fstyle="' + esc(s) + '">' + esc(s) + '</button>'; }).join('');
+    V49_STYLES.map(function (s) { return '<button type="button" class="v49-chip' + (f.style === s.k ? ' on' : '') + '" data-v49-fstyle="' + esc(s.k) + '">' + esc(s.l) + '</button>'; }).join('');
   const cards = list.length ? list.map(function (d) { return v49DestCardHTML(d, fs); }).join('') : '<div class="v49-empty">조건에 맞는 여행지가 없어요 — 조건 초기화를 누르거나 칩을 넓혀 보세요.</div>';
   return '<div class="v49-panel">' +
     '<div class="v49-ph"><span class="v49-pnum">2</span><h3 class="v49-ptitle">조건 압축 여행지 탐색 · 비교 → 최종 여행지 확정</h3></div>' +
-    '<p class="v49-psub">①에서 고른 구분·시기·스타일이 아래 필터에 <b>자동 반영</b>됩니다. 마음에 드는 곳은 <b>+ 비교 담기(최대 3곳)</b>로 나란히 비교한 뒤 <b>이 여행지로 확정!</b>을 누르세요.</p>' +
+    '<p class="v49-psub">①에서 고른 구분·시기·<b>어떤 여행?(컨셉)</b>이 아래 필터에 <b>자동 반영</b>됩니다. 카드에 <b>✨ 컨셉 N개 일치</b>가 많은 순서로 정렬되고, 마음에 드는 곳은 <b>+ 비교 담기(최대 3곳)</b>로 나란히 비교한 뒤 <b>이 여행지로 확정!</b>을 누르세요.</p>' +
     '<div class="v49-filters">' +
     '<div class="v49-filter-row"><input id="v49Search" class="v49-in v49-money" type="text" style="flex:1 1 190px;max-width:340px" placeholder="🔎 여행지·명소·스타일 검색 (예: 온천, 바다)" aria-label="여행지 검색" autocomplete="off" value="' + esc(f.q || '') + '"><button type="button" class="v49-btn sm" data-v49-freset="1" id="v49FilterReset">↺ 조건 초기화</button></div>' +
     '<div class="v49-filter-row"><span class="v49-flabel">구분</span><div class="v49-chips">' + scopeChips + '</div></div>' +
     '<div class="v49-filter-row"><span class="v49-flabel">권역</span><div class="v49-chips">' + regionChips + '</div></div>' +
     '<div class="v49-filter-row"><span class="v49-flabel">계절</span><div class="v49-chips">' + seasonChips + '</div></div>' +
-    '<div class="v49-filter-row"><span class="v49-flabel">스타일</span><div class="v49-chips">' + styleChips + '</div></div>' +
+    '<div class="v49-filter-row"><span class="v49-flabel">컨셉</span><div class="v49-chips">' + styleChips + '</div></div>' +
     '</div>' +
+    (function () { const act = v49DetailActiveList(); return act.length ? '<div class="v49-applied" id="v49DetailApplied">🎛 세부 조건 적용: ' + esc(act.join(' · ')) + ' <button type="button" class="v49-mini" data-v49-step="1">①에서 수정</button></div>' : '<div class="v49-applied none" id="v49DetailApplied">🎛 세부 조건: 선택 안 함 <button type="button" class="v49-mini" data-v49-step="1">①에서 고르기</button></div>'; })() +
     '<div class="v49-resultbar"><span id="v49ResultCount">결과 <b>' + list.length + '곳</b></span><span class="v49-note" style="margin:0">' + esc(fs.scope === 'dom' ? '국내 24개 시·군' : (fs.scope === 'ov' ? '해외 36개 도시' : '국내 24개 시·군 + 해외 36개 도시')) + ' 중 조건에 맞는 곳만 — 쾌적도 높은 순</span></div>' +
     '<div class="v49-cards" id="v49Cards">' + cards + '</div>' +
     '<div class="v49-row" style="margin-top:10px;justify-content:space-between"><button type="button" class="v49-btn" data-v49-prev="1">← ① 조건으로</button><button type="button" class="v49-btn primary" data-v49-next="1">확정한 여행지로 ③ 교통·숙소 →</button></div>' +
@@ -19220,8 +19600,9 @@ function v49StaySearchLinks() {
   const air = airbnbSearchUrl(m.name, { checkin: ci, checkout: co, adults: people });
   const ago = agodaUrl(m.name) + (ci ? '&checkIn=' + encodeURIComponent(ci) : '') + (ci && c.nights > 0 ? '&los=' + v49Int(c.nights, 0, 14) : '') + '&adults=' + people;
   const yan = yanoljaUrl(m.name + ' 숙소');
-  const trip = 'https://kr.trip.com/hotels/list?searchWord=' + encodeURIComponent(m.name) + (ci ? '&checkIn=' + encodeURIComponent(ci) + '&checkOut=' + encodeURIComponent(co || '') : '');
-  return { city: m.name, checkin: ci, checkout: co, adults: people, airbnb: air, agoda: ago, yanolja: yan, trip: trip };
+  const trip = 'https://kr.trip.com/hotels/list?searchWord=' + encodeURIComponent(m.name) + (ci ? '&checkIn=' + encodeURIComponent(ci) + '&checkOut=' + encodeURIComponent(co || '') : '') + '&adult=' + people;
+  const hotels = 'https://kr.hotels.com/Hotel-Search?destination=' + encodeURIComponent(m.name) + (ci ? '&startDate=' + encodeURIComponent(ci) + '&endDate=' + encodeURIComponent(co || '') : '') + '&adults=' + people;
+  return { city: m.name, checkin: ci, checkout: co, adults: people, airbnb: air, agoda: ago, yanolja: yan, trip: trip, hotels: hotels };
 }
 function v49CurOptions(cur) {
   return v49CurCodes().map(function (c) { return '<option value="' + esc(c) + '"' + (c === (cur || 'KRW') ? ' selected' : '') + '>' + esc(c === 'KRW' ? 'KRW 원' : c) + '</option>'; }).join('');
@@ -19237,13 +19618,14 @@ function v49Step3HTML() {
   const m = v49DestMeta(); if (!m) return v49PanelNoDest(3);
   const c3 = V49.cost3;
   const links = v49StaySearchLinks();
-  const sl = links ? '<div class="v49-row" style="margin-top:4px"><a class="v49-btn sm" id="v49StayAir" href="' + esc(links.airbnb) + '" target="_blank" rel="noopener">🏡 에어비앤비</a>' +
-    '<a class="v49-btn sm" id="v49StayAgoda" href="' + esc(links.agoda) + '" target="_blank" rel="noopener">🏨 아고다</a>' +
-    '<a class="v49-btn sm" id="v49StayYanolja" href="' + esc(links.yanolja) + '" target="_blank" rel="noopener">🛎️ 야놀자</a>' +
-    '<a class="v49-btn sm" id="v49StayTrip" href="' + esc(links.trip) + '" target="_blank" rel="noopener">🧳 트립닷컴</a></div>' +
+  const sl = links ? '<div class="v49-row" style="margin-top:4px"><a class="v49-btn sm" id="v49StayAir" href="' + esc(links.airbnb) + '" target="_blank" rel="noopener noreferrer">🏡 에어비앤비</a>' +
+    '<a class="v49-btn sm" id="v49StayAgoda" href="' + esc(links.agoda) + '" target="_blank" rel="noopener noreferrer">🏨 아고다</a>' +
+    '<a class="v49-btn sm" id="v49StayYanolja" href="' + esc(links.yanolja) + '" target="_blank" rel="noopener noreferrer">🛎️ 야놀자</a>' +
+    '<a class="v49-btn sm" id="v49StayTrip" href="' + esc(links.trip) + '" target="_blank" rel="noopener noreferrer">🧳 트립닷컴</a>' +
+    '<a class="v49-btn sm" id="v49StayHotels" href="' + esc(links.hotels) + '" target="_blank" rel="noopener noreferrer">🏩 호텔스닷컴</a></div>' +
     '<p class="v49-note" id="v49StaySearchHint">📅 ' + (links.checkin ? esc(links.checkin + ' ~ ' + links.checkout) + ' · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14)) : '날짜 미정 (①에서 출발일을 고르면 반영)') + ' · 👥 ' + links.adults + '명 — 확정한 여행지 「' + esc(links.city) + '」 기준 공식 검색 링크(새 탭)입니다. 요금·사진은 각 사이트에서 직접 확인합니다.</p>' : '';
   let html = '<div class="v49-panel"><div class="v49-ph"><span class="v49-pnum">3</span><h3 class="v49-ptitle">교통 · 숙소 · 통신/보험 선정</h3></div>' +
-    '<p class="v49-psub">확정한 여행지 <b>' + esc(m.flag + ' ' + m.name) + '</b> 기준으로 자동 분기됩니다. 직접 입력한 금액만 사용하며 <b>1원 단위</b>로 합산합니다.</p>';
+    '<p class="v49-psub">확정한 여행지 <b>' + esc(m.flag + ' ' + m.name) + '</b> 기준으로 자동 분기됩니다. 직접 입력한 금액만 사용하며 <b>1원 단위</b>로 합산합니다.</p>' + v49HubHTML();
   if (m.type === 'ov') {
     const ovl = (typeof ovLinks === 'function') ? ovLinks().links : {};
     html += '<div class="v49-subh">✈️ 항공권 <span class="v49-mini-note">공식 검색으로 가격을 확인하고 직접 입력하세요</span></div>' +
@@ -19277,7 +19659,23 @@ function v49Step3HTML() {
       '<div class="v49-field"><label for="v49cDomMoveMemo">메모</label><input id="v49cDomMoveMemo" data-v49-c3memo="domMove" class="v49-in" type="text" placeholder="예: 주차 2일" value="' + esc(c3.domMove.memo || '') + '"></div></div>' +
       '<p class="v49-note" id="v49DomCostNote">🧾 9. 경비 자동 계산 결과(현재 ' + esc(v49Won(cost ? cost.total : 0)) + ')가 ⑦ 예상 지출에 그대로 반영됩니다. 3~6번에서 체크한 명소·맛집·숙소·교통수단을 바꾸면 여기 값도 바로 바뀝니다.</p>';
   }
-  html += '<div class="v49-subh" style="margin-top:12px">🏨 숙소 공식 검색 바 <span class="v49-mini-note">확정한 도시 · 날짜 · 인원 자동 반영</span></div>' + sl +
+  const spf = v49StayPrefInfo();
+  let spfHtml = '';
+  if (spf && links) {
+    const kwq = encodeURIComponent(links.city + ' ' + spf.kw), kwEn = encodeURIComponent(spf.kw);
+    const pk = {
+      air: 'https://www.airbnb.co.kr/s/' + encodeURIComponent(links.city) + '/homes?query=' + kwEn + (links.checkin ? '&checkin=' + links.checkin + '&checkout=' + links.checkout : '') + '&adults=' + links.adults,
+      yan: 'https://www.yanolja.com/search/' + kwq,
+      ago: 'https://www.agoda.com/ko-kr/search?q=' + kwq + (links.checkin ? '&checkIn=' + links.checkin + '&los=' + Math.max(1, v49Int(V49.concept.nights, 0, 14)) : '') + '&adults=' + links.adults,
+      bok: 'https://www.booking.com/searchresults.ko.html?ss=' + kwq + (links.checkin ? '&checkin=' + links.checkin + '&checkout=' + links.checkout : '') + '&group_adults=' + links.adults
+    };
+    spfHtml = '<div class="v49-hub" id="v49StayPref" style="margin-top:6px"><div class="v49-hubhead">🛏️ 숙소 취향 추천 — ' + esc(spf.l) + ' <span class="v49-mini-note">' + esc(spf.tip) + ' · 검색어 「' + esc(links.city + ' ' + spf.kw) + '」</span></div><div class="v49-hubbtns">' +
+      '<a class="v49-btn sm" id="v49PrefAir" href="' + esc(pk.air) + '" target="_blank" rel="noopener noreferrer">🏡 에어비앤비 「' + esc(spf.kw) + '」</a>' +
+      '<a class="v49-btn sm" id="v49PrefYan" href="' + esc(pk.yan) + '" target="_blank" rel="noopener noreferrer">🛎️ 야놀자 「' + esc(spf.kw) + '」</a>' +
+      '<a class="v49-btn sm" id="v49PrefAgo" href="' + esc(pk.ago) + '" target="_blank" rel="noopener noreferrer">🏨 아고다 「' + esc(spf.kw) + '」</a>' +
+      '<a class="v49-btn sm" id="v49PrefBok" href="' + esc(pk.bok) + '" target="_blank" rel="noopener noreferrer">🛏️ 부킹닷컴 「' + esc(spf.kw) + '」</a></div></div>';
+  }
+  html += '<div class="v49-subh" style="margin-top:12px">🏨 숙소 공식 검색 바 <span class="v49-mini-note">확정한 도시 · 날짜 · 인원 자동 반영</span></div>' + sl + spfHtml +
     '<div class="v49-subh">➕ 숙소 직접 추가 <span class="v49-mini-note">1박 금액 × 박수 + 청소비·수수료 = 1원 단위 합산</span></div>' +
     '<div class="v49-grid">' +
     '<div class="v49-field"><label for="v49StayName">숙소 이름</label><input id="v49StayName" class="v49-in" type="text" placeholder="예: 난바 호텔" autocomplete="off"></div>' +
@@ -19357,18 +19755,32 @@ function v49Step4HTML() {
       const kindLabel = (V49_PICK_KINDS.find(function (k) { return k.k === p.kind; }) || { l: '명소' }).l;
       const yt = ytSearchUrl([m.name, p.name]);
       const gm = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.name + ' ' + p.name);
+      const pb = v49PickBookLinks(p.name) || {};
       return '<div class="v49-item" data-v49-pick="' + esc(p.id) + '">' +
         '<div class="v49-grow"><b>' + esc(p.name) + '</b> <span class="v49-tag">' + esc(kindLabel) + '</span>' +
         '<div class="v49-row" style="margin-top:4px"><span class="v49-wonwrap" style="flex:0 1 130px"><input class="v49-in v49-money" data-v49-pick-cost="' + esc(p.id) + '" type="text" inputmode="numeric" placeholder="예상 비용(원)" value="' + esc(p.cost ? moneyStr(p.cost) : '') + '" aria-label="' + esc(p.name) + ' 예상 비용"><span class="v49-won">원</span></span>' +
         '<input class="v49-in" data-v49-pick-memo="' + esc(p.id) + '" type="text" placeholder="메모 (선택)" value="' + esc(p.memo || '') + '" aria-label="' + esc(p.name) + ' 메모" style="flex:1 1 120px"></div></div>' +
-        '<a class="v49-mini" href="' + esc(yt) + '" target="_blank" rel="noopener">▶ 유튜브 영상</a>' +
-        '<a class="v49-mini" href="' + esc(gm) + '" target="_blank" rel="noopener">🗺️ Google 지도</a>' +
+        '<a class="v49-mini" data-v49-yt="' + esc(p.id) + '" href="' + esc(yt) + '" target="_blank" rel="noopener noreferrer">▶ 유튜브 영상</a>' +
+        '<a class="v49-mini" data-v49-gm="' + esc(p.id) + '" href="' + esc(gm) + '" target="_blank" rel="noopener noreferrer">🗺️ Google 지도</a>' +
+        '<span class="v49-bookrow" data-v49-bookrow="' + esc(p.id) + '">' +
+        '<a class="v49-mini" data-v49-book="klook" href="' + esc(pb.klook || '') + '" target="_blank" rel="noopener noreferrer">🎫 Klook 예약</a>' +
+        '<a class="v49-mini" data-v49-book="mrt" href="' + esc(pb.mrt || '') + '" target="_blank" rel="noopener noreferrer">🧳 마이리얼트립</a>' +
+        '<a class="v49-mini" data-v49-book="kkday" href="' + esc(pb.kkday || '') + '" target="_blank" rel="noopener noreferrer">🎡 KKday</a>' +
+        '<a class="v49-mini" data-v49-book="gyg" href="' + esc(pb.gyg || '') + '" target="_blank" rel="noopener noreferrer">🎟️ GetYourGuide</a></span>' +
         '<button type="button" class="v49-mini" data-v49-pick-day="' + esc(p.id) + '">+ DAY ' + v49Int(V49.itinDay || 1, 1, v49DayCount()) + '에 넣기</button>' +
         '<button type="button" class="v49-mini del" data-v49-pick-del="' + esc(p.id) + '" aria-label="' + esc(p.name) + ' 삭제">🗑️</button></div>';
     }).join('') : '<p class="v49-note" style="margin:0">아직 고른 항목이 없습니다. 위 추천 칩을 누르거나 아래에서 직접 추가하세요.</p>';
     const ps = v49PickSum();
     return '<div class="v49-panel"><div class="v49-ph"><span class="v49-pnum">4</span><h3 class="v49-ptitle">여행지 세부 선택 (명소 · 맛집 · 액티비티 · 사진명소)</h3></div>' +
       '<p class="v49-psub"><b>' + esc(m.flag + ' ' + m.name) + '</b>에서 갈 곳·먹을 곳·할 것을 하나하나 고르세요. 고른 항목은 <b>+ DAY에 넣기</b>로 ⑤ 일정에, 적은 금액은 ⑦ 예상 경비에 바로 반영됩니다.</p>' +
+      (function () { const hh = v49HubLinks(); if (!hh) return ''; const L = hh.links;
+        return '<div class="v49-hub" id="v49P4Hub"><div class="v49-hubhead">🎟️ ' + esc(m.name) + ' 관광지·투어·액티비티 예약 검색 <span class="v49-mini-note">도시 이름이 검색어로 들어간 공식 검색 링크 · 각 항목 카드에도 예약 링크 4종이 붙습니다</span></div><div class="v49-hubbtns">' +
+          '<a class="v49-btn sm" id="v49p4Klook" href="' + esc(L.klookTour) + '" target="_blank" rel="noopener noreferrer">🎫 Klook</a>' +
+          '<a class="v49-btn sm" id="v49p4Mrt" href="' + esc(L.mrtTour) + '" target="_blank" rel="noopener noreferrer">🧳 마이리얼트립</a>' +
+          '<a class="v49-btn sm" id="v49p4Kkday" href="' + esc(L.kkdayTour) + '" target="_blank" rel="noopener noreferrer">🎡 KKday</a>' +
+          '<a class="v49-btn sm" id="v49p4Gyg" href="' + esc(L.gygTour) + '" target="_blank" rel="noopener noreferrer">🎟️ GetYourGuide</a>' +
+          '<a class="v49-btn sm" id="v49p4Bookings" href="#v49PickList">📋 내 목록 예약 링크 보기</a></div></div>';
+      })() +
       rec('spot', '🏛️ 대표 명소', m.spots) + rec('food', '🍜 먹거리', m.foods) + rec('act', '🎢 액티비티', m.acts) +
       '<div class="v49-subh">➕ 직접 추가</div><div class="v49-grid">' +
       '<div class="v49-field"><label for="v49PickKind">종류</label><select id="v49PickKind" class="v49-in">' + V49_PICK_KINDS.map(function (k) { return '<option value="' + k.k + '">' + esc(k.l) + '</option>'; }).join('') + '</select></div>' +
@@ -19435,10 +19847,100 @@ function v49PanelNoDest(n) {
     '<div class="v49-row"><button type="button" class="v49-btn primary" data-v49-step="2">② 여행지 탐색으로 이동</button></div></div>';
 }
 
+/* ---------------- ⑤ 자동 코스 (국내 8. 일정·코스와 같은 흐름) ---------------- */
+function v49CourseObj() { if (!V49.course || typeof V49.course !== 'object') V49.course = { start: '09:00', end: '17:00', excl: [] }; if (!Array.isArray(V49.course.excl)) V49.course.excl = []; return V49.course; }
+function v49CoursePool() {
+  const m = v49DestMeta(); if (!m) return [];
+  const out = [];
+  if (m.type === 'ov') {
+    (V49.picks || []).forEach(function (p) { out.push({ id: p.id, name: p.name, kind: p.kind === 'food' ? 'meal' : 'visit', src: p.kind }); });
+  } else if (typeof CITY !== 'undefined' && CITY && CITY.id === m.id) {
+    const st = planStore(CITY.id);
+    (CITY.attractions || []).forEach(function (a, i) { if (st.attr.has(i)) out.push({ id: 'dom:attr:' + i, name: a.name, kind: 'visit', src: 'spot' }); });
+    (CITY.foods || []).forEach(function (f, i) { if (st.food.has(i) && !f.closedDown) out.push({ id: 'dom:food:' + i, name: f.name, kind: 'meal', src: 'food' }); });
+    (CITY.photos || []).forEach(function (p, i) { if (st.photo.has(i)) out.push({ id: 'dom:photo:' + i, name: p.name, kind: 'visit', src: 'photo' }); });
+  }
+  return out;
+}
+function v49CourseIncluded() { const ex = v49CourseObj().excl || []; return v49CoursePool().filter(function (x) { return ex.indexOf(x.id) < 0; }); }
+function v49ToMin(hm) { const mm = /^(\d{1,2}):(\d{2})$/.exec(String(hm || '')); return mm ? Number(mm[1]) * 60 + Number(mm[2]) : 0; }
+function v49AddMin(hm, mins) { const t0 = v49ToMin(hm); const t = Math.max(0, Math.min(23 * 60 + 59, t0 + mins)); return ('0' + Math.floor(t / 60)).slice(-2) + ':' + ('0' + (t % 60)).slice(-2); }
+function v49DayEndOver(day) {
+  const cs = v49CourseObj(), em = v49ToMin(cs.end || '17:00');
+  return v49ItinOfDay(day).some(function (it) { if (!it.time) return false; return v49ToMin(it.time) + v49Int(it.dwell, 0, 1440) > em; });
+}
+function v49CourseMake() {
+  const m = v49DestMeta();
+  const say = function (txt, cls) { const el = v49El('v49CourseMsg'); if (el) { el.textContent = txt; el.className = 'v49-msg' + (cls ? ' ' + cls : ''); } };
+  if (!m) return { ok: false };
+  const cs = v49CourseObj();
+  const pool = v49CourseIncluded();
+  if (!pool.length) { say('④에서 체크·추가한 장소가 없습니다 — ④에서 먼저 고르거나 아래에서 직접 추가하세요.', 'warn'); return { ok: false }; }
+  const sm = v49ToMin(cs.start || '09:00'), em = v49ToMin(cs.end || '17:00');
+  if (!(em > sm)) { say('⚠️ 마감 시간은 시작 시간보다 늦어야 합니다.', 'warn'); return { ok: false }; }
+  const D = v49DayCount(), N = pool.length, avail = em - sm;
+  const base = Math.floor(N / D), rem = N % D;
+  const gen = []; let idx = 0, tight = false, overDay = '';
+  const stamp = Date.now().toString(36);
+  for (let d = 1; d <= D; d++) {
+    const cnt = base + (d <= rem ? 1 : 0); if (!cnt) continue;
+    const slot = Math.floor(avail / cnt);
+    const dwell = Math.max(30, Math.min(180, Math.round((slot - 15) / 10) * 10));
+    if (slot < 45) tight = true;
+    for (let i = 0; i < cnt; i++) {
+      const a = pool[idx]; if (!a) break; idx++;
+      const t = v49AddMin(cs.start || '09:00', i * slot);
+      gen.push({ id: 'co_' + stamp + '_' + idx, day: d, time: t, kind: a.kind, place: a.name, dwell: dwell, memo: '', auto: true, srcId: a.id });
+      if (v49ToMin(t) + dwell > em) overDay = 'DAY ' + d;
+    }
+  }
+  V49.itin = gen; V49.itinDay = 1;
+  v49AfterStateChange(); v49RenderStep(); v49UpdateDock();
+  const pace = v49PaceObj();
+  let msg = '🧭 자동 코스 완성 — ' + N + '곳을 DAY 1~' + D + '에 시간 간격으로 균등 배분 (' + (cs.start || '09:00') + '~' + (cs.end || '17:00') + ' · 속도 「' + pace.l + '」 기준 하루 ' + v49PaceMax() + '곳)';
+  if (tight) msg += ' ⚠️ 하루 시간이 빠듯해요 — 마감 시간을 늘리거나 장소를 줄여 보세요.';
+  if (overDay) msg += ' ⏰ ' + overDay + ' 마감 시간(' + (cs.end || '17:00') + ') 초과 — 시간을 늘리거나 장소를 줄이세요.';
+  say(msg, (tight || overDay) ? 'warn' : 'ok');
+  showToast('🧭 자동 코스 — ' + N + '곳을 ' + D + '일 일정에 배분했습니다.');
+  return { ok: true, n: N, tight: tight, overDay: overDay };
+}
+
+/* ---------------- ⑦ 예산 대비 비용 리포트 (마무리) ---------------- */
+function v49CostReportHTML(ns) {
+  ns = ns || 'v49';
+  const est = v49Estimate(), act = v49ActualCats(), actTot = v49ActualTotal();
+  const budget = v49TotalBudget(), people = v49Int(V49.concept.people, 1, 10);
+  const actOn = v49ActualEntered();
+  const perEst = Math.round(est.total / Math.max(1, people)), perAct = Math.round(actTot / Math.max(1, people));
+  const diffEst = budget - est.total, diffAct = budget - actTot;
+  const badgeEst = !budget ? '<span class="v49-warnbadge">총 예산 미입력</span>' : (diffEst >= 0 ? '<span class="v49-cbadge pos" id="' + ns + 'CostBadge">여유 ' + esc(v49Won(diffEst)) + '</span>' : '<span class="v49-cbadge neg" id="' + ns + 'CostBadge">예산 초과 ' + esc(v49Won(-diffEst)) + '</span>');
+  const badgeAct = actOn ? (!budget ? '' : (diffAct >= 0 ? '<span class="v49-cbadge pos" id="' + ns + 'CostBadgeAct">실제 여유 ' + esc(v49Won(diffAct)) + '</span>' : '<span class="v49-cbadge neg" id="' + ns + 'CostBadgeAct">실제 예산 초과 ' + esc(v49Won(-diffAct)) + '</span>')) : '';
+  const tot = Math.max(1, est.total);
+  const bars = V49_ACT_CATS.map(function (c) {
+    const e = est.cats[c.k] || 0, a = actOn ? (act[c.k] || 0) : 0;
+    const pct = Math.round(e / tot * 1000) / 10;
+    return '<div class="v49-catbar" data-v49-catbar="' + c.k + '" data-pct="' + pct + '"><span class="lbl">' + esc(c.l) + '</span>' +
+      '<span class="track"><i style="width:' + Math.max(e > 0 ? 2 : 0, pct) + '%"></i></span>' +
+      '<span class="amt"><b>' + esc(v49Won(e)) + '</b> <small>' + pct + '%</small>' + (actOn ? ' · 실제 ' + esc(v49Won(a)) : '') + '</span></div>';
+  }).join('');
+  return '<div class="v49-costrep" id="' + ns + 'CostReport">' +
+    '<div class="v49-subh">📊 예산 대비 비용 리포트 <span class="v49-mini-note">총 예산 vs 예상 지출 vs 실제 지출 · 1원 단위</span></div>' +
+    '<div class="v49-budget-grid">' +
+    '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="' + ns + 'CostBudget">' + (budget ? esc(v49Won(budget)) : '미입력') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="' + ns + 'CostEst">' + esc(v49Won(est.total)) + '</div><div class="s">1인당 ' + esc(v49Won(perEst)) + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">실제 지출</div><div class="v" id="' + ns + 'CostAct">' + (actOn ? esc(v49Won(actTot)) : '미입력') + '</div><div class="s">1인당 ' + (actOn ? esc(v49Won(perAct)) : '—') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">예산 대비 (예상 기준) ' + badgeEst + '</div><div class="v" id="' + ns + 'CostDiff">' + (budget ? (diffEst >= 0 ? '여유 ' + esc(v49Won(diffEst)) : '초과 ' + esc(v49Won(-diffEst))) : '—') + '</div>' + (badgeAct ? '<div class="s">' + badgeAct + '</div>' : '') + '</div>' +
+    '</div>' +
+    '<div class="v49-catbars" id="' + ns + 'CostBars">' + bars + '</div>' +
+    '<p class="v49-note" id="' + ns + 'CostPer">1인당 — 예상 <b>' + esc(v49Won(perEst)) + '</b>' + (actOn ? ' · 실제 <b>' + esc(v49Won(perAct)) + '</b>' : '') + ' (' + people + '명 기준) · 남은 예산(예상) ' + (budget ? (diffEst >= 0 ? esc(v49Won(diffEst)) : '초과 ' + esc(v49Won(-diffEst))) : '—') + (actOn && budget ? ' · 실제 차액 ' + (diffAct >= 0 ? '남음 ' + esc(v49Won(diffAct)) : '초과 ' + esc(v49Won(-diffAct))) : '') + '</p>' +
+    '</div>';
+}
+function v49UpdateCostReport() { const w = v49El('v49CostReport'); if (w) w.outerHTML = v49CostReportHTML('v49'); }
+
 /* ---------------- ⑤ 일정 타임라인 ---------------- */
 function v49ItinOfDay(day) { return (V49.itin || []).filter(function (x) { return v49Int(x.day, 1, 15) === v49Int(day, 1, 15); }); }
 function v49DayStops(day) { return v49ItinOfDay(day).filter(function (x) { return x.kind !== 'move'; }).length; }
-function v49DayOver(day) { return v49DayStops(day) > v49PaceObj().max; }
+function v49DayOver(day) { return v49DayStops(day) > v49PaceMax(); }
 function v49Step5HTML() {
   const m = v49DestMeta(); if (!m) return v49PanelNoDest(5);
   const D = v49DayCount(), d = v49Dates(), cur = v49Int(V49.itinDay || 1, 1, D);
@@ -19457,7 +19959,7 @@ function v49Step5HTML() {
     const gm = m.type === 'ov' ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.name + ' ' + place)) : mapUrl(place);
     const yt = ytSearchUrl([m.name, place]);
     return '<div class="v49-sit" data-v49-itin="' + esc(it.id) + '">' +
-      '<span class="v49-sit-time">' + esc(it.time || '시간 미정') + '</span>' +
+      (it.time ? '<input type="time" class="v49-in v49-sit-time" data-v49-itin-time="' + esc(it.id) + '" value="' + esc(it.time) + '" aria-label="일정 시간">' : '<span class="v49-sit-time">시간 미정</span>') +
       '<span class="v49-kindbadge v49-kind-' + esc(it.kind || 'visit') + '">' + esc(kindLabel[it.kind] || '방문') + '</span>' +
       '<span class="v49-sit-place">' + esc(place) + '</span>' +
       (it.dwell ? '<span class="v49-meta">⏱ ' + v49Int(it.dwell, 0, 1440) + '분</span>' : '') +
@@ -19467,13 +19969,34 @@ function v49Step5HTML() {
       '<a class="v49-mini" href="' + esc(gm) + '" target="_blank" rel="noopener">🗺️ 지도</a>' +
       '<a class="v49-mini" href="' + esc(yt) + '" target="_blank" rel="noopener">▶ 유튜브</a>' +
       '<button type="button" class="v49-mini del" data-v49-itin-del="' + esc(it.id) + '" aria-label="' + esc(place) + ' 삭제">🗑️</button></span>' +
-      (it.memo ? '<span class="v49-sit-memo">📝 ' + esc(it.memo) + '</span>' : '') + '</div>';
+      '<input class="v49-in v49-sit-memo" data-v49-itin-memo="' + esc(it.id) + '" type="text" maxlength="200" placeholder="📝 메모 (선택)" value="' + esc(it.memo || '') + '" aria-label="일정 메모">' + '</div>';
   }).join('') : '<p class="v49-note" style="margin:0">DAY ' + cur + '에 아직 일정이 없습니다. 아래에서 시간·분류·장소를 정해 하나씩 추가해 보세요.</p>';
   const over = v49DayOver(cur);
-  const warnHtml = over ? '<div class="v49-warnbadge" id="v49OverDay" role="status">⚠️ 과밀 경고 — DAY ' + cur + '에 방문 장소 ' + v49DayStops(cur) + '곳 (속도 「' + esc(pace.l) + '」 기준 하루 ' + pace.max + '곳). 일정을 나누거나 속도를 바꿔 보세요.</div>' :
-    '<p class="v49-note" id="v49OverDay" style="margin:0">여행 속도 「' + esc(pace.l) + '」 = 하루 ' + pace.max + '곳까지 권장 · DAY ' + cur + ' 현재 ' + v49DayStops(cur) + '곳' + (v49DayStops(cur) === pace.max ? ' (한 곳 더 넣으면 과밀 경고)' : '') + '</p>';
+  const pmax = v49PaceMax(), pmwhy = v49PaceMaxWhy();
+  const fit = v49Detail().fitness;
+  const fitNote = fit === 'low' ? ' 🚶 걷기 적게·이동 편하게 — 하루 ' + pmax + '곳·이동 짧은 코스 위주로 잡아 보세요.' : (fit === 'high' ? ' 🥾 많이 걸어도 OK — 하루 ' + pmax + '곳까지 여유 있게 담을 수 있어요.' : '');
+  const endOver = v49DayEndOver(cur);
+  const endWarn = endOver ? '<div class="v49-warnbadge" id="v49EndOver" role="status">⏰ 마감 시간 초과 — DAY ' + cur + '에 마감(' + esc(v49CourseObj().end || '17:00') + ') 뒤까지 일정이 잡혀 있어요. 시간을 조정하거나 장소를 줄여 보세요.</div>' : '';
+  const warnHtml = over ? '<div class="v49-warnbadge" id="v49OverDay" role="status">⚠️ 과밀 경고 — DAY ' + cur + '에 방문 장소 ' + v49DayStops(cur) + '곳 (속도 「' + esc(pace.l) + '」' + (pmwhy ? '·' + esc(pmwhy) : '') + ' 기준 하루 ' + pmax + '곳). 일정을 나누거나 속도를 바꿔 보세요.' + esc(fitNote) + '</div>' :
+    '<p class="v49-note" id="v49OverDay" style="margin:0">여행 속도 「' + esc(pace.l) + '」' + (pmwhy ? ' · ' + esc(pmwhy) : '') + ' = 하루 ' + pmax + '곳까지 권장 · DAY ' + cur + ' 현재 ' + v49DayStops(cur) + '곳' + (v49DayStops(cur) === pmax ? ' (한 곳 더 넣으면 과밀 경고)' : '') + ' · 컨셉 추천 속도 「' + esc(((V49_PACES.find(function (x) { return x.v === v49ConceptPaceRec(); }) || pace).l)) + '」' + esc(fitNote) + '</p>';
   return '<div class="v49-panel"><div class="v49-ph"><span class="v49-pnum">5</span><h3 class="v49-ptitle">일차별 상세 일정 (타임라인)</h3></div>' +
     '<p class="v49-psub">①의 <b>' + esc(nightsLabel(v49Int(V49.concept.nights, 0, 14))) + '</b>에 맞춰 DAY 1~DAY ' + D + ' 탭이 자동으로 맞춰집니다. 시간은 기기 네이티브 <b>&lt;input type="time"&gt;</b> 선택기로 고릅니다.</p>' +
+    (function () {
+      const cs = v49CourseObj(), pool = v49CoursePool(), ex = cs.excl || [], inc = pool.filter(function (x) { return ex.indexOf(x.id) < 0; });
+      const chips = pool.length ? pool.map(function (x) {
+        const on = ex.indexOf(x.id) < 0;
+        return '<button type="button" class="v49-chip' + (on ? ' on' : '') + '" data-v49-course-toggle="' + esc(x.id) + '" aria-pressed="' + on + '">' + (on ? '✓ ' : '＋ ') + esc((x.kind === 'meal' ? '🍜 ' : '📍 ') + x.name) + '</button>';
+      }).join('') : '<span class="v49-note" style="margin:0">④에서 체크·추가한 장소가 없습니다 — ④에서 고르면 여기에 선택 칩으로 보입니다.</span>';
+      return '<div class="v49-course" id="v49Course"><div class="v49-subh">🧭 자동 코스 만들기 <span class="v49-mini-note">④에서 고른 장소를 선택 칩으로 빼고 담을 수 있어요 — 누르면 포함/제외 토글</span></div>' +
+        '<div class="v49-chips" id="v49CourseChips">' + chips + '</div>' +
+        '<div class="v49-row" style="margin-top:7px;align-items:flex-end">' +
+        '<div class="v49-field" style="flex:0 1 132px"><label for="v49CourseStart">하루 시작 시간</label><input type="time" id="v49CourseStart" class="v49-in" value="' + esc(cs.start || '09:00') + '"></div>' +
+        '<div class="v49-field" style="flex:0 1 132px"><label for="v49CourseEnd">하루 마감 시간</label><input type="time" id="v49CourseEnd" class="v49-in" value="' + esc(cs.end || '17:00') + '"></div>' +
+        '<button type="button" class="v49-btn primary" id="v49CourseMake" data-v49-course-make="1">🧭 자동 코스 만들기</button>' +
+        '<button type="button" class="v49-btn sm" id="v49CourseClear" data-v49-course-clear="1">일정 비우기</button>' +
+        '<span class="v49-msg" id="v49CourseMsg"></span></div>' +
+        '<p class="v49-note" id="v49CourseNote">포함 ' + inc.length + '/' + pool.length + '곳 · 속도 「' + esc(pace.l) + '」' + (pmwhy ? '·' + esc(pmwhy) : '') + ' 기준 하루 ' + pmax + '곳까지 · 시작 ' + esc(cs.start || '09:00') + ' ~ 마감 ' + esc(cs.end || '17:00') + ' · 만들면 DAY 1~' + D + '에 시간 간격으로 균등 배분되고 이후 시간·메모·순서를 직접 수정할 수 있습니다.</p></div>';
+    })() +
     '<div class="v49-daytabs" id="v49DayTabs" role="tablist" aria-label="일차 탭">' + tabsHtml + '</div>' +
     '<div class="v49-grid" style="margin-top:9px">' +
     '<div class="v49-field"><label for="v49ItinTime">시간</label><input type="time" id="v49ItinTime" class="v49-in"></div>' +
@@ -19484,7 +20007,7 @@ function v49Step5HTML() {
     '<div class="v49-field" style="justify-content:flex-end"><button type="button" class="v49-btn primary" id="v49ItinAdd" data-v49-itin-add="1">+ DAY ' + cur + '에 추가</button></div></div>' +
     '<p class="v49-msg" id="v49ItinMsg"></p>' +
     '<div class="v49-list" id="v49ItinList">' + listHtml + '</div>' +
-    '<div style="margin-top:8px">' + warnHtml + '</div>' +
+    '<div class="v49-row" style="margin-top:8px">' + warnHtml + endWarn + '</div>' +
     (m.type === 'dom' ? '<div class="v49-row" style="margin-top:8px"><button type="button" class="v49-btn sm" data-v49-classic="s7">🧭 기존 8. 일정·코스 (자동 코스·지도 동선) 열기</button><span class="v49-note" style="margin:0">국내 24개 시·군의 최단동선 자동 코스·코스 지도·GPX와 그대로 이어집니다.</span></div>' : '<p class="v49-note">해외 일정은 여기서 짠 뒤 📄 최종 보고서에 그대로 들어갑니다. 기존 해외 상세의 일정 플래너(v47)도 📋 상세 화면에서 그대로 쓸 수 있습니다.</p>') +
     '<div class="v49-row" style="margin-top:10px;justify-content:space-between"><button type="button" class="v49-btn" data-v49-prev="1">← ④ 세부 선택</button><button type="button" class="v49-btn primary" data-v49-next="1">⑥ 준비물 체크리스트 →</button></div></div>';
 }
@@ -19597,6 +20120,8 @@ function v49Step7HTML() {
     '<div class="v49-grid">' + actInputs + '</div>' +
     '<div class="v49-row" style="margin-top:6px"><button type="button" class="v49-btn sm" data-v49-act-fill="1">📋 예상 지출을 실제 칸에 채우기</button><span class="v49-msg" id="v49ActMsg"></span></div>' +
     '</div>' + rateBlock +
+    '<div class="v49-panel" id="v49FinalPanel">' + v49CostReportHTML('v49') +
+    '<div class="v49-row" style="margin-top:8px"><button type="button" class="v49-btn primary" data-v49-final-report="1" id="v49FinalReport7">📄 최종 여행 보고서</button><button type="button" class="v49-btn" data-v49-final-save="1" id="v49FinalSave7">💾 저장</button><span class="v49-msg" id="v49FinalMsg7"></span></div></div>' +
     '<div class="v49-panel"><div class="v49-row" style="justify-content:space-between"><button type="button" class="v49-btn" data-v49-prev="1">← ⑥ 준비물</button><button type="button" class="v49-btn primary" data-v49-next="1">⑧ 여행 후 기록·평가 →</button></div></div>';
 }
 
@@ -19642,7 +20167,12 @@ function v49Step8HTML() {
     '<div class="v49-row" style="margin-top:8px"><button type="button" class="v49-btn primary" id="v49RevSave" data-v49-rev-save="1">💾 평가 저장하기</button><span class="v49-msg" id="v49RevMsg" aria-live="polite">' + (cur ? '저장된 평가가 있습니다 — 수정 후 다시 저장할 수 있어요.' : '') + '</span></div>' +
     '<div class="v49-subh" style="margin-top:12px">📚 지난 여행 평가 기록장 <span class="v49-mini-note">' + reviews.length + '개</span></div>' +
     '<div class="v49-list" id="v49RevList">' + revRows + '</div>' +
-    '<div class="v49-row" style="margin-top:10px;justify-content:space-between"><button type="button" class="v49-btn" data-v49-prev="1">← ⑦ 예산</button><button type="button" class="v49-btn primary" data-v49-dock-report="1">📄 최종 여행 보고서 보기</button></div></div>';
+    '<div class="v49-final" id="v49FinalActions"><div class="v49-subh">✅ 마무리 — 비용 리포트 → 보고서 → 저장</div>' +
+    '<div class="v49-row"><button type="button" class="v49-btn primary" id="v49FinalCost" data-v49-final-cost="1">📊 예산 대비 비용 리포트</button>' +
+    '<button type="button" class="v49-btn" id="v49FinalReport" data-v49-final-report="1">📄 최종 여행 보고서</button>' +
+    '<button type="button" class="v49-btn" id="v49FinalSave" data-v49-final-save="1">💾 저장</button></div>' +
+    '<span class="v49-msg" id="v49FinalMsg" aria-live="polite"></span></div>' +
+    '<div class="v49-row" style="margin-top:10px;justify-content:space-between"><button type="button" class="v49-btn" data-v49-prev="1">← ⑦ 예산</button></div></div>';
 }
 
 let _v49Rendering = false;
@@ -19774,7 +20304,8 @@ function v49OpenCompare() {
   html += row('유형', function (d) { return d.type === 'dom' ? '🇰🇷 국내 시·군' : '🌏 해외 도시'; });
   html += row('추천 월', function (d) { return esc(v49BestMonthsTxt(d)); });
   html += row('월별 쾌적도<br><small>1~12월 · 1~5</small>', function (d) { return v49BarsHTML(d, v49ConceptMonth()); });
-  html += row('스타일', function (d) { return d.styles.map(function (s) { return '<span class="v49-tag">' + esc(s) + '</span>'; }).join(' '); });
+  html += row('스타일', function (d) { return d.styles.map(function (s) { return '<span class="v49-tag">' + esc(v49TagLabel(s)) + '</span>'; }).join(' '); });
+  html += row('컨셉 일치', function (d) { const cm = V49.concept.styles.length ? v49ConceptMatchList(d) : []; return cm.length ? '<span class="v49-tag gold">✨ ' + cm.length + '개</span> ' + esc(cm.map(v49StyleLabel).join(' · ')) : '—'; });
   html += row('비행·이동', function (d) { return esc(d.flight); });
   html += row('핵심 포인트', function (d) { return esc(d.point); });
   html += row('난이도', function (d) { return esc(d.difficulty); });
@@ -19800,11 +20331,13 @@ function v49ReportHTML() {
     '<dt>한 줄 컨셉</dt><dd>' + esc(c.quick || '—') + '</dd>' +
     '<dt>구분 · 동행 · 인원</dt><dd>' + esc(v49ScopeLabel()) + ' · ' + esc(v49CompanionLabel()) + ' · ' + people + '명</dd>' +
     '<dt>시기 · 기간</dt><dd>' + esc(v49PeriodLabel()) + '</dd>' +
-    '<dt>예산 기준</dt><dd>' + (budget ? (c.budgetMode === 'perPerson' ? '1인 예산 ' + esc(v49Won(c.budget)) + ' × ' + people + '명 = ' : '총 예산 ') + esc(v49Won(budget)) : '미입력') + '</dd>' +
-    '<dt>스타일</dt><dd>' + esc(c.styles.length ? c.styles.join(' · ') : '미선택') + '</dd>' +
-    '<dt>여행 속도</dt><dd>' + esc(v49PaceObj().l + ' (' + v49PaceObj().sub + ')') + '</dd></dl></div>';
+    '<dt>예산 기준</dt><dd>' + (budget ? (c.budgetMode === 'perPerson' ? '1인 예산 ' + esc(v49Won(c.budget)) + ' × ' + people + '명 = ' : '총 예산 ') + esc(v49Won(budget)) : '미입력') + (c.budgetQuick === '5000000' ? ' <b>(500만원 이상 기준)</b>' : '') + '</dd>' +
+    '<dt>어떤 여행? (컨셉)</dt><dd>' + esc(c.styles.length ? v49StyleNorm(c.styles).map(v49StyleLabel).join(' · ') : '미선택') + '</dd>' +
+    '<dt>여행 속도</dt><dd>' + esc(v49PaceObj().l + ' (' + v49PaceObj().sub + ')') + (v49ConceptPaceRec() ? esc(' · 컨셉 추천: ' + (V49_PACES.find(function (x) { return x.v === v49ConceptPaceRec(); }) || { l: '' }).l + (c.paceManual ? ' (직접 선택)' : ' (자동)')) : '') + '</dd>' +
+    '<dt>세부 조건</dt><dd>' + (function () { const dt = v49Detail(), a = []; if (V49.concept.scope !== 'dom') a.push('이동 거리 ' + v49DetailLabel('distance', dt.distance)); a.push('숙소 취향 ' + (dt.stay ? v49DetailLabel('stay', dt.stay) : '선택 안 함')); a.push('걷기·체력 ' + (dt.fitness ? v49DetailLabel('fitness', dt.fitness) : '선택 안 함')); a.push('날씨 분위기 ' + v49DetailLabel('weather', dt.weather)); if (V49.concept.scope !== 'dom') a.push('해외 난이도 ' + v49DetailLabel('difficulty', dt.difficulty)); return esc(a.join(' · ')); })() + '</dd></dl></div>';
   h += '<div class="v49-rp-sec"><h4>② 확정 여행지</h4>' + (m ? '<dl class="v49-kv"><dt>여행지</dt><dd>' + esc(m.flag + ' ' + m.name + ' — ' + m.sub + ' · ' + m.region) + '</dd>' +
-    '<dt>추천 월</dt><dd>' + esc(v49BestMonthsTxt(m)) + '</dd><dt>스타일</dt><dd>' + esc(m.styles.join(' · ')) + '</dd>' +
+    '<dt>추천 월</dt><dd>' + esc(v49BestMonthsTxt(m)) + '</dd><dt>스타일 태그</dt><dd>' + esc(m.styles.map(v49TagLabel).join(' · ')) + '</dd>' +
+    (c.styles.length ? '<dt>컨셉 일치</dt><dd>' + esc(v49ConceptMatchList(m).map(v49StyleLabel).join(' · ') || '일치 없음') + '</dd>' : '') +
     '<dt>핵심 포인트</dt><dd>' + esc(m.point) + '</dd><dt>이동</dt><dd>' + esc(m.flight + ' · 난이도 ' + m.difficulty) + '</dd><dt>팁</dt><dd>' + esc(m.tip) + '</dd>' +
     (rev ? '<dt>내 평가</dt><dd>★ ' + Number(rev.overall || 0).toFixed(1) + (rev.season ? ' · 추천 계절 ' + esc(rev.season) : '') + '</dd>' : '') + '</dl>' : '<p class="v49-note">아직 여행지를 확정하지 않았습니다.</p>') + '</div>';
   const c3 = V49.cost3;
@@ -19864,7 +20397,7 @@ function v49ReportHTML() {
     '<div class="v49-kpi"><div class="k">1인당 예상</div><div class="v">' + esc(v49Won(Math.round(est.total / Math.max(1, people)))) + '</div><div class="s">' + people + '명 기준</div></div>' +
     '</div>' +
     '<div style="overflow-x:auto;margin-top:8px"><table class="v49-cat-table"><thead><tr><th>카테고리</th><th class="num">예상</th><th class="num">실제</th></tr></thead><tbody>' + catRows +
-    '<tr class="total"><td>합계</td><td class="num">' + esc(v49Won(est.total)) + '</td><td class="num">' + (actOn ? esc(v49Won(actTot)) : '—') + '</td></tr></tbody></table></div></div>';
+    '<tr class="total"><td>합계</td><td class="num">' + esc(v49Won(est.total)) + '</td><td class="num">' + (actOn ? esc(v49Won(actTot)) : '—') + '</td></tr></tbody></table></div>' + v49CostReportHTML('v49rp') + '</div>';
   h += '<div class="v49-rp-sec"><h4>⑧ 여행 후 기록 · 여행지 평가</h4>' + (rev ?
     '<dl class="v49-kv"><dt>종합 별점</dt><dd>★ ' + Number(rev.overall || 0).toFixed(1) + ' / 5</dd>' +
     '<dt>세부 별점</dt><dd>가성비 ' + (rev.value || 0) + ' · 교통 편의 ' + (rev.transit || 0) + ' · 먹거리 ' + (rev.food || 0) + ' · 재방문 의사 ' + (rev.revisit || 0) + '</dd>' +
@@ -20006,20 +20539,20 @@ function v49RandomPick() {
   const c = V49.concept;
   c.scope = d.type === 'dom' ? 'dom' : 'ov';
   V49._guess = d.key;
-  if (!c.styles.length) c.styles = d.styles.slice(0, 2);
+  if (!c.styles.length) c.styles = v49StyleNorm(d.styles.slice(0, 2));
   if (!c.companion) c.companion = 'couple';
   if (c.whenMode === 'undecided') { const good = []; for (let i = 0; i < 12; i++) if (d.months[i] >= 4) good.push(i + 1); c.whenMode = 'month'; c.month = good.length ? good[Math.floor(Math.random() * good.length)] : 4; }
   if (c.nights == null || c.nights === 2) c.nights = 2 + Math.floor(Math.random() * 3);
   V49.filters.scope = 'auto'; V49.filters.season = 'auto'; V49.filters.style = 'auto'; V49.filters.region = 'all'; V49.filters.q = '';
   V49.started = true; V49.step = 2;
   v49Persist(); v49RenderAll();
-  v49QuickMsg('🎲 랜덤으로 「' + d.name + '」을(를) 골랐어요 — ' + d.flag + ' ' + nightsLabel(c.nights) + ' · ' + c.month + '월 · ' + c.styles.join('·') + '. ②에서 조건을 바꾸거나 「이 여행지로 확정!」을 누르세요.');
+  v49QuickMsg('🎲 랜덤으로 「' + d.name + '」을(를) 골랐어요 — ' + d.flag + ' ' + nightsLabel(c.nights) + ' · ' + c.month + '월 · ' + v49StyleNorm(c.styles).map(v49StyleLabel).join('·') + '. ②에서 조건을 바꾸거나 「이 여행지로 확정!」을 누르세요.');
   showToast('🎲 랜덤 여행 — ' + d.name + ' (' + nightsLabel(c.nights) + ')');
 }
 function v49Sample() {
   const c = V49.concept;
   c.quick = '오사카 3박 4일, 맛집·쇼핑 위주로';
-  c.scope = 'ov'; c.companion = 'couple'; c.people = 2; c.whenMode = 'month'; c.month = 4; c.nights = 3; c.budgetMode = 'total'; c.budget = 1200000; c.styles = ['맛집', '쇼핑']; c.pace = 'normal';
+  c.scope = 'ov'; c.companion = 'couple'; c.people = 2; c.whenMode = 'month'; c.month = 4; c.nights = 3; c.budgetMode = 'total'; c.budget = 1200000; c.budgetQuick = ''; c.styles = ['foodie', 'shopnight']; c.pace = 'normal'; c.paceManual = false;
   V49._guess = 'ov:osaka';
   V49.filters = { q: '', scope: 'auto', region: 'all', season: 'auto', style: 'auto' };
   V49.compare = []; V49.started = true; V49.step = 2;
@@ -20056,7 +20589,7 @@ async function v49SaveTrip() {
   v49RenderStepsBar(); v49UpdateDock();
   showToast('💾 「' + title + '」 8단계 여정을 저장했습니다.');
   window.__v49Saved = { id: entry.id, title: title, count: arr.length };
-  return entry;
+  return { id: entry.id, title: title, count: arr.length };
 }
 function v49OnTripDeleted(id) { if (V49.tripId === id) { V49.tripId = null; v49Persist(); } }
 async function v49LoadTrip(t) {
@@ -20118,7 +20651,7 @@ function v49NewJourney() {
 
 /* ---------------- 이벤트 ---------------- */
 function v49OnRootClick(e) {
-  const t = e.target && e.target.closest ? e.target.closest('[data-v49-step],[data-v49-scope],[data-v49-comp],[data-v49-people-minus],[data-v49-people-plus],[data-v49-when],[data-v49-budget-mode],[data-v49-style],[data-v49-pace],[data-v49-next],[data-v49-prev],[data-v49-fscope],[data-v49-fregion],[data-v49-fseason],[data-v49-fstyle],[data-v49-freset],[data-v49-cmp-add],[data-v49-cmp-rem],[data-v49-cmp-open],[data-v49-cmp-clear],[data-v49-confirm],[data-v49-cmp-confirm],[data-v49-transit-type],[data-v49-dommove],[data-v49-stay-add],[data-v49-stay-del],[data-v49-p4tab],[data-v49-addpick],[data-v49-pick-add],[data-v49-pick-del],[data-v49-pick-day],[data-v49-dayplace],[data-v49-itinday],[data-v49-itin-add],[data-v49-itin-del],[data-v49-itin-up],[data-v49-itin-down],[data-v49-chk-add],[data-v49-chk-del],[data-v49-chk-regen],[data-v49-star],[data-v49-season],[data-v49-rev-save],[data-v49-rev-edit],[data-v49-rev-del],[data-v49-act-fill],[data-v49-budget-apply],[data-v49-rate-fetch],[data-v49-classic],[data-v49-random],[data-v49-sample],[data-v49-dock-report]') : null;
+  const t = e.target && e.target.closest ? e.target.closest('[data-v49-step],[data-v49-scope],[data-v49-comp],[data-v49-people-minus],[data-v49-people-plus],[data-v49-when],[data-v49-budget-mode],[data-v49-budget-quick],[data-v49-detail],[data-v49-course-toggle],[data-v49-course-make],[data-v49-course-clear],[data-v49-final-cost],[data-v49-final-report],[data-v49-final-save],[data-v49-style],[data-v49-pace],[data-v49-next],[data-v49-prev],[data-v49-fscope],[data-v49-fregion],[data-v49-fseason],[data-v49-fstyle],[data-v49-freset],[data-v49-cmp-add],[data-v49-cmp-rem],[data-v49-cmp-open],[data-v49-cmp-clear],[data-v49-confirm],[data-v49-cmp-confirm],[data-v49-transit-type],[data-v49-dommove],[data-v49-stay-add],[data-v49-stay-del],[data-v49-p4tab],[data-v49-addpick],[data-v49-pick-add],[data-v49-pick-del],[data-v49-pick-day],[data-v49-dayplace],[data-v49-itinday],[data-v49-itin-add],[data-v49-itin-del],[data-v49-itin-up],[data-v49-itin-down],[data-v49-chk-add],[data-v49-chk-del],[data-v49-chk-regen],[data-v49-star],[data-v49-season],[data-v49-rev-save],[data-v49-rev-edit],[data-v49-rev-del],[data-v49-act-fill],[data-v49-budget-apply],[data-v49-rate-fetch],[data-v49-classic],[data-v49-random],[data-v49-sample],[data-v49-dock-report]') : null;
   if (!t) return;
   const d = t.dataset;
   if (d.v49Step) { e.preventDefault(); v49GoStep(d.v49Step); return; }
@@ -20132,8 +20665,50 @@ function v49OnRootClick(e) {
   if (d.v49PeoplePlus) { V49.concept.people = Math.min(10, v49Int(V49.concept.people, 1, 10) + 1); v49AfterStateChange(); v49RenderStep(); return; }
   if (d.v49When) { V49.concept.whenMode = d.v49When; if (d.v49When === 'month' && !V49.concept.month) V49.concept.month = 4; if (d.v49When === 'date' && !V49.concept.start) { const n = new Date(); V49.concept.start = toISO(new Date(n.getFullYear(), n.getMonth() + 1, n.getDate())); } v49AfterStateChange(); v49RenderStep(); return; }
   if (d.v49BudgetMode) { V49.concept.budgetMode = d.v49BudgetMode; v49AfterStateChange(); v49RenderStep(); return; }
-  if (d.v49Style) { const s = d.v49Style, i = V49.concept.styles.indexOf(s); if (i >= 0) V49.concept.styles.splice(i, 1); else V49.concept.styles.push(s); V49.filters.style = 'auto'; v49AfterStateChange(); v49RenderStep(); return; }
-  if (d.v49Pace) { V49.concept.pace = d.v49Pace; v49AfterStateChange(); v49RenderStep(); return; }
+  if (d.v49Style) {
+    const s = d.v49Style; const cur = v49StyleNorm(V49.concept.styles); const i = cur.indexOf(s);
+    if (i >= 0) cur.splice(i, 1); else cur.push(s);
+    V49.concept.styles = cur; V49.filters.style = 'auto';
+    if (!V49.concept.paceManual) { const rec = v49ConceptPaceRec(); if (rec) V49.concept.pace = rec; }
+    v49AfterStateChange(); v49RenderStep(); return;
+  }
+  if (d.v49Pace) { V49.concept.pace = d.v49Pace; V49.concept.paceManual = true; v49AfterStateChange(); v49RenderStep(); return; }
+  if (d.v49CourseMake) { v49CourseMake(); return; }
+  if (d.v49CourseClear) { V49.itin = []; v49AfterStateChange(); v49RenderStep(); v49UpdateDock(); { const el = v49El('v49CourseMsg'); if (el) { el.textContent = '일정을 비웠습니다.'; el.className = 'v49-msg'; } } return; }
+  if (d.v49CourseToggle) {
+    const id = d.v49CourseToggle, cs = v49CourseObj(), i = cs.excl.indexOf(id);
+    if (i >= 0) cs.excl.splice(i, 1); else cs.excl.push(id);
+    v49Persist(); v49RenderStep(); return;
+  }
+  if (d.v49FinalCost) { v49GoStep(7); setTimeout(function () { const el = v49El('v49CostReport'); if (el && el.scrollIntoView) { try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (er) { } } }, 80); return; }
+  if (d.v49FinalReport) { v49OpenReport(); return; }
+  if (d.v49FinalSave) {
+    v49SaveTrip().then(function (r) {
+      if (r) { const el = v49El('v49FinalMsg'); if (el) { el.textContent = '💾 「' + r.title + '」 저장 완료 — 저장된 여행 ' + r.count + '개 · 상세 화면의 여행 목록에서 다시 불러올 수 있어요.'; el.className = 'v49-msg ok'; } const e7 = v49El('v49FinalMsg7'); if (e7) { e7.textContent = '💾 저장 완료'; } }
+    });
+    return;
+  }
+  if (d.v49Detail) {
+    const f = d.v49Detail, v = d.v49Dval == null ? '' : d.v49Dval;
+    const dt = V49.concept.detail || (V49.concept.detail = { distance: 'any', stay: '', fitness: '', weather: 'any', difficulty: 'any' });
+    const def = (f === 'stay' || f === 'fitness') ? '' : 'any';
+    dt[f] = (dt[f] === v) ? def : v;
+    v49AfterStateChange(); v49RenderStep(); return;
+  }
+  if (d.v49BudgetQuick) {
+    if (d.v49BudgetQuick === 'custom') {
+      V49.concept.budgetQuick = 'custom';
+      const chips = document.querySelectorAll('[data-v49-budget-quick]');
+      for (let i = 0; i < chips.length; i++) { const on = chips[i].getAttribute('data-v49-budget-quick') === 'custom'; chips[i].classList.toggle('on', on); chips[i].setAttribute('aria-pressed', on ? 'true' : 'false'); }
+      const qn = v49El('v49BudgetQuickNote'); if (qn) qn.textContent = '직접입력 — 금액 칸에서 고치세요(1인/총 예산 기준에 따라 계산됩니다)';
+      v49Persist();
+      const inp = v49El('v49Budget'); if (inp) { inp.focus(); try { inp.select(); } catch (e) { } }
+      return;
+    }
+    const amt = v49Num(d.v49BudgetQuick);
+    V49.concept.budget = amt; V49.concept.budgetQuick = d.v49BudgetQuick;
+    v49AfterStateChange(); v49RenderStep(); return;
+  }
   if (d.v49Next) {
     const cur = V49.step;
     if (cur === 1) { V49.filters.scope = 'auto'; V49.filters.season = 'auto'; V49.filters.style = 'auto'; V49.filters.region = 'all'; V49.filters.q = ''; }
@@ -20267,6 +20842,13 @@ function v49OnChange(e) {
   if (t.id === 'v49AutoBudget') { OV.autoBudget = !!t.checked; v49Persist(); v49RenderStep(); return; }
   if (t.id === 'v49Month') { V49.concept.month = v49Int(t.value, 1, 12); V49.filters.season = 'auto'; v49AfterStateChange(); v49RenderStep(); return; }
   if (t.id === 'v49Start') { const v = String(t.value || ''); if (v) { V49.concept.start = v; } else V49.concept.start = ''; v49AfterStateChange(); v49RenderStep(); return; }
+  if (t.id === 'v49CourseStart') { v49CourseObj().start = String(t.value || '09:00').slice(0, 5); v49Persist(); return; }
+  if (d && d.v49ItinTime) {
+    const it = (V49.itin || []).find(function (x) { return x.id === d.v49ItinTime; });
+    if (it) { it.time = String(t.value || '').slice(0, 5); V49.itin.sort(function (a, b) { const ka = v49Int(a.day, 1, 15) - v49Int(b.day, 1, 15); if (ka) return ka; return (a.time || '99:99').localeCompare(b.time || '99:99'); }); v49Persist(); v49RenderStep(); v49AfterStateChange(); }
+    return;
+  }
+  if (t.id === 'v49CourseEnd') { v49CourseObj().end = String(t.value || '17:00').slice(0, 5); v49Persist(); return; }
   if (t.id === 'v49Nights') { V49.concept.nights = v49Int(t.value, 0, 14); V49.itinDay = Math.min(v49DayCount(), Math.max(1, v49Int(V49.itinDay, 1, 15))); v49AfterStateChange(); v49RenderStep(); return; }
   if (d.v49RateCurSel) { }
   if (t.id === 'v49RateCurSel') { V49.rateCur = t.value; v49Persist(); v49RenderStep(); return; }
@@ -20275,9 +20857,10 @@ function v49OnChange(e) {
     /* 실제 지출 칸: blur 시 전체 재렌더 대신 값·합계만 갱신(연속 입력 중 입력칸이 사라지지 않게) */
     V49.actual[t.dataset.v49Act] = moneyNum(t.value); V49.actualEntered = v49ActualEntered();
     const wrap7 = v49El('v49Step7Calc'); if (wrap7) wrap7.innerHTML = v49Step7CalcHTML();
+    v49UpdateCostReport();
     v49Persist(); v49UpdateDock(); return;
   }
-  if (t.id === 'v49Budget') { V49.concept.budget = moneyNum(t.value); v49Persist(); v49RenderStep(); v49AfterStateChange(); return; }
+  if (t.id === 'v49Budget') { V49.concept.budget = moneyNum(t.value); V49.concept.budgetQuick = v49QuickBudgetMatch(V49.concept.budget); v49Persist(); v49RenderStep(); v49AfterStateChange(); return; }
   if (t.id === 'v49Search') { V49.filters.q = String(t.value || ''); v49RenderStep(); return; }
   if (d.v49PickCost) { const p = (V49.picks || []).find(function (x) { return x.id === d.v49PickCost; }); if (p) { p.cost = moneyNum(t.value); v49Persist(); v49UpdatePickCount(); v49AfterStateChange(); } return; }
   if (d.v49PickMemo) { const p = (V49.picks || []).find(function (x) { return x.id === d.v49PickMemo; }); if (p) { p.memo = String(t.value || '').slice(0, 80); v49Persist(); } return; }
@@ -20335,7 +20918,13 @@ function v49OnInput(e) {
   if (t.id === 'v49RevTip') { V49.rev.tip = String(t.value || '').slice(0, 600); return; }
   if (t.id === 'v49Search') { V49.filters.q = String(t.value || ''); clearTimeout(V49._sqT); V49._sqT = setTimeout(function () { if (V49.step === 2) { const val = V49.filters.q; v49RenderStep(); const s = v49El('v49Search'); if (s) { s.focus(); try { s.setSelectionRange(s.value.length, s.value.length); } catch (er) { } } } }, 160); return; }
   if (t.id === 'v49Budget') {
-    V49.concept.budget = moneyNum(t.value); v49AfterStateChange();
+    V49.concept.budget = moneyNum(t.value);
+    V49.concept.budgetQuick = v49QuickBudgetMatch(V49.concept.budget);
+    const bq = document.querySelectorAll('[data-v49-budget-quick]');
+    for (let i = 0; i < bq.length; i++) { const on = bq[i].getAttribute('data-v49-budget-quick') === V49.concept.budgetQuick; bq[i].classList.toggle('on', on); bq[i].setAttribute('aria-pressed', on ? 'true' : 'false'); }
+    const qn = v49El('v49BudgetQuickNote');
+    if (qn) qn.textContent = V49.concept.budgetQuick === '5000000' ? '「500만원 이상」 기준 — 5,000,000원으로 잡았습니다(직접 더 올릴 수 있음)' : (V49.concept.budgetMode === 'perPerson' ? '1인 예산 기준 — 직접 입력 금액이 1인 × 인원 수로 총 예산에 반영됩니다' : '총 예산 기준 — 직접 입력 금액이 그대로 총 예산에 반영됩니다');
+    v49AfterStateChange();
     const note = v49El('v49BudgetNote'); const tb = v49TotalBudget();
     if (note) note.innerHTML = tb ? '예상 총 예산 <b>' + esc(v49Won(tb)) + '</b>' + (V49.concept.budgetMode === 'perPerson' ? ' (1인 ' + esc(v49Won(V49.concept.budget)) + ' × ' + v49Int(V49.concept.people, 1, 10) + '명)' : '') : '금액을 입력하면 총 예산이 ⑦ 예산 정산에 반영됩니다.';
     const sm = v49El('v49Step1Summary'); if (sm) sm.textContent = '🧭 ' + v49ConceptSummaryText();
@@ -20353,10 +20942,12 @@ function v49OnInput(e) {
   if (d.v49Act != null) {
     V49.actual[d.v49Act] = moneyNum(t.value); V49.actualEntered = v49ActualEntered();
     const wrap = v49El('v49Step7Calc'); if (wrap) wrap.innerHTML = v49Step7CalcHTML();
+    v49UpdateCostReport();
     v49UpdateDock(); return;
   }
   if (d.v49PickCost) { const p = (V49.picks || []).find(function (x) { return x.id === d.v49PickCost; }); if (p) { p.cost = moneyNum(t.value); v49UpdatePickCount(); } return; }
   if (d.v49PickMemo) { const p = (V49.picks || []).find(function (x) { return x.id === d.v49PickMemo; }); if (p) p.memo = String(t.value || '').slice(0, 80); return; }
+  if (d.v49ItinMemo) { const it = (V49.itin || []).find(function (x) { return x.id === d.v49ItinMemo; }); if (it) it.memo = String(t.value || '').slice(0, 200); return; }
   if (t.id === 'v49Rate') {
     const code = v49RateCur(); const n = ovParseNum(String(t.value || '').replace(/,/g, ''));
     if (isFinite(n) && n > 0) { OV.rates[code] = Math.round(n * 100) / 100; OV.rateMeta[code] = { src: '직접 입력' }; } else { delete OV.rates[code]; delete OV.rateMeta[code]; }
@@ -20393,6 +20984,7 @@ function v49Bind() {
     root.addEventListener('click', v49OnRootClick);
     root.addEventListener('change', v49OnChange);
     root.addEventListener('input', v49OnInput);
+    root.addEventListener('toggle', function (e) { if (e.target && e.target.id === 'v49More') V49._moreOpen = !!e.target.open; }, true);
   }
   if (dk) {
     dk.addEventListener('click', function (e) {
@@ -20487,8 +21079,11 @@ window.__v49 = {
   stayKrw: v49StayKrw, krw: v49Krw, confirm: v49ConfirmDest,
   save: v49SaveTrip, load: v49LoadTrip, openReport: v49OpenReport,
   isActive: v49IsActive, exit: v49ExitToClassic, enter: v49EnterPlanner,
-  steps: V49_STEP_NAMES, styles: V49_STYLES, paces: V49_PACES, companions: V49_COMPANIONS,
-  stayLinks: v49StaySearchLinks, dayCount: v49DayCount, dayStops: v49DayStops, dayOver: v49DayOver
+  steps: V49_STEP_NAMES, styles: V49_STYLES, paces: V49_PACES, companions: V49_COMPANIONS, budgetQuick: V49_BUDGET_QUICK,
+  styleLabel: v49StyleLabel, styleNorm: v49StyleNorm, conceptMatches: v49ConceptMatchList, paceRec: v49ConceptPaceRec,
+  detail: v49Detail, detailCount: v49DetailCount, detailLabel: v49DetailLabel, paceMax: v49PaceMax, distBucket: v49DistBucket, flightHours: v49FlightHours, stayPref: v49StayPrefInfo,
+  coursePool: v49CoursePool, courseMake: v49CourseMake, dayEndOver: v49DayEndOver, costReport: v49CostReportHTML,
+  stayLinks: v49StaySearchLinks, hubLinks: v49HubLinks, pickBookLinks: v49PickBookLinks, dayCount: v49DayCount, dayStops: v49DayStops, dayOver: v49DayOver
 };
 try { Object.defineProperty(window.__v49, 'state', { get: function () { return V49; }, configurable: true }); } catch (e) { window.__v49.state = V49; }
 
