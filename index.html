@@ -1944,7 +1944,7 @@
   @media(max-width:560px){ .mode-switch{gap:4px;} .mode-btn{font-size:12px;padding:6px 10px;} }
   body.overseas-mode{padding-top:0;}
   body.overseas-mode nav.quick,
-  body.overseas-mode .routebar > :not(.mode-switch),
+  body.overseas-mode .routebar > :not(.v67-reco-wrap),
   body.overseas-mode #heroSub,
   body.overseas-mode #heroChips,
   body.overseas-mode #tripGallery,
@@ -2840,13 +2840,9 @@
     body.v49-on #v49Steps .v49-step{padding:7px 10px 7px 7px;font-size:12.5px;gap:5px;}
     body.v49-on #v49Steps .v49-step-no{width:18px;height:18px;font-size:10px;}
   }
-  /* 🌍 해외 여행 = 8단계 여정 플래너 단일 화면: 본문 맨 위에 「내 여행 저장/불러오기/삭제」 바 + 국내/해외 전환 스위치 유지 */
-  body.overseas-mode.v49-full .tripbar{display:block!important;padding:7px 10px;margin-top:8px;}
-  body.overseas-mode.v49-full .tripbar .tb-head,
-  body.overseas-mode.v49-full .tripbar .tb-row:not(.tb-actions),
-  body.overseas-mode.v49-full .tripbar .tb-nights,
-  body.overseas-mode.v49-full .tripbar .tb-status{display:none!important;}
-  body.overseas-mode.v49-full .tripbar .tb-actions{margin:0;}
+  /* v67 — 🌍 해외 여행: 「내 여행」 통합 카드가 그대로 보이고 그 아래 ①~⑧ 해외 플래너가 이어진다 */
+  body.overseas-mode .tripbar{display:grid!important;padding:11px 12px;margin-top:10px;}
+  body.overseas-mode .tripbar .tb-title-row{display:none!important;} /* v67 — 해외 플래너는 제목을 여행지·기간으로 자동 생성하므로 국내 자동 제목 줄은 숨김 */
   body.overseas-mode #v49ClassicBtn{display:none!important;}
   body.no-city #v49ClassicBtn{display:none!important;} /* v56 — 확정한 국내 상세가 있을 때만 📋 상세 화면 표시 */
   body.overseas-mode #overseasPanel{display:none!important;}
@@ -2957,6 +2953,132 @@
     .pt59-item{font-size:11.4px;}
     .pt59-popover.pt59-info .pt59-desc{font-size:11.6px;}
   }
+
+  /* ================= v67 — 국내 8단계 완전 통합 (내 여행 카드 · 여행지 추천 · 맞춤 준비물 · 여행 후 별점 평가) ================= */
+  /* v49 별도 플래너 셸은 해외 여행 모드 전용 — 국내 통합 화면에서는 숨긴다 */
+  body:not(.overseas-mode) #v49Root,
+  body:not(.overseas-mode) #v49Dock{display:none !important;}
+  body.overseas-mode .routebar{padding:10px 12px;}
+  body.overseas-mode .routebar > .v67-reco-wrap{display:block !important;}
+
+  /* 내 여행 카드 — 모드 스위치 · 인원 · 예산 · 컨셉 접이식 */
+  .tripbar .tb-head{align-items:center;}
+  .tripbar .tb-head .mode-switch{margin:0 0 0 auto;box-shadow:none;background:var(--pt50-bg-f7fbff);border-color:var(--pt50-bd-cfe0ee);padding:3px;}
+  .tripbar .tb-head .tb-reset{margin-left:0;}
+  .tripbar .tb-actions.tb-legacy{display:none !important;}
+  .tb-nights-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;}
+  .tb-nights-row .tb-nights{flex:0 1 auto;}
+  .v67-base-row{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;}
+  .v67-base-field{display:flex;flex-wrap:wrap;align-items:center;gap:6px;min-width:0;}
+  .v67-base-field > label{font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap;}
+  .v67-people-stepper{display:inline-flex;align-items:center;border:1px solid var(--pt50-bd-cfe0ee);border-radius:10px;background:var(--pt50-bg-ffffff);overflow:hidden;}
+  .v67-people-stepper button{width:32px;height:36px;border:0;background:var(--pt50-bg-eaf4fc);color:var(--pt50-fg-145a86);font:inherit;font-size:17px;font-weight:900;cursor:pointer;line-height:1;}
+  .v67-people-stepper button:hover{background:var(--pt50-bg-d8ebfc);}
+  .v67-people-stepper button:focus-visible{outline:2px solid var(--sky-400);outline-offset:-2px;}
+  .v67-people-stepper input{width:46px;height:36px;border:0;border-left:1px solid var(--pt50-bd-cfe0ee);border-right:1px solid var(--pt50-bd-cfe0ee);text-align:center;font:inherit;font-size:13.5px;font-weight:900;color:var(--ink);background:var(--pt50-bg-ffffff);padding:0;}
+  .v67-people-stepper .unit{padding:0 7px 0 4px;font-size:11.5px;font-weight:800;color:var(--ink-3);}
+  .v67-wonwrap{display:inline-flex;align-items:center;gap:5px;flex:0 1 190px;min-width:132px;}
+  .v67-wonwrap input{flex:1 1 auto;min-width:0;width:100%;padding:8px 10px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:10px;font:inherit;font-size:13px;font-weight:900;color:var(--ink);background:var(--pt50-bg-ffffff);text-align:right;font-variant-numeric:tabular-nums;}
+  .v67-wonwrap .won{font-size:12px;font-weight:800;color:var(--ink-2);}
+  .v67-wonwrap input:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .v67-base-note{flex:1 1 100%;font-size:11.5px;font-weight:700;color:var(--ink-3);line-height:1.5;margin:0;}
+  .v67-nights-sel{display:inline-flex;align-items:center;gap:6px;}
+  .v67-nights-sel label{font-size:12px;font-weight:800;color:var(--ink-2);white-space:nowrap;}
+  .v67-nights-sel select{padding:7px 9px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:10px;font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);background:var(--pt50-bg-ffffff);}
+  .v67-nights-sel select:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .v67-concept{margin-top:2px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:13px;background:var(--pt50-bg-f7fbff);padding:0 11px;}
+  .v67-concept > summary,.v67-reco > summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:9px 0;font-size:13px;font-weight:900;color:var(--pt50-fg-0f3d5e);}
+  .v67-concept > summary::-webkit-details-marker,.v67-reco > summary::-webkit-details-marker{display:none;}
+  .v67-concept > summary::before,.v67-reco > summary::before{content:'▸';font-size:12px;color:var(--pt50-fg-145a86);}
+  .v67-concept[open] > summary::before,.v67-reco[open] > summary::before{content:'▾';}
+  .v67-concept-sum{font-size:11.5px;font-weight:800;color:var(--pt50-fg-145a86);overflow-wrap:anywhere;}
+  .v67-concept-body{padding:2px 0 10px;border-top:1px dashed var(--pt50-bd-d3e2ef);display:grid;gap:8px;}
+  .v67-crow{display:flex;flex-wrap:wrap;align-items:flex-start;gap:5px 9px;}
+  .v67-clbl{flex:0 0 auto;min-width:76px;font-size:11.8px;font-weight:900;color:var(--pt50-fg-0f3d5e);padding-top:5px;}
+  .v67-chips{display:flex;flex-wrap:wrap;gap:5px;flex:1 1 220px;min-width:0;}
+  .v67-chip{border:1px solid var(--pt50-bd-cfe0ee);background:var(--pt50-bg-ffffff);border-radius:999px;padding:5px 10px;font:inherit;font-size:12px;font-weight:800;color:var(--pt50-fg-0f3d5e);cursor:pointer;line-height:1.25;white-space:nowrap;}
+  .v67-chip:hover{border-color:var(--pt50-bd-8cc4ec);background:var(--pt50-bg-eaf4fc);}
+  .v67-chip.on{background:var(--pt50-bg-0f3d5e);border-color:var(--pt50-bg-0f3d5e);color:var(--pt50-fg-ffffff);}
+  .v67-chip:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .v67-cnote{flex:1 1 100%;font-size:11.3px;font-weight:700;color:var(--pt50-fg-54718a);line-height:1.5;margin:0;}
+  .v67-more-badge{display:inline-flex;align-items:center;background:var(--pt50-bg-0f3d5e);color:var(--pt50-fg-ffffff);border-radius:99px;font-size:11px;font-weight:900;padding:2px 8px;}
+  .v67-more-badge.off{background:var(--pt50-bg-dbe8f3);color:var(--pt50-fg-54718a);}
+
+  /* 여행지 고르기 + 조건으로 추천받기 */
+  .v67-rb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 8px;}
+  .v67-rb-title{margin:0;font-size:14px;font-weight:900;color:var(--sky-700);}
+  .v67-rb-sub{font-size:11.5px;font-weight:700;color:var(--ink-3);}
+  .v67-reco{margin-top:10px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:14px;background:var(--pt50-bg-f7fbff);padding:0 11px;}
+  .v67-reco-count{font-size:11.5px;font-weight:800;color:var(--pt50-fg-145a86);}
+  .v67-reco-body{padding:2px 0 11px;border-top:1px dashed var(--pt50-bd-d3e2ef);display:grid;gap:8px;}
+  .v67-reco-filters{display:grid;gap:6px;}
+  .v67-reco-q{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:10px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink);background:var(--pt50-bg-ffffff);}
+  .v67-reco-q:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .v67-reco-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:7px;}
+  .v67-dcard{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;border:1px solid var(--pt50-bd-cfe0ee);border-radius:12px;padding:9px 10px;background:var(--pt50-bg-ffffff);cursor:pointer;font:inherit;min-width:0;width:100%;}
+  .v67-dcard:hover{border-color:var(--sky-400);box-shadow:0 4px 12px var(--pt50-sh-k2369a0a140);}
+  .v67-dcard:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .v67-dcard-top{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;width:100%;}
+  .v67-dcard-nm{font-size:13.5px;font-weight:900;color:var(--ink);}
+  .v67-dcard-rg{font-size:10.8px;font-weight:800;color:var(--pt50-fg-54718a);}
+  .v67-dcard-pt{font-size:11.3px;font-weight:700;color:var(--ink-2);line-height:1.4;overflow-wrap:anywhere;}
+  .v67-dcard-tags{display:flex;flex-wrap:wrap;gap:3px;}
+  .v67-dcard-tag{font-size:10px;font-weight:800;color:var(--pt50-fg-145a86);background:var(--pt50-bg-eaf4fc);border:1px solid var(--pt50-bd-cfe3f4);border-radius:999px;padding:1px 6px;}
+  .v67-dcard-match{font-size:10.5px;font-weight:900;color:var(--pt50-fg-7a5a10);background:var(--pt50-bg-fff3cf);border:1px solid var(--pt50-bd-f0d78a);border-radius:999px;padding:1px 6px;}
+  .v67-dcard-sub{font-size:10.8px;font-weight:700;color:var(--pt50-fg-54718a);line-height:1.35;}
+  .v67-empty{padding:14px 6px;text-align:center;font-size:12.5px;font-weight:700;color:var(--pt50-fg-54718a);}
+
+  /* 8. 일정·코스 아래 맞춤 준비물 체크리스트 */
+  .v67-prep{margin-top:14px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:14px;background:var(--pt50-bg-f7fbff);padding:0 12px;}
+  .v67-prep > summary{list-style:none;cursor:pointer;display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;padding:10px 0;font-size:13.5px;font-weight:900;color:var(--pt50-fg-0f3d5e);}
+  .v67-prep > summary::-webkit-details-marker{display:none;}
+  .v67-prep > summary::before{content:'▸';font-size:12px;color:var(--pt50-fg-145a86);}
+  .v67-prep[open] > summary::before{content:'▾';}
+  .v67-prep-count{font-size:11.5px;font-weight:800;color:var(--pt50-fg-145a86);}
+  .v67-prep-body{padding:4px 0 11px;border-top:1px dashed var(--pt50-bd-d3e2ef);display:grid;gap:9px;}
+  .v67-prep-prog{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:900;color:var(--pt50-fg-0f3d5e);}
+  .v67-prep-bar{flex:1 1 auto;height:9px;border-radius:999px;background:var(--pt50-bg-dbe8f3);overflow:hidden;}
+  .v67-prep-bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--sky-400),var(--sky-600));}
+  .v67-prep-cat{display:grid;gap:5px;}
+  .v67-prep-cath{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;font-weight:900;color:var(--pt50-fg-145a86);}
+  .v67-prep-cath small{font-size:11px;font-weight:800;color:var(--pt50-fg-54718a);}
+  .v67-prep-item{display:flex;align-items:flex-start;gap:7px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:10px;background:var(--pt50-bg-ffffff);padding:7px 8px;font-size:12.5px;font-weight:700;color:var(--ink);line-height:1.4;min-width:0;}
+  .v67-prep-item.done{background:var(--pt50-bg-eef6fd);}
+  .v67-prep-item input{flex:0 0 auto;margin:2px 0 0;width:17px;height:17px;accent-color:var(--sky-600);}
+  .v67-prep-item label{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;cursor:pointer;}
+  .v67-prep-item.done label{text-decoration:line-through;color:var(--pt50-fg-54718a);}
+  .v67-prep-del{flex:0 0 auto;border:1px solid var(--pt50-bd-cfe0ee);background:var(--pt50-bg-f7fbff);color:var(--pt50-fg-54718a);border-radius:8px;padding:2px 7px;font:inherit;font-size:11px;font-weight:900;cursor:pointer;}
+  .v67-prep-del:hover{background:var(--pt50-bg-fff3cf);color:var(--pt50-fg-7a5a10);}
+  .v67-prep-addrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .v67-prep-addrow select,.v67-prep-addrow input{padding:7px 9px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:9px;font:inherit;font-size:12px;font-weight:700;color:var(--ink);background:var(--pt50-bg-ffffff);min-width:0;}
+  .v67-prep-addrow input{flex:1 1 150px;}
+  .v67-prep-msg{font-size:11.5px;font-weight:800;color:var(--pt50-fg-1f8a5b);}
+  .v67-prep-note{font-size:11.3px;font-weight:700;color:var(--pt50-fg-54718a);line-height:1.5;margin:0;}
+
+  /* 9. 경비 · 보고서 맨 아래 여행 후 별점·한줄 평가 */
+  .v67-rating{margin-top:16px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:16px;background:linear-gradient(180deg,var(--pt50-bg-fbfdff),var(--pt50-bg-eef7ff));padding:13px 14px;}
+  .v67-rating-head{display:flex;flex-wrap:wrap;gap:3px 8px;align-items:baseline;margin-bottom:8px;}
+  .v67-rating-head b{font-size:13.5px;font-weight:900;color:var(--pt50-fg-0f3d5e);}
+  .v67-rating-head .small{font-size:11.5px;font-weight:700;color:var(--ink-3);}
+  .v67-rating-val{margin-left:auto;font-size:12px;font-weight:900;color:var(--pt50-fg-7a5a10);}
+  .v67-rating-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px;}
+  .v67-stars{display:inline-flex;gap:3px;}
+  .v67-star{border:1px solid var(--pt50-bd-cfe0ee);background:var(--pt50-bg-ffffff);color:var(--pt50-fg-9db2c4);border-radius:9px;width:34px;height:34px;font-size:18px;line-height:1;cursor:pointer;padding:0;}
+  .v67-star.on{color:var(--pt50-fg-7a5a10);background:var(--pt50-bg-fff3cf);border-color:var(--pt50-bd-f0d78a);}
+  .v67-star:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .v67-rating-row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;}
+  .v67-rating-row input{flex:1 1 220px;min-width:0;padding:9px 11px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:10px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);background:var(--pt50-bg-ffffff);}
+  .v67-rating-row input:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .v67-rating-msg{font-size:11.8px;font-weight:800;color:var(--pt50-fg-1f8a5b);line-height:1.4;}
+  .v67-rating-msg.warn{color:var(--pt50-fg-c0392b);}
+  .rp-sec.v67-rp-rating{margin:10px 16px 0;border-radius:13px;padding:11px 12px;}
+  @media(max-width:560px){
+    .tripbar .tb-head .mode-switch{margin:0;width:100%;}
+    .v67-clbl{min-width:100%;padding-top:0;}
+    .v67-reco-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));}
+    .v67-base-field{flex:1 1 100%;}
+    .v67-wonwrap{flex:1 1 auto;}
+  }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -2998,14 +3120,21 @@
   <div class="hero-inner">
     
 
-    <!-- 최상단 — 여행 제목 · 날짜 · 저장/불러오기 -->
+    <!-- 최상단 — 🧳 내 여행 (v67: 국내/해외 전환 · 불러오기 · 입력 초기화 · 제목/날짜/인원/예산 · 여행 컨셉을 이 카드 한 곳에 통합) -->
     <section class="tripbar" id="tripBar" aria-labelledby="tbTitle">
       <div class="tb-head">
         <h2 class="tb-title" id="tbTitle">🧳 내 여행</h2>
-        <span class="tb-sub">제목·날짜를 정하고 저장하면 언제든 목록에서 불러옵니다</span>
+        <span class="tb-sub">제목·날짜·인원·예산·컨셉을 정하면 모든 단계와 보고서까지 그대로 이어집니다</span>
+        <!-- v47/v56 — 🇰🇷 국내 · 🌍 해외 · 📂 불러오기 (v67: routebar 에서 이 카드 안으로 이동 — 유일한 전환·불러오기 자리) -->
+        <div class="mode-switch" id="travelModeSwitch" role="group" aria-label="여행 모드 선택과 저장된 여행 불러오기">
+          <button type="button" class="mode-btn on" id="modeDomestic" role="tab" aria-selected="true" data-mode="domestic" aria-controls="main" title="국내 24개 시·군">🇰🇷 국내</button>
+          <button type="button" class="mode-btn" id="modeOverseas" role="tab" aria-selected="false" data-mode="overseas" aria-controls="overseasPanel" title="해외 여행">🌍 해외</button>
+          <span class="mode-sep" aria-hidden="true"></span>
+          <button type="button" class="mode-btn mode-load" id="modeLoadBtn" title="저장된 여행 목록에서 불러오기">📂 불러오기</button>
+        </div>
         <button type="button" class="tb-reset" id="btnResetTripInputs" aria-label="현재 화면에 입력한 내용만 초기화 (저장된 여행 목록은 그대로 유지)" title="현재 화면에 입력한 내용만 초기화합니다 — 저장된 여행 목록은 그대로 안전하게 남아 있어요">입력 초기화</button>
       </div>
-      <div class="tb-row">
+      <div class="tb-row tb-title-row">
         <label class="sr-only" for="tripTitle">여행 제목</label>
         <input id="tripTitle" type="text" maxlength="60" placeholder="예: 강릉 겨울 바다 여행" aria-label="여행 제목" autocomplete="off">
       </div>
@@ -3015,8 +3144,33 @@
         <span class="tb-tilde" aria-hidden="true">~</span>
         <input type="date" id="tripEnd" aria-label="여행 종료일">
       </div>
-      <div class="tb-nights" id="tripNights" aria-live="polite">날짜를 고르면 박수(1박 2일 등)가 자동으로 맞춰집니다.</div>
-      <div class="tb-row tb-actions">
+      <div class="tb-nights-row">
+        <div class="tb-nights" id="tripNights" aria-live="polite">날짜를 고르면 박수(1박 2일 등)가 자동으로 맞춰집니다.</div>
+        <span class="v67-nights-sel"><label for="tripNightsSel">박수</label><select id="tripNightsSel" aria-label="박수 선택 (0박 당일 ~ 14박)"></select></span>
+      </div>
+      <!-- v67 — 인원(−/+) · 예산 (9. 경비 · 해외 플래너와 실시간 양방향 동기화) -->
+      <div class="tb-row v67-base-row">
+        <div class="v67-base-field">
+          <label for="tripPeople">👥 인원</label>
+          <div class="v67-people-stepper">
+            <button type="button" id="tripPeopleMinus" aria-label="인원 줄이기">−</button>
+            <input type="number" id="tripPeople" min="0" max="10" step="1" inputmode="numeric" placeholder="0" aria-label="인원">
+            <button type="button" id="tripPeoplePlus" aria-label="인원 늘리기">+</button>
+            <span class="unit">명</span>
+          </div>
+        </div>
+        <div class="v67-base-field">
+          <label for="tripBudget">🎯 예산</label>
+          <span class="v67-wonwrap"><input id="tripBudget" type="text" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="예: 1,000,000" aria-label="예상 예산"><span class="won">원</span></span>
+        </div>
+        <p class="v67-base-note" id="v67BaseNote">인원과 예산은 9. 경비의 인원·총 여행 예산과 실시간으로 함께 바뀝니다.</p>
+      </div>
+      <!-- v67 — 접이식 🎨 여행 컨셉 (동행 7종 · 어떤 여행? 11종 · 예산 빠른 선택 50/80/100/150/200/300만원) -->
+      <details class="v67-concept" id="v67ConceptBox">
+        <summary>🎨 여행 컨셉 <span class="v67-concept-sum" id="v67ConceptSummary">동행 · 어떤 여행? · 예상 예산</span> <span class="v67-more-badge off" id="v67ConceptBadge">0</span></summary>
+        <div class="v67-concept-body" id="v67ConceptBody"></div>
+      </details>
+      <div class="tb-row tb-actions tb-legacy" id="tbActionsLegacy">
         <button type="button" class="btn primary" id="tripSave">💾 현재 여행 저장</button>
         <label class="sr-only" for="tripList">저장된 여행 목록</label>
         <select id="tripList" aria-label="저장된 여행 목록"><option value="">📂 저장된 여행 목록</option></select>
@@ -3026,16 +3180,12 @@
       <div class="tb-status" id="tripStatus" aria-live="polite"></div>
     </section>
 
-    <!-- 최상단 — 출발지 ~ 여행지 + 여행 교통수단 -->
+    <!-- 최상단 — v67 여행지 고르기 (권역 › 도시 바로 선택 + 접이식 조건 추천) + 여행 교통수단 -->
     <section class="routebar" aria-labelledby="rbTitle">
-      <!-- v47 — 🇰🇷 국내 24개 시·군 / 🌏 해외 여행(직접 입력) 모드 전환 -->
-      <div class="mode-switch" id="travelModeSwitch" role="group" aria-label="여행 모드 선택과 저장된 여행 불러오기">
-        <button type="button" class="mode-btn on" id="modeDomestic" role="tab" aria-selected="true" data-mode="domestic" aria-controls="main" title="국내 24개 시·군">🇰🇷 국내</button>
-        <button type="button" class="mode-btn" id="modeOverseas" role="tab" aria-selected="false" data-mode="overseas" aria-controls="overseasPanel" title="해외 여행">🌍 해외</button>
-        <span class="mode-sep" aria-hidden="true"></span>
-        <button type="button" class="mode-btn mode-load" id="modeLoadBtn" title="저장된 여행 목록에서 불러오기">📂 불러오기</button>
+      <div class="v67-rb-head">
+        <h2 class="v67-rb-title">📍 여행지 고르기</h2>
+        <span class="v67-rb-sub">이미 알면 바로 권역 › 시·군을 고르고, 고민되면 아래 [조건으로 추천받기]를 펼쳐 보세요</span>
       </div>
-      <div class="v49-entry" id="v49EntryBar"><button type="button" class="v49-entry-btn" id="v49EntryBtn" title="8단계 여정 플래너 열기">🧭 8단계 여정 플래너</button><span class="v49-entry-sub">컨셉 → 여행지 → 교통·숙소 → 세부선택 → 일정 → 준비물 → 예산 → 평가</span></div>
       <h1 class="rb-title" id="rbTitle">
         <span class="rb-part from">
           <span class="ic" aria-hidden="true">🚩</span>
@@ -3058,6 +3208,19 @@
           </span>
         </span>
       </h1>
+      <!-- v67 — 접이식 [조건으로 추천받기]: 동행 · 어떤 여행? · 예산 · 계절로 24개 시·군(해외 모드 36개 도시)을 실시간 추천 -->
+      <div class="v67-reco-wrap">
+        <details class="v67-reco" id="v67RecoBox">
+          <summary>✨ 조건으로 추천받기 <span class="v67-reco-count" id="v67RecoCount"></span></summary>
+          <div class="v67-reco-body">
+            <label class="sr-only" for="v67RecoQ">추천 여행지 검색</label>
+            <input id="v67RecoQ" class="v67-reco-q" type="text" maxlength="40" placeholder="도시·키워드 검색 (예: 바다, 한옥, 야경)" autocomplete="off" spellcheck="false">
+            <div class="v67-reco-filters" id="v67RecoFilters"></div>
+            <div class="v67-reco-grid" id="v67RecoGrid"></div>
+            <p class="v67-cnote" id="v67RecoNote"></p>
+          </div>
+        </details>
+      </div>
       <div class="sg-sample" id="sampleBox">
         <button type="button" class="sg-sample-btn" id="sampleTripBtn" aria-label="샘플 여행 바로 보기 — 전주·태안 3박4일">
           <span class="sg-sample-ic" aria-hidden="true">✨</span>
@@ -3727,6 +3890,11 @@
       <div id="courseMapBox" hidden></div>
       <div id="courseOut" aria-live="polite"></div>
     </div>
+    <!-- v67 — 8. 일정·코스 아래 접이식 [🎒 맞춤 준비물 체크리스트] (계절·날씨·박수·동행·교통수단 반영) -->
+    <details class="v67-prep" id="v67PrepBox">
+      <summary>🎒 맞춤 준비물 체크리스트 <span class="v67-prep-count" id="v67PrepCount">0 / 0</span></summary>
+      <div class="v67-prep-body" id="v67PrepBody"></div>
+    </details>
   </section>
 
   <!-- 9: 경비 -->
@@ -3931,6 +4099,8 @@
 
     <h3 class="sub"><span class="bar"></span>저렴하게 여행하는 방법</h3>
     <ul class="tips" id="savingTips"></ul>
+    <!-- v67 — 9. 경비 맨 아래 [⭐ 여행 후 별점 · 한줄 평가] (보고서·저장/불러오기와 연동) -->
+    <div class="v67-rating" id="v67RatingBox"></div>
   </section>
 
   <footer class="foot">
@@ -9130,6 +9300,8 @@ function clearCityStateToStart(full) {
   const tl = document.getElementById('tripList');
   if (typeof renderTripList === 'function') renderTripList(tl ? tl.value : '');
   updateStartGuide();
+  /* v67 — 「여행지 선택」·샘플 여행처럼 처음 상태로 완전히 되돌릴 때는 여행 컨셉·준비물 체크·별점 평가도 함께 비운다(저장본·갤러리·평가 기록장은 보존) */
+  if (full && typeof v67ResetAll === 'function') { try { v67ResetAll(false); } catch (e) { } }
   try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) {}
 }
 function onRegionChange(regionId) {
@@ -11753,7 +11925,9 @@ function tripSnapshot() {
     /* v25 — 9. 경비에서 펼쳐 둔 구간 상세(드롭다운) · 8. 일정 보기 전환 상태까지 그대로 저장 */
     segOpen: (typeof TS_SEG_OPEN !== 'undefined') ? Array.from(TS_SEG_OPEN) : [],
     multiItinView: 'all',
-    miFilter: (typeof miFilterSnapshot === 'function') ? miFilterSnapshot() : null
+    miFilter: (typeof miFilterSnapshot === 'function') ? miFilterSnapshot() : null,
+    /* v67 — 국내 통합 화면의 여행 컨셉 · 맞춤 준비물 체크 · 여행 후 별점/한줄 평가 (없는 옛 저장본은 null → 안전하게 빈 값으로 복원) */
+    v67: (typeof v67TripSnapshot === 'function') ? v67TripSnapshot() : null
   };
 }
 function defaultTripTitle() {
@@ -12000,19 +12174,21 @@ function resetCurrentTripInputs() {
   const nSaved = arrBefore.length;
   const ok = window.confirm(
     '현재 화면에 입력한 내용만 초기화할까요?\n' +
-    '(제목·날짜·출발지·도착지·교통수단·체크 항목·직접 입력·코스·경비)\n\n' +
+    '(제목·날짜·도착지·교통수단·체크 항목·직접 입력·코스·경비·여행 컨셉·준비물·평가)\n\n' +
     '※ 저장된 여행 목록(' + nSaved + '개)은 그대로 안전하게 남아 있어요.'
   );
   if (!ok) return false;
 
-  /* 해외 여행 모드(8단계 플래너 단일 화면): 제목·날짜 입력칸과 저장본 연결만 해제 */
+  /* v67 — 해외 여행 모드: 해외 컨셉·도시·일정·환율·준비물·평가까지 처음 상태로 (저장 여행 목록은 100% 보존) */
   if (typeof isOverseasMode === 'function' && isOverseasMode()) {
     currentTripId = null;
     try { if (typeof ovTripId !== 'undefined') ovTripId = null; } catch (e) { }
+    if (typeof v67ResetAll === 'function') { try { v67ResetAll(true); } catch (e) { } }
     ['tripTitle', 'tripStart', 'tripEnd'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
     try { if (typeof ovUpdateDateUI === 'function') ovUpdateDateUI(); } catch (e) { }
     renderTripList('');
-    setTripStatus('🧹 현재 입력을 초기화했어요. 저장된 여행 목록(' + nSaved + '개)은 그대로 남아 있어요.', true);
+    if (typeof v67RefreshUI === 'function') { try { v67RefreshUI(); } catch (e) { } }
+    setTripStatus('🧹 현재 입력을 초기화했어요 — 해외 컨셉·도시·준비물까지 처음 상태로 되돌렸어요. 저장된 여행 목록(' + nSaved + '개)은 그대로 남아 있어요.', true);
     showToast('🧹 현재 입력을 초기화했어요.');
     return true;
   }
@@ -12034,6 +12210,8 @@ function resetCurrentTripInputs() {
   window.__tripSummary = { multi: false };
   if (typeof clearCityStateToStart === 'function') clearCityStateToStart(true);
   else resetTripStateCore();   /* 안전장치 — clearCityStateToStart 가 없을 때만 */
+  /* v67 — 여행 컨셉(동행·어떤 여행?·예산)·맞춤 준비물 체크·여행 후 별점/평가까지 처음 상태로 (저장된 여행 목록·갤러리·평가 기록장은 100% 보존) */
+  if (typeof v67ResetAll === 'function') { try { v67ResetAll(false); } catch (e) { } }
 
   /* 3) 시작 화면(no-city)에서도 상단 표시(배지·제목·탭)를 즉시 갱신 */
   if (typeof updateNavBadges === 'function') updateNavBadges();
@@ -12045,8 +12223,9 @@ function resetCurrentTripInputs() {
 
   /* 4) 저장된 여행 목록은 그대로 — 드롭다운을 다시 그려 선택만 해제(개수·항목 100% 동일) */
   renderTripList('');
-  setTripStatus('🧹 현재 입력을 초기화했어요 — 도착지·여행 구간까지 처음 상태로 되돌렸어요. 저장된 여행 목록(' + nSaved + '개)은 그대로 남아 있어요.', true);
+  setTripStatus('🧹 현재 입력을 초기화했어요 — 도착지·여행 구간·컨셉·준비물·평가까지 처음 상태로 되돌렸어요. 저장된 여행 목록(' + nSaved + '개)은 그대로 남아 있어요.', true);
   showToast('🧹 현재 입력을 초기화했어요.');
+  if (typeof v67RefreshUI === 'function') { try { v67RefreshUI(); } catch (e) { } }
   /* 5) ? 설명 카드의 주황 점·팝오버 상태 즉시 갱신 */
   try { if (window.__v59 && typeof window.__v59.refresh === 'function') { window.__v59.refresh(); setTimeout(window.__v59.refresh, 60); } } catch (e) { }
   return true;
@@ -19886,6 +20065,8 @@ function v49Defaults() {
     actual: { transport: 0, stay: 0, food: 0, sight: 0, sim: 0, other: 0 }, actualEntered: false,
     rateCur: '', rev: { overall: 0, value: 0, transit: 0, food: 0, revisit: 0, season: '', good: '', bad: '', tip: '' },
     course: { start: '09:00', end: '17:00', excl: [] },
+    /* v67 — 국내 통합 화면의 맞춤 준비물 체크·여행 후 별점/한줄 평가·추천 필터 상태 (로컬 저장·tripStore 저장본에 함께 보존) */
+    v67: { prep: { cityId: '', done: {}, custom: [], del: [] }, rating: { cityId: '', stars: 0, memo: '' }, recoSeason: 'auto', recoQ: '', lastAutoTitle: '' },
     tripId: null, savedAt: ''
   };
 }
@@ -20496,9 +20677,10 @@ function v49DockInfoHTML() {
 }
 
 function v49RenderAll() {
-  document.body.classList.add('v49-on');
-  document.body.classList.toggle('v49-full', !!V49.started);
-  document.body.classList.toggle('v49-land', !V49.started);
+  /* v67 — ①~⑧ 별도 플래너 셸(v49-on/full/land)은 해외 여행 모드에서만 쓴다. 국내 통합 화면은 내 여행·여행지 고르기·1~9단계 그대로 */
+  const ovNow = (typeof isOverseasMode === 'function') && isOverseasMode();
+  if (ovNow && V49.started) { document.body.classList.add('v49-on'); document.body.classList.toggle('v49-full', true); document.body.classList.remove('v49-land'); }
+  else { document.body.classList.remove('v49-on', 'v49-full', 'v49-land'); }
   v49RenderStepsBar(); v49RenderQuickbar(); v49RenderStep(); v49RenderTray(); v49RenderDock(); v49UpdateDock();
   try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { } /* v54 — ①~⑧ 고정 바 높이 실측 */
 }
@@ -21331,6 +21513,7 @@ function v49AfterStateChange(opts) {
   v49RenderStepsBar();
   if (opts.dock !== false) v49UpdateDock();
   v49RenderTray();
+  try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { }
 }
 
 /* ---------------- ③ 숙소 추가 / ④ 해외 picks ---------------- */
@@ -21758,6 +21941,17 @@ async function v49LoadTrip(t) {
   try { if (typeof renderTripList === 'function') renderTripList(t.id); } catch (e) { }
   v49SyncChecks();
   v49Persist(); v49RenderAll();
+  if (m && m.type === 'dom') {
+    /* v67 — 국내 저장본은 별도 플래너 셸 대신 통합 국내 화면에서 이어서 보여 준다 */
+    document.body.classList.remove('v49-on', 'v49-full', 'v49-land');
+    const dk = v49El('v49Dock'); if (dk) dk.hidden = true;
+    V49.concept.scope = 'dom'; V49.started = false;
+    if (typeof CITY !== 'undefined' && CITY) V49.dest = 'dom:' + CITY.id;
+    v49Persist();
+    try { if (typeof v67OnDomRestore === 'function') v67OnDomRestore(t); } catch (e) { }
+  } else {
+    try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { }
+  }
   try { if (typeof setTripStatus === 'function') setTripStatus('📂 「' + (t.title || '') + '」 8단계 여정 불러오기 완료', true); } catch (e) { }
   showToast('📂 「' + (t.title || '') + '」 8단계 여정을 불러왔습니다.');
   return true;
@@ -21777,6 +21971,7 @@ function v49ExitToClassic(silent) {
   if (document.body.classList.contains('overseas-mode') && typeof v49OpenOverseasUnified === 'function') {
     try { v49OpenOverseasUnified(); } catch (e) { }
   }
+  try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { }
   return true;
 }
 /* v54 — 🌍 해외 여행 탭: 바로 ①~⑧ 8단계 여행 여정 플래너 단일 화면(구분 = 해외 자동 선택) */
@@ -21795,17 +21990,24 @@ function v49OpenOverseasUnified() {
   if (V49.step === 8) v49LoadRevDraft();
   v49RenderAll(); v49Persist();
   try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { }
+  try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { }
   try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { }
 }
-/* v54 — 🇰🇷 국내 탭으로 돌아올 때: 도시 미선택이면 처음처럼 플래너 랜딩(한 줄 입력) 표시, 도시가 있으면 기존 국내 상세 그대로 */
+/* v67 — 🇰🇷 국내 탭으로 돌아올 때: 도시가 있으면 기존 국내 통합 상세 복귀, 없으면 시작 화면(내 여행·여행지 고르기) */
 function v49DomesticLandingRestore() {
   V49.concept.scope = 'dom'; V49.filters.scope = 'auto'; V49.filters.region = 'all';
-  if (typeof CITY !== 'undefined' && CITY) return;
-  /* v56 — 도시 미확정 국내 첫 화면: 플래너를 처음 랜딩 상태로 되돌려 위 🇰🇷 국내 버튼 ↔ ① 구분(국내)이 항상 일치 */
-  V49.started = false; V49.step = 1; V49.compare = [];
-  const m = v49DestMeta(); if (m && m.type !== 'dom') V49.dest = null;
+  const hasCity = (typeof CITY !== 'undefined' && CITY);
+  document.body.classList.remove('v49-on', 'v49-full', 'v49-land');
+  const dk = v49El('v49Dock'); if (dk) dk.hidden = true;
+  if (hasCity) {
+    V49.dest = 'dom:' + CITY.id;
+    try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { }
+    return;
+  }
+  V49.started = false; V49.step = 1; V49.compare = []; V49.dest = null;
   v49RenderAll(); v49Persist();
   try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { }
+  try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { }
 }
 function v49EnterPlanner() {
   /* v51 — 국내 상세·해외 여행·초기 화면 어디서 눌러도 플래너가 화면에 바로 열리게:
@@ -22250,27 +22452,42 @@ function v49QuickGo() {
 }
 function v49Init() {
   v49Bind();
-  if (typeof CITY !== 'undefined' && CITY) { window.__v49Ready = true; return; }   /* ?city= 깊은 링크: 기존 도시 화면 유지 */
+  if (typeof CITY !== 'undefined' && CITY) { window.__v49Ready = true; try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { } return; }   /* ?city= 깊은 링크: 기존 도시 화면 유지 */
   let has = false;
   try { const raw = localStorage.getItem(V49_STATE_KEY); if (raw) { const snap = JSON.parse(raw); if (snap && typeof snap === 'object') { v49LoadSnap(snap); has = true; } } } catch (e) { }
-  if (has && V49.started) {
-    V49.started = true;
-    document.body.classList.add('v49-on', 'v49-full'); document.body.classList.remove('v49-land');
-    const m = v49DestMeta();
-    V49.concept.scope = m ? (m.type === 'dom' ? 'dom' : 'ov') : (V49.concept.scope === 'ov' ? 'ov' : 'dom'); /* v56 — 위 모드·① 구분 일치 */
-    if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(V49.concept.scope === 'ov');
-    if (m) {
-      if (m.type === 'dom') v49RestoreDomestic(m, { domSnap: V49.domSnap }).then(function () { if (V49.step === 4) v49RenderStep(); window.__v49DomApplied = window.__v49DomApplied || null; });
-      else { v49ConfirmOverseas(m); if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(true); }
-    }
+  const m = v49DestMeta();
+  const ovState = has && V49.started && (V49.concept.scope === 'ov' || (m && m.type === 'ov'));
+  if (ovState) {
+    /* 해외 여행 모드로 저장돼 있던 8단계 플래너 상태 복원 */
+    V49.started = true; V49.concept.scope = 'ov';
+    document.body.classList.remove('v49-land'); document.body.classList.add('v49-on', 'v49-full');
+    if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(true);
+    if (m && m.type === 'ov') v49ConfirmOverseas(m);
     v49SyncChecks();
     v49RenderAll();
+  } else if (has && V49.started && m && m.type === 'dom') {
+    /* v66 국내 플래너 상태가 남아 있으면 v67 통합 국내 화면의 해당 도시로 이어서 복원 */
+    V49.concept.scope = 'dom';
+    if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(false);
+    v49RenderAll();
+    v49SyncChecks();
+    v49RestoreDomestic(m, { domSnap: V49.domSnap }).then(function () {
+      V49.dest = 'dom:' + (CITY ? CITY.id : m.id); V49.started = false;
+      document.body.classList.remove('v49-on', 'v49-full', 'v49-land');
+      const dk = v49El('v49Dock'); if (dk) dk.hidden = true;
+      try { if (typeof v67OnDomRestore === 'function') v67OnDomRestore(null); } catch (e) { }
+    }).catch(function () { try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { } });
   } else {
-    V49 = v49Defaults(); V49.started = false;
-    document.body.classList.add('v49-on', 'v49-land'); document.body.classList.remove('v49-full');
+    /* v67 — 국내 통합 화면 시작: 별도 플래너 셸 없이 내 여행 카드(저장된 컨셉 유지) + 여행지 고르기 + 1~9단계 */
+    V49.started = false; V49.step = 1; V49.concept.scope = 'dom'; V49.dest = null; V49.compare = [];
+    document.body.classList.remove('v49-on', 'v49-full', 'v49-land');
+    if (typeof v54OverseasModeFlag === 'function') v54OverseasModeFlag(false);
+    const dk = v49El('v49Dock'); if (dk) dk.hidden = true;
+    v49SyncChecks();
     v49RenderAll();
   }
   try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { }
+  try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { }
   window.__v49Ready = true;
 }
 
@@ -22456,7 +22673,8 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     }
     body.innerHTML = arr.map(function (t) {
       return '<div class="v56-tr"><div class="v56-trmain"><b>' + e56(t.title || '제목 없음') + '</b><span class="v56-trsub">' + e56(subOf(t)) + '</span></div>' +
-        '<button type="button" class="v49-btn sm primary" data-v56-load="' + e56(t.id) + '">📂 불러오기</button></div>';
+        '<span style="display:flex;gap:5px;align-items:center;flex:0 0 auto"><button type="button" class="v49-btn sm primary" data-v56-load="' + e56(t.id) + '">📂 불러오기</button>' +
+        '<button type="button" class="v49-btn sm" data-v56-del="' + e56(t.id) + '" aria-label="저장본 삭제" title="저장본 삭제">🗑️</button></span></div>';
     }).join('');
     return arr.length;
   }
@@ -22468,6 +22686,8 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     var m = document.getElementById('v56LoadModal');
     if (m) m.addEventListener('click', function (ev) {
       if (ev.target === m) { close(); return; }
+      var db = ev.target && ev.target.closest ? ev.target.closest('[data-v56-del]') : null;
+      if (db) { var did = db.getAttribute('data-v56-del'); var sel56 = document.getElementById('tripList'); if (sel56) sel56.value = did; try { Promise.resolve(typeof deleteTrip === 'function' ? deleteTrip() : null).then(function () { render(); }); } catch (e) { } return; }
       var lb = ev.target && ev.target.closest ? ev.target.closest('[data-v56-load]') : null;
       if (lb) { var id = lb.getAttribute('data-v56-load'); close(); try { if (typeof loadTrip === 'function') loadTrip(id); } catch (e) { } }
     });
@@ -23037,6 +23257,1176 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
   setTimeout(refreshAll, 700);
   setTimeout(refreshAll, 1600);
 })();
+</script>
+<script>
+/* ================= v67 — 국내 8단계 완전 통합 (내 여행 카드 · 여행지 조건 추천 · 맞춤 준비물 체크 · 여행 후 별점 평가) =================
+   · 기존 v66 국내 상세(1~9단계)와 v49 자산(V49_COMPANIONS·V49_STYLES·추천 필터·준비물 생성·평가 기록장)을 하나의 화면으로 잇는다.
+   · v49 별도 플래너 셸(#v49Root)은 해외 여행 모드의 ①~⑧ 화면으로만 쓴다.
+   · 저장(tripStore)·갤러리(IndexedDB) 구조는 그대로 두고, 국내 저장본에 v67(컨셉·준비물·별점)만 덧붙인다(옛 저장본은 안전하게 기본값으로 복원). */
+const V67_BUDGET_QUICK = [
+  { v: '500000', l: '50만원' }, { v: '800000', l: '80만원' }, { v: '1000000', l: '100만원' },
+  { v: '1500000', l: '150만원' }, { v: '2000000', l: '200만원' }, { v: '3000000', l: '300만원' }
+];
+let _v67Busy = false;
+
+function v67DefaultPrep() { return { cityId: '', done: {}, custom: [], del: [] }; }
+function v67DefaultRating() { return { cityId: '', stars: 0, memo: '' }; }
+function v67HasCity() { return typeof CITY !== 'undefined' && !!CITY; }
+function v67IsOvMode() { return typeof isOverseasMode === 'function' && isOverseasMode(); }
+function v67State() {
+  if (!V49 || typeof V49 !== 'object') return { prep: v67DefaultPrep(), rating: v67DefaultRating(), recoSeason: 'auto', recoQ: '', lastAutoTitle: '' };
+  if (!V49.v67 || typeof V49.v67 !== 'object') V49.v67 = {};
+  const s = V49.v67;
+  if (!s.prep || typeof s.prep !== 'object') s.prep = v67DefaultPrep();
+  if (!s.prep.done || typeof s.prep.done !== 'object' || Array.isArray(s.prep.done)) s.prep.done = {};
+  if (!Array.isArray(s.prep.custom)) s.prep.custom = [];
+  if (!Array.isArray(s.prep.del)) s.prep.del = [];
+  if (typeof s.prep.cityId !== 'string') s.prep.cityId = '';
+  if (!s.rating || typeof s.rating !== 'object') s.rating = v67DefaultRating();
+  s.rating.stars = Math.max(0, Math.min(5, Math.round(Number(s.rating.stars) || 0)));
+  s.rating.memo = String(s.rating.memo || '').slice(0, 120);
+  if (typeof s.rating.cityId !== 'string') s.rating.cityId = '';
+  if (typeof s.recoSeason !== 'string') s.recoSeason = 'auto';
+  if (typeof s.recoQ !== 'string') s.recoQ = '';
+  if (typeof s.lastAutoTitle !== 'string') s.lastAutoTitle = '';
+  return s;
+}
+function v67EnsureCityState() {
+  if (!v67HasCity() || v67IsOvMode()) return;
+  const s = v67State();
+  if (s.prep.cityId !== CITY.id) s.prep = Object.assign(v67DefaultPrep(), { cityId: CITY.id });
+  if (s.rating.cityId !== CITY.id) s.rating = Object.assign(v67DefaultRating(), { cityId: CITY.id });
+}
+function v67PrepState() { v67EnsureCityState(); return v67State().prep; }
+function v67RatingState() { v67EnsureCityState(); return v67State().rating; }
+function v67QuickMatch(v) {
+  const n = Math.round(Number(v) || 0);
+  const q = V67_BUDGET_QUICK.find(function (x) { return Number(x.v) === n; });
+  return q ? q.v : (n > 0 ? 'custom' : '');
+}
+function v67BudgetPeople() {
+  if (v67IsOvMode()) return Math.max(1, v49Int(V49.concept.people, 1, 10));
+  if (v67HasCity()) { const n = Math.round(Number(calcState.people) || 0); if (n > 0) return n; }
+  const p = Math.round(Number(V49.concept.people) || 0);
+  return Math.max(1, p > 0 ? p : 1);
+}
+function v67BudgetTotal() {
+  const c = V49.concept; const b = Math.max(0, Math.round(Number(c.budget) || 0));
+  if (!b) return 0;
+  return c.budgetMode === 'perPerson' ? b * v67BudgetPeople() : b;
+}
+function v67CurPeopleVal() {
+  if (v67IsOvMode()) return Math.max(1, v49Int(V49.concept.people, 1, 10));
+  if (v67HasCity()) return Math.max(0, Math.round(Number(calcState.people) || 0));
+  return Math.max(0, Math.round(Number(V49.concept.people) || 0));
+}
+function v67SeasonOf(m) { return (m === 12 || m <= 2) ? 'winter' : (m <= 5 ? 'spring' : (m <= 8 ? 'summer' : 'autumn')); }
+function v67CurMonth() {
+  const m = (typeof v49ConceptMonth === 'function' && v49ConceptMonth()) || 0;
+  if (m) return m;
+  const s = (document.getElementById('tripStart') || {}).value || '';
+  if (s) { const d = parseISODate(s); if (d) return d.getMonth() + 1; }
+  return new Date().getMonth() + 1;
+}
+
+/* ---------------- 내 여행 카드: 인원·예산·컨셉 동기화 ---------------- */
+function v67SyncConceptFromDom() {
+  const c = V49.concept;
+  if (v67IsOvMode()) {
+    const p = Math.max(1, v49Int(c.people, 1, 10));
+    c.people = p; calcState.people = p;
+    return;
+  }
+  if (!v67HasCity()) return;
+  c.scope = 'dom';
+  c.people = Math.max(0, Math.round(Number(calcState.people) || 0));
+  const ns = (calcState.nights === null || calcState.nights === undefined || calcState.nights === '') ? 0 : Math.max(0, Math.min(14, Math.round(Number(calcState.nights) || 0)));
+  c.nights = ns;
+  const ts = (document.getElementById('tripStart') || {}).value || '';
+  if (ts) { c.whenMode = 'date'; c.start = ts; const d = parseISODate(ts); if (d) c.month = d.getMonth() + 1; }
+  else if (c.whenMode === 'date') { c.whenMode = 'undecided'; c.start = ''; }
+  if (c.budgetMode !== 'perPerson') {
+    const bud = Math.max(0, Math.round(Number(calcState.budget) || 0));
+    c.budget = bud; c.budgetQuick = v67QuickMatch(bud);
+  } else {
+    calcState.budget = v67BudgetTotal();
+  }
+  if (typeof v49StyleNorm === 'function' && c.styles) c.styles = v49StyleNorm(c.styles);
+}
+function v67SyncConceptBudgetToState() {
+  const total = v67BudgetTotal();
+  const c = V49.concept;
+  if (v67IsOvMode()) {
+    OV.budget = total;
+    const ob = document.getElementById('ovBudget'); if (ob && document.activeElement !== ob) ob.value = total ? ovFmtNum(total) : '';
+    try { ovSyncInputs(); ovRenderCost(); } catch (e) { }
+    try { if (V49.started) { v49UpdateDock(); } } catch (e) { }
+    if (!(document.getElementById('v49ReportModal') || {}).hidden) { try { v49OpenReport(); } catch (e) { } }
+  } else {
+    calcState.budget = total;
+    if (typeof SEG_BUDGET !== 'undefined' && typeof SEGMENTS !== 'undefined' && SEGMENTS.length === 1 && v67HasCity()) SEG_BUDGET[CITY.id] = total;
+    const cb = document.getElementById('cBudget'); if (cb && document.activeElement !== cb) cb.value = total ? moneyStr(total) : '';
+    if (v67HasCity()) { try { if (typeof computeCost === 'function') computeCost(); } catch (e) { } }
+  }
+  const note = document.getElementById('v67BaseNote');
+  if (note) {
+    if (total > 0) note.innerHTML = (c.budgetMode === 'perPerson' ? '1인 예산 ' + v49Won(c.budget) + ' × ' + v67BudgetPeople() + '명 = ' : '총 여행 예산 ') + '<b>' + v49Won(total) + '</b> — 9. 경비의 총 여행 예산과 실시간으로 함께 바뀝니다.';
+    else note.textContent = '인원과 예산은 9. 경비의 인원·총 여행 예산과 실시간으로 함께 바뀝니다.';
+  }
+}
+function v67UpdateConceptSummary() {
+  const c = V49.concept;
+  const ss = v49StyleNorm(c.styles);
+  const parts = [];
+  const comp = V49_COMPANIONS.find(function (x) { return x.v === c.companion; });
+  if (comp) parts.push(comp.ic + ' ' + comp.l);
+  if (ss.length) parts.push(ss.map(v49StyleLabel).join(' · '));
+  if (v67BudgetTotal() > 0) parts.push('예산 ' + v49Won(v67BudgetTotal()));
+  const sm = document.getElementById('v67ConceptSummary');
+  if (sm) sm.textContent = parts.length ? parts.join(' · ') : '동행 · 어떤 여행? · 예상 예산';
+  const n = (c.companion ? 1 : 0) + ss.length + (v67BudgetTotal() > 0 ? 1 : 0);
+  const badge = document.getElementById('v67ConceptBadge');
+  if (badge) { badge.textContent = n ? n + '개 선택' : '0'; badge.classList.toggle('off', !n); }
+}
+function v67UpdateConceptQuickChips() {
+  const c = V49.concept;
+  const bq = c.budgetQuick || v67QuickMatch(c.budget);
+  document.querySelectorAll('[data-v67-bquick]').forEach(function (b) { const on = b.getAttribute('data-v67-bquick') === bq; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  document.querySelectorAll('[data-v67-bmode]').forEach(function (b) { const on = b.getAttribute('data-v67-bmode') === c.budgetMode; b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); });
+  const note = document.getElementById('v67BudgetQuickNote');
+  if (note) note.textContent = bq === 'custom' ? '직접입력 — 위 예산 칸에서 금액을 고치세요' : (c.budgetMode === 'perPerson' ? '1인 예산 기준 — 누르면 1인 × 인원 수 = 총 예산으로 9. 경비에 반영됩니다' : '총 예산 기준 — 누른 금액 그대로 9. 경비의 총 여행 예산에 반영됩니다');
+}
+
+function v67RenderTopBase() {
+  const c = V49.concept;
+  const ov = v67IsOvMode(); const hasCity = v67HasCity();
+  let peopleVal;
+  if (ov) peopleVal = Math.max(0, Math.round(Number(c.people) || 0));
+  else if (hasCity) peopleVal = Math.max(0, Math.round(Number(calcState.people) || 0));
+  else peopleVal = Math.max(0, Math.round(Number(c.people) || 0));
+  const tp = document.getElementById('tripPeople');
+  if (tp && document.activeElement !== tp) tp.value = peopleVal > 0 ? peopleVal : '';
+  if (hasCity || ov) {
+    ['#cPeople', '#topPeople'].forEach(function (s) { const el = document.querySelector(s); if (el && document.activeElement !== el) el.value = Number(calcState.people) > 0 ? calcState.people : ''; });
+  }
+  const tb = document.getElementById('tripBudget');
+  if (tb && document.activeElement !== tb) tb.value = c.budget ? moneyStr(c.budget) : '';
+  const total = v67BudgetTotal();
+  const note = document.getElementById('v67BaseNote');
+  if (note) {
+    if (total > 0) note.innerHTML = (c.budgetMode === 'perPerson' ? '1인 예산 ' + v49Won(c.budget) + ' × ' + v67BudgetPeople() + '명 = ' : '총 여행 예산 ') + '<b>' + v49Won(total) + '</b> — 9. 경비의 총 여행 예산과 실시간으로 함께 바뀝니다.';
+    else note.textContent = '인원과 예산은 9. 경비의 인원·총 여행 예산과 실시간으로 함께 바뀝니다.';
+  }
+  const nsel = document.getElementById('tripNightsSel');
+  if (nsel) {
+    if (!nsel.__v67built) {
+      let h = '';
+      for (let n = 0; n <= 14; n++) h += '<option value="' + n + '">' + (n === 0 ? '당일 (0박)' : n + '박 ' + (n + 1) + '일') + '</option>';
+      nsel.innerHTML = h; nsel.__v67built = true;
+    }
+    let nv;
+    if (ov) nv = v49Int(c.nights, 0, 14);
+    else if (hasCity) nv = (calcState.nights === null || calcState.nights === undefined || calcState.nights === '') ? v49Int(c.nights, 0, 14) : Math.min(14, Math.round(Number(calcState.nights) || 0));
+    else nv = v49Int(c.nights, 0, 14);
+    if (document.activeElement !== nsel) nsel.value = String(nv);
+  }
+  if (ov) {
+    const d = (typeof v49Dates === 'function') ? v49Dates() : { start: '', end: '' };
+    const ts = document.getElementById('tripStart'), te = document.getElementById('tripEnd');
+    if (d.start) {
+      if (ts && document.activeElement !== ts && ts.value !== d.start) ts.value = d.start;
+      if (te && document.activeElement !== te && d.end && te.value !== d.end) te.value = d.end;
+    } else {
+      if (ts && document.activeElement !== ts && ts.value !== '') ts.value = '';
+      if (te && document.activeElement !== te && te.value !== '') te.value = '';
+    }
+  }
+}
+
+function v67RenderConcept() {
+  const c = V49.concept;
+  const body = document.getElementById('v67ConceptBody'); if (!body) return;
+  const selStyles = v49StyleNorm(c.styles);
+  const compChips = V49_COMPANIONS.map(function (x) {
+    return '<button type="button" class="v67-chip' + (c.companion === x.v ? ' on' : '') + '" data-v67-comp="' + x.v + '" aria-pressed="' + (c.companion === x.v) + '">' + x.ic + ' ' + esc(x.l) + '</button>';
+  }).join('');
+  const styleChips = V49_STYLES.map(function (s) {
+    const on = selStyles.indexOf(s.k) >= 0;
+    return '<button type="button" class="v67-chip' + (on ? ' on' : '') + '" data-v67-style="' + esc(s.k) + '" aria-pressed="' + on + '">' + esc(s.l) + '</button>';
+  }).join('');
+  const bmode = '<button type="button" class="v67-chip' + (c.budgetMode === 'total' ? ' on' : '') + '" data-v67-bmode="total" aria-pressed="' + (c.budgetMode === 'total') + '">총 예산</button>' +
+    '<button type="button" class="v67-chip' + (c.budgetMode === 'perPerson' ? ' on' : '') + '" data-v67-bmode="perPerson" aria-pressed="' + (c.budgetMode === 'perPerson') + '">1인 예산</button>';
+  const bqSel = c.budgetQuick || v67QuickMatch(c.budget);
+  const bq = V67_BUDGET_QUICK.map(function (q) {
+    const on = bqSel === q.v;
+    return '<button type="button" class="v67-chip' + (on ? ' on' : '') + '" data-v67-bquick="' + q.v + '" aria-pressed="' + on + '">' + esc(q.l) + '</button>';
+  }).join('') + '<button type="button" class="v67-chip" data-v67-budget-focus="1">✏️ 직접입력</button>';
+  const bqNote = bqSel === 'custom' ? '직접입력 — 위 예산 칸에서 금액을 고치세요' : (c.budgetMode === 'perPerson' ? '1인 예산 기준 — 누르면 1인 × 인원 수 = 총 예산으로 9. 경비에 반영됩니다' : '총 예산 기준 — 누른 금액 그대로 9. 경비의 총 여행 예산에 반영됩니다');
+  body.innerHTML =
+    '<div class="v67-crow"><span class="v67-clbl">👥 동행</span><div class="v67-chips">' + compChips + '</div></div>' +
+    '<div class="v67-crow"><span class="v67-clbl">🎨 어떤 여행?</span><div class="v67-chips">' + styleChips + '</div>' +
+    '<p class="v67-cnote">복수 선택 — [조건으로 추천받기]의 여행지 추천, 8. 일정의 맞춤 준비물, 컨셉 추천 속도에 반영됩니다.</p></div>' +
+    '<div class="v67-crow"><span class="v67-clbl">🎯 예상 예산</span><div class="v67-chips">' + bmode + '</div>' +
+    '<div class="v67-chips">' + bq + '</div>' +
+    '<p class="v67-cnote" id="v67BudgetQuickNote">' + esc(bqNote) + '</p></div>';
+  v67UpdateConceptSummary();
+}
+
+function v67SetPeople(n, opts) {
+  opts = opts || {};
+  n = Math.max(0, Math.min(10, Math.round(Number(n) || 0)));
+  if (v67IsOvMode()) n = Math.max(1, n);
+  const c = V49.concept;
+  c.people = n; calcState.people = n;
+  ['#tripPeople', '#cPeople', '#topPeople'].forEach(function (s) { const el = document.querySelector(s); if (el && document.activeElement !== el) el.value = n > 0 ? n : ''; });
+  if (v67IsOvMode()) { const op = document.getElementById('ovPeople'); if (op && document.activeElement !== op) op.value = n > 0 ? n : ''; }
+  if (c.budgetMode === 'perPerson' && Number(c.budget) > 0) v67SyncConceptBudgetToState();
+  if (v67HasCity() && !v67IsOvMode()) { try { if (typeof computeCost === 'function') computeCost(); } catch (e) { } }
+  if (v67IsOvMode() && V49.started) { try { v49RenderStep(); v49RenderStepsBar(); v49UpdateDock(); } catch (e) { } }
+  try { v49Persist(); } catch (e) { }
+  v67RefreshUI();
+}
+
+/* ---------------- 여행지 조건 추천 ---------------- */
+function v67RecoList() {
+  const ov = v67IsOvMode();
+  const type = ov ? 'ov' : 'dom';
+  const c = V49.concept;
+  const s = v67State();
+  const q = String(s.recoQ || '').trim().toLowerCase();
+  const month = (typeof v49ConceptMonth === 'function') ? v49ConceptMonth() : 0;
+  const season = s.recoSeason || 'auto';
+  const total = v67BudgetTotal();
+  let budgetTier = 'any';
+  if (total > 0) {
+    if (!ov) budgetTier = total <= 600000 ? 'lean' : (total <= 1500000 ? 'mid' : 'any');
+    else budgetTier = total <= 1500000 ? 'lean' : 'any';
+  }
+  const comp = c.companion || '';
+  const selStyles = v49StyleNorm(c.styles);
+  const tagSel = selStyles.map(v49StyleObj).filter(function (o) { return o && !o.any && o.tags.length; });
+  const all = Object.keys(V49_DEST).map(function (k) { return V49_DEST[k]; }).filter(function (d) { return d.type === type; });
+  const list = all.filter(function (d) {
+    if ((comp === 'kids' || comp === 'senior') && d.type === 'dom' && d.difficulty === '알찬') return false;
+    if (budgetTier === 'lean' && d.difficulty !== '여유') return false;
+    if (budgetTier === 'mid' && d.type === 'dom' && d.difficulty === '알찬') return false;
+    if (tagSel.length && !tagSel.some(function (o) { return o.tags.some(function (t) { return d.styles.indexOf(t) >= 0; }); })) return false;
+    if (season === 'auto') { if (month && !(d.months[month - 1] >= 3)) return false; }
+    else if (season !== 'all') {
+      const ss = V49_SEASONS.find(function (x) { return x.v === season; });
+      if (ss) { const avg = ss.months.reduce(function (a, m) { return a + d.months[m - 1]; }, 0) / ss.months.length; if (avg < 3.5) return false; }
+    }
+    if (q) {
+      const hay = [d.name, d.country, d.region, d.point, d.tip, d.styles.join(' '), d.spots.join(' '), d.foods.join(' ')].join(' ').toLowerCase();
+      if (hay.indexOf(q) < 0) return false;
+    }
+    return true;
+  });
+  const score = function (d) {
+    let sc = 0;
+    if (month) sc += (d.months[month - 1] || 0) * 10;
+    const ml = v49ConceptMatchList(d); sc += ml.length * 12;
+    if (V49._guess === d.key) sc += 100;
+    return sc;
+  };
+  list.sort(function (a, b) { return score(b) - score(a) || a.name.localeCompare(b.name, 'ko'); });
+  return { list: list, scopeTotal: all.length, budgetTier: budgetTier, month: month, season: season, comp: comp, tagSel: tagSel, selStyles: selStyles, total: total };
+}
+function v67RecoCardHTML(d) {
+  const ml = v49ConceptMatchList(d);
+  const rev = (typeof v49ReviewOf === 'function') ? v49ReviewOf(d.key) : null;
+  const tags = (d.styles || []).slice(0, 3).map(function (s) { return '<span class="v67-dcard-tag">' + esc(v49TagLabel(s)) + '</span>'; }).join('');
+  return '<button type="button" class="v67-dcard" data-v67-reco="' + esc(d.key) + '" aria-label="' + esc(d.name) + ' 선택">' +
+    '<span class="v67-dcard-top"><span class="v67-dcard-nm">' + esc(d.flag + ' ' + d.name) + '</span><span class="v67-dcard-rg">' + esc(d.region) + '</span></span>' +
+    (ml.length ? '<span class="v67-dcard-match">✨ 컨셉 ' + ml.length + '개 일치</span>' : '') +
+    (rev ? '<span class="v67-dcard-match">★ 내 평가 ' + Number(rev.overall || 0).toFixed(1) + '</span>' : '') +
+    '<span class="v67-dcard-pt">' + esc(d.point) + '</span>' +
+    '<span class="v67-dcard-tags">' + tags + '</span>' +
+    '<span class="v67-dcard-sub">추천 ' + esc(v49BestMonthsTxt(d)) + ' · ' + esc(d.difficulty) + '</span>' +
+    '</button>';
+}
+function v67RecoFilterHTML() {
+  const c = V49.concept;
+  const comps = '<button type="button" class="v67-chip' + (!c.companion ? ' on' : '') + '" data-v67-comp="" aria-pressed="' + (!c.companion) + '">상관없음</button>' +
+    V49_COMPANIONS.map(function (x) { return '<button type="button" class="v67-chip' + (c.companion === x.v ? ' on' : '') + '" data-v67-comp="' + x.v + '" aria-pressed="' + (c.companion === x.v) + '">' + x.ic + ' ' + esc(x.l) + '</button>'; }).join('');
+  const sel = v49StyleNorm(c.styles);
+  const styles = V49_STYLES.map(function (s) { const on = sel.indexOf(s.k) >= 0; return '<button type="button" class="v67-chip' + (on ? ' on' : '') + '" data-v67-style="' + esc(s.k) + '" aria-pressed="' + on + '">' + esc(s.l) + '</button>'; }).join('');
+  const bqSel = c.budgetQuick || v67QuickMatch(c.budget);
+  const bq = V67_BUDGET_QUICK.map(function (q) { const on = bqSel === q.v; return '<button type="button" class="v67-chip' + (on ? ' on' : '') + '" data-v67-bquick="' + q.v + '" aria-pressed="' + on + '">' + esc(q.l) + '</button>'; }).join('');
+  const rs = v67State().recoSeason || 'auto';
+  const seasons = [['auto', '출발일 자동'], ['all', '전체'], ['spring', '봄'], ['summer', '여름'], ['autumn', '가을'], ['winter', '겨울']].map(function (x) {
+    return '<button type="button" class="v67-chip' + (rs === x[0] ? ' on' : '') + '" data-v67-rseason="' + x[0] + '" aria-pressed="' + (rs === x[0]) + '">' + x[1] + '</button>';
+  }).join('');
+  return '<div class="v67-crow"><span class="v67-clbl">👥 동행</span><div class="v67-chips">' + comps + '</div></div>' +
+    '<div class="v67-crow"><span class="v67-clbl">🎨 어떤 여행?</span><div class="v67-chips">' + styles + '</div></div>' +
+    '<div class="v67-crow"><span class="v67-clbl">🎯 예산</span><div class="v67-chips">' + bq + '<span class="v67-cnote" style="margin:0 0 0 4px">예산 칸을 비우면 예산 조건 없이 추천합니다</span></div></div>' +
+    '<div class="v67-crow"><span class="v67-clbl">🍂 계절</span><div class="v67-chips">' + seasons + '</div></div>';
+}
+function v67RenderReco() {
+  const box = document.getElementById('v67RecoBox'); if (!box) return;
+  const filt = document.getElementById('v67RecoFilters');
+  if (filt) filt.innerHTML = v67RecoFilterHTML();
+  const q = document.getElementById('v67RecoQ');
+  if (q && document.activeElement !== q && q.value !== (v67State().recoQ || '')) q.value = v67State().recoQ || '';
+  v67RenderRecoGrid();
+}
+function v67RenderRecoGrid() {
+  const grid = document.getElementById('v67RecoGrid'); if (!grid) return;
+  const r = v67RecoList();
+  const cnt = document.getElementById('v67RecoCount');
+  if (cnt) cnt.textContent = '— ' + (v67IsOvMode() ? '해외 ' : '국내 ') + r.scopeTotal + '곳 중 ' + r.list.length + '곳 추천';
+  grid.innerHTML = r.list.length ? r.list.map(v67RecoCardHTML).join('') : '<p class="v67-empty" style="grid-column:1/-1">조건에 맞는 여행지가 없습니다 — 동행·어떤 여행?·예산·계절 조건을 조금 넓혀 보세요.</p>';
+  const note = document.getElementById('v67RecoNote');
+  if (note) {
+    const bits = [];
+    if (r.comp) { const x = V49_COMPANIONS.find(function (c2) { return c2.v === r.comp; }); bits.push('동행 ' + (x ? x.l : r.comp)); }
+    if (r.tagSel && r.tagSel.length) bits.push('어떤 여행? ' + r.selStyles.map(v49StyleLabel).join('·'));
+    if (r.budgetTier === 'lean') bits.push('예산 ' + v49Won(r.total) + ' → 실속(난이도 여유)만');
+    else if (r.budgetTier === 'mid') bits.push('예산 ' + v49Won(r.total) + ' → 알찬 일정 제외');
+    if (r.month && r.season === 'auto') bits.push(r.month + '월 쾌적한 곳');
+    else if (r.season && r.season !== 'auto' && r.season !== 'all') bits.push((V49_SEASON_LABEL[r.season] || r.season) + ' 추천');
+    if (r.list.length) note.textContent = '추천 기준 — ' + (bits.length ? bits.join(' · ') : '전체 ' + r.scopeTotal + '곳') + '. 카드를 누르면 바로 그 도시로 들어가 확정됩니다. 예산 조건은 도시 난이도(여유·보통·알찬) 참고 추천이며 실제 금액은 도시를 고른 뒤 9. 경비에서 1원 단위로 계산합니다.';
+    else note.textContent = '추천 기준 — ' + (bits.length ? bits.join(' · ') : '전체 ' + r.scopeTotal + '곳') + '. 조건을 조금 넓히거나 [조건 초기화]로 되돌려 보세요.';
+  }
+}
+function v67PickReco(key) {
+  const d = V49_DEST[key]; if (!d) return;
+  const rb = document.getElementById('v67RecoBox'); if (rb) rb.open = false;
+  if (d.type === 'dom') {
+    if (v67IsOvMode() && typeof setOverseasMode === 'function') setOverseasMode(false);
+    V49.concept.scope = 'dom';
+    const rg = REGION_OF[d.id]; if (!rg) return;
+    fillCityOptions(rg, d.id);
+    if (typeof setCity === 'function') {
+      Promise.resolve(setCity(d.id)).then(function () {
+        try { showToast('📍 「' + d.name + '」 여행지로 선택했습니다 — 1~9단계를 이어서 채워 보세요.'); } catch (e) { }
+        try { const s1 = document.getElementById('s1'); if (s1) window.scrollTo({ top: Math.max(0, s1.getBoundingClientRect().top + window.scrollY - 116), behavior: 'auto' }); } catch (e) { }
+      });
+    }
+    return;
+  }
+  if (!v67IsOvMode() && typeof setOverseasMode === 'function') setOverseasMode(true);
+  V49.concept.scope = 'ov';
+  if (typeof v49ConfirmDest === 'function') v49ConfirmDest(key);
+  try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { }
+  try { v49Persist(); } catch (e) { }
+  try { v67RefreshUI(); } catch (e) { }
+}
+
+/* ---------------- 8. 일정·코스 아래 맞춤 준비물 체크리스트 ---------------- */
+function v67PrepAutoItems() {
+  const arr = [];
+  const push = function (id, cat, text) { arr.push({ id: 'auto:' + id, cat: cat, text: text, auto: true }); };
+  if (!v67HasCity() || v67IsOvMode()) return arr;
+  const c = V49.concept;
+  push('id', 'doc', '신분증(운전면허증·신분증) 준비');
+  push('power', 'pack', '보조배터리·충전 케이블');
+  push('med', 'pack', '상비약(두통·소화·지사제)');
+  const month = v67CurMonth();
+  const cli = (Array.isArray(CITY.climate) ? CITY.climate[month - 1] : null) || null;
+  const feel = cli ? String(cli.feel || '') : '';
+  const mean = cli && isFinite(Number(cli.mean)) ? Number(cli.mean) : null;
+  const rain = cli && isFinite(Number(cli.rain)) ? Number(cli.rain) : null;
+  const season = v67SeasonOf(month);
+  if (season === 'winter' || (mean != null && mean <= 2) || /추움|눈/.test(feel)) { push('winter1', 'pack', '방한용품(패딩·장갑·목도리)'); push('winter2', 'pack', '핫팩'); }
+  if (season === 'summer' || (mean != null && mean >= 24) || /더움|무더|폭염/.test(feel)) { push('summer1', 'pack', '선크림·모자'); push('summer2', 'pack', '양산·우산'); push('summer3', 'pack', '상비 전해질·생수'); }
+  if (season === 'spring' || season === 'autumn') push('jacket', 'pack', '얇은 겉옷(아침·저녁 기온차)');
+  if (rain != null && rain >= 120) push('rain', 'pack', '접이식 우산·우비(비 많은 달)');
+  if (mean != null && mean <= 0) push('warm2', 'pack', '기모 내복·방수 신발(영하권)');
+  let nights = calcState.nights;
+  if (nights === null || nights === undefined || nights === '') nights = Number(V49.concept.nights) || 0;
+  nights = Math.max(0, Math.min(30, Math.round(Number(nights) || 0)));
+  if (nights === 0) push('daytrip', 'pack', '가벼운 물병·간식 (당일 일정)');
+  else {
+    push('nights1', 'pack', '세면도구·여분 옷 (' + nights + '박 ' + (nights + 1) + '일)');
+    if (nights >= 3) push('nights2', 'pack', '세탁망·여분 속옷 (3박 이상)');
+    if (nights >= 5) push('nights3', 'pack', '상비약 보충·빨래 세제 (장기 일정)');
+  }
+  const comp = c.companion || '';
+  if (comp === 'kids') { push('kids1', 'pack', '아이 상비약·체온계'); push('kids2', 'pack', '간식·물티슈'); push('kids3', 'book', '유아차·아이 의자 확인'); }
+  if (comp === 'senior') { push('sen1', 'pack', '어르신 상비약·처방약'); push('sen2', 'pack', '편한 신발'); push('sen3', 'book', '중간 휴식이 있는 여유 일정 예약'); }
+  if (comp === 'group') push('grp1', 'book', '단체 예약·좌석·인원 확인');
+  if (comp === 'couple') push('cpl1', 'book', '2인 예약·커플룸/좌석 확인');
+  if (comp === 'solo') push('solo1', 'pack', '비상 연락처·보조배터리·현금');
+  const cs = v49StyleNorm(c.styles);
+  if (cs.indexOf('activity') >= 0) { push('act1', 'pack', '편한 복장·운동화'); push('act2', 'book', '액티비티 안전보험·장비 확인'); }
+  if (cs.indexOf('value') >= 0) push('val1', 'book', '무료 명소·교통패스·가성비 숙소 비교 확인');
+  if (cs.indexOf('foodie') >= 0) push('food1', 'book', '먹고 싶은 맛집 예약·웨이팅 확인');
+  if (cs.indexOf('sight') >= 0) push('sight1', 'book', '핵심 명소 입장권 사전 예약');
+  if (cs.indexOf('quiet') >= 0) push('quiet1', 'book', '조용한 숙소·한적한 시간대 확인');
+  if (cs.indexOf('healing') >= 0) push('heal1', 'book', '온천·리조트 예약·수건 확인');
+  if (cs.indexOf('slow') >= 0) push('slow1', 'book', '하루 2~3곳 여유 동선 확인');
+  if (cs.indexOf('history') >= 0) push('hist1', 'book', '해설·가이드·관람 시간 확인');
+  if (cs.indexOf('shopnight') >= 0) push('shop1', 'book', '쇼핑 목록·면세점·야경 시간 확인');
+  if (cs.indexOf('drivep') >= 0) push('drv1', 'book', '주유·주차·드라이브 코스 확인');
+  if (cs.indexOf('nature') >= 0) push('nat1', 'pack', '등산화·우비·모기 기피제(트레킹 대비)');
+  const fit = (typeof v49Detail === 'function') ? v49Detail().fitness : '';
+  if (fit === 'low') { push('fit1', 'pack', '편한 신발·쿠션 깔창'); push('fit2', 'book', '이동 편한 교통·적은 도보 동선 확인'); }
+  else if (fit === 'mid') push('fit1', 'pack', '편한 신발');
+  else if (fit === 'high') { push('fit1', 'pack', '편한 신발·무릎 보호대'); push('fit3', 'pack', '물병·보조배터리·파스'); }
+  /* v66 여행 교통수단 (대중교통 드롭다운 · 렌트 업체 · 자가용 · 기타 · 미지원) */
+  const tv = String(calcState.transport || '');
+  if (tv) {
+    const cat = (typeof transCat === 'function') ? transCat(tv) : '';
+    const sub = (typeof transSubOf === 'function' ? transSubOf(tv) : '') || calcState.transitSub || '';
+    const unsup = (typeof transUnsupportedInfo === 'function') ? transUnsupportedInfo(tv) : null;
+    if (unsup) push('transWarn', 'book', '⚠️ 선택한 ' + (unsup.kind === 'rent' ? '렌트 업체' : '교통수단') + ' 미지원 — 다른 수단 선택 또는 [기타] 금액 확인');
+    else if (cat === '대중교통') {
+      if (sub === '기차') push('rail', 'book', '기차 승차권 예매·좌석 확인');
+      else if (sub === '고속버스') push('bus1', 'book', '고속버스 승차권 예매 확인');
+      else if (sub === '시외버스') push('bus2', 'book', '시외버스 승차권·터미널 확인');
+      else if (sub === '지하철') push('metro', 'book', '교통카드 충전·노선 확인');
+      else if (sub === '항공') push('air', 'book', '항공권 예매·수하물 확인');
+      else if (sub === '여객선') push('ferry', 'book', '여객선 승선권 예매·선착장 확인');
+      else push('pub', 'book', '대중교통 승차권 예매 확인');
+      if (sub === '고속버스' || sub === '시외버스' || sub === '여객선') push('motion', 'pack', '멀미약·물병');
+      push('transcard', 'doc', '신분증·교통카드');
+    } else if (cat === '자가용') {
+      push('car', 'book', '자가용 정비·주차·유류비 확인'); push('lic', 'doc', '운전면허증'); push('hipass', 'pack', '하이패스·통행료 확인');
+    } else if (cat === '렌트') {
+      const prov = (typeof rentProviderName === 'function') ? rentProviderName() : '';
+      push('rent1', 'book', '렌터카 예약 확인' + (prov ? ' (' + prov + ')' : '') + '·반납 시간·주유 조건');
+      push('lic', 'doc', '운전면허증'); push('car', 'book', '주차·통행료·유류 확인');
+    } else if (tv === '기타') push('transOther', 'book', '교통 직접 금액·영수증 보관');
+  } else push('transPick', 'book', '여행 교통수단 선택(경비·이동시간 자동 반영)');
+  if (typeof localMode !== 'undefined' && localMode) {
+    if (/대중교통/.test(localMode)) push('loc', 'doc', '교통카드·시내버스 노선 확인');
+    else if (/택시/.test(localMode)) push('taxi', 'doc', '택시 호출 앱·현금 준비');
+    else if (/렌터카/.test(localMode)) push('lrent', 'book', '현지 렌터카 예약·주차 확인');
+  }
+  return arr;
+}
+function v67PrepList() {
+  if (!v67HasCity() || v67IsOvMode()) return [];
+  const p = v67PrepState();
+  const del = p.del || [];
+  const out = [];
+  v67PrepAutoItems().forEach(function (a) { if (del.indexOf(a.id) >= 0) return; out.push({ id: a.id, cat: a.cat, text: a.text, auto: true, done: !!p.done[a.id] }); });
+  (p.custom || []).forEach(function (x) { out.push({ id: x.id, cat: x.cat || 'pack', text: x.text, auto: false, done: !!x.done }); });
+  return out;
+}
+function v67PrepBasisText() {
+  if (!v67HasCity()) return '';
+  const c = V49.concept; const month = v67CurMonth();
+  const cli = Array.isArray(CITY.climate) ? CITY.climate[month - 1] : null;
+  const season = v67SeasonOf(month);
+  const comp = (V49_COMPANIONS.find(function (x) { return x.v === c.companion; }) || {}).l || '동행 미선택';
+  const sty = v49StyleNorm(c.styles).map(v49StyleLabel).join('·') || '어떤 여행? 미선택';
+  let nights = (calcState.nights === null || calcState.nights === undefined || calcState.nights === '') ? (Number(V49.concept.nights) || 0) : Math.round(Number(calcState.nights) || 0);
+  const tv = String(calcState.transport || '');
+  const tName = tv ? ((typeof transDisplayName === 'function' ? transDisplayName(tv) : tv)) : '여행 교통수단 미선택';
+  let basis = '생성 기준 — ' + comp + ' · ' + sty + ' · ' + month + '월 ' + (V49_SEASON_LABEL[season] || season);
+  if (cli && cli.feel) basis += ' (' + CITY.name + ' 평균 ' + cli.mean + '℃ · ' + cli.feel + (cli.rain != null ? ' · 강수 ' + cli.rain + 'mm' : '') + ')';
+  basis += ' · ' + nightsLabel(nights) + ' · ' + tName + '. 조건을 바꾸면 준비물도 자동으로 다시 맞춰집니다.';
+  return basis;
+}
+function v67PrepSig() {
+  if (!v67HasCity() || v67IsOvMode()) return '';
+  const p = v67State().prep || {};
+  const del = p.del || [];
+  const auto = v67PrepAutoItems().filter(function (a) { return del.indexOf(a.id) < 0; }).map(function (a) { return a.id + ':' + a.cat + ':' + a.text; }).join('|');
+  const cust = (p.custom || []).map(function (x) { return x.id + ':' + (x.cat || '') + ':' + x.text; }).join('|');
+  return auto + '##' + cust;
+}
+function v67RenderPrep() {
+  const box = document.getElementById('v67PrepBox'), body = document.getElementById('v67PrepBody'), cnt = document.getElementById('v67PrepCount');
+  if (!box || !body) return;
+  if (!v67HasCity() || v67IsOvMode()) { _v67LastPrepSig = ''; if (cnt) cnt.textContent = '0 / 0'; body.innerHTML = ''; return; }
+  v67EnsureCityState();
+  _v67LastPrepSig = v67PrepSig();
+  const p = v67State().prep;
+  const list = v67PrepList();
+  const done = list.filter(function (x) { return x.done; }).length;
+  const total = list.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  if (cnt) cnt.textContent = '✅ ' + done + ' / ' + total + ' (' + pct + '%)';
+  const cats = (typeof V49_CHECK_CATS !== 'undefined') ? V49_CHECK_CATS : [{ k: 'book', l: '출발 전 예약·확인' }, { k: 'doc', l: '서류·결제' }, { k: 'pack', l: '챙길 것' }];
+  let html = '<div class="v67-prep-prog"><span>✅ ' + done + ' / ' + total + ' 완료 (' + pct + '%)</span><span class="v67-prep-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span></div>';
+  let any = false;
+  cats.forEach(function (cat) {
+    const items = list.filter(function (x) { return (x.cat || 'pack') === cat.k; });
+    if (!items.length) return;
+    any = true;
+    const cd = items.filter(function (x) { return x.done; }).length;
+    html += '<div class="v67-prep-cat" data-v67-prepcat="' + cat.k + '"><div class="v67-prep-cath">' + esc(cat.l) + ' <small>' + cd + ' / ' + items.length + ' 완료</small></div>' +
+      items.map(function (it) {
+        const sid = 'v67prep_' + String(it.id).replace(/[^a-zA-Z0-9_]/g, '_');
+        return '<div class="v67-prep-item' + (it.done ? ' done' : '') + '" data-v67-preprow="' + esc(it.id) + '">' +
+          '<input type="checkbox" id="' + sid + '" data-v67-prep-toggle="' + esc(it.id) + '"' + (it.done ? ' checked' : '') + '>' +
+          '<label for="' + sid + '">' + esc(it.text) + '</label>' +
+          '<button type="button" class="v67-prep-del" data-v67-prep-del="' + esc(it.id) + '" aria-label="' + esc(it.text) + ' 삭제" title="삭제">✕</button></div>';
+      }).join('') + '</div>';
+  });
+  if (!any) html += '<p class="v67-empty">표시할 준비물이 없습니다 — 아래에서 직접 추가해 보세요.</p>';
+  const catOpts = cats.map(function (c2) { return '<option value="' + c2.k + '">' + esc(c2.l) + '</option>'; }).join('');
+  html += '<div class="v67-prep-addrow"><label class="sr-only" for="v67PrepCat">준비물 분류</label><select id="v67PrepCat" aria-label="준비물 분류">' + catOpts + '</select>' +
+    '<label class="sr-only" for="v67PrepNew">준비물 직접 추가</label><input id="v67PrepNew" type="text" maxlength="60" placeholder="직접 추가할 준비물 (예: 우산·예약 확인서)" autocomplete="off">' +
+    '<button type="button" class="btn primary sm" data-v67-prep-add="1">+ 추가</button>' +
+    '<button type="button" class="btn ghost sm" data-v67-prep-regen="1" title="삭제한 자동 항목을 다시 보여 줍니다">↺ 자동 항목 복원</button>' +
+    '<span class="v67-prep-msg" data-v67-prep-msg></span></div>';
+  html += '<p class="v67-prep-note">' + esc(v67PrepBasisText()) + '</p>';
+  body.innerHTML = html;
+}
+function v67UpdatePrepProgress() {
+  if (!v67HasCity() || v67IsOvMode()) return;
+  const list = v67PrepList();
+  const done = list.filter(function (x) { return x.done; }).length, total = list.length;
+  const pct = total ? Math.round(done / total * 100) : 0;
+  const cnt = document.getElementById('v67PrepCount'); if (cnt) cnt.textContent = '✅ ' + done + ' / ' + total + ' (' + pct + '%)';
+  const body = document.getElementById('v67PrepBody'); if (!body) return;
+  const prog = body.querySelector('.v67-prep-prog');
+  if (prog) prog.innerHTML = '<span>✅ ' + done + ' / ' + total + ' 완료 (' + pct + '%)</span><span class="v67-prep-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></span>';
+  const cats = (typeof V49_CHECK_CATS !== 'undefined') ? V49_CHECK_CATS : [];
+  cats.forEach(function (cat) {
+    const box = body.querySelector('[data-v67-prepcat="' + cat.k + '"]'); if (!box) return;
+    const items = list.filter(function (x) { return (x.cat || 'pack') === cat.k; });
+    const h = box.querySelector('.v67-prep-cath small'); if (h) h.textContent = items.filter(function (x) { return x.done; }).length + ' / ' + items.length + ' 완료';
+  });
+}
+
+/* ---------------- 9. 경비 · 보고서 맨 아래 여행 후 별점 · 한줄 평가 ---------------- */
+function v67RatingHostHTML(host) {
+  const r = v67RatingState();
+  let stars = '<span class="v67-stars" role="group" aria-label="여행 후 별점">';
+  for (let i = 1; i <= 5; i++) stars += '<button type="button" class="v67-star' + (i <= r.stars ? ' on' : '') + '" data-v67-star="' + i + '" aria-label="' + i + '점" aria-pressed="' + (i === r.stars) + '">★</button>';
+  stars += '</span>';
+  const place = (host === 'report') ? ('보고서 맨 아래 · ' + (v67HasCity() ? CITY.name + ' ' : '')) : (v67HasCity() ? CITY.name + ' ' : '');
+  return '<div class="v67-rating-head"><b>⭐ 여행 후 별점 · 한줄 평가</b><span class="small">' + esc(place) + '다녀온 뒤 별점과 한줄 메모 — 저장·불러오기와 보고서에 함께 보존됩니다</span><span class="v67-rating-val" data-v67-rating-val>' + (r.stars ? '★ ' + r.stars + ' / 5' : '별점 미선택') + '</span></div>' +
+    '<div class="v67-rating-line">' + stars + '</div>' +
+    '<div class="v67-rating-row"><input type="text" data-v67-memo maxlength="120" placeholder="한줄 평가: 예) 바다와 시장 먹거리가 좋았어요" value="' + esc(r.memo) + '" aria-label="여행 후 한줄 평가" autocomplete="off">' +
+    '<button type="button" class="btn primary sm" data-v67-rating-save="' + host + '">💾 평가 저장</button>' +
+    '<span class="v67-rating-msg" data-v67-rating-msg></span></div>';
+}
+function v67RatingSectionHTML(host) {
+  return '<div class="rp-sec v67-rating v67-rp-rating">' + v67RatingHostHTML(host || 'report') + '</div>';
+}
+function v67RenderRating() {
+  const box = document.getElementById('v67RatingBox');
+  if (box) {
+    if (!v67HasCity() || v67IsOvMode()) box.innerHTML = '<div class="v67-rating-head"><b>⭐ 여행 후 별점 · 한줄 평가</b><span class="small">여행지를 고르면 다녀온 뒤 별점과 한줄 평가를 남길 수 있어요.</span></div>';
+    else box.innerHTML = v67RatingHostHTML('sec');
+  }
+  const rep = document.querySelector('.v67-rp-rating');
+  if (rep) {
+    if (document.activeElement && rep.contains(document.activeElement)) { v67SyncRatingUI(); }
+    else if (v67HasCity() && !v67IsOvMode()) rep.innerHTML = v67RatingHostHTML('report');
+  }
+}
+function v67SyncRatingUI() {
+  const r = v67RatingState();
+  document.querySelectorAll('[data-v67-star]').forEach(function (btn) {
+    const n = Number(btn.getAttribute('data-v67-star'));
+    btn.classList.toggle('on', n <= r.stars);
+    btn.setAttribute('aria-pressed', String(n === r.stars));
+  });
+  document.querySelectorAll('[data-v67-rating-val]').forEach(function (el) { el.textContent = r.stars ? '★ ' + r.stars + ' / 5' : '별점 미선택'; });
+  document.querySelectorAll('[data-v67-memo]').forEach(function (inp) { if (document.activeElement !== inp && inp.value !== r.memo) inp.value = r.memo; });
+}
+function v67RatingMsg(text, warn) {
+  document.querySelectorAll('[data-v67-rating-msg]').forEach(function (el) { el.textContent = text || ''; el.classList.toggle('warn', !!warn); });
+}
+function v67SaveRating(host) {
+  if (!v67HasCity() || v67IsOvMode()) { try { showToast('여행지를 먼저 선택해 주세요.', true); } catch (e) { } return; }
+  const r = v67RatingState();
+  if (!(r.stars >= 1)) { v67RatingMsg('⚠️ 별점(1~5점)을 먼저 선택해 주세요.', true); try { showToast('⚠️ 별점(1~5점)을 먼저 선택해 주세요.', true); } catch (e) { } return; }
+  v67EnsureCityState();
+  r.cityId = CITY.id;
+  const key = 'dom:' + CITY.id;
+  const arr = v49ReviewsRead();
+  const i = arr.findIndex(function (x) { return x && x.key === key; });
+  const prev = i >= 0 ? arr[i] : {};
+  const rec = Object.assign({}, prev, { key: key, name: CITY.name, type: 'dom', id: CITY.id, overall: r.stars, oneLine: r.memo, tip: r.memo || prev.tip || '', savedAt: new Date().toISOString() });
+  if (i >= 0) arr[i] = rec; else arr.push(rec);
+  const ok = v49ReviewsWrite(arr);
+  try { v49Persist(); } catch (e) { }
+  let savedNote = '';
+  try {
+    if (currentTripId) {
+      const trips = tripStoreRead();
+      const idx = trips.findIndex(function (t) { return t.id === currentTripId; });
+      if (idx >= 0 && trips[idx].city === CITY.id) {
+        trips[idx].v67 = trips[idx].v67 || {};
+        trips[idx].v67.rating = Object.assign({}, trips[idx].v67.rating || {}, { cityId: CITY.id, stars: r.stars, memo: r.memo });
+        try { Promise.resolve(tripStoreWrite(trips)).catch(function () { }); savedNote = ' · 저장본에도 반영'; } catch (e2) { }
+      }
+    }
+  } catch (e) { }
+  v67RatingMsg((ok ? '💾 평가 저장 완료 — ★ ' + r.stars + ' / 5' + (r.memo ? ' · ' + r.memo : '') : '⚠️ 저장 공간에 기록하지 못했습니다.') + savedNote, !ok);
+  if (ok) { try { showToast('⭐ 「' + CITY.name + '」 여행 후 평가를 저장했습니다 (★ ' + r.stars + ' / 5).'); } catch (e) { } }
+  try { v67RenderRecoGrid(); } catch (e) { }
+}
+
+/* ---------------- 통합 새로고침 ---------------- */
+function v67RefreshUI() {
+  if (_v67Busy) return;
+  _v67Busy = true;
+  try {
+    if (v67IsOvMode()) {
+      V49.concept.scope = 'ov';
+      const p = Math.max(1, v49Int(V49.concept.people, 1, 10));
+      V49.concept.people = p;
+      if (Math.round(Number(calcState.people) || 0) !== p) {
+        calcState.people = p;
+        ['#cPeople', '#topPeople'].forEach(function (s) { const el = document.querySelector(s); if (el && document.activeElement !== el) el.value = p; });
+      }
+    } else {
+      V49.concept.scope = 'dom';
+      if (v67HasCity()) { V49.dest = 'dom:' + CITY.id; v67EnsureCityState(); }
+    }
+    v67RenderTopBase();
+    v67RenderConcept();
+    v67RenderReco();
+    v67RenderPrep();
+    v67RenderRating();
+  } catch (e) { try { console.warn('[v67 refresh]', e); } catch (e2) { } }
+  _v67Busy = false;
+}
+
+/* ---------------- 도시 선택·불러오기·저장 연동 ---------------- */
+function v67CaptureBaseForCityChange() {
+  const ti = document.getElementById('tripTitle');
+  const ts = document.getElementById('tripStart'), te = document.getElementById('tripEnd');
+  const out = { title: ti ? ti.value : '', start: ts ? ts.value : '', end: te ? te.value : '' };
+  const c = V49.concept;
+  if (v67HasCity() && !v67IsOvMode()) {
+    try { v67SyncConceptFromDom(); } catch (e) { }
+    out.people = Math.max(0, Math.round(Number(calcState.people) || 0));
+    out.nights = (calcState.nights === null || calcState.nights === undefined || calcState.nights === '') ? 0 : Math.max(0, Math.min(14, Math.round(Number(calcState.nights) || 0)));
+    out.budget = Math.max(0, Math.round(Number(calcState.budget) || 0));
+    out.prevCity = CITY ? CITY.id : '';
+  } else {
+    out.people = Math.max(0, Math.round(Number(c.people) || 0));
+    out.nights = Math.max(0, Math.min(14, Math.round(Number(c.nights) || 0)));
+    out.budget = v67BudgetTotal();
+    out.prevCity = '';
+    if (out.start) { c.whenMode = 'date'; c.start = out.start; const d = parseISODate(out.start); if (d) c.month = d.getMonth() + 1; if (out.end) { const d2 = parseISODate(out.end); if (d2) c.nights = Math.min(14, Math.max(0, Math.round((d2 - d) / 86400000))); out.nights = c.nights; } }
+  }
+  out.autoTitle = !!(out.title && v67State().lastAutoTitle && out.title === v67State().lastAutoTitle);
+  return out;
+}
+function v67RestoreBaseAfterReset(b) {
+  if (!b) return;
+  const c = V49.concept;
+  c.people = b.people;
+  c.nights = b.nights;
+  if (c.budgetMode !== 'perPerson') { c.budget = b.budget; c.budgetQuick = v67QuickMatch(b.budget); }
+  if (b.start) {
+    c.whenMode = 'date'; c.start = b.start;
+    const d = parseISODate(b.start); if (d) c.month = d.getMonth() + 1;
+  } else if (c.whenMode === 'date' && !c.start) { c.whenMode = 'undecided'; }
+  calcState.people = b.people;
+  calcState.nights = b.nights;
+  calcState.budget = v67BudgetTotal();
+  const ti = document.getElementById('tripTitle');
+  const ts = document.getElementById('tripStart'), te = document.getElementById('tripEnd');
+  if (ti) ti.value = (b.autoTitle ? '' : (b.title || ''));
+  if (ts) ts.value = b.start || '';
+  if (te) te.value = b.end || '';
+  ['#cPeople', '#topPeople', '#tripPeople'].forEach(function (s) { const el = document.querySelector(s); if (el) el.value = b.people > 0 ? b.people : ''; });
+  const cb = document.getElementById('cBudget'); if (cb) cb.value = calcState.budget ? moneyStr(calcState.budget) : '';
+  const tb = document.getElementById('tripBudget'); if (tb) tb.value = c.budget ? moneyStr(c.budget) : '';
+}
+function v67OnCityApplied(id) {
+  if (!v67HasCity()) return;
+  const c = V49.concept;
+  c.scope = 'dom';
+  V49.dest = 'dom:' + CITY.id;
+  V49.filters.scope = 'auto';
+  const s = v67State();
+  if (s.prep.cityId !== CITY.id) s.prep = Object.assign(v67DefaultPrep(), { cityId: CITY.id });
+  if (s.rating.cityId !== CITY.id) s.rating = Object.assign(v67DefaultRating(), { cityId: CITY.id });
+  const ti = document.getElementById('tripTitle');
+  const beforeTitle = ti ? ti.value : '';
+  _v67Busy = true;
+  try { v49ApplyConceptToDomestic(); } catch (e) { }
+  _v67Busy = false;
+  if (ti && !beforeTitle && ti.value) s.lastAutoTitle = ti.value;
+  try { v67SyncConceptFromDom(); } catch (e) { }
+  try { v49Persist(); } catch (e) { }
+  v67RefreshUI();
+}
+function v67OnDomRestore(t) {
+  if (!v67HasCity()) { v67RefreshUI(); return; }
+  const s = v67State();
+  if (s.prep.cityId !== CITY.id) s.prep = Object.assign(v67DefaultPrep(), { cityId: CITY.id });
+  if (s.rating.cityId !== CITY.id) s.rating = Object.assign(v67DefaultRating(), { cityId: CITY.id });
+  V49.concept.scope = 'dom';
+  V49.dest = 'dom:' + CITY.id;
+  try { v67SyncConceptFromDom(); } catch (e) { }
+  try { v49Persist(); } catch (e) { }
+  v67RefreshUI();
+}
+function v67RestoreFromTrip(t) {
+  if (!v67HasCity()) return;
+  const saved = (t && t.v67 && typeof t.v67 === 'object') ? t.v67 : null;
+  const c = v49Defaults().concept;
+  c.scope = 'dom';
+  const p = Math.round(Number(calcState.people) || 0);
+  c.people = p > 0 ? p : 0;
+  const nsRaw = calcState.nights;
+  c.nights = (nsRaw === null || nsRaw === undefined || nsRaw === '') ? 0 : Math.max(0, Math.min(14, Math.round(Number(nsRaw) || 0)));
+  c.budget = Math.max(0, Math.round(Number(calcState.budget) || 0));
+  c.budgetMode = 'total'; c.budgetQuick = v67QuickMatch(c.budget);
+  const ts = (document.getElementById('tripStart') || {}).value || '';
+  if (ts) { c.whenMode = 'date'; c.start = ts; const d = parseISODate(ts); if (d) c.month = d.getMonth() + 1; }
+  if (saved && saved.concept && typeof saved.concept === 'object') {
+    const sc = saved.concept;
+    if (typeof sc.companion === 'string') c.companion = sc.companion;
+    if (Array.isArray(sc.styles)) c.styles = v49StyleNorm(sc.styles);
+    if (sc.pace === 'relaxed' || sc.pace === 'normal' || sc.pace === 'packed') c.pace = sc.pace;
+    c.paceManual = !!sc.paceManual;
+    if (sc.detail && typeof sc.detail === 'object') {
+      ['distance', 'stay', 'fitness', 'weather', 'difficulty'].forEach(function (k) { if (typeof sc.detail[k] === 'string') c.detail[k] = sc.detail[k]; });
+    }
+    if (sc.budgetMode === 'perPerson' || sc.budgetMode === 'total') c.budgetMode = sc.budgetMode;
+    if (c.budgetMode === 'perPerson' && isFinite(Number(sc.budget)) && Number(sc.budget) >= 0) {
+      c.budget = Math.round(Number(sc.budget));
+      calcState.budget = v67BudgetTotal();
+    }
+    if (typeof sc.budgetQuick === 'string') c.budgetQuick = sc.budgetQuick;
+    if (typeof sc.quick === 'string') c.quick = sc.quick.slice(0, 120);
+    if (typeof sc.month === 'number' && sc.month >= 1 && sc.month <= 12) c.month = sc.month;
+  }
+  V49.concept = c;
+  V49.concept.scope = 'dom';
+  V49.dest = 'dom:' + CITY.id;
+  V49.filters.scope = 'auto'; V49.filters.region = 'all'; V49.filters.season = 'auto'; V49.filters.style = 'auto'; V49.filters.q = '';
+  const st = v67State();
+  const sp = saved && saved.prep && saved.prep.cityId === CITY.id ? saved.prep : null;
+  if (sp) {
+    st.prep = {
+      cityId: CITY.id,
+      done: Object.assign({}, sp.done || {}),
+      custom: Array.isArray(sp.custom) ? sp.custom.map(function (x) { return { id: String(x.id || ''), cat: (x.cat || 'pack'), text: String(x.text || '').slice(0, 60), done: !!x.done }; }).filter(function (x) { return x.text; }) : [],
+      del: Array.isArray(sp.del) ? sp.del.map(String) : []
+    };
+  } else st.prep = Object.assign(v67DefaultPrep(), { cityId: CITY.id });
+  const sr = saved && saved.rating && saved.rating.cityId === CITY.id ? saved.rating : null;
+  if (sr) st.rating = { cityId: CITY.id, stars: Math.max(0, Math.min(5, Math.round(Number(sr.stars) || 0))), memo: String(sr.memo || '').slice(0, 120) };
+  else st.rating = Object.assign(v67DefaultRating(), { cityId: CITY.id });
+  if (saved && typeof saved.recoSeason === 'string') st.recoSeason = saved.recoSeason;
+  if (saved && typeof saved.recoQ === 'string') st.recoQ = saved.recoQ;
+  calcState.budget = v67BudgetTotal();
+  const cb = document.getElementById('cBudget'); if (cb && document.activeElement !== cb) cb.value = calcState.budget ? moneyStr(calcState.budget) : '';
+  const tb = document.getElementById('tripBudget'); if (tb && document.activeElement !== tb) tb.value = c.budget ? moneyStr(c.budget) : '';
+  try { v49Persist(); } catch (e) { }
+  v67RefreshUI();
+}
+function v67TripSnapshot() {
+  try { v67SyncConceptFromDom(); } catch (e) { }
+  const s = v67State();
+  const c = v49Clone(V49.concept) || v49Defaults().concept;
+  c.scope = 'dom';
+  return {
+    v: 67,
+    concept: c,
+    prep: v49Clone(v67HasCity() && !v67IsOvMode() ? v67PrepState() : s.prep) || v67DefaultPrep(),
+    rating: v49Clone(v67HasCity() && !v67IsOvMode() ? v67RatingState() : s.rating) || v67DefaultRating(),
+    recoSeason: s.recoSeason || 'auto',
+    recoQ: s.recoQ || ''
+  };
+}
+function v67ResetAll(overseas) {
+  /* 저장된 여행 목록(tripStore)·갤러리(IndexedDB)·평가 기록장(localStorage)은 절대 쓰지 않는다 — 현재 입력 상태만 초기화 */
+  V49 = v49Defaults();
+  V49.concept.scope = overseas ? 'ov' : 'dom';
+  try { localStorage.removeItem(V49_STATE_KEY); } catch (e) { }
+  if (overseas) {
+    try {
+      OV.city = ''; OV.currency = 'JPY'; OV.customCode = ''; OV.rates = {}; OV.rateMeta = {}; OV.rateFetchMsg = null;
+      OV.budget = 0; OV.autoBudget = true; OV.budgetSource = 'manual'; OV.calcAmt = ''; OV._lastAutoSig = '';
+      OV.items = []; OV.itin = []; OV.checks = []; OV.checksInit = false;
+      if (typeof ovInitDefaults === 'function') ovInitDefaults();
+      calcState.people = 0;
+      const cp = document.getElementById('cPeople'); if (cp) cp.value = '';
+      const op = document.getElementById('ovPeople'); if (op) op.value = '';
+      const ob = document.getElementById('ovBudget'); if (ob) ob.value = '';
+      const oc = document.getElementById('ovCity'); if (oc) oc.value = '';
+      if (typeof ovSyncInputs === 'function') ovSyncInputs();
+      if (typeof ovRenderAll === 'function') ovRenderAll();
+    } catch (e) { }
+    V49.started = true; V49.step = 1;
+    if (typeof v49OpenOverseasUnified === 'function') v49OpenOverseasUnified();
+  } else {
+    V49.started = false; V49.step = 1; V49.dest = null; V49.compare = [];
+    document.body.classList.remove('v49-on', 'v49-full', 'v49-land');
+    const dk = document.getElementById('v49Dock'); if (dk) dk.hidden = true;
+    try { if (typeof v49RenderStepsBar === 'function') v49RenderStepsBar(); } catch (e) { }
+  }
+  try { v49Persist(); } catch (e) { }
+  try { v67RefreshUI(); } catch (e) { }
+}
+
+/* ---------------- 9. 경비 / 날짜 / 박수 변경 → 컨셉 동기화 ---------------- */
+function v67AfterCalcPeopleChange() {
+  if (_v67Busy) return;
+  const n = Math.max(0, Math.round(Number(calcState.people) || 0));
+  if (v67IsOvMode()) V49.concept.people = Math.max(1, n || 1);
+  else V49.concept.people = n;
+  const tp = document.getElementById('tripPeople'); if (tp && document.activeElement !== tp) tp.value = n > 0 ? n : '';
+  if (V49.concept.budgetMode === 'perPerson' && Number(V49.concept.budget) > 0) v67SyncConceptBudgetToState();
+  try { v49Persist(); } catch (e) { }
+  if (v67IsOvMode() && V49.started) { try { v49RenderStep(); v49RenderStepsBar(); v49UpdateDock(); } catch (e) { } }
+  v67RefreshUI();
+}
+function v67AfterCalcBudgetChange() {
+  if (_v67Busy || v67IsOvMode()) return;
+  const bud = Math.max(0, Math.round(Number(calcState.budget) || 0));
+  const c = V49.concept;
+  c.budgetMode = 'total'; c.budget = bud; c.budgetQuick = v67QuickMatch(bud);
+  const tb = document.getElementById('tripBudget'); if (tb && document.activeElement !== tb) tb.value = bud ? moneyStr(bud) : '';
+  v67UpdateConceptQuickChips(); v67UpdateConceptSummary(); v67RenderRecoGrid();
+  const note = document.getElementById('v67BaseNote');
+  if (note) note.innerHTML = bud ? '총 여행 예산 <b>' + v49Won(bud) + '</b> — 9. 경비의 총 여행 예산과 실시간으로 함께 바뀝니다.' : '인원과 예산은 9. 경비의 인원·총 여행 예산과 실시간으로 함께 바뀝니다.';
+  try { v49Persist(); } catch (e) { }
+}
+function v67AfterDateChange() {
+  if (_v67Busy) return;
+  const s = (document.getElementById('tripStart') || {}).value || '';
+  const e = (document.getElementById('tripEnd') || {}).value || '';
+  const c = V49.concept;
+  if (s && e) {
+    const d1 = parseISODate(s), d2 = parseISODate(e);
+    if (d1 && d2) { const diff = Math.round((d2 - d1) / 86400000); if (diff >= 0) { c.nights = Math.min(14, diff); c.whenMode = 'date'; c.start = s; c.month = d1.getMonth() + 1; } }
+  } else if (s) { c.whenMode = 'date'; c.start = s; const d1 = parseISODate(s); if (d1) c.month = d1.getMonth() + 1; }
+  else if (!s && !e) { if (c.whenMode === 'date') { c.whenMode = 'undecided'; c.start = ''; } }
+  try { v49Persist(); } catch (er) { }
+  if (v67IsOvMode() && V49.started) { try { v49RenderStep(); v49RenderStepsBar(); v49UpdateDock(); } catch (er) { } }
+  v67RefreshUI();
+}
+function v67SetNightsFromTop(val) {
+  const n = Math.max(0, Math.min(14, Math.round(Number(val) || 0)));
+  const c = V49.concept; c.nights = n;
+  if (v67IsOvMode()) {
+    if (V49.started) { try { v49RenderStep(); v49RenderStepsBar(); v49UpdateDock(); } catch (e) { } }
+  } else {
+    calcState.nights = n;
+    if (v67HasCity()) {
+      if (typeof SEGMENTS !== 'undefined' && SEGMENTS.length === 1) SEGMENTS[0].nights = n;
+      _v67Busy = true;
+      try { if (typeof onNightsChanged === 'function') onNightsChanged({ syncDate: true }); } catch (e) { }
+      _v67Busy = false;
+    } else {
+      try { if (typeof syncEndDateFromNights === 'function') syncEndDateFromNights(); } catch (e) { }
+      try { if (typeof updateTripDateUI === 'function') updateTripDateUI(); } catch (e) { }
+    }
+  }
+  try { v49Persist(); } catch (e) { }
+  v67RefreshUI();
+}
+
+/* ---------------- 이벤트 ---------------- */
+function v67AfterConceptChange(ovRender) {
+  try { v49Persist(); } catch (e) { }
+  if (v67IsOvMode() && V49.started) { try { if (ovRender !== false) v49RenderStep(); v49RenderStepsBar(); v49UpdateDock(); } catch (e) { } }
+  v67RefreshUI();
+}
+function v67Bind() {
+  document.addEventListener('click', function (e) {
+    const t = e.target && e.target.closest ? e.target.closest('[data-v67-comp],[data-v67-style],[data-v67-bmode],[data-v67-bquick],[data-v67-budget-focus],[data-v67-rseason],[data-v67-reco],[data-v67-star],[data-v67-rating-save],[data-v67-prep-del],[data-v67-prep-add],[data-v67-prep-regen]') : null;
+    if (!t) return;
+    const c = V49.concept;
+    if (t.hasAttribute('data-v67-comp')) {
+      const v = t.getAttribute('data-v67-comp') || '';
+      c.companion = (v === '') ? '' : (c.companion === v ? '' : v);
+      v67AfterConceptChange(true);
+      return;
+    }
+    if (t.hasAttribute('data-v67-style')) {
+      const sv = t.getAttribute('data-v67-style');
+      const cur = v49StyleNorm(c.styles); const i = cur.indexOf(sv);
+      if (i >= 0) cur.splice(i, 1); else cur.push(sv);
+      c.styles = cur; V49.filters.style = 'auto';
+      if (!c.paceManual) { const rec = v49ConceptPaceRec(); if (rec) c.pace = rec; }
+      v67AfterConceptChange(true);
+      return;
+    }
+    if (t.hasAttribute('data-v67-bmode')) {
+      c.budgetMode = (t.getAttribute('data-v67-bmode') === 'perPerson') ? 'perPerson' : 'total';
+      v67SyncConceptBudgetToState();
+      v67AfterConceptChange(true);
+      return;
+    }
+    if (t.hasAttribute('data-v67-bquick')) {
+      const amt = v49Num(t.getAttribute('data-v67-bquick'));
+      c.budget = amt; c.budgetQuick = t.getAttribute('data-v67-bquick');
+      v67SyncConceptBudgetToState();
+      v67AfterConceptChange(true);
+      return;
+    }
+    if (t.hasAttribute('data-v67-budget-focus')) {
+      const inp = document.getElementById('tripBudget');
+      if (inp) { try { inp.focus(); inp.select(); } catch (er) { } }
+      return;
+    }
+    if (t.hasAttribute('data-v67-rseason')) {
+      v67State().recoSeason = t.getAttribute('data-v67-rseason') || 'auto';
+      try { v49Persist(); } catch (er) { }
+      v67RenderReco();
+      return;
+    }
+    if (t.hasAttribute('data-v67-reco')) { v67PickReco(t.getAttribute('data-v67-reco')); return; }
+    if (t.hasAttribute('data-v67-star')) {
+      const r = v67RatingState();
+      r.stars = Math.max(0, Math.min(5, Math.round(Number(t.getAttribute('data-v67-star')) || 0)));
+      if (v67HasCity()) r.cityId = CITY.id;
+      v67SyncRatingUI();
+      try { v49Persist(); } catch (er) { }
+      v67RatingMsg('★ ' + r.stars + ' / 5 선택 — 「💾 평가 저장」을 누르면 저장됩니다.', false);
+      return;
+    }
+    if (t.hasAttribute('data-v67-rating-save')) { v67SaveRating(t.getAttribute('data-v67-rating-save')); return; }
+    if (t.hasAttribute('data-v67-prep-del')) {
+      const id = t.getAttribute('data-v67-prep-del');
+      const p = v67PrepState();
+      if (id.indexOf('auto:') === 0) { if (p.del.indexOf(id) < 0) p.del.push(id); }
+      else p.custom = p.custom.filter(function (x) { return x.id !== id; });
+      delete p.done[id];
+      try { v49Persist(); } catch (er) { }
+      v67RenderPrep();
+      return;
+    }
+    if (t.hasAttribute('data-v67-prep-add')) {
+      const inp = document.getElementById('v67PrepNew');
+      const sel = document.getElementById('v67PrepCat');
+      const txt = inp ? String(inp.value || '').trim().slice(0, 60) : '';
+      const msg = document.querySelector('[data-v67-prep-msg]');
+      if (!txt) { if (msg) { msg.textContent = '⚠️ 추가할 준비물을 입력해 주세요.'; msg.style.color = 'var(--pt50-fg-c0392b)'; } return; }
+      const p = v67PrepState();
+      p.custom.push({ id: 'c_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1000), cat: (sel && sel.value) || 'pack', text: txt, done: false });
+      try { v49Persist(); } catch (er) { }
+      v67RenderPrep();
+      try { showToast('✅ 「' + txt + '」 준비물을 추가했습니다.'); } catch (er) { }
+      return;
+    }
+    if (t.hasAttribute('data-v67-prep-regen')) {
+      const p = v67PrepState();
+      p.del = [];
+      try { v49Persist(); } catch (er) { }
+      v67RenderPrep();
+      try { showToast('↺ 삭제한 자동 준비물 항목을 다시 보여 줍니다.'); } catch (er) { }
+      return;
+    }
+  });
+
+  document.addEventListener('input', function (e) {
+    const t = e.target; if (!t) return;
+    if (t.hasAttribute && t.hasAttribute('data-v67-memo')) {
+      const r = v67RatingState();
+      r.memo = String(t.value || '').slice(0, 120);
+      if (v67HasCity()) r.cityId = CITY.id;
+      document.querySelectorAll('[data-v67-memo]').forEach(function (inp) { if (inp !== t && inp.value !== r.memo) inp.value = r.memo; });
+      try { v49Persist(); } catch (er) { }
+      return;
+    }
+    if (t.id === 'v67RecoQ') {
+      v67State().recoQ = String(t.value || '').slice(0, 40);
+      try { v49Persist(); } catch (er) { }
+      v67RenderRecoGrid();
+      return;
+    }
+  });
+
+  document.addEventListener('change', function (e) {
+    const t = e.target; if (!t) return;
+    if (t.hasAttribute && t.hasAttribute('data-v67-prep-toggle')) {
+      const id = t.getAttribute('data-v67-prep-toggle');
+      const p = v67PrepState(); p.done[id] = !!t.checked;
+      const row = t.closest ? t.closest('.v67-prep-item') : null; if (row) row.classList.toggle('done', !!t.checked);
+      try { v49Persist(); } catch (er) { }
+      v67UpdatePrepProgress();
+      return;
+    }
+    if (t.id === 'v67RecoQ') {
+      v67State().recoQ = String(t.value || '').slice(0, 40);
+      try { v49Persist(); } catch (er) { }
+      v67RenderRecoGrid();
+      return;
+    }
+  });
+
+  /* 내 여행 카드: 인원 · 예산 · 박수 */
+  const tp = document.getElementById('tripPeople');
+  if (tp) {
+    tp.addEventListener('input', function () {
+      let n = Math.round(Number(String(tp.value || '').replace(/[^\d]/g, '')) || 0);
+      n = Math.max(0, Math.min(10, n));
+      v67SetPeople(n);
+    });
+    tp.addEventListener('blur', function () { setTimeout(v67RefreshUI, 0); });
+  }
+  const tpm = document.getElementById('tripPeopleMinus'), tpp = document.getElementById('tripPeoplePlus');
+  if (tpm) tpm.addEventListener('click', function () { v67SetPeople(Math.max(v67IsOvMode() ? 1 : 0, v67CurPeopleVal() - 1)); });
+  if (tpp) tpp.addEventListener('click', function () { v67SetPeople(Math.min(10, v67CurPeopleVal() + 1)); });
+  const tb = document.getElementById('tripBudget');
+  if (tb) {
+    tb.addEventListener('input', function () {
+      moneyFormatLive(tb);
+      const n = Math.max(0, Math.round(moneyNum(tb.value)));
+      V49.concept.budget = n; V49.concept.budgetQuick = v67QuickMatch(n);
+      v67SyncConceptBudgetToState();
+      v67UpdateConceptQuickChips(); v67UpdateConceptSummary(); v67RenderRecoGrid();
+      try { v49Persist(); } catch (er) { }
+      if (v67IsOvMode() && V49.started) { try { v49RenderStep(); v49RenderStepsBar(); v49UpdateDock(); } catch (er) { } }
+    });
+    tb.addEventListener('change', function () {
+      moneyFormatLive(tb);
+      const n = Math.max(0, Math.round(moneyNum(tb.value)));
+      V49.concept.budget = n; V49.concept.budgetQuick = v67QuickMatch(n);
+      v67SyncConceptBudgetToState();
+      try { v49Persist(); } catch (er) { }
+      v67RefreshUI();
+    });
+  }
+  const nsel = document.getElementById('tripNightsSel');
+  if (nsel) nsel.addEventListener('change', function () { v67SetNightsFromTop(nsel.value); });
+
+  /* 9. 경비 · 상단 인원/예산 · 날짜 변경 → 컨셉·내 여행 카드 동기화 (기존 리스너 다음에 실행되도록 부트 뒤 initV67 에서 연결) */
+  ['cPeople', 'topPeople'].forEach(function (id) {
+    const el = document.getElementById(id); if (!el) return;
+    el.addEventListener('input', function () { v67AfterCalcPeopleChange(); });
+    el.addEventListener('blur', function () { setTimeout(v67AfterCalcPeopleChange, 0); });
+  });
+  [['minusPeople', -1], ['plusPeople', 1], ['minusTopPeople', -1], ['plusTopPeople', 1]].forEach(function (x) {
+    const el = document.getElementById(x[0]); if (!el) return;
+    el.addEventListener('click', function () { v67AfterCalcPeopleChange(); });
+  });
+  const cbEl = document.getElementById('cBudget');
+  if (cbEl) cbEl.addEventListener('input', function () { v67AfterCalcBudgetChange(); });
+  const bqEl = document.getElementById('budgetQuick');
+  if (bqEl) bqEl.addEventListener('click', function () { v67AfterCalcBudgetChange(); });
+  ['tripStart', 'tripEnd'].forEach(function (id) { const el = document.getElementById(id); if (el) el.addEventListener('change', function () { v67AfterDateChange(); }); });
+  ['modeDomestic', 'modeOverseas'].forEach(function (id) { const el = document.getElementById(id); if (el) el.addEventListener('click', function () { const st = document.getElementById('tripStatus'); if (st) st.textContent = ''; setTimeout(v67RefreshUI, 0); }); });
+}
+
+/* ---------------- 기존 함수 래핑 (원본 100% 유지 + v67 동기화) ---------------- */
+let _v67PendingBase = null;
+let _v67LastPrepSig = '';
+(function v67WrapExisting() {
+  if (typeof computeCost === 'function') {
+    const orig = computeCost;
+    computeCost = function () {
+      const r = orig.apply(this, arguments);
+      try {
+        if (!_v67Busy && v67HasCity() && !v67IsOvMode()) {
+          if (v67PrepSig() !== _v67LastPrepSig) v67RenderPrep();
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+  if (typeof resetTripStateForCityChange === 'function') {
+    const orig = resetTripStateForCityChange;
+    resetTripStateForCityChange = function (newId) {
+      /* applyCity 가 CITY 를 새 도시로 바꾼 뒤 호출하므로, 미리 잡아 둔(_v67PendingBase) 기준값을 우선 사용 */
+      const saved = _v67PendingBase || v67CaptureBaseForCityChange();
+      _v67PendingBase = null;
+      const r = orig(newId);
+      try { v67RestoreBaseAfterReset(saved); } catch (e) { }
+      return r;
+    };
+  }
+  if (typeof applyCity === 'function') {
+    const orig = applyCity;
+    applyCity = function (id) {
+      /* 도시가 바뀌기 전(이전 도시 또는 도시 미선택 상태)의 내 여행 카드 기준값을 먼저 잡아 둔다 */
+      const willReset = !(typeof _tripLoading !== 'undefined' && _tripLoading) && !(typeof _segSwitching !== 'undefined' && _segSwitching);
+      if (willReset) { try { _v67PendingBase = v67CaptureBaseForCityChange(); } catch (e) { _v67PendingBase = null; } }
+      orig(id);
+      try {
+        if (typeof _tripLoading !== 'undefined' && _tripLoading) return;
+        if (typeof _segSwitching !== 'undefined' && _segSwitching) return;
+        v67OnCityApplied(id);
+      } catch (e) { }
+    };
+  }
+  if (typeof onRegionChange === 'function') {
+    const orig = onRegionChange;
+    onRegionChange = function (regionId) {
+      const hadCity = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+      const saved = (regionId && hadCity) ? v67CaptureBaseForCityChange() : null;
+      const r = orig(regionId);
+      try { if (saved && !(typeof CITY !== 'undefined' && CITY)) v67RestoreBaseAfterReset(saved); } catch (e) { }
+      try { v67RefreshUI(); } catch (e) { }
+      return r;
+    };
+  }
+  if (typeof onNightsChanged === 'function') {
+    const orig = onNightsChanged;
+    onNightsChanged = function (opts) {
+      const r = orig(opts);
+      try {
+        if (!_v67Busy && v67HasCity() && !v67IsOvMode()) {
+          const ns = (calcState.nights === null || calcState.nights === undefined || calcState.nights === '') ? 0 : Math.max(0, Math.min(14, Math.round(Number(calcState.nights) || 0)));
+          V49.concept.nights = ns;
+          try { v49Persist(); } catch (e) { }
+          v67RefreshUI();
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+  if (typeof saveTrip === 'function') {
+    const orig = saveTrip;
+    saveTrip = async function () {
+      try { v67SyncConceptFromDom(); } catch (e) { }
+      return await orig.apply(this, arguments);
+    };
+  }
+  if (typeof loadTrip === 'function') {
+    const orig = loadTrip;
+    loadTrip = async function (id) {
+      const r = await orig(id);
+      try {
+        const t = (tripStoreRead() || []).find(function (x) { return x && x.id === id; });
+        if (t && t.kind !== 'v49' && t.kind !== 'overseas' && !t.overseas) {
+          if (v67HasCity() && !v67IsOvMode()) v67RestoreFromTrip(t);
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+  if (typeof renderReportMulti === 'function') {
+    const orig = renderReportMulti;
+    renderReportMulti = function (rep) {
+      const r = orig.apply(this, arguments);
+      try {
+        if (!v67IsOvMode()) {
+          const body = document.getElementById('rpBody');
+          if (body && v67HasCity() && !body.querySelector('.v67-rp-rating')) body.insertAdjacentHTML('beforeend', v67RatingSectionHTML('report'));
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+  if (typeof renderReport === 'function') {
+    const orig = renderReport;
+    renderReport = function () {
+      const r = orig.apply(this, arguments);
+      try {
+        if (!v67IsOvMode()) {
+          const body = document.getElementById('rpBody');
+          if (body && v67HasCity() && !body.querySelector('.v67-rp-rating')) body.insertAdjacentHTML('beforeend', v67RatingSectionHTML('report'));
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+})();
+
+function initV67() {
+  try { v67Bind(); } catch (e) { try { console.warn('[v67 bind]', e); } catch (e2) { } }
+  try { v67RefreshUI(); } catch (e) { try { console.warn('[v67 init]', e); } catch (e2) { } }
+  window.__v67 = {
+    refresh: v67RefreshUI, pickReco: v67PickReco, recoList: v67RecoList, prepAuto: v67PrepAutoItems, prepList: v67PrepList,
+    prepState: v67PrepState, ratingState: v67RatingState, saveRating: v67SaveRating, resetAll: v67ResetAll,
+    tripSnapshot: v67TripSnapshot, restoreFromTrip: v67RestoreFromTrip, budgetTotal: v67BudgetTotal, state: v67State,
+    setPeople: v67SetPeople, budgetQuick: V67_BUDGET_QUICK
+  };
+}
+
+if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initV67); else initV67();
+
 </script>
 </body>
 </html>
