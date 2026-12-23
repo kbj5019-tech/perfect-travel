@@ -3008,7 +3008,15 @@
   .v67-rb-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 8px;}
   .v67-rb-title{margin:0;font-size:14px;font-weight:900;color:var(--sky-700);}
   .v67-rb-sub{font-size:11.5px;font-weight:700;color:var(--ink-3);}
-  .v67-reco{margin-top:10px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:14px;background:var(--pt50-bg-f7fbff);padding:0 11px;}
+  .v67-reco-wrap{margin:0 0 12px;}
+  .v67-reco{margin:0;border:1px solid var(--pt50-bd-cfe0ee);border-radius:14px;background:var(--pt50-bg-f7fbff);padding:0 11px;}
+  .v67-reco-hint{margin:0;font-size:11.5px;font-weight:700;color:var(--pt50-fg-54718a);line-height:1.5;}
+  .v67-reco-now{display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;}
+  .v67-reco-nowtx{flex:1 1 180px;min-width:0;font-size:11.8px;font-weight:800;color:var(--pt50-fg-0f3d5e);line-height:1.45;overflow-wrap:anywhere;}
+  .v67-reco-edit{border:1px solid var(--pt50-bd-8cc4ec);background:var(--pt50-bg-ffffff);color:var(--pt50-fg-1c5f9e);border-radius:999px;padding:3px 9px;font:inherit;font-size:11px;font-weight:800;cursor:pointer;white-space:nowrap;}
+  .v67-reco-edit:hover{background:var(--pt50-bg-eaf4fc);}
+  .v67-reco-edit:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+  .v67-reco-direct{margin:0 0 8px;font-size:11.5px;font-weight:700;color:var(--ink-3);line-height:1.45;}
   .v67-reco-count{font-size:11.5px;font-weight:800;color:var(--pt50-fg-145a86);}
   .v67-reco-body{padding:2px 0 11px;border-top:1px dashed var(--pt50-bd-d3e2ef);display:grid;gap:8px;}
   .v67-reco-filters{display:grid;gap:6px;}
@@ -3184,8 +3192,24 @@
     <section class="routebar" aria-labelledby="rbTitle">
       <div class="v67-rb-head">
         <h2 class="v67-rb-title">📍 여행지 고르기</h2>
-        <span class="v67-rb-sub">이미 알면 바로 권역 › 시·군을 고르고, 고민되면 아래 [조건으로 추천받기]를 펼쳐 보세요</span>
+        <span class="v67-rb-sub">조건으로 추천받으면 아래 여행지가 자동으로 채워집니다 — 이미 정했으면 아래에서 권역 › 시·군을 고르세요</span>
       </div>
+      <!-- v68 — 위: 접이식 [조건으로 추천받기] → 아래: 출발지 ~ 여행지 최종 선택(순서 교체) -->
+      <!-- v67 — 접이식 [조건으로 추천받기]: 동행 · 어떤 여행? · 예산 · 계절로 24개 시·군(해외 모드 36개 도시)을 실시간 추천 -->
+      <div class="v67-reco-wrap">
+        <details class="v67-reco" id="v67RecoBox">
+          <summary><span id="v67RecoLabel">✨ 조건으로 추천받기</span><span class="v67-reco-count" id="v67RecoCount"></span></summary>
+          <div class="v67-reco-body">
+            <p class="v67-reco-hint">조건을 고르면 바로 아래 <b>여행지</b>가 그 도시로 자동 선택되고 이 추천창은 접힙니다. 직접 고르려면 아래 출발지 ~ 여행지에서 권역 › 시·군을 고르세요.</p>
+            <label class="sr-only" for="v67RecoQ">추천 여행지 검색</label>
+            <input id="v67RecoQ" class="v67-reco-q" type="text" maxlength="40" placeholder="도시·키워드 검색 (예: 바다, 한옥, 야경)" autocomplete="off" spellcheck="false">
+            <div class="v67-reco-filters" id="v67RecoFilters"></div>
+            <div class="v67-reco-grid" id="v67RecoGrid"></div>
+            <p class="v67-cnote" id="v67RecoNote"></p>
+          </div>
+        </details>
+      </div>
+      <p class="v67-reco-direct">추천이 마음에 들지 않거나 가고 싶은 곳이 이미 있다면 아래에서 직접 고르세요.</p>
       <h1 class="rb-title" id="rbTitle">
         <span class="rb-part from">
           <span class="ic" aria-hidden="true">🚩</span>
@@ -3208,19 +3232,6 @@
           </span>
         </span>
       </h1>
-      <!-- v67 — 접이식 [조건으로 추천받기]: 동행 · 어떤 여행? · 예산 · 계절로 24개 시·군(해외 모드 36개 도시)을 실시간 추천 -->
-      <div class="v67-reco-wrap">
-        <details class="v67-reco" id="v67RecoBox">
-          <summary>✨ 조건으로 추천받기 <span class="v67-reco-count" id="v67RecoCount"></span></summary>
-          <div class="v67-reco-body">
-            <label class="sr-only" for="v67RecoQ">추천 여행지 검색</label>
-            <input id="v67RecoQ" class="v67-reco-q" type="text" maxlength="40" placeholder="도시·키워드 검색 (예: 바다, 한옥, 야경)" autocomplete="off" spellcheck="false">
-            <div class="v67-reco-filters" id="v67RecoFilters"></div>
-            <div class="v67-reco-grid" id="v67RecoGrid"></div>
-            <p class="v67-cnote" id="v67RecoNote"></p>
-          </div>
-        </details>
-      </div>
       <div class="sg-sample" id="sampleBox">
         <button type="button" class="sg-sample-btn" id="sampleTripBtn" aria-label="샘플 여행 바로 보기 — 전주·태안 3박4일">
           <span class="sg-sample-ic" aria-hidden="true">✨</span>
@@ -23545,21 +23556,37 @@ function v67RecoCardHTML(d) {
     '<span class="v67-dcard-sub">추천 ' + esc(v49BestMonthsTxt(d)) + ' · ' + esc(d.difficulty) + '</span>' +
     '</button>';
 }
-function v67RecoFilterHTML() {
+/* v68 — 조건(동행·어떤 여행?·예산)은 위 🎨 여행 컨셉 한 곳에서만 고른다. 추천창은 그 값을 요약해 보여 주고 계절·검색만 갖는다 */
+function v67RecoConceptParts() {
   const c = V49.concept;
-  const comps = '<button type="button" class="v67-chip' + (!c.companion ? ' on' : '') + '" data-v67-comp="" aria-pressed="' + (!c.companion) + '">상관없음</button>' +
-    V49_COMPANIONS.map(function (x) { return '<button type="button" class="v67-chip' + (c.companion === x.v ? ' on' : '') + '" data-v67-comp="' + x.v + '" aria-pressed="' + (c.companion === x.v) + '">' + x.ic + ' ' + esc(x.l) + '</button>'; }).join('');
-  const sel = v49StyleNorm(c.styles);
-  const styles = V49_STYLES.map(function (s) { const on = sel.indexOf(s.k) >= 0; return '<button type="button" class="v67-chip' + (on ? ' on' : '') + '" data-v67-style="' + esc(s.k) + '" aria-pressed="' + on + '">' + esc(s.l) + '</button>'; }).join('');
-  const bqSel = c.budgetQuick || v67QuickMatch(c.budget);
-  const bq = V67_BUDGET_QUICK.map(function (q) { const on = bqSel === q.v; return '<button type="button" class="v67-chip' + (on ? ' on' : '') + '" data-v67-bquick="' + q.v + '" aria-pressed="' + on + '">' + esc(q.l) + '</button>'; }).join('');
+  const parts = [];
+  const comp = V49_COMPANIONS.find(function (x) { return x.v === c.companion; });
+  if (comp) parts.push(comp.l);
+  const ss = v49StyleNorm(c.styles);
+  if (ss.length) parts.push(ss.map(v49StyleLabel).join(' · '));
+  const tot = v67BudgetTotal();
+  if (tot > 0) { const bq = V67_BUDGET_QUICK.find(function (x) { return Number(x.v) === tot; }); parts.push(bq ? bq.l : v49Won(tot)); }
+  return parts;
+}
+function v67RecoCityName() {
+  if (v67IsOvMode()) {
+    try { if (typeof OV !== 'undefined' && OV && OV.city) return String(OV.city); } catch (e) { }
+    return '';
+  }
+  return v67HasCity() ? String(CITY.name || '') : '';
+}
+function v67CollapseReco() {
+  const rb = document.getElementById('v67RecoBox'); if (rb) rb.open = false;
+}
+function v67RecoFilterHTML() {
+  const parts = v67RecoConceptParts();
+  const nowTx = parts.length ? ('현재 컨셉 기준: ' + esc(parts.join(' · '))) : '위에서 여행 컨셉을 고르면 맞춤 추천이 좁혀집니다';
   const rs = v67State().recoSeason || 'auto';
   const seasons = [['auto', '출발일 자동'], ['all', '전체'], ['spring', '봄'], ['summer', '여름'], ['autumn', '가을'], ['winter', '겨울']].map(function (x) {
     return '<button type="button" class="v67-chip' + (rs === x[0] ? ' on' : '') + '" data-v67-rseason="' + x[0] + '" aria-pressed="' + (rs === x[0]) + '">' + x[1] + '</button>';
   }).join('');
-  return '<div class="v67-crow"><span class="v67-clbl">👥 동행</span><div class="v67-chips">' + comps + '</div></div>' +
-    '<div class="v67-crow"><span class="v67-clbl">🎨 어떤 여행?</span><div class="v67-chips">' + styles + '</div></div>' +
-    '<div class="v67-crow"><span class="v67-clbl">🎯 예산</span><div class="v67-chips">' + bq + '<span class="v67-cnote" style="margin:0 0 0 4px">예산 칸을 비우면 예산 조건 없이 추천합니다</span></div></div>' +
+  return '<div class="v67-reco-now" id="v67RecoNow"><span class="v67-reco-nowtx">' + nowTx + '</span>' +
+    '<button type="button" class="v67-reco-edit" data-v67-reco-edit="1">✏️ 컨셉 수정</button></div>' +
     '<div class="v67-crow"><span class="v67-clbl">🍂 계절</span><div class="v67-chips">' + seasons + '</div></div>';
 }
 function v67RenderReco() {
@@ -23574,7 +23601,10 @@ function v67RenderRecoGrid() {
   const grid = document.getElementById('v67RecoGrid'); if (!grid) return;
   const r = v67RecoList();
   const cnt = document.getElementById('v67RecoCount');
-  if (cnt) cnt.textContent = '— ' + (v67IsOvMode() ? '해외 ' : '국내 ') + r.scopeTotal + '곳 중 ' + r.list.length + '곳 추천';
+  const lbl = document.getElementById('v67RecoLabel');
+  const cityName = v67RecoCityName();
+  if (lbl) lbl.textContent = cityName ? ('✨ 다른 여행지 조건으로 찾기 (현재: ' + cityName + ')') : '✨ 조건으로 추천받기';
+  if (cnt) cnt.textContent = cityName ? '' : ('— ' + (v67IsOvMode() ? '해외 ' : '국내 ') + r.scopeTotal + '곳 중 ' + r.list.length + '곳 추천');
   grid.innerHTML = r.list.length ? r.list.map(v67RecoCardHTML).join('') : '<p class="v67-empty" style="grid-column:1/-1">조건에 맞는 여행지가 없습니다 — 동행·어떤 여행?·예산·계절 조건을 조금 넓혀 보세요.</p>';
   const note = document.getElementById('v67RecoNote');
   if (note) {
@@ -23591,7 +23621,7 @@ function v67RenderRecoGrid() {
 }
 function v67PickReco(key) {
   const d = V49_DEST[key]; if (!d) return;
-  const rb = document.getElementById('v67RecoBox'); if (rb) rb.open = false;
+  v67CollapseReco();
   if (d.type === 'dom') {
     if (v67IsOvMode() && typeof setOverseasMode === 'function') setOverseasMode(false);
     V49.concept.scope = 'dom';
@@ -23928,6 +23958,7 @@ function v67RestoreBaseAfterReset(b) {
 }
 function v67OnCityApplied(id) {
   if (!v67HasCity()) return;
+  try { v67CollapseReco(); } catch (e) { }
   const c = V49.concept;
   c.scope = 'dom';
   V49.dest = 'dom:' + CITY.id;
@@ -23946,6 +23977,7 @@ function v67OnCityApplied(id) {
   v67RefreshUI();
 }
 function v67OnDomRestore(t) {
+  try { v67CollapseReco(); } catch (e) { }
   if (!v67HasCity()) { v67RefreshUI(); return; }
   const s = v67State();
   if (s.prep.cityId !== CITY.id) s.prep = Object.assign(v67DefaultPrep(), { cityId: CITY.id });
@@ -23958,6 +23990,7 @@ function v67OnDomRestore(t) {
 }
 function v67RestoreFromTrip(t) {
   if (!v67HasCity()) return;
+  try { v67CollapseReco(); } catch (e) { }
   const saved = (t && t.v67 && typeof t.v67 === 'object') ? t.v67 : null;
   const c = v49Defaults().concept;
   c.scope = 'dom';
@@ -24054,6 +24087,7 @@ function v67ResetAll(overseas) {
     try { if (typeof v49RenderStepsBar === 'function') v49RenderStepsBar(); } catch (e) { }
   }
   try { v49Persist(); } catch (e) { }
+  try { v67CollapseReco(); } catch (e) { }
   try { v67RefreshUI(); } catch (e) { }
 }
 
@@ -24123,7 +24157,7 @@ function v67AfterConceptChange(ovRender) {
 }
 function v67Bind() {
   document.addEventListener('click', function (e) {
-    const t = e.target && e.target.closest ? e.target.closest('[data-v67-comp],[data-v67-style],[data-v67-bmode],[data-v67-bquick],[data-v67-budget-focus],[data-v67-rseason],[data-v67-reco],[data-v67-star],[data-v67-rating-save],[data-v67-prep-del],[data-v67-prep-add],[data-v67-prep-regen]') : null;
+    const t = e.target && e.target.closest ? e.target.closest('[data-v67-comp],[data-v67-style],[data-v67-bmode],[data-v67-bquick],[data-v67-budget-focus],[data-v67-rseason],[data-v67-reco],[data-v67-reco-edit],[data-v67-star],[data-v67-rating-save],[data-v67-prep-del],[data-v67-prep-add],[data-v67-prep-regen]') : null;
     if (!t) return;
     const c = V49.concept;
     if (t.hasAttribute('data-v67-comp')) {
@@ -24166,6 +24200,17 @@ function v67Bind() {
       return;
     }
     if (t.hasAttribute('data-v67-reco')) { v67PickReco(t.getAttribute('data-v67-reco')); return; }
+    if (t.hasAttribute('data-v67-reco-edit')) {
+      /* v68 — 추천창의 [컨셉 수정]: 위 🎨 여행 컨셉(해외는 플래너 ① 여행 컨셉)을 펼쳐 이동 */
+      if (v67IsOvMode()) {
+        try { if (V49.step !== 1 && typeof v49GoStep === 'function') v49GoStep(1); } catch (e) { }
+        const root = document.getElementById('v49Root'); if (root) { try { root.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { } }
+      } else {
+        const box = document.getElementById('v67ConceptBox');
+        if (box) { box.open = true; try { box.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) { } }
+      }
+      return;
+    }
     if (t.hasAttribute('data-v67-star')) {
       const r = v67RatingState();
       r.stars = Math.max(0, Math.min(5, Math.round(Number(t.getAttribute('data-v67-star')) || 0)));
@@ -24334,6 +24379,7 @@ let _v67LastPrepSig = '';
       if (willReset) { try { _v67PendingBase = v67CaptureBaseForCityChange(); } catch (e) { _v67PendingBase = null; } }
       orig(id);
       try {
+        v67CollapseReco();
         if (typeof _tripLoading !== 'undefined' && _tripLoading) return;
         if (typeof _segSwitching !== 'undefined' && _segSwitching) return;
         v67OnCityApplied(id);
