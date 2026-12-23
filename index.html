@@ -904,6 +904,9 @@
   /* ================= v10: 상단 여행 교통수단(9. 경비와 양방향 동기화) · 9. 경비 저장 버튼 ================= */
   .lm-group{margin-top:9px;}
   .lm-group + .lm-group{border-top:1px dashed var(--pt50-bd-d6eafb);padding-top:9px;}
+  /* v65 — 상단 「인원수/여행교통수단 등록」 인원 스텝퍼(9. 경비 .field·.stepper 와 같은 모양) */
+  .lm-people>.field{margin-bottom:0;}
+  .lm-people>.field>label{margin-bottom:4px;}
   .lm-ghead{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 8px;margin-bottom:6px;}
   .lm-glbl{font-size:12.5px;font-weight:900;color:var(--sky-700);}
   .lm-seg{display:flex;flex-wrap:wrap;gap:6px;}
@@ -3056,8 +3059,20 @@
       <!-- 여행 교통수단 선택 → 9. 경비 자동 합산 (9. 경비와 양방향 실시간 동기화) -->
       <div class="localmode" id="localMode">
         <div class="lm-head">
-          <span class="lm-title">🚗 여행 교통수단</span>
+          <span class="lm-title">🚗 인원수/여행교통수단 등록</span>
           <span class="lm-sub"><b>여행 교통수단</b>(왕복)과 <b>현지 이동 수단</b>은 <b>따로 독립적으로</b> 고릅니다 — 한쪽을 눌러도 다른 쪽은 그대로 유지됩니다. <b>9. 경비</b>의 <b>교통(왕복)</b>은 여행 교통수단(렌트 → 렌트비+왕복 유류·통행료, KTX·버스 → 왕복 승차권) 기준, <b>현지 이동</b>은 현지 이동 수단(대중교통·자가용·렌터카·택시) 기준으로 계산됩니다. 현지 이동 수단을 아직 고르지 않았을 때만 여행 교통수단에 맞는 기본값이 한 번 채워지며, 언제든 바꿀 수 있습니다.</span>
+        </div>
+        <!-- v65 — 인원 스텝퍼(9. 경비 #cPeople 과 실시간 양방향 동기화) -->
+        <div class="lm-group lm-people" id="topPeopleBox">
+          <div class="field lm-people-field">
+            <label for="topPeople">인원</label>
+            <div class="stepper">
+              <button type="button" id="minusTopPeople" aria-label="인원 줄이기">−</button>
+              <input type="number" id="topPeople" value="" placeholder="0" min="1" max="10" step="1" inputmode="numeric" aria-describedby="topPeopleHelp">
+              <button type="button" id="plusTopPeople" aria-label="인원 늘리기">+</button>
+              <span class="muted small" id="topPeopleHelp">명 (최대 10명)</span>
+            </div>
+          </div>
         </div>
         <div class="lm-group">
           <div class="lm-ghead">
@@ -5702,6 +5717,9 @@ function renderCalcControls() {
   segButtons($('#cStay'), so.map(s => ({ v: s.v, label: s.label })), calcState.stay, 'stay');
   const cpe = $('#cPeople');
   if (cpe && document.activeElement !== cpe) cpe.value = Number(calcState.people) > 0 ? calcState.people : '';
+  /* v65 — 상단 인원(#topPeople)도 9. 경비 인원과 같은 값으로 동기화 */
+  const tpe = $('#topPeople');
+  if (tpe && document.activeElement !== tpe) tpe.value = Number(calcState.people) > 0 ? calcState.people : '';
   /* v12: 미선택 항목 자동 계산 체크박스(기본 꺼짐) — 상태·힌트 표시 동기화 */
   const aeEl = $('#cAutoEstimate');
   if (aeEl && aeEl.checked !== !!calcState.autoEstimate) aeEl.checked = !!calcState.autoEstimate;
@@ -6192,23 +6210,33 @@ function setTravelTransport(v) {
   if (!($('#reportModal') || {}).hidden) renderReport();
 }
 function bindCalc() {
-  $('#cPeople').addEventListener('input', e => {
+  /* v65 — 인원 스텝퍼: 9. 경비(#cPeople)와 상단 「인원수/여행교통수단 등록」(#topPeople) 양방향 실시간 동기화 */
+  const syncPeopleInputs = () => {
+    const v = Number(calcState.people) > 0 ? calcState.people : '';
+    ['#cPeople', '#topPeople'].forEach(s => { const el = $(s); if (el && document.activeElement !== el) el.value = v; });
+  };
+  const onPeopleInput = el => {
     /* v19 — 비우면 인원 미선택(0) */
-    const raw = String(e.target.value || '').trim();
+    const raw = String(el.value || '').trim();
     let v = raw === '' ? 0 : Math.round(Number(raw) || 0);
     v = Math.max(0, Math.min(10, v));
-    calcState.people = v; computeCost();
-  });
-  $('#cPeople').addEventListener('blur', e => { e.target.value = Number(calcState.people) > 0 ? calcState.people : ''; });
-  $('#minusPeople').addEventListener('click', () => {
+    calcState.people = v;
+    syncPeopleInputs();
+    computeCost();
+  };
+  const stepPeople = d => {
     const cur = Math.max(0, Number(calcState.people) || 0);
-    calcState.people = cur <= 1 ? 0 : Math.min(10, cur - 1);
-    $('#cPeople').value = calcState.people > 0 ? calcState.people : ''; computeCost();
+    calcState.people = d < 0 ? (cur <= 1 ? 0 : Math.min(10, cur - 1)) : Math.min(10, cur + 1);
+    ['#cPeople', '#topPeople'].forEach(s => { const el = $(s); if (el) el.value = calcState.people > 0 ? calcState.people : ''; });
+    computeCost();
+  };
+  ['#cPeople', '#topPeople'].forEach(s => {
+    const el = $(s); if (!el) return;
+    el.addEventListener('input', e => onPeopleInput(e.target));
+    el.addEventListener('blur', e => { e.target.value = Number(calcState.people) > 0 ? calcState.people : ''; syncPeopleInputs(); });
   });
-  $('#plusPeople').addEventListener('click', () => {
-    const cur = Math.max(0, Number(calcState.people) || 0);
-    calcState.people = Math.min(10, cur + 1);
-    $('#cPeople').value = calcState.people; computeCost();
+  [['#minusPeople', -1], ['#plusPeople', 1], ['#minusTopPeople', -1], ['#plusTopPeople', 1]].forEach(([s, d]) => {
+    const el = $(s); if (el) el.addEventListener('click', () => stepPeople(d));
   });
   /* v27 — 9. 경비 기간 스텝퍼 [▼] [N박 (N+1일)] [▲] : 현재 활성 구간(단일 도시면 전체) 박수 증감 */
   const ndEl = $('#cNightsDec'), niEl = $('#cNightsInc');
@@ -8650,7 +8678,7 @@ function resetTripStateCore() {
   window.__courseItems = [];
   const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
   setV('tripTitle', ''); setV('tripStart', ''); setV('tripEnd', '');
-  setV('cBudget', ''); setV('cPeople', ''); setV('dmLabel', ''); setV('dmAmount', ''); setV('tripMemo', '');
+  setV('cBudget', ''); setV('cPeople', ''); setV('topPeople', ''); setV('dmLabel', ''); setV('dmAmount', ''); setV('tripMemo', '');
   setV('csName9', ''); setV('csTotal9', ''); setV('csName5', ''); setV('csTotal5', '');
   setV('topTransportOther', ''); setV('cTransportOther', '');
   setV('maAttrName', ''); setV('maAttrAmt', ''); setV('maAttrDesc', '');
@@ -11591,13 +11619,14 @@ async function deleteTrip() {
   showToast('🗑️ 저장된 여행을 목록에서 삭제했습니다.');
 }
 /* v64 — 🧹 「입력 초기화」: 현재 화면의 입력·선택값만 빈 초기 상태로 되돌린다.
+   v65 — 도착지(권역·시·군 드롭다운)·여행 구간 다도시 목록까지 완전 초기화해 시작 화면(no-city)으로 복귀.
    ⚠️ 절대 원칙 — 저장된 여행 목록(tripStore)·갤러리(IndexedDB)·보관 자료는 조금도 건드리지 않는다(쓰기 없음). */
 function resetCurrentTripInputs() {
   const arrBefore = tripStoreRead();
   const nSaved = arrBefore.length;
   const ok = window.confirm(
     '현재 화면에 입력한 내용만 초기화할까요?\n' +
-    '(제목·날짜·출발지·교통수단·체크 항목·직접 입력·코스·경비)\n\n' +
+    '(제목·날짜·출발지·도착지·교통수단·체크 항목·직접 입력·코스·경비)\n\n' +
     '※ 저장된 여행 목록(' + nSaved + '개)은 그대로 안전하게 남아 있어요.'
   );
   if (!ok) return false;
@@ -11614,67 +11643,37 @@ function resetCurrentTripInputs() {
     return true;
   }
 
-  /* 1) 다도시 구간(여행지 목록)은 유지하고 박수(nights)만 비운다 */
-  const segsKeep = (typeof SEGMENTS !== 'undefined' && SEGMENTS.length)
-    ? SEGMENTS.map(s => ({ cityId: s.cityId, nights: null }))
-    : null;
-  const activeKeep = (typeof segActive !== 'undefined') ? segActive : 0;
-
-  /* 전체보기·샘플 여행 상태 해제 */
+  /* 1) 전체보기·샘플 여행 상태 해제 */
   if (typeof allSegsExit === 'function') { try { allSegsExit({ silent: true }); } catch (e) { } }
   if (typeof pt44SampleExit === 'function') { try { pt44SampleExit(); } catch (e) { } }
 
-  /* 2) 작업 상태(체크 항목·직접 입력·수기 숙소·기타 경비·메모·코스·일차 시간·구간 예산 등)와
-        제목·날짜·인원·박수·교통수단·예산 입력칸 초기화 — resetTripStateCore()는 저장된 여행 목록(tripStore)을 건드리지 않는다 */
-  resetTripStateCore();
-
-  /* 3) 구간(여행지) 목록 복원 — 박수만 비운 상태 */
-  if (segsKeep && segsKeep.length) {
-    SEGMENTS.length = 0;
-    segsKeep.forEach(s => SEGMENTS.push(s));
-    segActive = Math.max(0, Math.min(activeKeep, SEGMENTS.length - 1));
-  }
-  /* 출발지 초기화 */
+  /* 2) v65 — 도착지(권역·시·군 드롭다운 「여행지 선택」 빈 상태)와 여행 구간 다도시 목록을 포함해 완전 초기화하고
+        시작 화면(no-city)으로 복귀한다. clearCityStateToStart(true) 재활용:
+        CITY=null · resetTripStateCore()(SEGMENTS·체크 항목·직접 입력·수기 숙소·기타 경비·메모·코스·일차 시간·구간 예산·
+        제목·날짜·인원·박수·교통수단·예산 입력칸 비움 · tripStore는 쓰지 않음) · fillCityOptions('', null)(권역·시·군 「여행지 선택」) ·
+        출발지 초기화 · no-city 클래스 · 시작 안내 갱신 */
   origin = null; customName = '';
   if (typeof miFilterReset === 'function') { try { miFilterReset(); } catch (e) { } }
   if (typeof TS_SEG_OPEN !== 'undefined') { try { TS_SEG_OPEN.clear(); } catch (e) { } }
   window.__multiItinView = 'all';
   window.__cmAllOn = false;
   window.__tripSummary = { multi: false };
+  if (typeof clearCityStateToStart === 'function') clearCityStateToStart(true);
+  else resetTripStateCore();   /* 안전장치 — clearCityStateToStart 가 없을 때만 */
 
-  /* 4) 현재 도시 화면을 빈 초기 상태로 다시 그린다 */
-  if (typeof CITY !== 'undefined' && CITY) {
-    picks = planStore(CITY.id).attr;
-    if (typeof renderOrigin === 'function') renderOrigin();
-    if (typeof renderTransport === 'function') renderTransport();
-    if (typeof initRoute === 'function') initRoute();
-    if (typeof renderCalcControls === 'function') renderCalcControls();
-    if (typeof renderDirectMisc === 'function') renderDirectMisc();
-    if (typeof renderMemoBox === 'function') renderMemoBox();
-    if (typeof renderManualItems === 'function') renderManualItems();
-    if (typeof renderCustomStay === 'function') renderCustomStay();
-    if (typeof renderStayNotice === 'function') renderStayNotice();
-    if (typeof renderPlanBar === 'function') renderPlanBar();
-    if (typeof renderLocalMode === 'function') renderLocalMode();
-    if (typeof renderFerryUI === 'function') { try { renderFerryUI(); } catch (e) { } }
-    if (typeof renderSegBudgetBox === 'function') renderSegBudgetBox();
-    if (typeof syncChkDOM === 'function') syncChkDOM();
-    if (typeof refreshPlanUI === 'function') refreshPlanUI();
-    if (typeof computeCost === 'function') computeCost();
-    if (typeof renderSegBar === 'function') renderSegBar();
-    if (typeof updateNavBadges === 'function') updateNavBadges();
-    if (typeof updateSectionTitles === 'function') updateSectionTitles();
-    if (typeof renderCourseMapBox === 'function') { try { renderCourseMapBox(); } catch (e) { } }
-  }
+  /* 3) 시작 화면(no-city)에서도 상단 표시(배지·제목·탭)를 즉시 갱신 */
+  if (typeof updateNavBadges === 'function') updateNavBadges();
+  if (typeof updateSectionTitles === 'function') updateSectionTitles();
+  if (typeof applyNavTab === 'function') applyNavTab();
+  if (typeof renderOrigin === 'function') renderOrigin();
   if (typeof updateTripDateUI === 'function') updateTripDateUI();
   if (typeof updateStartGuide === 'function') updateStartGuide();
-  if (typeof applyNavTab === 'function') applyNavTab();
 
-  /* 5) 저장된 여행 목록은 그대로 — 드롭다운을 다시 그려 선택만 해제(개수·항목 100% 동일) */
+  /* 4) 저장된 여행 목록은 그대로 — 드롭다운을 다시 그려 선택만 해제(개수·항목 100% 동일) */
   renderTripList('');
-  setTripStatus('🧹 현재 입력을 초기화했어요. 저장된 여행 목록(' + nSaved + '개)은 그대로 남아 있어요.', true);
+  setTripStatus('🧹 현재 입력을 초기화했어요 — 도착지·여행 구간까지 처음 상태로 되돌렸어요. 저장된 여행 목록(' + nSaved + '개)은 그대로 남아 있어요.', true);
   showToast('🧹 현재 입력을 초기화했어요.');
-  /* 6) ? 설명 카드의 주황 점·팝오버 상태 즉시 갱신 */
+  /* 5) ? 설명 카드의 주황 점·팝오버 상태 즉시 갱신 */
   try { if (window.__v59 && typeof window.__v59.refresh === 'function') { window.__v59.refresh(); setTimeout(window.__v59.refresh, 60); } } catch (e) { }
   return true;
 }
@@ -22214,6 +22213,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       desc: '선택한 조건이 9. 경비와 일정 이동시간에 자동 반영돼요.',
       items: [
         { t: '출발지·여행지 선택', ok: originCityOk },
+        { t: '인원 입력(1명 이상)', ok: peopleOk },
         { t: '왕복 교통수단(버스/자가용/렌트 등)', ok: transportOk },
         { t: '현지 이동 수단(따로 선택)', ok: localModeOk }
       ]
