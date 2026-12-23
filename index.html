@@ -2841,6 +2841,24 @@
   #v56LoadModal .v56-trmain b{font-size:13.5px;font-weight:900;color:var(--v49-ink);overflow-wrap:anywhere;}
   #v56LoadModal .v56-trsub{font-size:11.5px;font-weight:700;color:var(--v49-mute);overflow-wrap:anywhere;}
   #v56LoadModal .v56-tr .v49-btn{flex:0 0 auto;}
+  /* ================= v57 — 1~9단계 각 섹션 맨 아래 이전/다음 단계 이동 바 ================= */
+  .pt57-step-nav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:28px;padding-top:18px;border-top:1px solid var(--pt50-bd-dbe7f1);}
+  .pt57-step-nav .pt57-spacer{flex:1 1 0;}
+  .pt57-btn{display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;flex:0 1 auto;max-width:100%;padding:11px 18px;border-radius:12px;font:inherit;font-size:14px;font-weight:900;line-height:1.25;cursor:pointer;transition:.15s ease;text-decoration:none;}
+  .pt57-btn .pt57-main{white-space:nowrap;}
+  .pt57-btn .pt57-sub{font-size:11.5px;font-weight:800;opacity:.82;white-space:nowrap;}
+  .pt57-btn.prev{margin-right:auto;border:1px solid var(--pt50-bd-bfdcf8);background:var(--pt50-bg-ffffff);color:var(--pt50-fg-1c5f9e);}
+  .pt57-btn.prev:hover{background:var(--pt50-bg-eaf5ff);border-color:var(--pt50-bd-8cc4ec);}
+  .pt57-btn.next{margin-left:auto;align-items:flex-end;border:1px solid transparent;background:linear-gradient(135deg,var(--pt50-bg-3b82f6),var(--pt50-bg-2563eb));color:var(--pt50-fg-ffffff);box-shadow:0 5px 14px var(--pt50-sh-k1c64d1a320,rgba(28,100,209,.32));}
+  .pt57-btn.next:hover{filter:brightness(1.06);}
+  .pt57-btn.next:active{transform:translateY(1px);}
+  .pt57-btn:focus-visible{outline:3px solid var(--pt50-bd-9cc8ff);outline-offset:2px;}
+  body:not(.nav-tab-mode) .pt57-step-nav{display:none!important;} /* 전체 펼치기 모드에서는 숨김 */
+  @media(max-width:520px){
+    .pt57-step-nav{gap:8px;margin-top:22px;padding-top:14px;}
+    .pt57-btn{padding:10px 13px;font-size:13px;}
+    .pt57-btn .pt57-sub{font-size:11px;}
+  }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -21902,6 +21920,48 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
   window.__v56 = { open: open, close: close, render: render, subOf: subOf };
+})();
+</script>
+<script>
+/* ================= v57 — 국내 24개 시·군 1~9단계 각 섹션 맨 아래 「← 이전 단계 / 다음 단계로 →」 바 =================
+   · 24개 도시 공통: 섹션 DOM은 하나뿐이고 도시만 바뀌므로 1회 생성으로 모든 도시에 적용됩니다.
+   · 클릭 시 기존 showSection(탭 전환·nav.quick 활성 탭·스크롤)을 그대로 호출합니다.
+   · 「전체 펼치기」 모드에서는 CSS(body:not(.nav-tab-mode))로 숨깁니다. */
+(function () {
+  var S = (typeof SECTIONS !== 'undefined' && SECTIONS && SECTIONS.length) ? SECTIONS : null;
+  if (!S) return;
+  function lab(s) { return s.n + '. ' + s.t; }
+  S.forEach(function (s, i) {
+    var sec = document.getElementById(s.id);
+    if (!sec || sec.querySelector(':scope > .pt57-step-nav')) return;
+    var prev = i > 0 ? S[i - 1] : null;
+    var next = i < S.length - 1 ? S[i + 1] : null;
+    var bar = document.createElement('div');
+    bar.className = 'pt57-step-nav';
+    bar.setAttribute('data-pt57-for', s.id);
+    bar.setAttribute('role', 'navigation');
+    bar.setAttribute('aria-label', lab(s) + ' 단계 이동');
+    var html = '';
+    if (prev) html += '<button type="button" class="pt57-btn prev" data-pt57-go="' + prev.id + '"><span class="pt57-main">← 이전 단계</span><span class="pt57-sub">' + lab(prev) + '</span></button>';
+    else html += '<span class="pt57-spacer" aria-hidden="true"></span>';
+    if (next) html += '<button type="button" class="pt57-btn next" data-pt57-go="' + next.id + '"><span class="pt57-main">다음 단계로 →</span><span class="pt57-sub">' + lab(next) + '</span></button>';
+    else html += '<button type="button" class="pt57-btn next" data-pt57-report="1"><span class="pt57-main">📄 최종 여행 보고서 보기</span></button>';
+    bar.innerHTML = html;
+    sec.appendChild(bar);
+  });
+  document.addEventListener('click', function (e) {
+    var b = (e.target && e.target.closest) ? e.target.closest('.pt57-step-nav button') : null;
+    if (!b) return;
+    var go = b.getAttribute('data-pt57-go');
+    if (go) {
+      if (typeof showSection === 'function') showSection(go);
+      return;
+    }
+    if (b.hasAttribute('data-pt57-report')) {
+      if (typeof openReport === 'function') openReport();
+    }
+  });
+  window.__v57 = { sections: S.map(function (s) { return s.id; }) };
 })();
 </script>
 </body>
