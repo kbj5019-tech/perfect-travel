@@ -11538,7 +11538,7 @@ function renderReport() {
   const dayNums = Array.from(new Set(items.map(i => i.day))).sort((a, b) => a - b);
   const itinHTML = dayNums.length ? dayNums.map(d => {
     const list = items.filter(i => i.day === d);
-    return `<div style="margin-top:6px"><b>${rep.days > 1 ? (d + 1) + '일차' : '당일'}</b> — ${list.map(i => esc(i.tt)).join(' → ')}</div>`;
+    return `<div style="margin-top:6px"><b>${rep.days > 1 ? (d + 1) + '일차' : '당일'}</b> — ${list.map(i => (i.tm && i.tm !== '—' ? `<span class="rp-tm" style="color:var(--sky-600);font-weight:900">${esc(i.tm)}</span> ` : '') + esc(i.tt)).join(' → ')}</div>`;
   }).join('') : '<div class="small muted">8. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>';
   const rows = reportRows(rep);
   /* v13: 여행 메모는 9. 경비 「📝 여행 메모」에서만 입력하고, 보고서에는 읽기 전용으로 그대로 보여 준다 */
@@ -14926,7 +14926,7 @@ function renderReportMulti(rep) {
     const parts = []; let curSeg = null, buf = [];
     list.forEach(it => { if (it.seg !== curSeg) { if (buf.length) parts.push(buf); curSeg = it.seg; buf = []; } buf.push(it); });
     if (buf.length) parts.push(buf);
-    return `<div style="margin-top:6px" data-rp-day="${d + 1}"><b>${daysTot > 1 ? (d + 1) + '일차' : '당일'}</b> — ${parts.map(p => `<span class="rp-segpart" data-rp-seg="${p[0].seg}"><em style="font-style:normal;color:var(--pt50-fg-1c5f9e);font-weight:900">[${esc(p[0].city)}]</em> ${p.map(i => esc(i.tt)).join(' → ')}</span>`).join(' → ')}</div>`;
+    return `<div style="margin-top:6px" data-rp-day="${d + 1}"><b>${daysTot > 1 ? (d + 1) + '일차' : '당일'}</b> — ${parts.map(p => `<span class="rp-segpart" data-rp-seg="${p[0].seg}"><em style="font-style:normal;color:var(--pt50-fg-1c5f9e);font-weight:900">[${esc(p[0].city)}]</em> ${p.map(i => (i.tm && i.tm !== '—' ? `<span class="rp-tm" style="color:var(--sky-600);font-weight:900">${esc(i.tm)}</span> ` : '') + esc(i.tt)).join(' → ')}</span>`).join(' → ')}</div>`;
   }).join('') : '<div class="small muted">8. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>';
 
   /* v25 — 구간별 일정 요약 리스트 (거제 일정 요약 + 통영 일정 요약: 일차별 이어진 코스) */
@@ -26213,6 +26213,963 @@ function initV69() {
   };
 }
 if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', initV69); else initV69();
+
+</script>
+<!-- v70 bridge marker: 왼쪽 ○ 점 드래그 타임라인 -->
+<script>
+/* =========================================================
+   완벽한 여행 v70 — 왼쪽 ○ 점 드래그 타임라인 (PT70 ↔ 라이브 UI)
+   · 8. 일정·코스 타임라인 왼쪽 파란 ○ 점을 위·아래로 드래그(터치·마우스·↑↓ 키, 10분 스냅)하면
+     하루 총 여행 시간 고정 모드(기본 ON)에서 앞·뒤 일정 체류시간이 자동 재분배된다.
+   · 최소 체류 20분 보호 + 연쇄 흡수, 실제 이동시간(mv) 보존, 운영시간(개장 전/마감 후) 경고,
+     자유 이동 모드(15분 미만 겹침 경고), ↩ 원래대로, 저장/불러오기(pt70) 연동.
+   · v66~v69 기능은 바꾸지 않고 후처리(브리지)로만 덧붙인다.
+   ========================================================= */
+(function () {
+  'use strict';
+  if (window.__pt70Loaded) return;
+  window.__pt70Loaded = true;
+
+  var STEP = 10;              // 10분 단위 스냅
+  var PX_PER_MIN = 1.15;      // 1분 = 1.15px (10분 = 11.5px)
+  var MIN_T = 5 * 60;         // 자유 이동 모드 최소 시각 05:00
+  var MAX_T = 24 * 60;        // 자유 이동 모드 최대 시각 24:00
+  var MIN_DUR = 20;           // 최소 체류시간 20분 보호
+  var OVERLAP_MIN = 15;       // 자유 모드: 간격 15분 미만이면 겹침 경고
+
+  var PT70 = {
+    STEP: STEP, PX_PER_MIN: PX_PER_MIN, MIN_T: MIN_T, MAX_T: MAX_T, MIN_DUR: MIN_DUR, OVERLAP_MIN: OVERLAP_MIN,
+    store: {},          // { cityId: { mode:'fixed'|'free', days:{ [dayIdx]: { sig, items:{ key:{t,dur} } } } } }
+    models: {},         // 런타임 모델 { cityId: [model...] }
+    drag: null, flash: null, limitActive: false, timers: {}
+  };
+  window.__pt70 = PT70;
+  window.pt70TimeOverrides = PT70.store;
+
+  function P(id) { return document.getElementById(id); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function pad2(n) { n = Math.round(n); return (n < 10 ? '0' : '') + n; }
+  function fmt70(m) { m = Math.max(0, Math.round(Number(m) || 0)); return pad2(Math.floor(m / 60)) + ':' + pad2(m % 60); }
+  function esc70(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function parseTm(s) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(s == null ? '' : s).trim());
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+  function parseTravel(mv) {
+    var m = /약\s*(\d+)\s*분/.exec(String(mv || ''));
+    return m ? Math.max(0, +m[1]) : 0;
+  }
+  function visitKind(kind) { return kind === 'attr' || kind === 'food' || kind === 'photo' || kind === 'lunch'; }
+
+  /* ---------- 스타일 (한 번만 주입) ---------- */
+  function injectStyle() {
+    if (P('pt70Style')) return;
+    var css = [
+      '.pt70-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0 8px;padding:8px 10px;border:1px solid var(--pt50-bd-cfe6f9,#cfe6f9);background:var(--pt50-bg-f4faff,#f4faff);border-radius:12px;}',
+      '.pt70-btns{display:flex;gap:6px;flex-wrap:wrap;}',
+      '.pt70-btn{appearance:none;border:1px solid #cbdff2;background:#fff;color:#25425c;border-radius:10px;padding:7px 11px;font:inherit;font-size:12.5px;font-weight:900;cursor:pointer;white-space:nowrap;line-height:1.25;}',
+      '.pt70-btn small{font-size:10.5px;font-weight:900;opacity:.95;}',
+      '.pt70-btn:hover{background:#eaf5ff;border-color:#9ccdf0;}',
+      '.pt70-btn.on{background:linear-gradient(180deg,#3f6f9f,#2a5985);color:#fff;border-color:#2a5985;box-shadow:0 4px 10px rgba(30,70,110,.25);}',
+      '.pt70-btn.on small{color:#d8ecff;}',
+      '.pt70-btn.on:hover{background:linear-gradient(180deg,#3a6794,#24507a);}',
+      '.pt70-hint{font-size:11.5px;font-weight:800;color:#5b7188;line-height:1.45;word-break:keep-all;}',
+      '.pt70-timeline li.pt70-row::before{display:none;}',
+      '.pt70-timeline li.pt70-row{position:relative;}',
+      '.pt70-timeline li.pt70-row.dragging{background:rgba(91,140,181,.08);border-radius:10px;}',
+      '.pt70-dot{position:absolute;left:-41px;top:-10px;width:44px;height:44px;border-radius:50%;touch-action:none;cursor:ns-resize;z-index:3;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none;}',
+      '.pt70-dot::after{content:"";width:14px;height:14px;border-radius:50%;background:#fff;border:3px solid var(--sky-400,#5b8cb5);box-sizing:border-box;box-shadow:0 1px 3px rgba(44,93,138,.35);transition:transform .12s ease, box-shadow .12s ease;}',
+      '.pt70-dot:hover::after,.pt70-dot:focus-visible::after{transform:scale(1.25);box-shadow:0 0 0 5px rgba(91,140,181,.22);}',
+      '.pt70-dot:focus-visible{outline:2px solid #3f6f9f;outline-offset:-4px;}',
+      '.pt70-dot.dragging::after{transform:scale(1.32);background:#2a5985;border-color:#2a5985;box-shadow:0 0 0 6px rgba(42,89,133,.22);}',
+      '.pt70-dot.locked{cursor:not-allowed;}',
+      '.pt70-dot.locked::after{border-style:dashed;border-color:#8aa4bd;box-shadow:none;}',
+      '.pt70-timeline li.pt70-row.pt70-overlap{outline:2px solid #e0625a;outline-offset:3px;border-radius:8px;background:rgba(224,98,90,.07);}',
+      '.pt70-tmv{font-variant-numeric:tabular-nums;}',
+      '.pt70-timeline li.pt70-row.pt70-hwarn-li > .tm .pt70-tmv{color:#b3261e;}',
+      '.pt70-dur{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid #cfe0f0;background:#eef5fb;color:#2c5d8a;font-size:11px;font-weight:900;vertical-align:middle;letter-spacing:0;}',
+      '.pt70-dur.muted{color:#5b7188;background:#f2f6fa;border-color:#dbe6f0;font-weight:800;}',
+      '.pt70-delta{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:900;vertical-align:middle;letter-spacing:0;}',
+      '.pt70-delta.plus{color:#0d6b45;background:#e8f8ef;border:1px solid #b6e3ce;}',
+      '.pt70-delta.minus{color:#b3261e;background:#fff0ef;border:1px solid #f2c3b8;}',
+      '.pt70-gap{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;border:1px solid #dbe6f0;background:#f2f6fa;color:#46617d;font-size:11px;font-weight:800;vertical-align:middle;}',
+      '.pt70-gap.warn{color:#b3261e;border-color:#f2a19b;background:#fff0ef;font-weight:900;}',
+      '.pt70-hwarn{display:inline-block;margin-left:6px;padding:1px 7px;border-radius:999px;background:#fff0ef;border:1px solid #f2a19b;color:#b3261e;font-size:11px;font-weight:900;vertical-align:middle;}',
+      '.pt70-warn{position:fixed;top:8px;left:50%;transform:translateX(-50%);width:calc(100% - 16px);max-width:840px;z-index:95;background:linear-gradient(135deg,#fee2e2,#fff4f3);border:1.5px solid #f2a19b;color:#b3261e;border-radius:14px;padding:10px 14px;box-shadow:0 10px 26px rgba(179,38,30,.22);font-size:13.5px;font-weight:800;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;}',
+      '.pt70-warn[hidden]{display:none;}',
+      '.pt70-warn .pt70-wh{font-size:11px;font-weight:700;color:#b4574f;margin-top:2px;}',
+      '.pt70-bubble{position:fixed;z-index:100;max-width:min(300px,calc(100vw - 16px));background:#fff;border:1.5px solid #cfe0f0;border-radius:14px;padding:10px 12px;box-shadow:0 14px 34px rgba(21,43,64,.25);font-size:12px;color:#152b40;pointer-events:none;}',
+      '.pt70-bubble[hidden]{display:none;}',
+      '.pt70-bubble .bb-cap{font-size:10.5px;font-weight:900;color:#5b7188;letter-spacing:-.1px;}',
+      '.pt70-bubble .bb-time{font-size:24px;font-weight:900;color:#21486c;font-variant-numeric:tabular-nums;letter-spacing:-.3px;line-height:1.15;}',
+      '.pt70-bubble .bb-sub{font-size:11.5px;font-weight:800;color:#3e556b;margin-bottom:5px;}',
+      '.pt70-bubble .bb-row{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-top:1px dashed #e1ebf4;font-weight:800;}',
+      '.pt70-bubble .bb-row .bb-k{color:#5b7188;font-weight:800;}',
+      '.pt70-bubble .bb-row .bb-v{white-space:nowrap;font-variant-numeric:tabular-nums;}',
+      '.pt70-bubble .bb-row.warn{color:#b3261e;}',
+      '.pt70-bubble .bb-d.up{color:#0d6b45;font-style:normal;font-weight:900;}',
+      '.pt70-bubble .bb-d.down{color:#b3261e;font-style:normal;font-weight:900;}',
+      '.pt70-bubble.is-overlap{border-color:#f2a19b;box-shadow:0 14px 34px rgba(179,38,30,.25);}',
+      '.pt70-bubble.above::after{content:"";position:absolute;left:var(--ax,50%);bottom:-7px;width:12px;height:12px;background:#fff;border-right:1.5px solid #cfe0f0;border-bottom:1.5px solid #cfe0f0;transform:translateX(-50%) rotate(45deg);}',
+      '.pt70-bubble.is-overlap.above::after{border-color:#f2a19b;}',
+      'body.pt70-is-dragging{user-select:none;-webkit-user-select:none;cursor:ns-resize;}',
+      '@media (max-width:559px){.pt70-dot{width:46px;height:46px;left:-42px;top:-11px;}.pt70-hint{font-size:11px;}}'
+    ].join('\n');
+    var st = document.createElement('style');
+    st.id = 'pt70Style';
+    st.textContent = css;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function ensureGlobalUI() {
+    if (!P('pt70Bubble')) {
+      var b = document.createElement('div');
+      b.id = 'pt70Bubble'; b.className = 'pt70-bubble'; b.hidden = true; b.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(b);
+    }
+    if (!P('pt70Warn')) {
+      var w = document.createElement('div');
+      w.id = 'pt70Warn'; w.className = 'pt70-warn'; w.hidden = true;
+      w.setAttribute('role', 'status'); w.setAttribute('aria-live', 'polite');
+      document.body.appendChild(w);
+    }
+  }
+
+  /* ---------- 데이터 도우미 ---------- */
+  function pt70CityStore(cityId, create) {
+    var c = PT70.store[cityId];
+    if (!c && create) { c = PT70.store[cityId] = { mode: 'fixed', days: {} }; }
+    if (c && !c.days) c.days = {};
+    return c || null;
+  }
+  function pt70ModeOf(cityId) {
+    var c = PT70.store[cityId];
+    return (c && c.mode === 'free') ? 'free' : 'fixed';
+  }
+  function pt70Keys(items) {
+    var seen = {}, out = [];
+    items.forEach(function (it, i) {
+      var k = it.key != null ? String(it.key) : ('i' + i);
+      if (seen[k]) k = k + '#' + i;
+      seen[k] = 1; out.push(k);
+    });
+    return out;
+  }
+  function pt70BaseDwell(it) {
+    try {
+      var k = String(it.exKey || it.key || ''), m;
+      if (it.kind === 'attr' && (m = /^a(\d+)$/.exec(k))) return (typeof v69DwellVal === 'function') ? v69DwellVal('attr', +m[1], 60) : 60;
+      if (it.kind === 'photo' && (m = /^p(\d+)$/.exec(k))) return (typeof v69DwellVal === 'function') ? v69DwellVal('photo', +m[1], 40) : 40;
+      if (it.kind === 'food' && (m = /^f(\d+)$/.exec(k))) return (typeof v69MealDwell === 'function') ? v69MealDwell() : 50;
+      if (it.kind === 'lunch') return (typeof v69MealDwell === 'function') ? v69MealDwell() : 50;
+    } catch (e) { }
+    return null;
+  }
+  /* 운영시간(개장·마감) — 관광명소의 hours, 맛집의 hours 에서 읽는다. '상시 개방'처럼 시각이 없으면 제한 없음 */
+  function pt70HoursOf(it) {
+    try {
+      if (typeof CITY === 'undefined' || !CITY) return null;
+      var k = String(it.exKey || it.key || ''), m, hs = '';
+      if (it.kind === 'attr' && (m = /^a(\d+)$/.exec(k))) {
+        var a = (CITY.attractions || [])[+m[1]];
+        hs = a && a.hours ? String(a.hours) : '';
+      } else if (it.kind === 'food' && (m = /^f(\d+)$/.exec(k))) {
+        var f = (CITY.foods || [])[+m[1]];
+        hs = f && f.hours ? String(f.hours) : '';
+      } else return null;
+      if (!hs || !/\d{1,2}:\d{2}/.test(hs)) return null;
+      if (typeof hoursToRange !== 'function') return null;
+      var H = hoursToRange(hs);
+      if (!H || !isFinite(H.open) || !isFinite(H.close)) return null;
+      return { open: H.open, close: H.close };
+    } catch (e) { return null; }
+  }
+
+  function pt70BuildDayModel(cityId, dayIdx, items, keys) {
+    var act = [];
+    items.forEach(function (it, i) {
+      var t = parseTm(it.tm);
+      if (it.ex || t == null) return;
+      act.push({
+        key: keys[i], i: i, it: it, kind: it.kind || '', name: it.tt || '',
+        t: t, baseT: t, travel: parseTravel(it.mv), hours: pt70HoursOf(it),
+        dur: 0, baseDur: 0, baseDwell: pt70BaseDwell(it)
+      });
+    });
+    for (var k = 0; k < act.length; k++) {
+      var a = act[k];
+      a.dur = (k < act.length - 1) ? Math.max(0, act[k + 1].t - a.t - a.travel) : 0;
+      a.baseDur = a.dur;
+    }
+    var sig = act.map(function (x) { return x.key + '@' + x.baseT; }).join('|');
+    if (act.length) sig += '|S' + act[0].baseT;
+    return { cityId: cityId, day: dayIdx, items: items, keys: keys, active: act, sig: sig, startT: act.length ? act[0].baseT : null, mode: 'fixed' };
+  }
+
+  function pt70RecomputeFixed(m) {
+    var act = m.active; if (!act.length) return;
+    var t = m.startT;
+    for (var k = 0; k < act.length; k++) {
+      var a = act[k];
+      a.t = t;
+      if (k < act.length - 1) t = t + a.dur + a.travel;
+      else t = t + a.dur;
+    }
+  }
+
+  /* items(window.__courseItems) 기준으로 모델 생성 + 저장된 조정값(있으면)을 안전하게 적용 */
+  function pt70ApplyCity(cityId, items) {
+    var byDay = {}, order = [];
+    items.forEach(function (it) {
+      var d = (it.day != null) ? it.day : 0;
+      if (!byDay[d]) { byDay[d] = []; order.push(d); }
+      byDay[d].push(it);
+    });
+    order.sort(function (a, b) { return a - b; });
+    var cStore = pt70CityStore(cityId, true);
+    var mode = (cStore.mode === 'free') ? 'free' : 'fixed';
+    var models = [];
+    order.forEach(function (d) {
+      var dayItems = byDay[d];
+      var keys = pt70Keys(dayItems);
+      var m = pt70BuildDayModel(cityId, d, dayItems, keys);
+      m.mode = mode;
+      var st = cStore.days ? cStore.days[d] : null;
+      if (st && st.sig === m.sig && st.items) {
+        if (mode === 'fixed') {
+          m.active.forEach(function (a) {
+            var o = st.items[a.key];
+            if (o && o.dur != null && isFinite(Number(o.dur))) a.dur = Math.max(0, Math.round(Number(o.dur)));
+          });
+          pt70RecomputeFixed(m);
+        } else {
+          m.active.forEach(function (a) {
+            var o = st.items[a.key];
+            if (o && o.t != null && isFinite(Number(o.t))) a.t = clamp(Math.round(Number(o.t)), MIN_T, MAX_T);
+          });
+        }
+        m.active.forEach(function (a) { a.it.tm = fmt70(a.t); });
+      } else if (st) {
+        /* 기본 일정이 바뀜(▲▼ 순서·제외·컨셉·동선 재최적화·시작/마감 시간 등) → 엉뚱한 시간에 묶이지 않게 안전하게 초기화 */
+        delete cStore.days[d];
+      }
+      models.push(m);
+    });
+    PT70.models[cityId] = models;
+    return models;
+  }
+
+  function pt70Model(cityId, day) {
+    var arr = PT70.models[cityId] || [];
+    for (var i = 0; i < arr.length; i++) if (arr[i].day === day) return arr[i];
+    return null;
+  }
+
+  function pt70SaveDay(m) {
+    var cStore = pt70CityStore(m.cityId, true);
+    cStore.mode = m.mode;
+    var changed = false, map = {};
+    m.active.forEach(function (a) {
+      if (m.mode === 'fixed') {
+        if (Math.round(a.dur) !== Math.round(a.baseDur)) changed = true;
+        map[a.key] = { t: Math.round(a.t), dur: Math.round(a.dur) };
+      } else {
+        if (Math.round(a.t) !== Math.round(a.baseT)) changed = true;
+        map[a.key] = { t: Math.round(a.t) };
+      }
+    });
+    if (changed) cStore.days[m.day] = { sig: m.sig, items: map, at: Date.now() };
+    else delete cStore.days[m.day];
+  }
+
+  function pt70SyncItems(m) {
+    m.active.forEach(function (a) { a.it.tm = fmt70(a.t); });
+  }
+
+  /* ---------- 저장/불러오기 스냅샷 ---------- */
+  function pt70SnapshotFor(cityId) {
+    var c = PT70.store[cityId];
+    if (!c) return null;
+    var days = {}, any = false;
+    Object.keys(c.days || {}).forEach(function (d) {
+      var s = c.days[d]; if (!s || !s.items) return;
+      var it = {};
+      Object.keys(s.items).forEach(function (k) {
+        var o = s.items[k]; if (!o || typeof o !== 'object') return;
+        var t = Math.round(Number(o.t)); if (!isFinite(t) || t < 0 || t > 24 * 60) return;
+        var rec = { t: t };
+        if (o.dur != null) { var dd = Math.round(Number(o.dur)); if (isFinite(dd) && dd >= 0) rec.dur = dd; }
+        it[k] = rec;
+      });
+      if (Object.keys(it).length) { days[String(d)] = { sig: String(s.sig || ''), items: it }; any = true; }
+    });
+    var mode = (c.mode === 'free') ? 'free' : 'fixed';
+    if (!any && mode === 'fixed') return null;
+    return { mode: mode, days: days };
+  }
+  function pt70RestoreFor(cityId, data) {
+    if (!data || typeof data !== 'object' || !data.days || typeof data.days !== 'object') { delete PT70.store[cityId]; return; }
+    var days = {};
+    Object.keys(data.days).forEach(function (d) {
+      var s = data.days[d]; if (!s || typeof s !== 'object' || !s.items || typeof s.items !== 'object') return;
+      var it = {};
+      Object.keys(s.items).forEach(function (k) {
+        var o = s.items[k]; if (!o || typeof o !== 'object') return;
+        var t = Math.round(Number(o.t)); if (!isFinite(t) || t < 0 || t > 24 * 60) return;
+        var rec = { t: t };
+        if (o.dur != null) { var dd = Math.round(Number(o.dur)); if (isFinite(dd) && dd >= 0) rec.dur = dd; }
+        it[k] = rec;
+      });
+      days[String(d)] = { sig: String(s.sig || ''), items: it };
+    });
+    PT70.store[cityId] = { mode: data.mode === 'free' ? 'free' : 'fixed', days: days };
+  }
+
+  /* ---------- DOM 찾기 ---------- */
+  function pt70FindLi(m, key) {
+    var lis = document.querySelectorAll('#itinDaysBox ul.pt70-timeline[data-pt70-city="' + m.cityId + '"][data-pt70-day="' + m.day + '"] > li');
+    for (var i = 0; i < lis.length; i++) if (lis[i].getAttribute('data-pt70-key') === key) return lis[i];
+    return null;
+  }
+  function pt70FindActiveLists() {
+    var out = [];
+    var box = document.getElementById('itinDaysBox'); if (!box) return out;
+    var multi = (typeof SEGMENTS !== 'undefined' && SEGMENTS && SEGMENTS.length > 1);
+    if (multi) {
+      var off = 0;
+      try {
+        var offs = (typeof miDayOffsets === 'function') ? miDayOffsets() : null;
+        var a = (typeof segActive !== 'undefined') ? segActive : 0;
+        if (offs && offs[a]) off = offs[a].offset || 0;
+      } catch (e) { }
+      Array.prototype.forEach.call(box.querySelectorAll('.mi-part-on > ul.timeline'), function (ul) {
+        var dEl = ul.closest('.mi-itin-day'); if (!dEl) return;
+        var dayNum = parseInt(dEl.getAttribute('data-mi-day'), 10);
+        if (!isFinite(dayNum)) return;
+        out.push({ ul: ul, day: dayNum - 1 - off });
+      });
+    } else {
+      var days = box.querySelectorAll(':scope > .itin-day');
+      Array.prototype.forEach.call(days, function (div, idx) {
+        var ul = null;
+        for (var c = div.firstElementChild; c; c = c.nextElementSibling) {
+          if (c.tagName === 'UL' && c.classList.contains('timeline')) { ul = c; break; }
+        }
+        if (ul) out.push({ ul: ul, day: idx });
+      });
+    }
+    return out;
+  }
+
+  /* ---------- 변화량·문구 ---------- */
+  function pt70DeltaFor(m, a) {
+    if (m.mode !== 'fixed') return 0;
+    var d = PT70.drag;
+    if (d && d.cityId === m.cityId && d.day === m.day && d.snapDur && d.snapDur[a.key] != null) return a.dur - d.snapDur[a.key];
+    var f = PT70.flash;
+    if (f && f.cityId === m.cityId && f.day === m.day && f.d && f.d[a.key] != null) return f.d[a.key];
+    return 0;
+  }
+  function pt70DurLabel(m, a) {
+    if (visitKind(a.kind)) {
+      var base = (a.baseDwell != null) ? a.baseDwell : a.dur;
+      var d = Math.max(0, Math.round(base + (a.dur - a.baseDur)));
+      return { text: '체류 ' + d + '분', muted: false };
+    }
+    if (a.kind === 'stay') return { text: '숙소 ' + Math.round(a.dur) + '분', muted: true };
+    if (a.key === 'arrive') return { text: '이동·대기 ' + Math.round(a.dur) + '분', muted: true };
+    if (a.key === 'rest') return { text: '휴식 ' + Math.round(a.dur) + '분', muted: true };
+    if (a.dur > 0) return { text: '대기 ' + Math.round(a.dur) + '분', muted: true };
+    if (a.kind === 'move' && a.key === 'back') return null;
+    return null;
+  }
+  function pt70EndOf(m, a) {
+    if (visitKind(a.kind)) {
+      var base = (a.baseDwell != null) ? a.baseDwell : a.dur;
+      return a.t + Math.max(0, base + (a.dur - a.baseDur));
+    }
+    return a.t + a.dur;
+  }
+  function pt70HoursWarn(m, a) {
+    var h = a.hours; if (!h) return '';
+    if (a.t < h.open) return '⚠️ 개장 전 방문 · ' + fmt70(h.open) + ' 개장';
+    if (a.t >= h.close) return '⚠️ 마감 후 방문 · ' + fmt70(h.close) + ' 마감';
+    if (pt70EndOf(m, a) > h.close) return '⚠️ ' + fmt70(h.close) + ' 마감 이후까지 체류';
+    return '';
+  }
+  function pt70OverlapInfo(m, a) {
+    var act = m.active, pos = act.indexOf(a);
+    var ovNext = false, ovPrev = false, gapNext = null, gapPrev = null;
+    if (pos >= 0) {
+      if (pos < act.length - 1) { gapNext = act[pos + 1].t - a.t; if (gapNext < OVERLAP_MIN) ovNext = true; }
+      if (pos > 0) { gapPrev = a.t - act[pos - 1].t; if (gapPrev < OVERLAP_MIN) ovPrev = true; }
+    }
+    return { pos: pos, ovNext: ovNext, ovPrev: ovPrev, gapNext: gapNext, gapPrev: gapPrev };
+  }
+  function pt70OverlapPairs(cityId) {
+    var pairs = [], models = PT70.models[cityId] || [];
+    models.forEach(function (m) {
+      if (m.mode !== 'free') return;
+      var act = m.active;
+      for (var k = 0; k < act.length - 1; k++) {
+        if (act[k + 1].t - act[k].t < OVERLAP_MIN) pairs.push({ a: act[k], b: act[k + 1] });
+      }
+    });
+    return pairs;
+  }
+
+  /* ---------- 행 렌더 ---------- */
+  function pt70RenderRow(m, a) {
+    var li = pt70FindLi(m, a.key); if (!li) return;
+    var act = m.active, pos = act.indexOf(a), last = act.length - 1;
+    var locked = (m.mode === 'fixed') && (pos === 0 || (pos === last && a.dur === 0));
+    var dot = li.querySelector('.pt70-dot');
+    if (dot) {
+      dot.classList.toggle('locked', locked);
+      dot.setAttribute('aria-disabled', locked ? 'true' : 'false');
+      dot.title = locked ? '고정된 시각 (자유 이동 모드에서 조절 가능)' : '위·아래로 드래그해서 시각 조절 (10분 단위 · ↑↓ 키)';
+      dot.setAttribute('aria-valuemin', String(m.mode === 'fixed' ? 0 : MIN_T));
+      dot.setAttribute('aria-valuemax', String(MAX_T));
+      dot.setAttribute('aria-valuenow', String(Math.round(a.t)));
+      dot.setAttribute('aria-valuetext', fmt70(a.t));
+    }
+    var tmEl = null, ch = li.firstElementChild;
+    while (ch) { if (ch.classList && ch.classList.contains('tm')) { tmEl = ch; break; } ch = ch.nextElementSibling; }
+    if (tmEl) {
+      var html = '<span class="pt70-tmv">' + fmt70(a.t) + '</span>';
+      var dl = pt70DurLabel(m, a);
+      if (dl) html += '<span class="pt70-dur' + (dl.muted ? ' muted' : '') + '">' + esc70(dl.text) + '</span>';
+      var dv = pt70DeltaFor(m, a);
+      if (dv !== 0) html += '<span class="pt70-delta ' + (dv > 0 ? 'plus' : 'minus') + '">' + (dv > 0 ? '+' : '−') + Math.abs(dv) + '분</span>';
+      var ov = null;
+      if (m.mode === 'free') {
+        ov = pt70OverlapInfo(m, a);
+        if (ov.pos === last) html += '<span class="pt70-gap">마지막 일정</span>';
+        else if (ov.gapNext != null) {
+          if (ov.ovNext) html += '<span class="pt70-gap warn">⚠️ 다음과 겹침!</span>';
+          else html += '<span class="pt70-gap">다음까지 +' + ov.gapNext + '분</span>';
+        }
+      }
+      var hw = pt70HoursWarn(m, a);
+      if (hw) html += '<span class="pt70-hwarn">' + esc70(hw) + '</span>';
+      tmEl.innerHTML = html;
+      li.classList.toggle('pt70-hwarn-li', !!hw);
+      li.classList.toggle('pt70-overlap', !!(m.mode === 'free' && ov && (ov.ovNext || ov.ovPrev)));
+    }
+  }
+  function pt70RenderDay(m) {
+    if (!m) return;
+    pt70SyncItems(m);
+    m.active.forEach(function (a) { pt70RenderRow(m, a); });
+  }
+
+  /* ---------- 경고 배너 ---------- */
+  function pt70UpdateWarn(cityId) {
+    var el = P('pt70Warn'); if (!el) return;
+    var msg = '';
+    var mode = pt70ModeOf(cityId);
+    if (PT70.limitActive) {
+      msg = '<div>⚠️ 최소 시간 한계</div><div class="pt70-wh">일정마다 최소 체류시간 ' + MIN_DUR + '분을 지켜야 해서 더 이상 움직일 수 없어요. 반대 방향으로 끌거나 다른 일정의 체류시간을 늘려 보세요.</div>';
+    } else if (mode === 'free') {
+      var pairs = pt70OverlapPairs(cityId);
+      if (pairs.length) {
+        msg = pairs.map(function (p) { return '<div>⚠️ ' + esc70(p.a.name) + ' ↔ ' + esc70(p.b.name) + ' 겹침!</div>'; }).join('') +
+          '<div class="pt70-wh">서로 15분 미만으로 붙으면 겹침으로 표시돼요. ○ 점을 위·아래로 끌어 간격을 벌려 보세요.</div>';
+      }
+    }
+    if (msg) { el.innerHTML = msg; el.hidden = false; } else { el.hidden = true; el.innerHTML = ''; }
+  }
+
+  /* ---------- 도구 막대 ---------- */
+  function pt70EnsureBar(hasBar) {
+    var bar = P('pt70Bar');
+    var box = P('itinDaysBox');
+    if (!hasBar || !box) { if (bar && bar.parentNode) bar.parentNode.removeChild(bar); return; }
+    if (!bar) {
+      box.insertAdjacentHTML('beforebegin',
+        '<div class="pt70-bar" id="pt70Bar" role="group" aria-label="일정 시각 드래그 도구">' +
+        '<div class="pt70-btns">' +
+        '<button type="button" class="pt70-btn" id="pt70Reset" title="드래그로 바꾼 시각을 원래 자동 일정으로 되돌립니다">↩ 원래대로</button>' +
+        '<button type="button" class="pt70-btn on" id="pt70Mode" aria-pressed="true" title="하루 총 여행 시간 고정 모드 — 한 점을 옮긴 만큼 앞·뒤 일정 체류시간이 자동으로 재분배됩니다">🔒 하루 시간 고정 <small>ON</small></button>' +
+        '</div>' +
+        '<span class="pt70-hint" id="pt70Hint"></span>' +
+        '</div>');
+    }
+  }
+  function pt70UpdateBarUI(cityId) {
+    cityId = cityId || ((typeof CITY !== 'undefined' && CITY) ? CITY.id : '');
+    var mode = pt70ModeOf(cityId);
+    var mb = P('pt70Mode'), h = P('pt70Hint');
+    if (mb) {
+      mb.classList.toggle('on', mode === 'fixed');
+      mb.setAttribute('aria-pressed', mode === 'fixed' ? 'true' : 'false');
+      mb.innerHTML = (mode === 'fixed') ? '🔒 하루 시간 고정 <small>ON</small>' : '🔓 자유 이동 모드 <small>OFF</small>';
+    }
+    if (h) h.textContent = (mode === 'fixed')
+      ? '○ 점을 상·하로 드래그 → 늘린 만큼 앞·뒤 일정 체류시간이 자동 재분배돼요 (10분 스냅 · 최소 체류 20분 · 이동시간 보존 · ↑↓ 키)'
+      : '○ 점을 상·하로 드래그 → 시각을 자유롭게 이동 (10분 스냅 · 간격 15분 미만이면 겹침 경고)';
+  }
+
+  /* ---------- DOM 장식(후처리) ---------- */
+  function pt70DecorateDOM(cityId) {
+    var models = PT70.models[cityId] || [];
+    var byDay = {}; models.forEach(function (m) { byDay[m.day] = m; });
+    var lists = pt70FindActiveLists();
+    var hasBar = false;
+    lists.forEach(function (L) {
+      var m = byDay[L.day]; if (!m) return;
+      var rows = Array.prototype.filter.call(L.ul.children, function (li) { return li.tagName === 'LI'; });
+      if (rows.length !== m.items.length) return;   // 안전: 구조가 다르면 손대지 않음
+      L.ul.classList.add('pt70-timeline');
+      L.ul.classList.toggle('pt70-mode-fixed', m.mode === 'fixed');
+      L.ul.classList.toggle('pt70-mode-free', m.mode === 'free');
+      L.ul.setAttribute('data-pt70-city', cityId);
+      L.ul.setAttribute('data-pt70-day', String(m.day));
+      var actByIndex = {}; m.active.forEach(function (a) { actByIndex[a.i] = a; });
+      rows.forEach(function (li, i) {
+        var it = m.items[i]; var a = actByIndex[i];
+        li.setAttribute('data-pt70-i', String(i));
+        if (it.ex || !a) { li.classList.add('pt70-exrow'); return; }
+        if (m.active.length >= 2) hasBar = true;
+        li.classList.add('pt70-row');
+        li.setAttribute('data-pt70-key', a.key);
+        if (!li.querySelector('.pt70-dot')) {
+          var dot = document.createElement('div');
+          dot.className = 'pt70-dot';
+          dot.setAttribute('role', 'slider');
+          dot.setAttribute('tabindex', '0');
+          dot.setAttribute('data-pt70-dot', '1');
+          dot.setAttribute('aria-label', a.name + ' 시각 조절 (위·아래로 드래그, 또는 ↑↓ 키)');
+          li.insertBefore(dot, li.firstChild);
+        }
+        pt70RenderRow(m, a);
+      });
+    });
+    pt70EnsureBar(hasBar);
+    pt70UpdateBarUI(cityId);
+    pt70UpdateWarn(cityId);
+  }
+
+  /* buildCourse 후처리 — 조정값 적용 + DOM 장식 */
+  function pt70PostBuild() {
+    if (typeof CITY === 'undefined' || !CITY) return;
+    if (typeof isOverseasMode === 'function' && isOverseasMode()) return;
+    if (typeof v49IsActive === 'function' && v49IsActive()) return;
+    var cityId = CITY.id;
+    var items = window.__courseItems || [];
+    if (!items.length) { PT70.models[cityId] = []; if (!window.__silentCourse) { pt70EnsureBar(false); } return; }
+    pt70ApplyCity(cityId, items);
+    if (window.__silentCourse) return;      // 다른 구간 캡처용 조용한 빌드 — 데이터만 맞추고 DOM은 건드리지 않는다
+    ensureGlobalUI();
+    pt70DecorateDOM(cityId);
+  }
+
+  /* ---------- 드래그 말풍선 ---------- */
+  function pt70DurVal(m, a) {
+    if (visitKind(a.kind)) return Math.max(0, Math.round((a.baseDwell != null ? a.baseDwell : a.dur) + (a.dur - a.baseDur)));
+    return Math.round(a.dur);
+  }
+  function pt70UpdateBubble(d, res) {
+    var b = P('pt70Bubble'); if (!b) return;
+    var m = d.model, a = m.active[d.k], html = '';
+    var locked = (m.mode === 'fixed') && (d.k === 0 || d.k === m.active.length - 1);
+    if (m.mode === 'fixed') {
+      html += '<div class="bb-cap">⏱ 시각 조정 · 하루 고정 모드</div>' +
+        '<div class="bb-time">' + fmt70(a.t) + '</div>';
+      var dd = a.t - d.t0;
+      if (dd !== 0) html += '<div class="bb-sub">원래 ' + fmt70(d.t0) + ' · ' + (dd > 0 ? '+' : '−') + Math.abs(dd) + '분</div>';
+      function em(x) {
+        var dv = x.dur - (d.snapDur && d.snapDur[x.key] != null ? d.snapDur[x.key] : x.dur);
+        if (!dv) return '';
+        return ' <em class="bb-d ' + (dv > 0 ? 'up' : 'down') + '">' + (dv > 0 ? '+' : '−') + Math.abs(dv) + '분</em>';
+      }
+      var prev = d.k > 0 ? m.active[d.k - 1] : null;
+      var next = d.k < m.active.length - 1 ? m.active[d.k + 1] : null;
+      if (prev) {
+        html += '<div class="bb-row"><span class="bb-k">이전 ' + fmt70(prev.t) + ' 간격</span><span class="bb-v">+' + (a.t - prev.t) + '분' + em(prev) + '</span></div>';
+      } else {
+        html += '<div class="bb-row"><span class="bb-k">첫 일정</span><span class="bb-v">—</span></div>';
+      }
+      if (next) {
+        html += '<div class="bb-row"><span class="bb-k">다음 ' + fmt70(next.t) + ' 간격</span><span class="bb-v">+' + (next.t - a.t) + '분' + em(a) + '</span></div>';
+      } else {
+        html += '<div class="bb-row"><span class="bb-k">종료 ' + fmt70(a.t + a.dur) + ' 간격</span><span class="bb-v">+' + Math.round(a.dur) + '분' + em(a) + '</span></div>';
+      }
+      for (var q = 0; q < m.active.length; q++) {
+        var o = m.active[q];
+        if (q === d.k - 1 || q === d.k) continue;
+        var dv2 = o.dur - (d.snapDur && d.snapDur[o.key] != null ? d.snapDur[o.key] : o.dur);
+        if (dv2 !== 0) {
+          html += '<div class="bb-row"><span class="bb-k">' + esc70(o.name) + '</span><span class="bb-v">' + pt70DurVal(m, o) + '분' + em(o) + '</span></div>';
+        }
+      }
+      html += '<div class="bb-row"><span class="bb-k">🚌 이동 ' + a.travel + '분 보존</span><span class="bb-v">' + (a.travel ? '고정' : '—') + '</span></div>';
+      var hw1 = pt70HoursWarn(m, a);
+      if (hw1) html += '<div class="bb-row warn"><span class="bb-k">' + esc70(hw1) + '</span><span class="bb-v"></span></div>';
+      if (res && res.limitHit) html += '<div class="bb-row warn"><span class="bb-k">⚠️ 최소 시간 한계</span><span class="bb-v">최소 ' + MIN_DUR + '분</span></div>';
+      b.innerHTML = html;
+      b.classList.toggle('is-overlap', !!(res && res.limitHit));
+      return;
+    }
+    /* 자유 이동 모드 */
+    html += '<div class="bb-cap">⏱ 시각 조정 · 자유 이동 모드</div>' +
+      '<div class="bb-time">' + fmt70(a.t) + '</div>';
+    var delta = a.t - d.t0;
+    if (delta !== 0) html += '<div class="bb-sub">원래 ' + fmt70(d.t0) + ' · ' + (delta > 0 ? '+' : '−') + Math.abs(delta) + '분</div>';
+    var ov = pt70OverlapInfo(m, a), anyOv = false;
+    if (ov.pos > 0) {
+      var pv = m.active[ov.pos - 1], g = a.t - pv.t;
+      if (g < OVERLAP_MIN) { anyOv = true; html += '<div class="bb-row warn"><span class="bb-k">이전 ' + fmt70(pv.t) + '</span><span class="bb-v">⚠️ 겹침!</span></div>'; }
+      else html += '<div class="bb-row"><span class="bb-k">이전 ' + fmt70(pv.t) + '</span><span class="bb-v">+' + g + '분</span></div>';
+    } else html += '<div class="bb-row"><span class="bb-k">첫 일정</span><span class="bb-v">—</span></div>';
+    if (ov.pos >= 0 && ov.pos < m.active.length - 1) {
+      var nx = m.active[ov.pos + 1], g2 = nx.t - a.t;
+      if (g2 < OVERLAP_MIN) { anyOv = true; html += '<div class="bb-row warn"><span class="bb-k">다음 ' + fmt70(nx.t) + '</span><span class="bb-v">⚠️ 겹침!</span></div>'; }
+      else html += '<div class="bb-row"><span class="bb-k">다음 ' + fmt70(nx.t) + '</span><span class="bb-v">+' + g2 + '분</span></div>';
+    } else html += '<div class="bb-row"><span class="bb-k">마지막 일정</span><span class="bb-v">—</span></div>';
+    var hw2 = pt70HoursWarn(m, a);
+    if (hw2) html += '<div class="bb-row warn"><span class="bb-k">' + esc70(hw2) + '</span><span class="bb-v"></span></div>';
+    b.innerHTML = html;
+    b.classList.toggle('is-overlap', anyOv);
+  }
+
+  function pt70PositionBubble(d, dx, dy) {
+    var b = P('pt70Bubble'); if (!b) return;
+    var bw = b.offsetWidth, bh = b.offsetHeight;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var px = d.cx + dx, py = d.cy + dy;
+    b.classList.remove('side-right', 'above');
+    if (vw >= 640) {
+      b.classList.add('side-right');
+      b.style.transform = 'translateY(-50%)';
+      b.style.left = Math.max(8, vw - bw - 16) + 'px';
+      b.style.top = clamp(py, 8 + bh / 2, Math.max(8 + bh / 2, vh - 8 - bh / 2)) + 'px';
+    } else {
+      var bx = clamp(d.cx + 22, 8, Math.max(8, vw - bw - 8));
+      var top = clamp(py - 22 - bh, 8, Math.max(8, vh - bh - 8));
+      b.classList.add('above');
+      b.style.transform = 'none';
+      b.style.left = bx + 'px';
+      b.style.top = top + 'px';
+      b.style.setProperty('--ax', clamp(d.cx - bx, 16, Math.max(16, bw - 16)) + 'px');
+    }
+  }
+  function pt70ShowLocked(d, lockedStart) {
+    var b = P('pt70Bubble'); if (!b) return;
+    b.innerHTML = '<div class="bb-cap">🔒 고정된 시각</div>' +
+      '<div class="bb-time">' + fmt70(d.t0) + '</div>' +
+      '<div class="bb-sub">' + (lockedStart ? '하루 시작 시각은 고정이에요.' : '하루 종료(숙소·귀가) 시각은 고정이에요.') + ' 자유 이동 모드에서는 조절할 수 있어요.</div>';
+    b.classList.remove('is-overlap');
+    b.hidden = false;
+    pt70PositionBubble(d, 0, 0);
+    clearTimeout(PT70.timers.lock);
+    PT70.timers.lock = setTimeout(function () { if (!PT70.drag) b.hidden = true; }, 2000);
+  }
+
+  /* ---------- 고정 모드 재분배 ---------- */
+  /* 체류 하한 — 최소 체류 20분 + (기본 일정에서 체류로 세지 않는 대기·여유분) */
+  function pt70MinKeep(x) {
+    var extra = 0;
+    if (x.baseDwell != null) extra = Math.max(0, x.baseDur - x.baseDwell);
+    return MIN_DUR + extra;
+  }
+  function pt70ApplyFixedMove(model, k, reqDelta, snapDur) {
+    var act = model.active, last = act.length - 1, q;
+    if (snapDur) act.forEach(function (x) { if (snapDur[x.key] != null) x.dur = snapDur[x.key]; });
+    function spareOf(x, idx) { if (idx >= last) return 0; return Math.max(0, x.dur - pt70MinKeep(x)); }
+    var limitHit = false, actual = 0;
+    if (reqDelta > 0) {
+      var cap = 0; for (q = k; q <= last; q++) cap += spareOf(act[q], q);
+      actual = Math.min(reqDelta, cap);
+      if (reqDelta > cap) limitHit = true;
+      if (actual > 0) {
+        act[k - 1].dur += actual;
+        var g = actual;
+        for (q = k; q <= last && g > 0; q++) {
+          var sp = spareOf(act[q], q), take = Math.min(g, sp);
+          act[q].dur -= take; g -= take;
+        }
+      }
+    } else if (reqDelta < 0) {
+      var need = -reqDelta, cap2 = 0;
+      for (q = 0; q <= k - 1; q++) cap2 += spareOf(act[q], q);
+      actual = -Math.min(need, cap2);
+      if (need > cap2) limitHit = true;
+      if (actual < 0) {
+        act[k].dur += -actual;
+        var g2 = -actual;
+        for (q = k - 1; q >= 0 && g2 > 0; q--) {
+          var sp2 = spareOf(act[q], q), take2 = Math.min(g2, sp2);
+          act[q].dur -= take2; g2 -= take2;
+        }
+      }
+    }
+    pt70RecomputeFixed(model);
+    return { moved: actual, limitHit: limitHit };
+  }
+
+  /* ---------- 포인터 드래그 ---------- */
+  function pt70DotInfo(dot) {
+    var li = dot.closest('li'), ul = dot.closest('ul.pt70-timeline');
+    if (!li || !ul) return null;
+    var cityId = ul.getAttribute('data-pt70-city'), day = parseInt(ul.getAttribute('data-pt70-day'), 10);
+    var key = li.getAttribute('data-pt70-key');
+    var model = pt70Model(cityId, day); if (!model) return null;
+    var k = -1; model.active.forEach(function (a, i) { if (a.key === key) k = i; });
+    if (k < 0) return null;
+    return { cityId: cityId, day: day, model: model, k: k, key: key, li: li, ul: ul, dot: dot };
+  }
+
+  function onDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var dot = e.target && e.target.closest ? e.target.closest('.pt70-dot') : null;
+    if (!dot) return;
+    var info = pt70DotInfo(dot); if (!info) return;
+    e.preventDefault();
+    clearTimeout(PT70.timers.limit); clearTimeout(PT70.timers.flash); clearTimeout(PT70.timers.lock);
+    PT70.flash = null; PT70.limitActive = false;
+    var m = info.model, a = m.active[info.k];
+    var rect = dot.getBoundingClientRect();
+    var d = {
+      cityId: info.cityId, day: info.day, model: m, k: info.k, key: info.key, li: info.li, dot: dot,
+      pid: e.pointerId, y0: e.clientY, x0: e.clientX, t0: a.t,
+      cx: rect.left + rect.width / 2, cy: rect.top + rect.height / 2, mode: m.mode,
+      snapDur: {}, snapT: {}
+    };
+    m.active.forEach(function (x) { d.snapDur[x.key] = x.dur; d.snapT[x.key] = x.t; });
+    if (m.mode === 'fixed') {
+      var last = m.active.length - 1;
+      var locked = (info.k === 0) || (info.k === last && a.dur === 0);
+      if (locked) { pt70ShowLocked(d, info.k === 0); return; }
+    }
+    PT70.drag = d;
+    info.li.classList.add('dragging'); dot.classList.add('dragging');
+    document.body.classList.add('pt70-is-dragging');
+    try { dot.focus({ preventScroll: true }); } catch (err) { }
+    try { dot.setPointerCapture(e.pointerId); } catch (err2) { }
+    var b = P('pt70Bubble');
+    pt70UpdateBubble(d, null);
+    pt70PositionBubble(d, 0, 0);
+    if (b) b.hidden = false;
+  }
+
+  function onMove(e) {
+    var d = PT70.drag;
+    if (!d || e.pointerId !== d.pid) return;
+    e.preventDefault();
+    var dy = e.clientY - d.y0, dx = e.clientX - d.x0;
+    var dReq = Math.round((dy / PX_PER_MIN) / STEP) * STEP;
+    var m = d.model, a = m.active[d.k], res = null;
+    if (d.mode === 'fixed') {
+      res = pt70ApplyFixedMove(m, d.k, dReq, d.snapDur);
+      PT70.limitActive = res.limitHit;
+    } else {
+      a.t = clamp(d.t0 + dReq, MIN_T, MAX_T);
+    }
+    pt70RenderDay(m);
+    pt70UpdateWarn(d.cityId);
+    pt70UpdateBubble(d, res);
+    d.dot.style.transform = 'translate3d(0,' + dy + 'px,0) scale(1.18)';
+    pt70PositionBubble(d, dx, dy);
+  }
+
+  function pt70EndDrag(e) {
+    var d = PT70.drag; if (!d) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== d.pid) return;
+    PT70.drag = null;
+    d.li.classList.remove('dragging');
+    d.dot.classList.remove('dragging');
+    d.dot.style.transform = '';
+    document.body.classList.remove('pt70-is-dragging');
+    try { d.dot.releasePointerCapture(d.pid); } catch (err) { }
+    var b = P('pt70Bubble'); if (b) b.hidden = true;
+    var m = d.model;
+    if (d.mode === 'fixed') {
+      var diffs = {}, any = false;
+      m.active.forEach(function (x) { var dv = x.dur - d.snapDur[x.key]; if (dv) { diffs[x.key] = dv; any = true; } });
+      if (any) {
+        PT70.flash = { cityId: d.cityId, day: d.day, d: diffs };
+        clearTimeout(PT70.timers.flash);
+        PT70.timers.flash = setTimeout(function () { PT70.flash = null; pt70RenderDay(m); }, 2800);
+      }
+    }
+    pt70SaveDay(m);
+    if (PT70.limitActive) {
+      clearTimeout(PT70.timers.limit);
+      PT70.timers.limit = setTimeout(function () { PT70.limitActive = false; pt70UpdateWarn(d.cityId); pt70RenderDay(m); }, 1800);
+    }
+    pt70RenderDay(m);
+    pt70UpdateWarn(d.cityId);
+  }
+
+  function onKey(e) {
+    var dot = e.target && e.target.closest ? e.target.closest('.pt70-dot') : null;
+    if (!dot) return;
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    var info = pt70DotInfo(dot); if (!info) return;
+    e.preventDefault();
+    var m = info.model, a = m.active[info.k], delta = (e.key === 'ArrowUp') ? -STEP : STEP;
+    clearTimeout(PT70.timers.limit); clearTimeout(PT70.timers.flash); clearTimeout(PT70.timers.lock);
+    PT70.flash = null; PT70.limitActive = false;
+    var snapDur = {}, snapT = {};
+    m.active.forEach(function (x) { snapDur[x.key] = x.dur; snapT[x.key] = x.t; });
+    if (m.mode === 'fixed') {
+      var last = m.active.length - 1;
+      if (info.k === 0 || (info.k === last && a.dur === 0)) {
+        pt70ShowLocked({ cx: (dot.getBoundingClientRect().left + dot.getBoundingClientRect().width / 2), cy: (dot.getBoundingClientRect().top + dot.getBoundingClientRect().height / 2), t0: a.t, k: info.k }, info.k === 0);
+        return;
+      }
+      var res = pt70ApplyFixedMove(m, info.k, delta, snapDur);
+      PT70.limitActive = res.limitHit;
+      if (PT70.limitActive) { PT70.timers.limit = setTimeout(function () { PT70.limitActive = false; pt70UpdateWarn(m.cityId); pt70RenderDay(m); }, 1800); }
+      var diffs = {}, any = false;
+      m.active.forEach(function (x) { var dv = x.dur - snapDur[x.key]; if (dv) { diffs[x.key] = dv; any = true; } });
+      if (any) { PT70.flash = { cityId: m.cityId, day: m.day, d: diffs }; PT70.timers.flash = setTimeout(function () { PT70.flash = null; pt70RenderDay(m); }, 2800); }
+    } else {
+      a.t = clamp(a.t + delta, MIN_T, MAX_T);
+    }
+    pt70SaveDay(m);
+    pt70RenderDay(m);
+    pt70UpdateWarn(m.cityId);
+  }
+
+  /* ---------- 원래대로 · 모드 전환 ---------- */
+  function pt70ResetAll() {
+    if (typeof CITY === 'undefined' || !CITY) return;
+    var cityId = CITY.id;
+    var c = PT70.store[cityId];
+    if (c) { c.days = {}; }
+    PT70.flash = null; PT70.limitActive = false; PT70.drag = null;
+    clearTimeout(PT70.timers.flash); clearTimeout(PT70.timers.limit); clearTimeout(PT70.timers.lock);
+    var b = P('pt70Bubble'); if (b) b.hidden = true;
+    document.body.classList.remove('pt70-is-dragging');
+    if (typeof buildCourse === 'function') buildCourse();
+    try { if (typeof showToast === 'function') showToast('↩ 원래대로 — 드래그로 조정한 시각을 자동 일정으로 되돌렸습니다.'); } catch (e) { }
+  }
+  function pt70ToggleMode() {
+    if (typeof CITY === 'undefined' || !CITY) return;
+    var cityId = CITY.id;
+    var c = pt70CityStore(cityId, true);
+    var cur = (c.mode === 'free') ? 'free' : 'fixed';
+    if (cur === 'fixed') { c.mode = 'free'; }
+    else { c.mode = 'fixed'; c.days = {}; }   // 자유 → 고정: 원래 일정 기준으로 고정 시간표를 다시 구성
+    PT70.flash = null; PT70.limitActive = false; PT70.drag = null;
+    clearTimeout(PT70.timers.flash); clearTimeout(PT70.timers.limit); clearTimeout(PT70.timers.lock);
+    var b = P('pt70Bubble'); if (b) b.hidden = true;
+    document.body.classList.remove('pt70-is-dragging');
+    if (typeof buildCourse === 'function') buildCourse();
+    try {
+      if (typeof showToast === 'function') showToast(c.mode === 'free'
+        ? '🔓 자유 이동 모드 — ○ 점을 끌어 시각을 자유롭게 옮겨 보세요 (15분 미만이면 겹침 경고).'
+        : '🔒 하루 시간 고정 모드 — 한 점을 옮긴 만큼 앞·뒤 일정 체류시간이 자동으로 재분배됩니다.');
+    } catch (e) { }
+  }
+
+  /* ---------- 이벤트 (문서 위임 — 재렌더에도 유지) ---------- */
+  document.addEventListener('pointerdown', onDown, true);
+  document.addEventListener('pointermove', onMove, true);
+  document.addEventListener('pointerup', pt70EndDrag, true);
+  document.addEventListener('pointercancel', pt70EndDrag, true);
+  document.addEventListener('lostpointercapture', function (e) { if (PT70.drag && e.pointerId === PT70.drag.pid) pt70EndDrag(e); }, true);
+  document.addEventListener('keydown', onKey);
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    if (t.closest('#pt70Reset')) { e.preventDefault(); pt70ResetAll(); return; }
+    if (t.closest('#pt70Mode')) { e.preventDefault(); pt70ToggleMode(); return; }
+  });
+
+  /* ---------- 기존 함수 훅(래퍼) ---------- */
+  (function installHooks() {
+    try {
+      if (typeof window.buildCourse === 'function') {
+        var ob = window.buildCourse;
+        window.buildCourse = function () {
+          var r = ob.apply(this, arguments);
+          try { pt70PostBuild(); } catch (e) { try { console.warn('[v70]', e); } catch (e2) { } }
+          return r;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.tripSnapshot === 'function') {
+        var os = window.tripSnapshot;
+        window.tripSnapshot = function () {
+          var s = os.apply(this, arguments);
+          try {
+            if (s && typeof CITY !== 'undefined' && CITY && !(typeof isOverseasMode === 'function' && isOverseasMode())) {
+              var p = pt70SnapshotFor(CITY.id); if (p) s.pt70 = p;
+            }
+          } catch (e) { }
+          return s;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.segSnapshotAll === 'function') {
+        var og = window.segSnapshotAll;
+        window.segSnapshotAll = function () {
+          var arr = og.apply(this, arguments);
+          try {
+            if (Array.isArray(arr)) arr.forEach(function (s) {
+              if (s && s.city) { var p = pt70SnapshotFor(s.city); if (p) s.pt70 = p; else delete s.pt70; }
+            });
+          } catch (e) { }
+          return arr;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.courseRestoreTripExtras === 'function') {
+        var oc = window.courseRestoreTripExtras;
+        window.courseRestoreTripExtras = function (t) {
+          var r = oc.apply(this, arguments);
+          try { if (typeof CITY !== 'undefined' && CITY) pt70RestoreFor(CITY.id, t && t.pt70); } catch (e) { }
+          return r;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.resetTripStateCore === 'function') {
+        var ors = window.resetTripStateCore;
+        window.resetTripStateCore = function () {
+          var r = ors.apply(this, arguments);
+          try {
+            PT70.store = {}; window.pt70TimeOverrides = PT70.store;
+            PT70.models = {}; PT70.drag = null; PT70.flash = null; PT70.limitActive = false;
+            clearTimeout(PT70.timers.flash); clearTimeout(PT70.timers.limit); clearTimeout(PT70.timers.lock);
+            var b = P('pt70Bubble'); if (b) b.hidden = true;
+            var w = P('pt70Warn'); if (w) { w.hidden = true; w.innerHTML = ''; }
+          } catch (e) { }
+          return r;
+        };
+      }
+    } catch (e) { }
+  })();
+
+  function init() {
+    injectStyle(); ensureGlobalUI();
+    window.__pt70api = {
+      state: function (cityId) {
+        cityId = cityId || ((typeof CITY !== 'undefined' && CITY) ? CITY.id : '');
+        var models = (PT70.models[cityId] || []).map(function (m) {
+          return {
+            day: m.day, mode: m.mode, sig: m.sig, startT: m.startT,
+            active: m.active.map(function (a) {
+              return { key: a.key, name: a.name, kind: a.kind, t: a.t, dur: a.dur, baseT: a.baseT, baseDur: a.baseDur, baseDwell: a.baseDwell, travel: a.travel, hours: a.hours, locked: (m.mode === 'fixed') && (m.active.indexOf(a) === 0 || (m.active.indexOf(a) === m.active.length - 1 && a.dur === 0)) };
+            })
+          };
+        });
+        return { cityId: cityId, mode: pt70ModeOf(cityId), store: JSON.parse(JSON.stringify(PT70.store[cityId] || null)), models: models, limitActive: PT70.limitActive, flash: PT70.flash };
+      },
+      snapshot: pt70SnapshotFor, restore: pt70RestoreFor,
+      model: pt70Model, reset: pt70ResetAll, toggleMode: pt70ToggleMode,
+      applyFixedMove: pt70ApplyFixedMove, recompute: pt70RecomputeFixed
+    };
+  }
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init); else init();
+})();
 
 </script>
 </body>
