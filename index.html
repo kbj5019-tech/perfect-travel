@@ -28173,7 +28173,6 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
           var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
           if (!(m && m.type === 'ov') || ti.value !== v49TripTitle()) return;
           try { ti.select(); } catch (e) { }
-          setTimeout(function () { if (document.activeElement === ti) { try { ti.select(); } catch (e) { } } }, 0);
           var blockUp = function (ev) { if (ev.target === ti && ev.cancelable) ev.preventDefault(); };
           var cleanup = function () { ti.removeEventListener('mouseup', blockUp, true); ti.removeEventListener('touchend', blockUp, true); };
           ti.addEventListener('mouseup', blockUp, true); ti.addEventListener('touchend', blockUp, true);
