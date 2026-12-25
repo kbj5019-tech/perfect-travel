@@ -27172,5 +27172,332 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 })();
 
 </script>
+<!-- v71 bridge marker: 본문 좌우 스와이프 이전/다음 단계 창 이동 -->
+<script>
+/* ================= 완벽한 여행 v71 — 본문 좌우 스와이프로 이전/다음 단계 창 이동 =================
+   · 한국사 탐색기 연표 탭 좌우 스와이프와 같은 감각(방향 잠금 · 임계값 60px 내외/빠른 플릭 · 손가락을 살짝 따라오는 이동 · 슬라이드-페이드 전환).
+   · 왼쪽으로 밀기(손가락 ←) = 다음 창(단계), 오른쪽으로 밀기(손가락 →) = 이전 창(단계).
+   · 대상 탭: 화면에 실제로 표시되는 단계 탭 순서 그대로.
+       - 🇰🇷 국내 1~9단계 탭(#quickNav .tabbtn[data-target], SECTIONS 순서) → 기존 showSection() 호출
+       - 🌍 해외 ①~⑧ 8단계 플래너 탭(#v49Steps .v49-step[data-v49-step]) → 기존 v49GoStep() 호출
+       - 전체 펼치기 모드(body:not(.nav-tab-mode))·시작 화면(no-city)·모달 열림은 제외
+   · 충돌 차단: 처음 12px에서 |dx| > |dy| * 1.3 일 때만 가로 스와이프로 판정(세로 스크롤 0건).
+       제외 대상: input/textarea/select/[contenteditable]/range/지도(.leaflet-container)/캔버스,
+       v70 ○ 점 드래그 핸들(.pt70-dot, touch-action:none)·touch-action 이 가로를 막는 요소,
+       가로 스크롤 컨테이너에 아직 그 방향으로 스크롤 여지가 있을 때,
+       텍스트 선택 상태, 모달·팝업 열림.
+   · 첫 창에서 →, 마지막 창에서 ← 는 경계 저항(살짝 고무줄)만 주고 이동하지 않음.
+   · 기존 코드·데이터는 건드리지 않고 터치 이벤트만 추가합니다. */
+(function () {
+  'use strict';
+  var PT71 = window.__pt71 = {
+    version: 'v71', last: null,
+    state: function () { var c = getCtx(); return c ? { mode: c.mode, cur: c.cur, index: c.index, keys: c.keys.slice(), threshold: thresholdPx(), expandAll: (typeof navExpandAll !== 'undefined') ? !!navExpandAll : null } : null; },
+    go: function (dir) { var c = getCtx(); if (!c) return false; var n = c.index + dir; if (n < 0 || n >= c.keys.length) return false; return doSwitch(c, dir); },
+    _modalOpen: function () { return !!modalOpen(); },
+    _selectionActive: function () { return selectionActive(); },
+    _threshold: thresholdPx,
+    _dbg: function (x, y) { var t = document.elementFromPoint(x, y); return { tag: t && t.tagName, cls: t && String(t.className || '').slice(0, 60), excl: excludedTarget(t), ta: badTouchAction(t), chain: scrollChain(t), modal: modalOpen(), sel: selectionActive(), ctx: getCtx() }; }
+  };
+
+  var EXCL_SEL = 'input, textarea, select, option, [contenteditable]:not([contenteditable="false"]), .leaflet-container, .leaflet-pane, .leaflet-control, canvas, video, audio, .pt70-dot, [data-pt70-dot], .gstage, [data-pt71-noswipe]';
+  var OUTER_SEL = '#pt50GlassBar, header, nav, footer, .foot, #v49Steps, #v49Dock, .v49-head, .modal, .v49-modal, .pt59-popover, #pt70Bubble, #pt71Style';
+  var LOCK_PX = 12, RATIO = 1.3;
+  var FLICK_MIN = 32, FLICK_V = 0.45, FLICK_MS = 260;
+
+  var S = { tracking: false, decided: 0, sx: 0, sy: 0, st: 0, dx: 0, dy: 0, pt: null, ctx: null, chain: null, dir: 0 };
+
+  function thresholdPx() { return Math.round(Math.max(55, Math.min(70, window.innerWidth * 0.16))); }
+
+  function injectStyle() {
+    if (document.getElementById('pt71Style')) return;
+    var st = document.createElement('style'); st.id = 'pt71Style';
+    st.textContent = [
+      '@keyframes pt71InNext{from{opacity:.3;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}',
+      '@keyframes pt71InPrev{from{opacity:.3;transform:translateX(-30px)}to{opacity:1;transform:translateX(0)}}',
+      '.pt71-anim-next{animation:pt71InNext .24s cubic-bezier(.22,.75,.3,1) both;}',
+      '.pt71-anim-prev{animation:pt71InPrev .24s cubic-bezier(.22,.75,.3,1) both;}',
+      '.pt71-follow{transition:none !important;will-change:transform;}',
+      '.pt71-settle{transition:transform .18s ease-out !important;}',
+      '@media (prefers-reduced-motion: reduce){.pt71-anim-next,.pt71-anim-prev{animation:none !important}.pt71-settle{transition:none !important}}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  /* ---------- 현재 단계 탭 상태 ---------- */
+  function isShown(el) {
+    if (!el || el.hidden) return false;
+    try {
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 1 && r.height > 1;
+    } catch (e) { return false; }
+  }
+  function domState() {
+    var ids = (typeof SECTIONS !== 'undefined' && SECTIONS) ? SECTIONS.map(function (s) { return s.id; }) : [];
+    if (!ids.length) return null;
+    var cur = (typeof activeId !== 'undefined') ? activeId : ids[0];
+    var idx = ids.indexOf(cur); if (idx < 0) idx = 0;
+    return { mode: 'dom', keys: ids, index: idx, cur: ids[idx] };
+  }
+  function ovState() {
+    var tabs = Array.prototype.map.call(document.querySelectorAll('#v49Steps .v49-step[data-v49-step]'), function (b) { return b.getAttribute('data-v49-step'); });
+    if (!tabs.length) return null;
+    var cur = String((typeof V49 !== 'undefined' && V49 && V49.step) ? V49.step : 1);
+    var idx = tabs.indexOf(cur); if (idx < 0) idx = 0;
+    return { mode: 'ov', keys: tabs, index: idx, cur: tabs[idx] };
+  }
+  function getCtx() {
+    try {
+      var b = document.body;
+      if (b.classList.contains('v49-on') && isShown(document.getElementById('v49Steps')) && typeof V49 !== 'undefined' && V49) return ovState();
+      if (b.classList.contains('nav-tab-mode') && !b.classList.contains('no-city') && !b.classList.contains('overseas-mode') && typeof CITY !== 'undefined' && CITY && isShown(document.querySelector('nav.quick'))) return domState();
+    } catch (e) { }
+    return null;
+  }
+  function contentEl(ctx) {
+    if (!ctx) return null;
+    if (ctx.mode === 'ov') return document.getElementById('v49Root');
+    return document.getElementById(ctx.cur);
+  }
+  function canMove(ctx, dir) {
+    if (!ctx) return false;
+    var k = ctx.keys[ctx.index + dir];
+    if (k == null) return false;
+    if (ctx.mode === 'ov' && parseInt(k, 10) >= 3 && typeof V49 !== 'undefined' && V49 && !V49.dest) return false;
+    return true;
+  }
+
+  /* ---------- 전환 ---------- */
+  function scrollTabBar(mode) {
+    try {
+      var bar = (mode === 'ov') ? document.getElementById('v49Steps') : document.getElementById('quickNav');
+      if (!bar) return;
+      var on = (mode === 'ov') ? bar.querySelector('.v49-step.on') : bar.querySelector('.tabbtn[aria-current="true"]');
+      if (!on) return;
+      var off = 0;
+      if (mode !== 'ov') { var hb = bar.querySelector('.tabbtn-home'); if (hb && bar.scrollWidth > bar.clientWidth + 2) off = hb.offsetWidth + 6; }
+      var maxSl = Math.max(0, bar.scrollWidth - bar.clientWidth);
+      var target = on.offsetLeft - (bar.clientWidth + off - on.offsetWidth) / 2;
+      if (on.offsetLeft + on.offsetWidth > target + bar.clientWidth - 8) target = on.offsetLeft + on.offsetWidth - bar.clientWidth + 8;   /* 오른쪽 끝이 잘리지 않게 */
+      if (on.offsetLeft < target + off + 8) target = on.offsetLeft - off - 8;                                                              /* 🏠 고정 버튼에 가리지 않게 */
+      target = Math.max(0, Math.min(maxSl, target));
+      bar.scrollTo({ left: target, behavior: 'smooth' });
+    } catch (e) { }
+  }
+  function ensureTabVisible(mode) {
+    /* 배지(완료 개수)로 탭 폭이 바뀔 수 있어 두 번 맞춰 줍니다 */
+    setTimeout(function () { scrollTabBar(mode); }, 30);
+    setTimeout(function () { scrollTabBar(mode); }, 360);
+  }
+  function doSwitch(ctx, dir) {
+    if (!ctx) return false;
+    var k = ctx.keys[ctx.index + dir];
+    if (k == null) return false;
+    var before = ctx.cur;
+    if (ctx.mode === 'ov') {
+      if (typeof v49GoStep === 'function') v49GoStep(parseInt(k, 10)); else return false;
+    } else {
+      if (typeof showSection === 'function') showSection(k); else return false;
+    }
+    var after = getCtx();
+    if (after && after.cur !== before) animateIn(after, dir);
+    ensureTabVisible(ctx.mode);
+    PT71.last = { ok: !!(after && after.cur !== before), mode: ctx.mode, from: before, to: after ? after.cur : null, dir: dir, at: Date.now() };
+    return !!(after && after.cur !== before);
+  }
+  function animateIn(ctx, dir) {
+    var el = contentEl(ctx); if (!el) return;
+    var cls = dir > 0 ? 'pt71-anim-next' : 'pt71-anim-prev';
+    el.classList.remove('pt71-anim-next', 'pt71-anim-prev');
+    void el.offsetWidth;
+    el.classList.add(cls);
+    var done = function () { el.classList.remove(cls); el.removeEventListener('animationend', done); };
+    el.addEventListener('animationend', done);
+    setTimeout(done, 360);
+  }
+
+  /* ---------- 제외 조건 ---------- */
+  function modalOpen() {
+    try {
+      var ls = document.querySelectorAll('.modal, .v49-modal, .pt59-popover, [role="dialog"]');
+      for (var i = 0; i < ls.length; i++) {
+        var el = ls[i];
+        if (el.hidden) continue;
+        var cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        var r = el.getBoundingClientRect();
+        if (r.width > 2 && r.height > 2) return el.id || el.className || 'dialog';
+      }
+    } catch (e) { }
+    return null;
+  }
+  function selectionActive() {
+    try { var s = window.getSelection(); return !!(s && s.rangeCount > 0 && String(s).replace(/\s+/g, '').length > 0); } catch (e) { return false; }
+  }
+  function excludedTarget(t) {
+    if (!t || t.nodeType !== 1) return true;
+    try {
+      if (t.closest(EXCL_SEL)) return true;
+      if (t.closest(OUTER_SEL)) return true;
+      if (!t.closest('#main')) return true;           /* 본문(#main) 안에서 시작한 터치만 */
+      if (t.closest('#legalFooter')) return true;
+    } catch (e) { return true; }
+    return false;
+  }
+  function badTouchAction(t) {
+    var el = t, n = 0;
+    while (el && el.nodeType === 1 && el !== document.body && el !== document.documentElement && n < 30) {
+      var ta = '';
+      try { ta = getComputedStyle(el).touchAction || ''; } catch (e) { }
+      if (ta && ta !== 'auto' && ta !== 'manipulation' && ta !== 'pan-x pan-y' && ta !== 'pan-x pan-y pinch-zoom') {
+        if (ta.indexOf('pan-x') < 0 || ta.indexOf('pan-y') >= 0) return true;   /* none · pan-y → 요소가 가로 제스처를 씀 */
+      }
+      el = el.parentElement; n++;
+    }
+    return false;
+  }
+  function scrollChain(t) {
+    var out = [], el = t, n = 0;
+    while (el && el.nodeType === 1 && el !== document.body && el !== document.documentElement && n < 40) {
+      try {
+        if (el.scrollWidth > el.clientWidth + 4) {
+          var ox = getComputedStyle(el).overflowX;
+          if (ox === 'auto' || ox === 'scroll') out.push({ sl: el.scrollLeft, max: el.scrollWidth - el.clientWidth });
+        }
+      } catch (e) { }
+      el = el.parentElement; n++;
+    }
+    return out;
+  }
+  function scrollChainBlocks(chain, dx) {
+    if (!chain) return false;
+    for (var i = 0; i < chain.length; i++) {
+      var c = chain[i];
+      if (dx < 0 && c.sl < c.max - 1) return true;   /* 손가락 ← = 그 컨테이너가 오른쪽으로 더 스크롤될 수 있음 */
+      if (dx > 0 && c.sl > 1) return true;
+    }
+    return false;
+  }
+
+  /* ---------- 따라오기 · 되돌리기 ---------- */
+  function applyFollow(dx) {
+    var ctx = S.ctx, pt = S.pt;
+    if (!ctx || !pt) return;
+    if (getCtx() === null) return;
+    var dir = dx < 0 ? 1 : -1;
+    var can = canMove(ctx, dir);
+    var f = can ? dx * 0.38 : dx * 0.10;
+    var lim = can ? 64 : 14;
+    if (f > lim) f = lim; if (f < -lim) f = -lim;
+    pt.classList.add('pt71-follow');
+    pt.style.transform = 'translateX(' + (Math.round(f * 10) / 10) + 'px)';
+    S.dir = dir;
+  }
+  function clearFollow(pt) {
+    if (!pt) return;
+    pt.classList.remove('pt71-follow');
+    pt.style.transform = '';
+  }
+  function snapBack(pt) {
+    if (!pt) return;
+    pt.classList.remove('pt71-follow');
+    pt.classList.add('pt71-settle');
+    pt.style.transform = '';
+    setTimeout(function () { pt.classList.remove('pt71-settle'); }, 220);
+  }
+  function reset() {
+    S.tracking = false; S.decided = 0; S.pt = null; S.ctx = null; S.chain = null; S.dx = 0; S.dy = 0; S.dir = 0;
+  }
+
+  /* ---------- 터치 제스처 ---------- */
+  function onStart(e) {
+    if (S.tracking || S.pt) { clearFollow(S.pt); }
+    reset();
+    if (!e.touches || e.touches.length !== 1) return;
+    var t = e.target;
+    S.sx = e.touches[0].clientX; S.sy = e.touches[0].clientY; S.st = Date.now();
+    if (modalOpen()) return;                 /* 모달·팝업 열림 */
+    if (selectionActive()) return;           /* 텍스트 선택 상태 */
+    if (excludedTarget(t)) return;           /* 입력·지도·캔버스·pt70 ○ 점·상단 바·본문 밖 */
+    if (badTouchAction(t)) return;           /* touch-action:none / pan-y 영역 */
+    var ctx = getCtx(); if (!ctx) return;    /* 단계 탭이 없는 화면(시작·전체 펼치기) */
+    S.ctx = ctx; S.chain = scrollChain(t); S.tracking = true; S.moved = false;
+  }
+
+  function onMove(e) {
+    if (!S.tracking) return;
+    if (!e.touches || e.touches.length !== 1) { cancel(); return; }
+    var x = e.touches[0].clientX, y = e.touches[0].clientY;
+    var dx = x - S.sx, dy = y - S.sy;
+    S.dx = dx; S.dy = dy;
+    if (S.decided === 0) {
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist < LOCK_PX) return;
+      if (Math.abs(dx) > Math.abs(dy) * RATIO) {
+        S.decided = 1;
+        S.pt = contentEl(S.ctx);
+      } else { S.decided = -1; return; }   /* 세로 스크롤로 잠금 → 이 제스처는 끝까지 무시 */
+    }
+    if (S.decided !== 1) return;
+    applyFollow(dx);
+  }
+
+  function cancel() {
+    if (S.pt) snapBack(S.pt);
+    reset();
+  }
+
+  function onEnd(e) {
+    if (!S.tracking) return;
+    var ct = (e.changedTouches && e.changedTouches.length === 1) ? e.changedTouches[0] : null;
+    var sx = ct ? ct.clientX - S.sx : S.dx, sy = ct ? ct.clientY - S.sy : S.dy;
+    if (ct && sx === 0 && sy === 0 && (S.dx || S.dy)) { sx = S.dx; sy = S.dy; }
+    var dt = Math.max(1, Date.now() - S.st);
+    var horiz = (S.decided === 1);
+    var ctx = S.ctx, pt = S.pt, chain = S.chain;
+    var dx = S.dx !== 0 ? S.dx : sx;
+    var dy = S.dy !== 0 ? S.dy : sy;
+    reset();
+    if (!horiz) { return; }
+    var dist = Math.abs(dx), vel = dist / dt;
+    var th = thresholdPx();
+    var pass = (dist >= th) || (dist >= FLICK_MIN && vel >= FLICK_V && dt <= FLICK_MS && Math.abs(dy) < dist * 1.2);
+    var dir = dx < 0 ? 1 : -1;
+    var reason = null;
+    if (!pass) reason = 'threshold';
+    else if (modalOpen()) reason = 'modal';
+    else if (selectionActive()) reason = 'selection';
+    else if (scrollChainBlocks(chain, dx)) reason = 'hscroll';
+    else if (!ctx || getCtx() === null) reason = 'nocontext';
+    else if (ctx.keys[ctx.index] !== getCtx().cur) reason = 'changed';
+    else if (ctx.keys[ctx.index + dir] == null) reason = 'edge';
+
+    var fresh = getCtx();
+    if (reason) {
+      if (pt) snapBack(pt);
+      PT71.last = { ok: false, reason: reason, dx: Math.round(dx), dy: Math.round(dy), dt: dt, vel: Math.round(vel * 100) / 100, threshold: th, dir: dir, at: Date.now() };
+      return;
+    }
+    clearFollow(pt);
+    var moved = doSwitch(fresh, dir);
+    if (!moved && pt) { snapBack(pt); PT71.last.reason = PT71.last.reason || 'blocked'; }
+    PT71.last.dx = Math.round(dx); PT71.last.dy = Math.round(dy); PT71.last.dt = dt; PT71.last.vel = Math.round(vel * 100) / 100; PT71.last.threshold = th; PT71.last.dir = dir;
+  }
+
+  function onCancel() { if (S.tracking || S.pt) cancel(); }
+
+  function init() {
+    injectStyle();
+    document.addEventListener('touchstart', onStart, { passive: true, capture: true });
+    document.addEventListener('touchmove', onMove, { passive: true, capture: true });
+    document.addEventListener('touchend', onEnd, { passive: true, capture: true });
+    document.addEventListener('touchcancel', onCancel, { passive: true, capture: true });
+  }
+  if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
 </body>
 </html>
