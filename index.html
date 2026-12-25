@@ -188,7 +188,7 @@
     position:fixed;top:0;left:0;right:0;width:100%;z-index:40;background:var(--pt50-bg-kfafdffa940);
     backdrop-filter:blur(10px);border-bottom:1px solid var(--line);
   }
-  body.no-city{padding-top:0;} /* 도시 미선택(시작 안내)에서는 메뉴 바를 숨기므로 위 여백 없음 */
+  body.no-city{padding-top:var(--qn-h,57px);} /* v76 — 시작 화면에서도 상단 1~9단계 메뉴 바를 표시하므로 같은 위 여백 */
   .quick-inner{max-width:1120px;margin:0 auto;padding:8px 16px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;}
   .quick-inner::-webkit-scrollbar{display:none;}
   .tabbtn{
@@ -1157,8 +1157,7 @@
   body.no-city #heroChips,
   body.no-city #localMode,
   body.no-city #reportTop,
-  body.no-city nav.quick,
-  body.no-city .foot{display:none !important;}
+  body.no-city .foot{display:none !important;} /* v76 — nav.quick(1~9단계 메뉴)은 도시를 고르기 전에도 표시 */
   .start-guide{display:none;}
   body.no-city .start-guide{display:block;}
   .start-guide{padding:26px 22px 24px;border-color:var(--pt50-bd-bcdcf7);background:linear-gradient(180deg,var(--pt50-bg-ffffff) 0%,var(--pt50-bg-f2f9ff) 100%);}
@@ -1650,9 +1649,9 @@
 
   /* ================= v31 → v51 — 💾 저장 버튼은 유리 헤더 스킨 버튼 뒤(#glassQuickActions)로 이동 + 즉시 피드백 토스트 ================= */
   .pt50-glassbar .glass-nav-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
-  body.no-city .pt50-glassbar .glass-nav-actions,
+  body.no-city .pt50-glassbar #navExpandToggle{display:none!important;} /* v76 — 시작 화면에서도 💾 저장은 표시하고 [전체 펼치기]만 숨김 */
   body.overseas-mode .pt50-glassbar .glass-nav-actions,
-  body.v49-full .pt50-glassbar .glass-nav-actions{display:none!important;} /* v51 — 기존 nav.quick 숨김 상태와 동일(도시 미선택·해외 모드·플래너 전체 화면) */
+  body.v49-full .pt50-glassbar .glass-nav-actions{display:none!important;} /* v51 — 해외 모드·플래너 전체 화면에서는 숨김 */
   .navsave{flex:0 0 auto;white-space:nowrap;border:1px solid var(--pt50-bd-0e6b43);background:linear-gradient(135deg,var(--pt50-bg-17915a),var(--pt50-bg-0e6b43));color:var(--pt50-fg-ffffff);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;line-height:1.2;box-shadow:0 3px 9px var(--pt50-sh-k0e6b43a250);}
   /* v51 — 이동한 💾 저장 버튼: 유리 헤더 위에서도 흰 글자 명암비 ≥ 4.5 (밝은 끝 #17915A 4.01:1 → #137A4B 5.3:1, 다크 스킨은 아래 자체 규칙 유지) */
   .navsave{background:linear-gradient(135deg,#137a4b,#0c5d3a);border-color:#0c5d3a;}
@@ -2532,7 +2531,7 @@
   }
   .pt50-glassbar{position:sticky;top:0;z-index:60;background:var(--pt50-bar-bg);border-bottom:1px solid var(--pt50-bar-bd);
     -webkit-backdrop-filter:blur(18px) saturate(150%);backdrop-filter:blur(18px) saturate(150%);}
-  body:not(.no-city):not(.overseas-mode) .pt50-glassbar{top:var(--qn-h,57px);}
+  body:not(.overseas-mode) .pt50-glassbar{top:var(--qn-h,57px);} /* v76 — 시작 화면에서도 1~9단계 메뉴 아래에 고정 */
   .pt50-glassbar .pt50-gb-inner{max-width:1120px;margin:0 auto;padding:8px 16px;}
   .pt50-glassbar .brandline{margin:0;}
   .pt50-glassbar + header.hero{padding-top:14px;}
@@ -2590,8 +2589,7 @@
   .pt50-glassbar .brandline .gb-ic{font-size:1em;line-height:1;}
   /* 모바일·좁은 화면(≤767px): 도시를 고른 뒤·해외 모드는 제목을 접는다(나머지 버튼 순서·한 줄 유지) */
   @media(max-width:767px){
-    body:not(.no-city):not(.overseas-mode) .pt50-glassbar .brandline .bl-text,
-    body.overseas-mode .pt50-glassbar .brandline .bl-text{display:none;}
+    body .pt50-glassbar .brandline .bl-text{display:none;} /* v76 — ≤767px에서는 시작 화면 포함 제목 숨김(💾 저장 버튼이 보이므로) */
   }
   /* 태블릿·PC 컴팩트(561~860px — 720~800px 포함): 제목·6버튼 한 줄 */
   @media(min-width:561px) and (max-width:860px){
@@ -3165,6 +3163,7 @@ body.overseas-mode.v49-on .v49-ptitle{font-size:19px;color:var(--ink);letter-spa
 body.overseas-mode.v49-on .v49-pnum{background:linear-gradient(135deg,var(--sky-500),var(--sky-600));min-width:30px;height:30px;border-radius:10px;font-size:14px;}
 body.overseas-mode.v49-on .v49-psub{font-size:13.5px;color:var(--ink-2);}
 body.overseas-mode.v49-on .v49-dock{bottom:0;}
+.routebar > .v75-ovroute{display:none!important;} /* v76 — 해외 여행지 선택 줄은 해외 모드에서만 표시 */
 body.overseas-mode .routebar > .v75-ovroute{display:block!important;margin:2px 0 6px;}
 body.overseas-mode.v49-full .routebar > .v67-reco-wrap{display:block!important;}
 body.overseas-mode.v49-full .routebar > .v75-ovroute{display:block!important;}
@@ -3236,6 +3235,61 @@ body.overseas-mode.v49-full .routebar > .v75-ovroute{display:block!important;}
 .v75-dnd-tag{display:inline-flex;align-items:center;gap:4px;margin-left:6px;background:var(--sky-600);color:#fff;border-radius:999px;font-size:10px;font-weight:900;padding:1px 7px;vertical-align:middle;}
 .v75-dnd-live{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:120;background:rgba(15,61,94,.94);color:#fff;font-size:12.5px;font-weight:900;border-radius:999px;padding:7px 14px;box-shadow:0 10px 24px rgba(15,61,94,.35);pointer-events:none;max-width:calc(100vw - 20px);text-align:center;}
 .v75-dnd-live[hidden]{display:none!important;}
+
+</style>
+<style id="pt76Style">
+/* ===== v76 — 국내 시작 화면(도시 미선택) 상단 1~9단계 메뉴·💾 저장 노출 · #v75OvRoute 국내 숨김 · 직접 등록 여행지 ===== */
+/* ① 도시 미선택(시작 안내)에서도 상단 메뉴 바(nav.quick)와 유리 헤더를 국내 일반 화면과 똑같이 표시 */
+body.no-city:not(.overseas-mode){padding-top:var(--qn-h,57px);}
+body:not(.overseas-mode) .pt50-glassbar{top:var(--qn-h,57px);}
+/* ② 해외 여행지 선택 줄(#v75OvRoute)은 해외 모드에서만 — 국내 모드에서는 무조건 숨김 */
+.routebar > .v75-ovroute{display:none!important;}
+/* ④ 시작 화면 유리 헤더: 💾 저장 버튼은 항상 표시하고 [전체 펼치기]만 숨김(기존 v51 숨김 규칙보다 뒤에서 덮어씀) */
+body.no-city:not(.overseas-mode) .pt50-glassbar .glass-nav-actions{display:contents!important;}
+body.no-city:not(.overseas-mode) .pt50-glassbar #navExpandToggle{display:none!important;}
+@media(max-width:767px){
+  body.no-city .pt50-glassbar .brandline .bl-text{display:none;}
+}
+
+/* ③ 목록에 없는 국내 여행지 직접 입력 1줄 */
+.v76-direct{display:flex;align-items:center;gap:6px;margin:8px 0 2px;min-width:0;}
+.v76-direct input{flex:1 1 auto;min-width:0;padding:8px 10px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:10px;font:inherit;font-size:12.5px;font-weight:800;color:var(--ink);background:var(--pt50-bg-ffffff);}
+.v76-direct input::placeholder{font-weight:700;color:var(--ink-3);}
+.v76-direct input:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+.v76-direct button{flex:0 0 auto;white-space:nowrap;padding:8px 12px;border:1px solid var(--pt50-bd-0e6b43);border-radius:10px;background:linear-gradient(135deg,#137a4b,#0c5d3a);color:var(--pt50-fg-ffffff);font-size:12.5px;font-weight:900;cursor:pointer;line-height:1.2;}
+.v76-direct button:hover{filter:brightness(1.07);}
+.v76-direct button:active{transform:translateY(1px);}
+.v76-direct button:focus-visible{outline:2px solid var(--pt50-bd-7ad3a5);outline-offset:2px;}
+body.overseas-mode .v76-direct{display:none!important;}
+.v76-direct-note{margin:4px 2px 0;font-size:11.5px;font-weight:700;color:var(--ink-3);line-height:1.45;}
+.v76-direct-note b{color:var(--sky-700);}
+@media(max-width:520px){
+  .v76-direct input{font-size:12px;padding:8px 9px;}
+  .v76-direct button{font-size:12px;padding:8px 10px;}
+}
+
+/* ③ ✨ 조건으로 추천받기 — 0곳/기본 목록에 없을 때 「직접 등록해서 계획 짜기」 카드 */
+.v76-reco-cta{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;border:1px solid var(--pt50-bd-b9daf7);background:linear-gradient(180deg,var(--pt50-bg-f7fbff),var(--pt50-bg-eaf5ff));border-radius:12px;padding:10px 12px;}
+.v76-reco-cta .v76-cta-tx{flex:1 1 200px;min-width:0;font-size:12.5px;font-weight:800;color:var(--pt50-fg-0f3d5e);line-height:1.5;overflow-wrap:anywhere;}
+.v76-reco-cta .v76-cta-tx small{display:block;font-size:11.3px;font-weight:700;color:var(--ink-3);margin-top:2px;}
+.v76-reco-cta button{flex:0 0 auto;white-space:nowrap;border:1px solid var(--pt50-bd-0e6b43);background:linear-gradient(135deg,#137a4b,#0c5d3a);color:var(--pt50-fg-ffffff);border-radius:999px;padding:8px 13px;font-size:12.5px;font-weight:900;cursor:pointer;line-height:1.2;}
+.v76-reco-cta button:hover{filter:brightness(1.07);}
+.v76-reco-cta button:focus-visible{outline:2px solid var(--pt50-bd-7ad3a5);outline-offset:2px;}
+
+/* ③ 직접 등록 여행지 안내 박스 (1 기본정보) */
+.v76-custom-note{border:1px solid var(--pt50-bd-b9daf7);background:linear-gradient(180deg,var(--pt50-bg-f7fbff),var(--pt50-bg-eaf5ff));border-radius:14px;padding:12px 14px;margin:0 0 12px;font-size:13px;font-weight:700;color:var(--pt50-fg-0f3d5e);line-height:1.6;overflow-wrap:anywhere;}
+.v76-custom-note b{color:var(--sky-700);}
+.v76-custom-note .v76-cn-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;}
+.v76-custom-note .v76-cn-links a{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--pt50-bd-8cc4ec);background:var(--pt50-bg-ffffff);color:var(--pt50-fg-1c5f9e);border-radius:999px;padding:6px 11px;font-size:12.2px;font-weight:900;text-decoration:none;}
+.v76-custom-note .v76-cn-links a:hover{background:var(--pt50-bg-eaf4fc);}
+.v67-dcard.v76-dcard-custom{cursor:pointer;border-style:dashed;text-align:left;}
+
+/* ③ 해외 직접 등록 — 1 기본정보 통화 선택 줄 · 예약 링크 안내 */
+.v76-ovcur-row{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;max-width:100%;}
+.v76-ovcur-row select,.v76-ovcur-row input{padding:6px 8px;border:1px solid var(--pt50-bd-cfe0ee);border-radius:9px;font:inherit;font-size:12.5px;font-weight:800;background:var(--pt50-bg-ffffff);color:var(--ink);max-width:100%;}
+.v76-ovcur-row input{width:92px;}
+.v76-ovcur-row select:focus-visible,.v76-ovcur-row input:focus-visible{outline:2px solid var(--sky-400);outline-offset:1px;}
+.v49-cards > .v76-reco-cta{grid-column:1/-1;}
 
 </style>
 </head>
@@ -3390,6 +3444,12 @@ body.overseas-mode.v49-full .routebar > .v75-ovroute{display:block!important;}
           </span>
         </span>
       </h1>
+      <div class="v76-direct" id="v76DirectRow">
+        <label class="sr-only" for="v76DirectName">목록에 없는 국내 여행지 직접 입력</label>
+        <input id="v76DirectName" type="text" maxlength="20" placeholder="목록에 없는 국내 여행지 직접 입력 (예: 울진, 정선)" autocomplete="off" spellcheck="false" aria-describedby="v76DirectNote">
+        <button type="button" id="v76DirectReg">＋ 등록</button>
+      </div>
+      <p class="v76-direct-note" id="v76DirectNote">24개 시·군 목록에 없는 곳도 이름을 등록하면 <b>1~9단계·경비·최종 보고서·저장</b>을 그대로 쓸 수 있어요. (기본 자료가 없는 곳은 직접 추가)</p>
       <div class="sg-sample" id="sampleBox">
         <button type="button" class="sg-sample-btn" id="sampleTripBtn" aria-label="샘플 여행 바로 보기 — 전주·태안 3박4일">
           <span class="sg-sample-ic" aria-hidden="true">✨</span>
@@ -4588,7 +4648,7 @@ function renderIntro() {
   $('#introLead').textContent = CITY.intro.lead;
   const ht = $('#introHistoryTitle'); if (ht) ht.textContent = CITY.texts.s1HistoryTitle;
   $('#s1badge').textContent = CITY.region;
-  $('#introFacts').innerHTML = CITY.intro.facts.map(f => `
+  $('#introFacts').innerHTML = ((CITY.custom && typeof v76CustomNoteHTML === 'function') ? v76CustomNoteHTML() : '') + CITY.intro.facts.map(f => `
     <div class="tile"><h4>${esc(f.t)}</h4><p>${esc(f.d)}</p></div>`).join('');
   $('#introHistory').innerHTML = CITY.intro.history.map(f => `
     <div class="tile"><h4>${esc(f.t)}</h4><p>${esc(f.d)}</p></div>`).join('');
@@ -5269,6 +5329,16 @@ async function fetchJSON(url, ms = 8000) {
 }
 
 async function loadWeather() {
+  if (CITY.custom || !CITY.coords || CITY.coords.lat == null) {
+    const w76 = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+    w76('wxIcon', '📍'); w76('wxTemp', '날씨 자료 없음'); w76('wxDesc', '직접 등록한 여행지는 실시간 날씨 좌표가 없습니다.');
+    const wm76 = document.getElementById('wxMeta'); if (wm76) wm76.innerHTML = '<span>지도 앱에서 「' + esc(CITY.name) + ' 날씨」를 확인하세요</span>';
+    const wf76 = document.getElementById('wxForecast'); if (wf76) wf76.innerHTML = '';
+    const ws76 = document.getElementById('wxStatus'); if (ws76) ws76.textContent = '실시간 날씨는 기본 제공 24개 시·군만 지원합니다.';
+    w76('wxBadge', '미지원');
+    renderSun(null, null);
+    return;
+  }
   const { lat, lon } = CITY.coords;
   const url = 'https://api.open-meteo.com/v1/forecast'
     + `?latitude=${lat}&longitude=${lon}`
@@ -5329,6 +5399,13 @@ function renderSun(rise, set) {
 }
 
 function renderClimate() {
+  if (CITY.custom || !Array.isArray(CITY.climate) || !CITY.climate.length) {
+    const tb76 = document.querySelector('#climateTable tbody');
+    if (tb76) tb76.innerHTML = '<tr><td colspan="5" class="small muted" style="padding:10px 9px;font-weight:700">직접 등록한 여행지라 월별 평균 기후 자료가 없습니다 — 지도 앱의 날씨를 확인하세요.</td></tr>';
+    const rb76 = $('#rainBars'); if (rb76) rb76.innerHTML = '<div class="small muted" style="font-weight:700">월별 강수량 자료 없음</div>';
+    const st76 = $('#seasonTips'); if (st76) st76.innerHTML = '';
+    return;
+  }
   const rows = CITY.climate.map(c => `
     <tr>
       <td><b>${c.m}월</b><div class="small muted" style="font-weight:600">${esc(c.feel)}</div></td>
@@ -5564,6 +5641,7 @@ function makeCustom(name) {
 }
 function getRoute(o) {
   if (!o) return null;
+  if (typeof CITY !== 'undefined' && CITY && CITY.custom) return null; /* v76 — 직접 등록 여행지: 기본 거리·요금 자료 없음 */
   if (o.custom) return buildCustomRoute(o.name);
   return o.routes[CITY.id] || null;
 }
@@ -5623,6 +5701,18 @@ function renderOrigin() {
     `<button type="button" class="origin-chip" data-origin="${o.id}" aria-pressed="${!!origin && o.id === origin.id}">${esc(o.name)}</button>`
   ).join('') + (origin && origin.custom ? `<button type="button" class="origin-chip" data-origin="__custom_tag" aria-pressed="true">${esc(origin.name)}</button>` : '');
   const rbLine0 = $('#rbLine');
+  if (CITY && CITY.custom) {
+    /* v76 — 직접 등록한 여행지: 자동 거리·요금 없음 안내(지어낸 값 0) */
+    if (rbLine0) rbLine0.innerHTML = `<span class="rb-mins">📍 ${esc(CITY.name)}</span><span class="badge hidden">직접 등록</span><span class="small muted" style="font-weight:700">${origin ? esc(origin.name) + ' → ' + esc(CITY.name) + ' · ' : ''}기본 거리·요금 자료가 없는 여행지입니다 — 9. 경비의 여행 교통수단에서 [기타]로 금액을 직접 입력하세요.</span>`;
+    const os1 = $('#originSummary'); if (os1) os1.innerHTML = `<div class="os-row"><span class="os-chip">📍 <em>${esc(CITY.name)}</em> 직접 등록 여행지</span>${origin ? `<span class="os-chip">🚩 <em>${esc(origin.name)}</em></span>` : ''}<span class="os-chip">📏 <em>자동 거리·요금 없음</em></span></div>`;
+    const on1 = $('#originNote'); if (on1) on1.textContent = '직접 등록한 여행지라 기차·버스·자가용 왕복 요금을 자동으로 계산하지 않습니다. 코레일·고속버스 예매처와 지도 앱에서 확인하고, 9. 경비의 [기타]로 금액을 직접 입력하세요.';
+    const hfc1 = $('#heroFromChip'); if (hfc1) hfc1.textContent = '';
+    const fl1 = $('#fromLabel'); if (fl1) fl1.textContent = origin ? `— ${origin.name} 기준` : '— 출발지 미선택';
+    const cl1 = $('#calcOriginLabel'); if (cl1) cl1.textContent = origin ? `(${origin.name} → ${CITY.name})` : '(출발지 미선택)';
+    const ct1 = $('#topOriginLabel'); if (ct1) ct1.textContent = origin ? `(${origin.name} → ${CITY.name})` : '(출발지 미선택)';
+    if (typeof multiRenderOrigin === 'function') multiRenderOrigin();
+    return;
+  }
   if (!CITY) {
     /* v19 — 여행지 미선택(시작 상태): 출발지만 골라 둔 상태도 에러 없이 안내 */
     if (rbLine0) rbLine0.innerHTML = origin
@@ -5716,6 +5806,20 @@ $('#originInput').addEventListener('keydown', e => {
    섹션 5 — 교통 (오는 길 · 예매 버튼 · 주차 · A→B)
    ========================================================= */
 function fromTileHTML() {
+  if (CITY && CITY.custom) {
+    const L76 = (typeof v76CustomLinks === 'function') ? v76CustomLinks(CITY.name) : { map: 'https://map.naver.com/p/search/' + encodeURIComponent(CITY.name) };
+    return `<div class="tile" style="border-color:var(--pt50-bd-bcdcf7);background:linear-gradient(180deg,var(--pt50-bg-f2faff),var(--pt50-bg-e8f5ff))">
+      <h4>🚩 ${origin ? esc(origin.name) : '출발지'} → 📍 ${esc(CITY.name)}</h4>
+      <div class="rows" style="display:grid;gap:6px;font-size:13.2px">
+        <div>직접 등록한 여행지라 <b>기본 기차·버스·자가용 요금과 거리 자료가 없습니다</b>. 9. 경비의 여행 교통수단에서 <b>[기타]</b>를 골라 왕복 교통비를 직접 입력하세요.</div>
+      </div>
+      <div class="actions" style="margin-top:9px">
+        <a class="btn primary" href="https://www.korail.com/ticket/search/general" target="_blank" rel="noopener">🚄 코레일·KTX 예매</a>
+        <a class="btn" href="https://www.kobus.co.kr/main.do" target="_blank" rel="noopener">🚌 고속버스 예매</a>
+        <a class="btn" href="${esc(L76.map)}" target="_blank" rel="noopener">🗺️ 네이버 지도</a>
+      </div>
+    </div>`;
+  }
   if (!origin) {
     return `<div class="tile" style="border-color:var(--pt50-bd-bcdcf7);background:linear-gradient(180deg,var(--pt50-bg-f2faff),var(--pt50-bg-e8f5ff))">
       <h4>🚩 출발지 미선택</h4>
@@ -5960,7 +6064,17 @@ function renderRoute() {
     <span class="small muted">${res.outer ? '※ 외곽 구간은 택시 할증이 붙어 추정치로 표시했습니다.' : '※ 시내 구간 기준.'}</span>`;
 }
 function initRoute() {
-  const opts = CITY.nodes.map(n => `<option value="${n.id}">${esc(n.name)}</option>`).join('');
+  const __nodes = (typeof CITY.nodes !== 'undefined' && Array.isArray(CITY.nodes)) ? CITY.nodes : [];
+  if (!__nodes.length) {
+    /* v76 — 직접 등록 여행지: A→B 이동수단 표에 보여 줄 기본 거점이 없다 */
+    const $f0 = $('#routeFrom'), $t0 = $('#routeTo');
+    if ($f0) $f0.innerHTML = '<option value="">거점 없음</option>';
+    if ($t0) $t0.innerHTML = '<option value="">거점 없음</option>';
+    const tb0 = document.querySelector('#routeTable tbody'); if (tb0) tb0.innerHTML = '<tr><td colspan="4" class="small muted" style="padding:10px 9px;font-weight:700">직접 등록한 여행지라 기본 거점·요금 자료가 없습니다 — 지도 앱에서 이동 방법을 확인하세요.</td></tr>';
+    const rs0 = $('#routeSum'); if (rs0) rs0.innerHTML = '';
+    return;
+  }
+  const opts = __nodes.map(n => `<option value="${n.id}">${esc(n.name)}</option>`).join('');
   const $f = $('#routeFrom'), $t = $('#routeTo');
   $f.innerHTML = opts; $t.innerHTML = opts;
   const dr = CITY.defaultRoute || [CITY.nodes[0].id, CITY.nodes[1].id];
@@ -6401,8 +6515,25 @@ function computeCost() {
   let transportTotal = null;   // 총액 직접 지정(기타 수기 금액 · 렌트 요금)
   const tSel = String(calcState.transport || '');
   /* v66 — 고른 수단·렌트 업체가 이 지역(다도시면 모든 구간)에 없는 경우: 가짜 요금을 청구하지 않고 0원(미지원) + [기타] 안내 */
-  const tUnsup = transUnsupportedInfo(tSel);
-  if (!tSel) {
+  const __v76custom = !!CITY.custom;
+  const tUnsup = __v76custom ? null : transUnsupportedInfo(tSel);
+  if (__v76custom) {
+    /* v76 — 직접 등록 여행지: 기본 거리·요금 자료가 없어 자동 계산하지 않는다. [기타]로 직접 입력한 금액만 반영 */
+    if (tSel === '기타') {
+      transportTotal = Math.max(0, Math.round(Number(calcState.transportOther) || 0));
+      transportPer = 0;
+      transportLabel = '기타 교통 (직접 입력)';
+      transportNote = transportTotal > 0 ? `직접 입력한 여행 교통수단 비용 ${won(transportTotal)}을 그대로 반영` : '기타 금액을 입력하면 그 금액이 여행 교통수단 비용으로 반영됩니다';
+    } else if (tSel) {
+      transportPer = 0; transportTotal = null;
+      transportLabel = `${transDisplayName(tSel)} (직접 등록 여행지 — 자동 요금 없음)`;
+      transportNote = '직접 등록한 여행지는 거리·요금 자료가 없어 자동 계산하지 않습니다 — [기타]로 금액을 직접 입력하세요.';
+    } else {
+      transportPer = 0; transportTotal = null;
+      transportLabel = '여행 교통수단 미선택';
+      transportNote = '여행 교통수단을 고르면 왕복 교통비가 계산됩니다.';
+    }
+  } else if (!tSel) {
     transportPer = 0; transportTotal = null;
     transportLabel = '여행 교통수단 미선택';
     transportNote = '여행 교통수단을 고르면 왕복 교통비가 계산됩니다.';
@@ -6517,7 +6648,7 @@ function computeCost() {
   }
 
   if (typeof multiAdjustTransport === 'function' && !tUnsup) {
-    const __mAdj = multiAdjustTransport({ transportLabel, transportNote, carLine, o, r, tSel, isSelf });
+    const __mAdj = r ? multiAdjustTransport({ transportLabel, transportNote, carLine, o, r, tSel, isSelf }) : null;
     if (__mAdj) { transportLabel = __mAdj.transportLabel; transportNote = __mAdj.transportNote; carLine = __mAdj.carLine; }
   }
 
@@ -6801,7 +6932,7 @@ function computeCost() {
       : ' ☐ 미선택 항목도 예상 기준으로 자동 계산이 꺼져 있어, 체크·직접 입력하지 않은 대표 입장료·숙소 등급 요금은 0원으로 계산했습니다. (식비는 체크한 맛집만 반영)')
     + (loc.rows.length ? ` 현지 이동은 ${localMode} 기준 체크 일정 구간으로 계산한 추정치입니다.` : '')
     + (exclCount() ? ` 일정에서 제외한 ${exclCount()}곳은 입장료·식비·이동·기타경비에서 뺐습니다.` : '')
-    + (o && (o.est || r.rail.est) && !isSelf ? ' (출발지 요금은 추정값입니다.)' : '');
+    + (o && r && (o.est || r.rail.est) && !isSelf ? ' (출발지 요금은 추정값입니다.)' : '');
   if (typeof updateCarTripLines === 'function') updateCarTripLines(carLine, isSelf, tSel);
   renderLocalMode();
   renderCustomStay();
@@ -7028,6 +7159,7 @@ function onNightsChanged(opts) {
   stayFlash = ''; clearTimeout(_stayFlashTimer);
   if (opts.syncDate !== false && typeof syncEndDateFromNights === 'function') syncEndDateFromNights();
   enforceStayLimit(!!opts.silent);
+  if (typeof CITY === 'undefined' || !CITY) { if (typeof updateTripDateUI === 'function') updateTripDateUI(); return; } /* v76 — 여행지 선택 전(시작 화면)에는 도시 자료 그리기를 건너뛴다 */
   renderPicks();
   renderCalcControls();
   computeCost();
@@ -7054,6 +7186,7 @@ const COURSE_DAYS = [
   { k: 'twoNights', label: '2박 3일' }
 ];
 function renderPicks() {
+  if (typeof CITY === 'undefined' || !CITY) return; /* v76 — 여행지 선택 전(시작 화면)에는 그리지 않는다 */
   const spots = CITY.attractions || [];
   const grid = $('#pickGrid');
   if (!grid) return;
@@ -9276,7 +9409,11 @@ $('#quickNav').addEventListener('click', e => {
     const st = (typeof V75_SEC2STEP !== 'undefined') ? V75_SEC2STEP[b.dataset.target] : 0;
     if (st && typeof v49GoStep === 'function') { v49GoStep(st); return; }
   }
-  if (!(typeof CITY !== 'undefined' && CITY)) return;
+  if (!(typeof CITY !== 'undefined' && CITY)) {
+    if (typeof isOverseasMode === 'function' && isOverseasMode()) return;
+    if (typeof v76NoCityTabHint === 'function') v76NoCityTabHint(b.dataset.target);
+    return;
+  }
   if (typeof showSection === 'function') { showSection(b.dataset.target); return; }
   const el = document.getElementById(b.dataset.target);
   if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -9305,6 +9442,13 @@ function showNavSaveToast(title) {
   }, 3000);
 }
 async function navSaveClick() {
+  if ((typeof CITY === 'undefined' || !CITY) && typeof v76SaveDraft === 'function' && !(typeof isOverseasMode === 'function' && isOverseasMode())) {
+    const b0 = $('#navSaveBtn'); if (b0) b0.disabled = true;
+    let d0 = null;
+    try { d0 = await v76SaveDraft(); } finally { if (b0) b0.disabled = false; }
+    if (d0 && d0.title) showNavSaveToast(d0.title);
+    return d0;
+  }
   if (typeof CITY === 'undefined' || !CITY) return null;
   if (typeof saveTrip !== 'function') return null;
   const btn = $('#navSaveBtn');
@@ -9409,13 +9553,13 @@ function applyCityTexts() {
   set('s4desc', t.s4desc); set('s4note', t.s4note);
   set('s5desc', t.s5desc); set('routeCaption', t.s5routeCaption); set('taxiNote', t.s5note || (CITY.transport && CITY.transport.taxiNote));
   set('s6desc', t.s6desc); set('s6NowTitle', '지금 ' + CITY.name + ' 날씨');
-  set('climateSrc', `2005~2024년 20년 평균, ${CITY.name} 좌표(${CITY.coords.lat}N, ${CITY.coords.lon}E) 재분석 자료(Open-Meteo ERA5). 실제 해마다 차이가 큽니다.`);
+  set('climateSrc', (CITY.coords && CITY.coords.lat != null) ? `2005~2024년 20년 평균, ${CITY.name} 좌표(${CITY.coords.lat}N, ${CITY.coords.lon}E) 재분석 자료(Open-Meteo ERA5). 실제 해마다 차이가 큽니다.` : `${CITY.name}은(는) 직접 등록한 여행지라 20년 평균 기후 자료가 없습니다.`);
   set('s7desc', '<b>여행 교통수단 · 체크한 숙소·관광지·맛집 · 일정별 기타경비 · 직접 입력한 기타 경비</b>가 합산됩니다. 체크·입력하지 않은 식비·입장료·숙박은 기본 0원이고, 필요하면 ☐ 미선택 항목도 예상 기준으로 자동 계산을 켜세요. ' + (t.s7desc || ''));
   set('s8desc', t.s8desc); set('s8note', t.s8note);
   set('s9desc', '<b>☑ 일정 추가</b>로 체크한 항목이 아래 목록과 타임라인에 그대로 들어옵니다. ' + (t.s9desc || ''));
   set('s9pickHint', '관광지를 누르거나 3번 관광명소 카드의 ☑ 일정 추가를 체크하세요. 같은 목록입니다.');
   set('foot1', t.footer1);
-  set('foot2', `${t.footer2 ? '' : '<b>안내</b> — '}요금과 운영시간은 바뀔 수 있습니다. 방문 전 지도 앱과 공식 안내를 한 번 더 확인하세요. 실시간 날씨는 Open-Meteo 무료 API(${CITY.name} ${CITY.coords.lat}N, ${CITY.coords.lon}E)를 브라우저에서 직접 호출하며, 통신이 막히면 안내 문구로 대체됩니다.`);
+  set('foot2', (CITY.coords && CITY.coords.lat != null) ? `${t.footer2 ? '' : '<b>안내</b> — '}요금과 운영시간은 바뀔 수 있습니다. 방문 전 지도 앱과 공식 안내를 한 번 더 확인하세요. 실시간 날씨는 Open-Meteo 무료 API(${CITY.name} ${CITY.coords.lat}N, ${CITY.coords.lon}E)를 브라우저에서 직접 호출하며, 통신이 막히면 안내 문구로 대체됩니다.` : `${t.footer2 ? '' : '<b>안내</b> — '}직접 등록한 여행지라 자동 날씨·요금 자료는 없습니다. 방문 전 지도 앱과 공식 안내를 확인하세요.`);
   set('foot3', t.footer3); set('foot4', t.footer4);
   document.title = `완벽한 여행 · ${CITY.emoji} ${CITY.name} — 기본정보·날씨·관광명소·맛집·숙박·사진명소·교통·일정·경비`;
   const ci = $('#cityIcon');
@@ -10347,6 +10491,7 @@ function appliedStay() {
 }
 /* 박수가 줄거나 당일(0박)로 바뀔 때 선택 숙소 개수를 제한에 맞춤 */
 function enforceStayLimit(silent) {
+  if (typeof CITY === 'undefined' || !CITY) return []; /* v76 — 여행지 선택 전(시작 화면)에는 숙소 제한을 적용하지 않는다 */
   const nights = Math.max(0, Number(calcState.nights) || 0);
   const st = planStore();
   let removed = [];
@@ -11708,17 +11853,7 @@ function renderReport() {
     </div>
     ${(typeof courseActualReportHTML === 'function') ? courseActualReportHTML() : ''}
 
-    <div class="rp-sec">
-      <h4>💰 예산 요약</h4>
-      <dl class="rp-kv">
-        <dt>총 예산</dt><dd>${budget ? won(budget) : '미입력'}</dd>
-        <dt>총 지출</dt><dd><b>${won(rep.total)}</b>${peopleSetR ? ` (1인당 ${won(rep.perPerson)})` : ' (인원 미선택)'}</dd>
-        <dt>${budget && left < 0 ? '모자란 예산' : '남은 예산'}</dt>
-        <dd class="${budget ? (left >= 0 ? 'pos' : 'neg') : ''}" style="font-weight:900;color:${budget ? (left >= 0 ? 'var(--pt50-fg-1f8a5b)' : 'var(--pt50-fg-c0392b)') : 'inherit'}">${budget ? (left >= 0 ? won(left) : won(-left)) : '—'}</dd>
-        <dt>예산 사용률</dt><dd>${pct === null ? '—' : pct + '%'}</dd>
-        <dt>1일 평균</dt><dd>${won(Math.round(rep.total / Math.max(1, rep.days)))}</dd>
-      </dl>
-    </div>
+
 
     <div class="rp-sec" style="padding-bottom:4px">
       <h4>🧾 상세 경비 지출 내역</h4>
@@ -11733,6 +11868,18 @@ function renderReport() {
     </div>
 
     <div class="rp-total"><span>총 여행 경비</span><span>${won(rep.total)} <span class="small" style="font-weight:800">${peopleSetR ? `/ ${rep.n}명 · 1인당 ${won(rep.perPerson)}` : '/ 인원 미선택'}</span></span></div>
+
+    <div class="rp-sec">
+      <h4>💰 예산 요약</h4>
+      <dl class="rp-kv">
+        <dt>총 예산</dt><dd>${budget ? won(budget) : '미입력'}</dd>
+        <dt>총 지출</dt><dd><b>${won(rep.total)}</b>${peopleSetR ? ` (1인당 ${won(rep.perPerson)})` : ' (인원 미선택)'}</dd>
+        <dt>${budget && left < 0 ? '모자란 예산' : '남은 예산'}</dt>
+        <dd class="${budget ? (left >= 0 ? 'pos' : 'neg') : ''}" style="font-weight:900;color:${budget ? (left >= 0 ? 'var(--pt50-fg-1f8a5b)' : 'var(--pt50-fg-c0392b)') : 'inherit'}">${budget ? (left >= 0 ? won(left) : won(-left)) : '—'}</dd>
+        <dt>예산 사용률</dt><dd>${pct === null ? '—' : pct + '%'}</dd>
+        <dt>1일 평균</dt><dd>${won(Math.round(rep.total / Math.max(1, rep.days)))}</dd>
+      </dl>
+    </div>
 
     <div class="rp-sec rp-memo-sec">
       <h4>📝 여행 메모</h4>
@@ -12195,6 +12342,7 @@ function tripSnapshot() {
     end: ($('#tripEnd') || {}).value || '',
     savedAt: new Date().toISOString(),
     city: CITY.id,
+    customCity: (CITY && CITY.custom) ? { name: CITY.name } : undefined,
     origin: origin ? (origin.custom ? { custom: true, name: origin.name } : { id: origin.id }) : null,
     localMode,
     calc: { people: calcState.people, nights: (typeof segTotalNights === 'function') ? segTotalNights() : calcState.nights, transport: calcState.transport, transitSub: calcState.transitSub || '', rentProvider: calcState.rentProvider || '', transportOther: Math.max(0, Math.round(Number(calcState.transportOther) || 0)), stay: calcState.stay, budget: calcState.budget, autoEstimate: !!calcState.autoEstimate, gradePref: calcState.gradePref || '', stayPinned: calcState.stayPinned || '' },
@@ -12252,6 +12400,10 @@ function renderTripList(selectedId) {
   sel.innerHTML = `<option value="">📂 저장된 여행 목록 (${arr.length})</option>` + arr.map(t => {
     const c = t.calc || {};
     const date = (t.start && t.end) ? `${t.start.slice(5)}~${t.end.slice(5)}` : nightsLabel(Number(c.nights) || 0);
+    /* v76 — 여행지 미선택 초안 저장본 */
+    if (t && t.kind === 'draft') {
+      return `<option value="${esc(t.id)}">${esc(t.title || '제목 없음')} · 📝 국내 초안 ${esc(date)}</option>`;
+    }
     /* v49 — 🧭 8단계 여정 플래너 저장본 */
     if (t && t.kind === 'v49') {
       const vc = (t.v49 && t.v49.dest && (typeof V49_DEST !== 'undefined') && V49_DEST[t.v49.dest]) ? V49_DEST[t.v49.dest] : null;
@@ -12276,7 +12428,10 @@ async function saveTrip() {
     if (typeof v49SaveTrip === 'function') return v49SaveTrip();
     return saveOverseasTrip();
   }
-  if (typeof CITY === 'undefined' || !CITY) { showToast('여행지를 먼저 선택해 주세요.', true); return null; }
+  if (typeof CITY === 'undefined' || !CITY) {
+    if (typeof v76SaveDraft === 'function') return await v76SaveDraft();
+    showToast('여행지를 먼저 선택해 주세요.', true); return null;
+  }
   const snap = tripSnapshot();
   /* v25 — 저장 스냅샷을 경량 구조로: actualGpx 좌표 120점 내외 + 다도시 최상위 중복 복사본 제거 */
   if (typeof compactTripForStorage === 'function') compactTripForStorage(snap);
@@ -12310,6 +12465,7 @@ async function loadTrip(id) {
   const t = arr.find(x => x.id === id);
   if (!t) { setTripStatus('불러올 여행을 목록에서 먼저 선택해 주세요.', false); showToast('불러올 여행을 목록에서 선택해 주세요.', true); return; }
   /* v54 — 해외 모드에서 국내 저장본을 불러오면 국내 모드로 전환(해외 저장본이면 해외 단일 화면 유지) */
+  if (t.kind === 'draft' && typeof v76LoadDraft === 'function') { await v76LoadDraft(t); return; }
   const _ovTrip54 = (t.kind === 'v49' && t.v49 && t.v49.dest && typeof V49_DEST !== 'undefined' && V49_DEST[t.v49.dest] && V49_DEST[t.v49.dest].type === 'ov') || t.kind === 'overseas' || !!t.overseas;
   if (!_ovTrip54 && typeof isOverseasMode === 'function' && isOverseasMode() && typeof setOverseasMode === 'function') setOverseasMode(false);
   /* v49 — 🧭 8단계 여정 플래너 저장본은 플래너로 복원 */
@@ -12320,7 +12476,13 @@ async function loadTrip(id) {
     const done = await loadTripMulti(t);
     if (done) return;
   }
-  const cityId = CITY_CATALOG[t.city] ? t.city : (CITY ? CITY.id : '');
+  let cityId = CITY_CATALOG[t.city] ? t.city : '';
+  if (!cityId && t.customCity && t.customCity.name && typeof v76EnsureCustomCity === 'function') {
+    /* v76 — 직접 등록한 여행지: 등록 목록에 아직 없으면 되살려서 불러온다 */
+    v76EnsureCustomCity(t.city, t.customCity.name);
+    if (CITY_CATALOG[t.city]) cityId = t.city;
+  }
+  if (!cityId) cityId = CITY ? CITY.id : '';
   if (!cityId) { setTripStatus('불러올 여행의 여행지 정보가 없습니다.', false); showToast('불러올 여행의 여행지 정보가 없습니다.', true); return; }
   if (!CITY || cityId !== CITY.id) {
     _tripLoading = true;   // 저장된 여행을 여는 경우에는 도시 전환 초기화를 건너뛰고 이 여행의 상태를 복원한다
@@ -15254,6 +15416,16 @@ function renderReportMulti(rep) {
       </div>
     </div>
 
+
+
+    <div class="rp-sec" data-rp-segcosts="1">
+      <h4>💰 구간별 요약 경비 리스트 → 합산 요약 경비 리스트</h4>
+      <div class="rp-segcost-grid">${segCosts}</div>
+      ${sumListHTML}
+    </div>
+
+    <div class="rp-total"><span>총 여행 경비</span><span>${won(total)} <span class="small" style="font-weight:800">${peopleSetR ? `/ ${n}명 · 1인당 ${won(Math.round(total / n))}` : '/ 인원 미선택'}</span></span></div>
+
     <div class="rp-sec" data-rp-budget="1">
       <h4>💰 전체 예산 요약 (${SEGMENTS.length}개 구간 합산)</h4>
       <dl class="rp-kv">
@@ -15269,14 +15441,6 @@ function renderReportMulti(rep) {
         <dt>1일 평균</dt><dd>${won(Math.round(total / Math.max(1, daysTot)))}</dd>
       </dl>
     </div>
-
-    <div class="rp-sec" data-rp-segcosts="1">
-      <h4>💰 구간별 요약 경비 리스트 → 합산 요약 경비 리스트</h4>
-      <div class="rp-segcost-grid">${segCosts}</div>
-      ${sumListHTML}
-    </div>
-
-    <div class="rp-total"><span>총 여행 경비</span><span>${won(total)} <span class="small" style="font-weight:800">${peopleSetR ? `/ ${n}명 · 1인당 ${won(Math.round(total / n))}` : '/ 인원 미선택'}</span></span></div>
 
     <div class="rp-sec rp-memo-sec">
       <h4>📝 여행 메모</h4>
@@ -17817,7 +17981,7 @@ function syncQuickNavHeight() {
   const nav = document.querySelector('nav.quick');
   if (!nav) return 0;
   const cs = getComputedStyle(nav);
-  const shown = cs.display !== 'none' && cs.visibility !== 'hidden' && !document.body.classList.contains('no-city');
+  const shown = cs.display !== 'none' && cs.visibility !== 'hidden'; /* v76 — 시작 화면(no-city)에서도 메뉴 바가 보이므로 실측 */
   if (!shown) { document.documentElement.style.removeProperty('--qn-h'); window.__qnH = 0; return 0; }
   const h = Math.round(nav.getBoundingClientRect().height);
   window.__qnH = h;
@@ -19787,16 +19951,7 @@ function ovRenderReport() {
       </dl>
     </div>
 
-    <div class="rp-sec">
-      <h4>💰 예산 요약</h4>
-      <dl class="rp-kv">
-        <dt>총 예산</dt><dd>${T.budget > 0 ? ovFmtWon(T.budget) : '미입력'}</dd>
-        <dt>총 지출</dt><dd><b data-ov-rp-total="${T.total}">${ovFmtWon(T.total)}</b>${T.people ? ` (1인당 ${ovFmtWon(T.perPerson)})` : ' (인원 미선택)'}</dd>
-        <dt>${T.budget > 0 && T.left < 0 ? '모자란 예산' : '남은 예산'}</dt>
-        <dd class="${T.budget > 0 ? (T.left >= 0 ? 'pos' : 'neg') : ''}" style="font-weight:900;color:${T.budget > 0 ? (T.left >= 0 ? 'var(--pt50-fg-1f8a5b)' : 'var(--pt50-fg-c0392b)') : 'inherit'}" data-ov-rp-left="${T.budget > 0 ? T.left : ''}">${leftShow}</dd>
-        <dt>예산 사용률</dt><dd>${pct === null ? '—' : pct + '%'}</dd>
-      </dl>
-    </div>
+
 
     <div class="rp-sec" style="padding-bottom:4px">
       <h4>🧾 상세 경비 지출 내역 — 외화 원문 · 원화 환산 (1원 단위)</h4>
@@ -19822,6 +19977,17 @@ function ovRenderReport() {
     </div>` : ''}
 
     <div class="rp-total"><span>총 여행 경비</span><span>${ovFmtWon(T.total)} <span class="small" style="font-weight:800">${T.people ? `/ ${T.people}명 · 1인당 ${ovFmtWon(T.perPerson)}` : '/ 인원 미선택'}</span></span></div>
+
+    <div class="rp-sec">
+      <h4>💰 예산 요약</h4>
+      <dl class="rp-kv">
+        <dt>총 예산</dt><dd>${T.budget > 0 ? ovFmtWon(T.budget) : '미입력'}</dd>
+        <dt>총 지출</dt><dd><b data-ov-rp-total="${T.total}">${ovFmtWon(T.total)}</b>${T.people ? ` (1인당 ${ovFmtWon(T.perPerson)})` : ' (인원 미선택)'}</dd>
+        <dt>${T.budget > 0 && T.left < 0 ? '모자란 예산' : '남은 예산'}</dt>
+        <dd class="${T.budget > 0 ? (T.left >= 0 ? 'pos' : 'neg') : ''}" style="font-weight:900;color:${T.budget > 0 ? (T.left >= 0 ? 'var(--pt50-fg-1f8a5b)' : 'var(--pt50-fg-c0392b)') : 'inherit'}" data-ov-rp-left="${T.budget > 0 ? T.left : ''}">${leftShow}</dd>
+        <dt>예산 사용률</dt><dd>${pct === null ? '—' : pct + '%'}</dd>
+      </dl>
+    </div>
 
     <div class="rp-sec">
       <h4>🗓️ 해외 일정 (Day 1 ~ Day N)</h4>
@@ -20651,6 +20817,7 @@ function v49ParseQuick(text) {
   const keys = Object.keys(V49_DEST).sort(function (a, b) { return V49_DEST[b].name.length - V49_DEST[a].name.length; });
   for (let i = 0; i < keys.length; i++) {
     const d = V49_DEST[keys[i]];
+    if (d.custom) continue; /* v76 — 직접 등록 여행지는 자동 추천 대상에서 제외 */
     if (raw.indexOf(d.name) >= 0) { parsed.destKey = d.key; parsed.scope = d.type === 'dom' ? 'dom' : 'ov'; break; }
   }
   if (!parsed.scope) {
@@ -20734,7 +20901,7 @@ function v49HubLinks() {
   /* 항공 (도시 · 날짜 · 인원) */
   const fq = 'Flights to ' + enRaw + (hasDates ? ' from Seoul ' + d.start + ' to ' + d.end : '') + ' ' + people + ' adults';
   L.gflight = 'https://www.google.com/travel/flights?hl=ko&q=' + encodeURIComponent(fq);
-  L.skyscanner = 'https://www.skyscanner.co.kr/transport/flights/sel/' + encodeURIComponent(code) + '/' + (hasDates ? v49Yymmdd(d.start) + '/' + v49Yymmdd(d.end) + '/' : '') + '?adultsv2=' + people + '&cabinclass=economy&currency=KRW&locale=ko-KR';
+  L.skyscanner = code ? ('https://www.skyscanner.co.kr/transport/flights/sel/' + encodeURIComponent(code) + '/' + (hasDates ? v49Yymmdd(d.start) + '/' + v49Yymmdd(d.end) + '/' : '') + '?adultsv2=' + people + '&cabinclass=economy&currency=KRW&locale=ko-KR') : 'https://www.skyscanner.co.kr/';
   /* 렌터카 */
   L.kayakCar = 'https://www.kayak.co.kr/cars/' + en + (hasDates ? '/' + d.start + '/' + d.end : '') + '?sort=price_a';
   L.rentalcars = 'https://www.rentalcars.com/ko/search?location=' + en + '&dropLocation=' + en + (hasDates ? '&pickUpDate=' + d.start + '&pickUpTime=10:00&dropOffDate=' + d.end + '&dropOffTime=10:00' : '') + '&driverAge=30';
@@ -20949,6 +21116,7 @@ function v49FilterState() {
   return { scope: scope, month: month, season: season, style: style, q: String(f.q || '').trim().toLowerCase(), region: f.region || 'all' };
 }
 function v49CityPass(d, fs) {
+  if (d.custom) return false; /* v76 — 직접 등록 여행지는 24개 시·군 / 36개 도시 목록에 넣지 않는다 */
   if (fs.scope === 'dom' && d.type !== 'dom') return false;
   if (fs.scope === 'ov' && d.type !== 'ov') return false;
   if (fs.region && fs.region !== 'all' && d.region !== fs.region) return false;
@@ -21939,6 +22107,11 @@ function v75SyncOvRoute() {
       cs.innerHTML = h; cs.__built = true;
     }
     const want = (V49.dest && V49.dest.indexOf('ov:') === 0) ? V49.dest : '';
+    if (want && !Array.prototype.some.call(cs.options, function (o) { return o.value === want; })) {
+      /* v76 — 직접 등록 해외 여행지: select 에 항목이 없으면 「직접 등록」 묶음으로 추가 */
+      const dm76 = (typeof V49_DEST !== 'undefined') ? V49_DEST[want] : null;
+      if (dm76) { const og76 = document.createElement('optgroup'); og76.label = '직접 등록'; og76.innerHTML = '<option value="' + esc(want) + '">📍 ' + esc(dm76.name) + ' (직접 등록)</option>'; cs.appendChild(og76); }
+    }
     if (cs.value !== want) cs.value = want;
   }
   const os = document.getElementById('v75OvOrigin');
@@ -21999,7 +22172,7 @@ function v75OvCityPickerHTML(open) {
   const list = v49FilteredDest().filter(function (d) { return d.type === 'ov'; });
   const chips = '<button type="button" class="v49-chip' + ((f.region || 'all') === 'all' ? ' on' : '') + '" data-v49-fregion="all">전체</button>' +
     V49_OV_REGIONS.map(function (r) { return '<button type="button" class="v49-chip' + (f.region === r ? ' on' : '') + '" data-v49-fregion="' + esc(r) + '">' + esc(r) + '</button>'; }).join('');
-  const cards = list.length ? list.map(function (d) { return v49DestCardHTML(d, fs); }).join('') : '<div class="v49-empty">조건에 맞는 해외 도시가 없어요 — 검색어·권역을 넓혀 보세요.</div>';
+  const cards = (list.length ? list.map(function (d) { return v49DestCardHTML(d, fs); }).join('') : '<div class="v49-empty">조건에 맞는 해외 도시가 없어요 — 검색어·권역을 넓혀 보세요.</div>') + ((typeof v76RecoCtaHTML === 'function') ? v76RecoCtaHTML(f.q, list.length) : '');
   const hasOv = !!(V49.dest && V49.dest.indexOf('ov:') === 0);
   return '<details class="v75-citypick" id="v75CityPick"' + (open ? ' open' : '') + '>' +
     '<summary>' + (hasOv ? '🔄 다른 해외 도시 고르기 (해외 36개 도시)' : '🌍 해외 36개 도시 고르기 — 카드의 「이 여행지로 확정!」을 누르면 1~9단계가 그 도시로 이어집니다') + '</summary>' +
@@ -22014,7 +22187,23 @@ function v75OvStep1HTML() {
   const m = v49DestMeta();
   const month = v49ConceptMonth();
   let inner = '';
-  if (m && m.type === 'ov') {
+  if (m && m.type === 'ov' && m.custom) {
+    /* v76 — 직접 등록한 해외 여행지: 통화 직접 선택, 나머지 내장 자료는 없다고 안내 */
+    const cur76 = String(m.cur || 'USD');
+    const r76 = (typeof ovRate === 'function') ? ovRate(cur76) : 0;
+    const rateTxt76 = r76 > 0 ? (ovFmtRate(r76) + '원') : '미입력 — 9 경비에서 환율 입력';
+    inner += v76OvInfoHTML(m) +
+      '<div class="v75-citycard" id="v75CityInfo">' +
+      '<div class="v75-citycard-top"><span class="v75-cityflag" aria-hidden="true">📍</span>' +
+      '<div class="v75-citycard-nm"><h4>' + esc(m.name) + ' <small>직접 등록 · 해외</small></h4><p>내장 자료가 없는 직접 등록 해외 여행지입니다</p></div>' +
+      '<span class="v49-tag gold">✔ 확정</span></div>' +
+      '<dl class="v49-kv v75-kv">' +
+      '<dt>현지 통화</dt><dd><span class="v76-ovcur-row">' + v76OvCurSelectHTML(m) + '</span> · 환율 <b>' + esc(rateTxt76) + '</b> <button type="button" class="v49-btn sm" data-v49-step="9">9 경비에서 환율 입력</button></dd>' +
+      '<dt>시차</dt><dd>내장 자료 없음 — 출발 전 확인</dd>' +
+      '<dt>비자·입국</dt><dd>내장 자료 없음 — 출발 전 <a href="https://www.0404.go.kr" target="_blank" rel="noopener noreferrer">외교부 해외안전여행(0404.go.kr)</a>·현지 대사관에서 확인</dd>' +
+      '</dl>' +
+      '<p class="v49-note">💱 통화를 고르면 <b>9 경비</b>의 빠른 환율 계산기·외화 환산에 그대로 이어집니다. 💡 <b>5 숙박·7 교통</b>의 예약 검색 링크(아고다·부킹닷컴·호텔스·구글호텔·스카이스캐너·네이버항공)는 입력한 이름 「' + esc(m.name) + '」으로 자동으로 만들어집니다.</p></div>';
+  } else if (m && m.type === 'ov') {
     const info = v75OvInfoOf(m.id);
     const cur = m.cur || 'KRW';
     const r = (typeof ovRate === 'function') ? ovRate(cur) : 0;
@@ -22067,6 +22256,19 @@ function v75OvWeatherTips(m, month) {
 }
 function v75OvStep2HTML() {
   const m = v49DestMeta(); if (!m) return v49PanelNoDest(2);
+  if (m.custom) {
+    /* v76 — 직접 등록 해외 여행지: 월별 쾌적도·강수량 같은 내장 데이터가 없다(임의 값 0) */
+    const tips76 = [
+      { ic: '🗓️', t: '월별 날씨 데이터 없음', d: '직접 등록한 해외 여행지라 36개 도시처럼 월별 쾌적도·평균 기온·강수량 데이터가 없습니다. 출발 전 기상 앱과 현지 예보를 꼭 확인하세요.' },
+      { ic: '🧳', t: '출발 전 기본 준비', d: '여권 유효기간 6개월 이상 확인, eSIM·로밍 또는 유심, 현지 결제 수단(카드·현금) 정리, 여행자보험 가입 확인' },
+      { ic: '👟', t: '옷차림', d: '출발 직전 현지 기온을 확인하고 얇은 겉옷·편한 신발·접이식 우산을 기본으로 챙기세요.' }
+    ];
+    const tipHtml76 = tips76.map(function (t) { return '<div class="v75-wtip"><span class="ic" aria-hidden="true">' + t.ic + '</span><div><b>' + esc(t.t) + '</b><p>' + esc(t.d) + '</p></div></div>'; }).join('');
+    return v75OvStepPanel(2, '날씨 — 직접 등록한 해외 여행지 · ' + esc(m.name),
+      '기본 내장 월별 데이터가 없는 곳이라 쾌적도·강수량 표는 넣지 않았습니다(임의 값 0원·0점).',
+      '<div class="v76-custom-note">📍 <b>' + esc(m.name) + '</b>은(는) 직접 등록한 해외 여행지라 월별 날씨 데이터가 없습니다 — 출발 전 기상 앱·현지 예보를 확인하세요.</div><div class="v75-wtips">' + tipHtml76 + '</div>',
+      v75StepNav(1, 3));
+  }
   const mon = v49ConceptMonth();
   const LAB = function (v) { return v >= 5 ? '최적' : v >= 4 ? '좋음' : v >= 3 ? '보통' : '주의'; };
   let cells = '';
@@ -22131,7 +22333,7 @@ function v75OvPicksHTML(cfg) {
   const selOpts = V49_PICK_KINDS.filter(function (k) { return addKinds.indexOf(k.k) >= 0; }).map(function (k) { return '<option value="' + k.k + '">' + esc(k.l) + '</option>'; }).join('');
   const costHere = v75OvPickSumOf(picks);
   return v75OvStepPanel(cfg.n, cfg.title, cfg.sub,
-    recs + (cfg.extra || '') +
+    ((m.custom && !recs) ? '<div class="v76-custom-note">📍 <b>' + esc(m.name) + '</b>은(는) 직접 등록한 해외 여행지라 기본 추천 목록이 없습니다 — 아래 <b>➕ 직접 추가</b>에서 이름·예상 비용을 넣어 주세요.</div>' : '') + recs + (cfg.extra || '') +
     '<div class="v49-subh">➕ 직접 추가</div><div class="v49-grid">' +
     '<div class="v49-field"><label for="v49PickKind">종류</label><select id="v49PickKind" class="v49-in">' + selOpts + '</select></div>' +
     '<div class="v49-field"><label for="v49PickName">이름</label><input id="v49PickName" class="v49-in" type="text" placeholder="' + esc(cfg.ph || '예: 유니버설 스튜디오 입장권') + '" autocomplete="off"></div>' +
@@ -22236,7 +22438,7 @@ function v75OvStep5HTML() {
       '<a class="v49-btn sm" id="v49StayTrip" href="' + esc(links.trip) + '" target="_blank" rel="noopener noreferrer">🧳 트립닷컴</a></div>' +
       '<p class="v49-note" id="v49StaySearchHint">📅 ' + (links.checkin ? esc(links.checkin + ' ~ ' + links.checkout) + ' · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14)) : '날짜 미정 (내 여행에서 출발일을 고르면 반영)') + ' · 👥 ' + links.adults + '명 — 확정한 여행지 「' + esc(links.city) + '」 기준 공식 검색 링크(새 탭)입니다. 요금·사진은 각 사이트에서 직접 확인합니다.</p>';
   }
-  const inner = oneTab +
+  const inner = ((m.custom) ? '<div class="v76-custom-note">📍 <b>' + esc(m.name) + '</b>은(는) 직접 등록한 해외 여행지라 기본 숙소 목록이 없습니다 — 위 <b>검색 직행</b> 링크(아고다·부킹닷컴·호텔스·구글호텔·스카이스캐너·네이버항공)는 입력한 이름 「' + esc(m.name) + '」으로 만들어집니다. 아래에서 숙소를 직접 추가하세요.</div>' : '') + oneTab +
     '<div class="v49-subh" style="margin-top:12px">🏨 숙소 공식 검색 바 <span class="v49-mini-note">확정한 도시 · 날짜 · 인원 자동 반영</span></div>' + sl + v75OvStayPrefHTML(links) +
     '<div class="v49-subh">➕ 숙소 직접 추가 <span class="v49-mini-note">1박 금액 × 박수 + 청소비·수수료 = 1원 단위 합산</span></div>' + v75OvStayAddFormHTML() +
     '<div class="v49-list" id="v49StayList">' + v49StayListHTML() + '</div>' +
@@ -22724,7 +22926,7 @@ function v49ApplyDestNow(m) {
 /* ---------------- 랜덤 · 샘플 ---------------- */
 function v49RandomPick() {
   const list = v49FilteredDest();
-  const pool = list.length ? list : Object.keys(V49_DEST).map(function (k) { return V49_DEST[k]; });
+  const pool = list.length ? list : Object.keys(V49_DEST).map(function (k) { return V49_DEST[k]; }).filter(function (d) { return !d.custom; });
   const d = pool[Math.floor(Math.random() * pool.length)];
   const c = V49.concept;
   c.scope = d.type === 'dom' ? 'dom' : 'ov';
@@ -23518,7 +23720,10 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
   function subOf(t) {
     t = t || {};
     var out = '';
-    if (t.kind === 'v49' && t.v49) {
+    if (t.kind === 'draft') {
+      out = '📝 국내 초안(여행지 미선택)';
+      if (t.start && t.end) out += ' · ' + String(t.start).slice(5) + '~' + String(t.end).slice(5);
+    } else if (t.kind === 'v49' && t.v49) {
       var vc = (t.v49.dest && typeof V49_DEST !== 'undefined' && V49_DEST[t.v49.dest]) ? V49_DEST[t.v49.dest] : null;
       var c = t.v49.concept || {};
       out = '🧭 1~9단계 통합 · ' + (vc ? (vc.type === 'dom' ? '🇰🇷 국내 ' : '🌏 해외 ') + vc.name : '여행지 미확정');
@@ -24398,7 +24603,7 @@ function v67RecoList() {
   const comp = c.companion || '';
   const selStyles = v49StyleNorm(c.styles);
   const tagSel = selStyles.map(v49StyleObj).filter(function (o) { return o && !o.any && o.tags.length; });
-  const all = Object.keys(V49_DEST).map(function (k) { return V49_DEST[k]; }).filter(function (d) { return d.type === type; });
+  const all = Object.keys(V49_DEST).map(function (k) { return V49_DEST[k]; }).filter(function (d) { return d.type === type && !d.custom; });
   const list = all.filter(function (d) {
     if ((comp === 'kids' || comp === 'senior') && d.type === 'dom' && d.difficulty === '알찬') return false;
     if (budgetTier === 'lean' && d.difficulty !== '여유') return false;
@@ -24487,7 +24692,8 @@ function v67RenderRecoGrid() {
   const cityName = v67RecoCityName();
   if (lbl) lbl.textContent = cityName ? ('✨ 다른 여행지 조건으로 찾기 (현재: ' + cityName + ')') : '✨ 조건으로 추천받기';
   if (cnt) cnt.textContent = cityName ? '' : ('— ' + (v67IsOvMode() ? '해외 ' : '국내 ') + r.scopeTotal + '곳 중 ' + r.list.length + '곳 추천');
-  grid.innerHTML = r.list.length ? r.list.map(v67RecoCardHTML).join('') : '<p class="v67-empty" style="grid-column:1/-1">조건에 맞는 여행지가 없습니다 — 동행·어떤 여행?·예산·계절 조건을 조금 넓혀 보세요.</p>';
+  const __v76cta = (typeof v76RecoCtaHTML === 'function') ? v76RecoCtaHTML(v67State().recoQ || (document.getElementById('v67RecoQ') || {}).value || '', r.list.length) : '';
+  grid.innerHTML = (r.list.length ? r.list.map(v67RecoCardHTML).join('') : '<p class="v67-empty" style="grid-column:1/-1">조건에 맞는 여행지가 없습니다 — 동행·어떤 여행?·예산·계절 조건을 조금 넓혀 보세요.</p>') + __v76cta;
   const note = document.getElementById('v67RecoNote');
   if (note) {
     const bits = [];
@@ -25166,9 +25372,13 @@ function v67Bind() {
       return;
     }
     if (t.id === 'v67RecoQ') {
-      v67State().recoQ = String(t.value || '').slice(0, 40);
-      try { v49Persist(); } catch (er) { }
-      v67RenderRecoGrid();
+      /* v76 — 이미 input 이벤트에서 같은 값으로 다시 그렸으면 blur(change) 때 재렌더하지 않는다 → 추천창 안 「직접 등록」 버튼 클릭이 사라지지 않게 */
+      const __q76 = String(t.value || '').slice(0, 40);
+      if (v67State().recoQ !== __q76) {
+        v67State().recoQ = __q76;
+        try { v49Persist(); } catch (er) { }
+        v67RenderRecoGrid();
+      }
       return;
     }
   });
@@ -29145,5 +29355,452 @@ window.v75ApplyDayRowOrder = function (cityId, dayRes) {
   });
 };
 </script>
+<!-- v76 marker: 국내 시작 화면 1~9단계 메뉴·💾 저장 노출 · #v75OvRoute 국내 숨김 · 국내(울진)/해외(미얀마) 직접 입력·등록 · 보고서 예산 요약을 총 여행 경비 아래로 이동 -->
+<script>
+window.__pt76 = { version: 'v76' };
+/* =========================================================
+   v76 — ③ 국내·해외 여행지 직접 입력·등록 (내장 목록에 없는 곳: 울진 · 미얀마 등)
+     · 등록한 이름은 내장 자료(cities/*.json · 해외 36개 도시)가 없으므로 빈 템플릿으로 만든다.
+       → 거리·요금·날씨·명소 같은 자동 값은 하나도 지어내지 않고, 직접 입력한 값만 계산·보고서에 반영.
+     · localStorage(perfect_travel_v76_custom_v1)에 기억해 새로고침·불러오기에서도 그대로 복원.
+     · 국내 항목 { id:'x…', name } / 해외 항목 { id:'y…', name, ov:true, cur }.
+   ========================================================= */
+var V76_CUSTOM_KEY = 'perfect_travel_v76_custom_v1';
+var V76_CUSTOM_REGION = '직접 등록';
+
+function v76RegRead() {
+  try {
+    var a = JSON.parse(localStorage.getItem(V76_CUSTOM_KEY) || '[]');
+    return Array.isArray(a) ? a.filter(function (x) { return x && x.id && x.name; }) : [];
+  } catch (e) { return []; }
+}
+function v76RegWrite(arr) { try { localStorage.setItem(V76_CUSTOM_KEY, JSON.stringify(arr)); return true; } catch (e) { return false; } }
+function v76NormName(raw) {
+  return String(raw == null ? '' : raw).replace(/\s+/g, ' ').trim()
+    .replace(/^[「『'"(\[（]+|[」』'")\]）]+$/g, '').trim().slice(0, 20);
+}
+function v76CodeOf(name) {
+  var s = '';
+  for (var i = 0; i < name.length; i++) s += name.charCodeAt(i).toString(36);
+  return s;
+}
+function v76NormCode(v) { return String(v == null ? '' : v).trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5); }
+function v76ExistingCityId(name) {
+  var n = v76NormName(name).replace(/\s+/g, '');
+  if (!n) return '';
+  var ids = Object.keys(CITY_CATALOG);
+  for (var i = 0; i < ids.length; i++) {
+    var c = CITY_CATALOG[ids[i]];
+    if (c && String(c.name).replace(/\s+/g, '') === n) return ids[i];
+  }
+  return '';
+}
+function v76ExistingOvKey(name) {
+  var n = v76NormName(name).replace(/\s+/g, '').toLowerCase();
+  if (!n || typeof V49_DEST === 'undefined' || !V49_DEST) return '';
+  var keys = Object.keys(V49_DEST);
+  for (var i = 0; i < keys.length; i++) {
+    var d = V49_DEST[keys[i]];
+    if (d && d.type === 'ov' && !d.custom && String(d.name).replace(/\s+/g, '').toLowerCase() === n) return keys[i];
+  }
+  return '';
+}
+function v76CustomRegion() {
+  var r = REGIONS.find(function (x) { return x.id === V76_CUSTOM_REGION; });
+  if (!r) { r = { id: V76_CUSTOM_REGION, name: V76_CUSTOM_REGION, cities: [] }; REGIONS.push(r); }
+  return r;
+}
+function v76CustomLinks(name) {
+  return {
+    map: 'https://map.naver.com/p/search/' + encodeURIComponent(name + ' 숙소'),
+    yanolja: 'https://www.yanolja.com/search/' + encodeURIComponent(name + ' 숙소'),
+    airbnb: 'https://www.airbnb.co.kr/s/' + encodeURIComponent(name) + '/homes'
+  };
+}
+
+/* ---------------- 국내 직접 등록 도시 ---------------- */
+function v76BuildCustomCity(id, name) {
+  var L = v76CustomLinks(name);
+  return {
+    id: id, name: name, emoji: '📍', icon: '📍', regionGroup: V76_CUSTOM_REGION,
+    region: '대한민국 · 직접 등록', custom: true,
+    lat: null, lon: null, coords: { lat: null, lon: null }, start: null,
+    intro: {
+      lead: name + '은(는) 24개 시·군 기본 목록에 없어 직접 등록한 여행지입니다. 기본 명소·맛집·숙소·날씨 자료는 없으니 이 화면에서 직접 추가하고, 숙소는 에어비앤비·야놀자 검색으로 찾아보세요.',
+      facts: [
+        { t: '무엇이 되나요', d: '직접 추가한 관광지·맛집·숙소·사진명소와 직접 입력한 경비로 8. 일정·코스와 9. 경비를 1원 단위까지 계산하고, 최종 여행 보고서·저장·불러오기까지 그대로 쓸 수 있습니다.' },
+        { t: '자동으로 채워지지 않는 것', d: '기본 자료가 없는 곳이라 월별 기후, 기차·버스 요금과 거리, 대표 입장료, 추천 명소·맛집·숙소는 자동으로 넣지 않습니다. 필요하면 해당 단계의 직접 입력·[기타] 금액으로 넣어 주세요.' }
+      ],
+      history: [],
+      seasons: []
+    },
+    climate: [], climateSource: '',
+    transport: { gateway: '', incoming: [], local: [], parking: [], taxiNote: '' },
+    zoneLabel: {}, zoneOrder: [], zoneDesc: '', zones: [], lunchDefault: '', lunchByZone: {},
+    attractions: [], foods: [], stays: [], photos: [], localFood: [],
+    nodes: [], spots: [], busPairs: {}, transferText: '', defaultRoute: [], taxi: null,
+    admission: 0, admissionLabel: '',
+    stayOpts: [{ v: '기타', price: 0, label: '기타·직접 입력' }], transOpts: [],
+    savingTips: [
+      name + ' 숙소는 아래 <b>에어비앤비·야놀자 검색</b> 버튼으로 공식 검색 결과를 확인하고, 5. 숙박의 <b>숙소 직접 입력</b>에 숙소명·금액을 적으면 8. 일정과 9. 경비에 바로 반영됩니다.'
+    ],
+    stayLinks: [
+      { t: '네이버 지도 · ' + name + ' 숙소', u: L.map },
+      { t: '야놀자 · ' + name + ' 숙소', u: L.yanolja },
+      { t: '에어비앤비 · ' + name, u: L.airbnb }
+    ],
+    searchLabel: name + ' 검색', searchUrl: 'https://search.naver.com/search.naver?query={q}',
+    heroChips: [], sunNight: '', seasonTips: [],
+    texts: {
+      sub: '<b>📍 ' + name + ' 여행</b> — 직접 등록한 여행지입니다. 명소·맛집·숙소는 직접 추가하고 숙박은 에어비앤비·야놀자 검색으로 찾아보세요.',
+      s1HistoryTitle: name + ', 직접 등록한 여행지',
+      s2desc: '기본 관광명소 자료가 없습니다. 아래 <b>부족한 명소 직접 추가</b>에서 이름·입장료를 직접 넣으면 8. 일정·코스와 9. 경비에 그대로 반영됩니다.',
+      s2note: '직접 입력한 명소만 표시됩니다.',
+      s3desc: '기본 맛집 자료가 없습니다. 아래 <b>맛집 직접 입력</b>에 이름·1인 금액을 넣으면 8. 일정과 9. 식비에 반영됩니다.',
+      s3subTitle: name + '에서 직접 적어 둔 맛집',
+      s3note: '직접 입력한 맛집만 표시됩니다.',
+      s4desc: '기본 숙소 자료가 없습니다. 위 <b>에어비앤비·야놀자 검색</b>으로 찾고, 아래 <b>숙소 직접 입력</b>에 숙소명·1박 금액을 적으면 9. 경비 숙박비에 바로 반영됩니다.',
+      s4note: '숙소 사진·요금은 각 검색 사이트에서 확인하세요.',
+      s5desc: '기본 교통 자료가 없습니다. 기차·버스 예매는 아래 공식 예매처 버튼과 지도 앱에서 확인하고, 9. 경비의 여행 교통수단에서 <b>[기타]</b>를 골라 금액을 직접 입력하세요.',
+      s5routeCaption: '', s5note: '기본 교통 자료가 없는 여행지입니다.',
+      s6desc: '사진 촬영 명소를 직접 추가해 8. 일정과 갤러리에 모아 보세요.',
+      s7desc: '인원·기간·숙소·기타 경비를 직접 입력해 계산합니다. 거리·요금 기본 자료가 없어 교통비는 [기타]로 직접 입력합니다.',
+      s8desc: '기본 교통·일정 자료가 없습니다. 직접 추가한 장소로 코스를 만들고, 아래에서 직접 계획을 채워 보세요.',
+      s8note: '', s9desc: '3~6번에서 직접 추가한 항목이 아래 목록과 타임라인에 그대로 들어옵니다.',
+      s9pickHint: '관광지를 직접 추가하거나 3번 관광명소의 ☑ 일정 추가를 체크하세요.',
+      footer1: '<b>자료 안내</b> — ' + name + '은(는) 직접 등록한 여행지라 기본 조사 자료가 없습니다. 직접 입력한 값만 계산·보고서에 반영합니다.',
+      footer2: '', footer3: '', footer4: ''
+    },
+    portal: '', portalName: '', busFare: 0, busFareCard: 0, arriveText: '', earlyZones: [], farZones: [],
+    hotlines: {}, emergency: {}, credits: {}, dataSourceNote: '', updatedAt: ''
+  };
+}
+function v76RegisterCityFields(id, name) {
+  CITIES[id] = v76BuildCustomCity(id, name);
+  CITY_CATALOG[id] = { name: name, emoji: '📍', regionGroup: V76_CUSTOM_REGION };
+  REGION_OF[id] = V76_CUSTOM_REGION;
+  var r = v76CustomRegion();
+  if (r.cities.indexOf(id) < 0) r.cities.push(id);
+  if (typeof V49_DEST !== 'undefined' && V49_DEST) {
+    V49_DEST['dom:' + id] = {
+      key: 'dom:' + id, type: 'dom', id: id, name: name, flag: '📍', region: V76_CUSTOM_REGION,
+      country: '대한민국', sub: '🇰🇷 직접 등록', cur: 'KRW', code: '',
+      months: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], styles: [],
+      point: '직접 등록한 여행지', difficulty: '보통', flight: '',
+      tip: '직접 등록한 여행지입니다. 기본 자료는 없고 직접 추가한 내용만 계산·보고서에 반영됩니다.',
+      spots: [], foods: [], acts: [], c1: '#0f3d5e', c2: '#145a86', clim: ['cool'], custom: true
+    };
+  }
+}
+function v76RefreshRegionSelect() {
+  var rs = document.getElementById('regionSelect');
+  if (rs) {
+    var cur = rs.value;
+    rs.innerHTML = '<option value="">여행지 선택</option>' + REGIONS.map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('');
+    if (cur && REGIONS.some(function (r) { return r.id === cur; })) rs.value = cur;
+    rs.classList.toggle('is-ph', !rs.value);
+  }
+  var sa = document.getElementById('segAddRegion');
+  if (sa) {
+    var cur2 = sa.value;
+    sa.innerHTML = '<option value="">권역</option>' + REGIONS.map(function (r) { return '<option value="' + esc(r.id) + '">' + esc(r.name) + '</option>'; }).join('');
+    if (cur2 && REGIONS.some(function (r) { return r.id === cur2; })) sa.value = cur2;
+  }
+}
+function v76EnsureCustomCity(id, name) {
+  name = v76NormName(name);
+  if (!id || !name) return false;
+  if (!(CITIES[id] && CITIES[id].custom)) v76RegisterCityFields(id, name);
+  var reg = v76RegRead();
+  if (!reg.some(function (x) { return x.id === id; })) { reg.push({ id: id, name: name, at: new Date().toISOString() }); v76RegWrite(reg); }
+  return true;
+}
+function v76CustomNoteHTML() {
+  if (typeof CITY === 'undefined' || !CITY || !CITY.custom) return '';
+  var L = v76CustomLinks(CITY.name);
+  return '<div class="v76-custom-note" id="v76CustomNote">📍 <b>' + esc(CITY.name) + '</b>은(는) 직접 등록한 여행지입니다 — 24개 시·군 기본 자료(명소·맛집·숙소·날씨·교통 요금)가 없어 <b>직접 추가·입력한 내용만</b> 계산과 보고서에 반영됩니다.' +
+    '<div class="v76-cn-links"><a href="' + esc(L.airbnb) + '" target="_blank" rel="noopener noreferrer">🏡 에어비앤비 ' + esc(CITY.name) + ' 검색</a>' +
+    '<a href="' + esc(L.yanolja) + '" target="_blank" rel="noopener noreferrer">🛎️ 야놀자 ' + esc(CITY.name) + ' 검색</a>' +
+    '<a href="' + esc(L.map) + '" target="_blank" rel="noopener noreferrer">🗺️ 네이버 지도 · 숙소</a></div></div>';
+}
+async function v76RegisterCustomCity(raw) {
+  var name = v76NormName(raw);
+  if (!name) { showToast('여행지 이름을 입력해 주세요. (예: 울진, 정선)', true); return null; }
+  var ex = v76ExistingCityId(name);
+  if (ex) {
+    if (typeof isOverseasMode === 'function' && isOverseasMode() && typeof setOverseasMode === 'function') setOverseasMode(false);
+    try { v67CollapseReco(); } catch (e) { }
+    fillCityOptions(REGION_OF[ex], ex);
+    await setCity(ex);
+    showToast('📍 「' + CITY_CATALOG[ex].name + '」은(는) 이미 기본 제공 여행지입니다 — 그 여행지로 열었습니다.');
+    return ex;
+  }
+  var id = 'x' + v76CodeOf(name);
+  var reg = v76RegRead();
+  if (reg.some(function (x) { return x.id === id && x.name !== name; })) id = id + '_' + Date.now().toString(36);
+  if (!(CITIES[id] && CITIES[id].custom)) v76RegisterCityFields(id, name);
+  if (!reg.some(function (x) { return x.id === id; })) { reg.push({ id: id, name: name, at: new Date().toISOString() }); v76RegWrite(reg); }
+  v76RefreshRegionSelect();
+  if (typeof isOverseasMode === 'function' && isOverseasMode() && typeof setOverseasMode === 'function') setOverseasMode(false);
+  try { v67CollapseReco(); } catch (e) { }
+  fillCityOptions(V76_CUSTOM_REGION, id);
+  await setCity(id);
+  var inp = document.getElementById('v76DirectName'); if (inp && v76NormName(inp.value) === name) inp.value = '';
+  showToast('📍 「' + name + '」을(를) 직접 등록했습니다 — 기본 자료가 없는 곳이라 명소·맛집·숙소를 직접 채워 1~9단계·보고서·저장까지 그대로 쓸 수 있어요.');
+  return id;
+}
+
+/* ---------------- 해외 직접 등록 도시 ----------------
+   내장 36개 도시(V49_DEST['ov:…'])와 같은 모양의 메타를 하나 등록한다.
+   내장 자료가 없는 항목(월별 날씨·명소·맛집·비행시간·비자)은 비워 두고, 예약 검색 링크는 입력한 이름으로 만든다. */
+function v76BuildCustomOvDest(id, name, cur) {
+  cur = cur || 'USD';
+  return {
+    key: 'ov:' + id, type: 'ov', id: id, name: name, country: '직접 등록', flag: '📍', region: V76_CUSTOM_REGION, sub: '🌏 직접 등록',
+    cur: cur, code: '', months: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], styles: [], flight: '',
+    tip: '직접 등록한 해외 여행지입니다. 내장 도시 자료가 없어 직접 추가·입력한 내용만 계산과 보고서에 반영됩니다.',
+    spots: [], foods: [], acts: [], point: '직접 등록한 해외 여행지', difficulty: '보통',
+    c1: '#0f3d5e', c2: '#145a86', clim: ['cool'], custom: true
+  };
+}
+function v76RegisterOvFields(id, name, cur) {
+  var key = 'ov:' + id;
+  var ex = V49_DEST[key];
+  if (ex && ex.custom) { ex.name = name; if (cur) ex.cur = cur; return key; }
+  V49_DEST[key] = v76BuildCustomOvDest(id, name, cur);
+  return key;
+}
+function v76EnsureCustomOv(id, name, cur) {
+  name = v76NormName(name);
+  if (!id || !name) return false;
+  v76RegisterOvFields(id, name, cur || 'USD');
+  var reg = v76RegRead();
+  var hit = reg.find(function (x) { return x.id === id; });
+  if (!hit) { reg.push({ id: id, name: name, ov: true, cur: cur || 'USD', at: new Date().toISOString() }); v76RegWrite(reg); }
+  return true;
+}
+function v76OvInfoHTML(m) {
+  return '<div class="v76-custom-note" id="v76OvNote">🌏 <b>' + esc(m.name) + '</b>은(는) 직접 등록한 해외 여행지입니다 — 36개 도시 같은 내장 자료(월별 날씨·명소·맛집·숙소·비행시간·비자)가 없어 <b>직접 추가·입력한 내용만</b> 계산과 보고서에 반영됩니다. 예약 검색 링크에는 입력한 이름 「' + esc(m.name) + '」이 그대로 들어갑니다.</div>';
+}
+function v76OvCurSelectHTML(m) {
+  var cur = String(m.cur || 'USD');
+  var known = OV_CURRENCIES.filter(function (x) { return x.code !== 'CUSTOM'; }).map(function (x) { return x.code; });
+  var isCustom = !!window.__v76OvCurCustom || known.indexOf(cur) < 0;
+  var selVal = isCustom ? 'CUSTOM' : cur;
+  var opts = OV_CURRENCIES.map(function (x) { return '<option value="' + x.code + '"' + (x.code === selVal ? ' selected' : '') + '>' + esc(x.code === 'CUSTOM' ? '기타 직접 입력' : x.label) + '</option>'; }).join('');
+  return '<select id="v76OvCurSel" aria-label="현지 통화 선택">' + opts + '</select>' +
+    (isCustom ? '<input id="v76OvCurCode" type="text" maxlength="5" value="' + esc(known.indexOf(cur) < 0 ? cur : '') + '" aria-label="통화 코드 직접 입력" placeholder="예: MMK">' : '');
+}
+function v76ApplyOvCurrency(m, code) {
+  if (!m || !m.custom) return;
+  code = v76NormCode(code) || 'USD';
+  m.cur = code;
+  var reg = v76RegRead();
+  for (var i = 0; i < reg.length; i++) if (reg[i].ov && reg[i].id === m.id) { reg[i].cur = code; break; }
+  v76RegWrite(reg);
+  try { if (typeof v49SetOvCurrency === 'function') v49SetOvCurrency(code); } catch (e) { }
+  try { if (typeof v49Persist === 'function') v49Persist(); } catch (e) { }
+  showToast('💱 현지 통화를 ' + code + '(으)로 설정했습니다 — 9 경비의 빠른 환율 계산기에서 환율을 입력하면 1원 단위로 환산됩니다.');
+  if (typeof v49RenderStep === 'function') v49RenderStep();
+}
+async function v76RegisterCustomOverseas(raw) {
+  var name = v76NormName(raw);
+  if (!name) { showToast('도시·국가 이름을 입력해 주세요. (예: 미얀마, 하와이)', true); return null; }
+  var exKey = v76ExistingOvKey(name);
+  if (exKey) {
+    if (!(typeof isOverseasMode === 'function' && isOverseasMode()) && typeof setOverseasMode === 'function') setOverseasMode(true);
+    try { v67CollapseReco(); } catch (e) { }
+    V49.filters.q = ''; V49.started = true;
+    if (typeof v49ConfirmDest === 'function') v49ConfirmDest(exKey);
+    showToast('🌍 「' + V49_DEST[exKey].name + '」은(는) 이미 기본 제공 해외 도시입니다 — 그 도시로 열었습니다.');
+    return exKey;
+  }
+  var id = 'y' + v76CodeOf(name);
+  var reg = v76RegRead();
+  var hit = null;
+  reg.forEach(function (x) { if (x.ov && x.id === id && x.name === name) hit = x; });
+  if (reg.some(function (x) { return x.ov && x.id === id && x.name !== name; })) id = id + '_' + Date.now().toString(36);
+  var cur = (hit && hit.cur) ? hit.cur : 'USD';
+  var key = v76RegisterOvFields(id, name, cur);
+  if (!hit) reg.push({ id: id, name: name, ov: true, cur: cur, at: new Date().toISOString() });
+  v76RegWrite(reg);
+  if (!(typeof isOverseasMode === 'function' && isOverseasMode()) && typeof setOverseasMode === 'function') setOverseasMode(true);
+  try { v67CollapseReco(); } catch (e) { }
+  V49.filters.q = ''; V49.filters.region = 'all'; V49.started = true;
+  if (V49.step !== 1) V49.step = 1;
+  window.__v76OvCurCustom = false;
+  if (typeof v49ConfirmDest === 'function') v49ConfirmDest(key);
+  showToast('🌍 「' + name + '」을(를) 직접 등록한 해외 여행지로 확정했습니다 — 1~9단계·예약 검색 링크가 이 이름으로 이어집니다.');
+  return key;
+}
+
+/* ① 도시를 아직 안 고른 국내 화면에서 1~9단계 탭을 누르면 — 빈 화면 대신 안내 + 여행지 고르기로 스크롤 */
+function v76NoCityTabHint(target) {
+  var s = (typeof SECTIONS !== 'undefined' && SECTIONS) ? SECTIONS.find(function (x) { return x.id === target; }) : null;
+  var nm = s ? (s.n + ' ' + s.t) : '';
+  showToast('📍 여행지를 먼저 골라 주세요 — ' + (nm ? '「' + nm + '」 단계는 ' : '') + '여행지를 등록하면 열립니다.');
+  try {
+    var rb = document.querySelector('.routebar');
+    if (rb) {
+      var gb = document.getElementById('pt50GlassBar');
+      var gbH = (gb && getComputedStyle(gb).display !== 'none') ? gb.offsetHeight : 0;
+      var nav = document.querySelector('nav.quick');
+      var navH = (nav && getComputedStyle(nav).display !== 'none') ? nav.offsetHeight : 0;
+      var top = rb.getBoundingClientRect().top + window.scrollY - (navH + gbH + 8);
+      window.scrollTo({ top: Math.max(0, top), behavior: 'smooth' });
+    }
+    var di = document.getElementById('v76DirectName');
+    if (di) setTimeout(function () { try { di.focus({ preventScroll: true }); } catch (e) { } }, 320);
+  } catch (e) { }
+}
+
+/* ③ ✨ 조건으로 추천받기 · 해외 도시 고르기 — 검색어가 내장 목록(국내 24 / 해외 36)에 없고 결과가 0곳이면 「직접 등록해서 계획 짜기」 카드 */
+function v76RecoCtaHTML(qRaw, resultCount) {
+  var q = v76NormName(qRaw);
+  if (!q) return '';
+  var ov = (typeof v67IsOvMode === 'function' && v67IsOvMode());
+  var qn = q.replace(/\s+/g, '').toLowerCase();
+  if (!ov && v76ExistingCityId(q)) return '';
+  if (ov && v76ExistingOvKey(q)) return '';
+  var all = Object.keys(V49_DEST).map(function (k) { return V49_DEST[k]; }).filter(function (d) { return d && d.type === (ov ? 'ov' : 'dom'); });
+  var nameHit = all.some(function (d) { return String(d.name).replace(/\s+/g, '').toLowerCase().indexOf(qn) >= 0; });
+  if (nameHit) return '';
+  if (resultCount != null && Number(resultCount) > 0) return '';
+  var modeTxt = ov ? '🌍' : '📍';
+  return '<div class="v76-reco-cta" id="v76RecoCta"><span class="v76-cta-tx">찾는 곳이 ' + (ov ? '해외 36개 도시' : '국내 24개 시·군') + ' 목록에 없나요? 「' + esc(q) + '」을(를) 직접 등록하면 1~9단계·경비·최종 보고서·저장까지 그대로 쓸 수 있어요.<small>기본 내장 자료가 없는 곳이라 명소·맛집·숙소·경비는 직접 추가합니다.</small></span>' +
+    '<button type="button" data-v76-reg="' + esc(q) + '" data-v76-reg-mode="' + (ov ? 'ov' : 'dom') + '">' + modeTxt + ' 「' + esc(q) + '」 직접 등록해서 계획 짜기</button></div>';
+}
+
+/* ④ 도시 미선택 상태의 💾 저장 — 제목·날짜·인원·예산·컨셉을 초안(kind:'draft')으로 저장 */
+function v76DraftFields() {
+  var c = (typeof V49 !== 'undefined' && V49 && V49.concept) ? V49.concept : {};
+  var ti = document.getElementById('tripTitle'), ts = document.getElementById('tripStart'), te = document.getElementById('tripEnd');
+  var title = ti ? String(ti.value || '').trim().slice(0, 60) : '';
+  var start = ts ? String(ts.value || '') : '', end = te ? String(te.value || '') : '';
+  var people = Math.max(0, Math.round(Number(c.people) || 0));
+  var nights = (c.nights === null || c.nights === undefined) ? 0 : Math.max(0, Math.min(14, Math.round(Number(c.nights) || 0)));
+  var budget = (typeof v67BudgetTotal === 'function') ? v67BudgetTotal() : Math.max(0, Math.round(Number(c.budget) || 0));
+  return { title: title, start: start, end: end, people: people, nights: nights, budget: budget, concept: v49Clone(c) };
+}
+async function v76SaveDraft() {
+  var f = v76DraftFields();
+  var c = f.concept || {};
+  var hasAny = !!(f.title || f.start || f.end || f.people || f.budget || c.companion || (Array.isArray(c.styles) && c.styles.length) || (c.budgetQuick && c.budgetQuick !== ''));
+  if (!hasAny) {
+    setTripStatus('여행지를 아직 고르지 않았어요 — 제목·날짜·인원·예산·컨셉 중 하나를 입력하면 여행지 없이도 초안으로 저장됩니다.', false);
+    showToast('📍 여행지를 고르거나 제목·날짜·인원·예산을 입력한 뒤 저장할 수 있어요.', true);
+    return null;
+  }
+  var title = f.title || ('국내 여행 초안' + (f.nights ? ' ' + nightsLabel(f.nights) : ''));
+  var keepId = (currentTripId && String(currentTripId).indexOf('draft-') === 0) ? currentTripId : '';
+  var snap = {
+    id: keepId || ('draft-' + Date.now() + '-' + Math.floor(Math.random() * 1000)),
+    kind: 'draft', title: title, start: f.start, end: f.end, savedAt: new Date().toISOString(),
+    calc: { people: f.people, nights: f.nights, budget: f.budget },
+    v67: (typeof v67TripSnapshot === 'function') ? v67TripSnapshot() : null
+  };
+  var arr = tripStoreRead();
+  var idx = currentTripId ? arr.findIndex(function (t) { return t.id === currentTripId; }) : -1;
+  if (idx >= 0 && arr[idx].kind === 'draft') { snap.id = arr[idx].id; arr[idx] = snap; } else arr.push(snap);
+  var savedMode = await tripStoreWrite(arr);
+  if (!savedMode) return null;
+  currentTripId = snap.id;
+  var ti = document.getElementById('tripTitle'); if (ti && !ti.value) ti.value = title;
+  renderTripList(snap.id);
+  setTripStatus('💾 「' + title + '」 초안 저장 완료 — 여행지를 아직 고르지 않았어요. 여행지를 고르면 1~9단계·보고서로 그대로 이어집니다.', true);
+  showToast('💾 「' + title + '」 초안을 저장했습니다.');
+  return snap;
+}
+async function v76LoadDraft(t) {
+  if (typeof isOverseasMode === 'function' && isOverseasMode() && typeof setOverseasMode === 'function') setOverseasMode(false);
+  if (typeof clearCityStateToStart === 'function') clearCityStateToStart(true);
+  var savedC = (t.v67 && t.v67.concept && typeof t.v67.concept === 'object') ? t.v67.concept : null;
+  var base = v49Defaults().concept;
+  var nc = Object.assign(base, savedC || {});
+  nc.scope = 'dom';
+  V49.concept = nc;
+  V49.dest = null; V49.compare = []; V49.started = false; V49.step = 1;
+  try { if (typeof v49Persist === 'function') v49Persist(); } catch (e) { }
+  var ti = document.getElementById('tripTitle'); if (ti) ti.value = t.title || '';
+  var ts = document.getElementById('tripStart'), te = document.getElementById('tripEnd');
+  if (ts) ts.value = t.start || '';
+  if (te) te.value = t.end || '';
+  var cc = t.calc || {};
+  calcState.people = Math.max(0, Math.round(Number(cc.people) || Number(nc.people) || 0));
+  calcState.nights = (cc.nights === null || cc.nights === undefined) ? ((nc.nights === null || nc.nights === undefined) ? null : Math.max(0, Math.min(14, Math.round(Number(nc.nights) || 0)))) : Math.max(0, Math.min(14, Math.round(Number(cc.nights) || 0)));
+  calcState.budget = (typeof v67BudgetTotal === 'function') ? v67BudgetTotal() : Math.max(0, Math.round(Number(cc.budget) || 0));
+  ['cPeople', 'topPeople', 'tripPeople'].forEach(function (id) { var el = document.getElementById(id); if (el) el.value = calcState.people > 0 ? calcState.people : ''; });
+  var cbud = document.getElementById('cBudget'); if (cbud) cbud.value = calcState.budget ? moneyStr(calcState.budget) : '';
+  var tbud = document.getElementById('tripBudget'); if (tbud) tbud.value = nc.budget ? moneyStr(nc.budget) : '';
+  currentTripId = t.id;
+  try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { }
+  try { if (typeof updateTripDateUI === 'function') updateTripDateUI(); } catch (e) { }
+  try { if (typeof updateStartGuide === 'function') updateStartGuide(); } catch (e) { }
+  if (typeof renderTripList === 'function') renderTripList(t.id);
+  setTripStatus('📂 「' + t.title + '」 초안을 불러왔어요 — 여행지를 고르면 1~9단계로 이어집니다.', true);
+  showToast('📂 「' + t.title + '」 초안을 불러왔습니다.');
+  try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { }
+}
+
+/* 이벤트 연결 */
+(function v76Bind() {
+  function bind() {
+    var row = document.getElementById('v76DirectReg');
+    var inp = document.getElementById('v76DirectName');
+    if (row && !row.__v76) {
+      row.__v76 = true;
+      row.addEventListener('click', function () { v76RegisterCustomCity(inp ? inp.value : ''); });
+    }
+    if (inp && !inp.__v76) {
+      inp.__v76 = true;
+      inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); v76RegisterCustomCity(inp.value); } });
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target && e.target.closest ? e.target.closest('[data-v76-reg]') : null;
+      if (!b) return;
+      e.preventDefault();
+      var mode = b.getAttribute('data-v76-reg-mode') || 'dom';
+      if (mode === 'ov') v76RegisterCustomOverseas(b.getAttribute('data-v76-reg'));
+      else v76RegisterCustomCity(b.getAttribute('data-v76-reg'));
+    });
+    document.addEventListener('change', function (e) {
+      var t = e.target; if (!t) return;
+      if (t.id === 'v76OvCurSel' || t.id === 'v76OvCurCode') {
+        var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
+        if (!m || !m.custom) return;
+        if (t.id === 'v76OvCurSel') {
+          var v = t.value;
+          if (v === 'CUSTOM') {
+            /* 「기타 직접 입력」을 고르면 통화 코드 입력칸을 보여 주려고 다시 그린다 */
+            window.__v76OvCurCustom = true;
+            if (typeof v49RenderStep === 'function') v49RenderStep();
+            setTimeout(function () { var ci = document.getElementById('v76OvCurCode'); if (ci) { try { ci.focus(); } catch (e) { } } }, 60);
+            return;
+          }
+          window.__v76OvCurCustom = false;
+          v76ApplyOvCurrency(m, v);
+        } else {
+          var cd = v76NormCode(t.value);
+          if (cd) { window.__v76OvCurCustom = false; v76ApplyOvCurrency(m, cd); }
+        }
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+})();
+
+/* 새로고침 뒤에도 직접 등록 여행지(국내·해외)가 남아 있게 — 이 스크립트가 실행되는 즉시(부트 전) 등록 목록 복원 */
+(function v76BootRegistry() {
+  try {
+    var reg = v76RegRead();
+    reg.forEach(function (x) {
+      if (x.ov) { v76RegisterOvFields(x.id, x.name, x.cur || 'USD'); }
+      else if (!(CITIES[x.id] && CITIES[x.id].custom)) { v76RegisterCityFields(x.id, x.name); }
+    });
+    if (typeof REGIONS !== 'undefined' && REGIONS.some(function (r) { return r.id === V76_CUSTOM_REGION; })) v76RefreshRegionSelect();
+  } catch (e) { }
+})();
+</script>
+
 </body>
 </html>
