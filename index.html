@@ -2842,8 +2842,7 @@
   }
   /* v67 — 🌍 해외 여행: 「내 여행」 통합 카드가 그대로 보이고 그 아래 ①~⑧ 해외 플래너가 이어진다 */
   body.overseas-mode .tripbar{display:grid!important;padding:11px 12px;margin-top:10px;}
-  body.overseas-mode .tripbar .tb-title-row > #tripTitle,
-  body.overseas-mode .tripbar .tb-title-row > label{display:none!important;} /* v67/v73 — 해외 플래너는 제목을 여행지·기간으로 자동 생성하므로 국내 자동 제목 입력칸만 숨김(🌍 해외·📂 불러오기 버튼 줄은 그대로 보임) */
+  /* v74 — 🌍 해외 모드에서도 국내와 똑같이 여행 제목 입력칸(#tripTitle)을 표시(감추던 v67/v73 규칙 제거 · placeholder만 해외용으로 자동 전환) */
   body.overseas-mode #v49ClassicBtn{display:none!important;}
   body.no-city #v49ClassicBtn{display:none!important;} /* v56 — 확정한 국내 상세가 있을 때만 📋 상세 화면 표시 */
   body.overseas-mode #overseasPanel{display:none!important;}
@@ -3126,11 +3125,7 @@
     .tripbar .tb-title-row .mode-switch{flex:1 1 auto;min-width:0;justify-content:flex-start;}
     .tripbar .tb-title-row .tb-reset{margin-left:auto;}
   }
-  body.overseas-mode .tripbar .tb-title-row{justify-content:flex-end;}
-  body.overseas-mode .tripbar .tb-title-row .mode-switch{flex:0 1 auto;}
-  @media(max-width:600px){
-    body.overseas-mode .tripbar .tb-title-row .mode-switch{flex:1 1 auto;}
-  }
+  /* v74 — 해외 모드도 국내와 같은 제목줄 정렬·줄바꿈 규칙을 그대로 사용(별도 예외 없음) */
   /* v73 — 🎨 여행 컨셉: 작은 기본 삼각형 ▸/▾ 대신 오른쪽 끝 예쁜 알약형 화살표 배지(접힘: 하늘·파랑 「선택하기 ⌄」, 펼침: 연파랑 「접기 ⌃」) */
   .v67-concept > summary{position:relative;}
   .v67-concept > summary::before,.v67-concept[open] > summary::before{content:none!important;display:none!important;}
@@ -19394,11 +19389,14 @@ function ovRenderAll() {
 function isOverseasMode() { return ovMode === true; }
 /* v54 — 해외 모드 상태만 전환(화면 전환 없음): 저장본 복원·초기화에서 해외/국내 크롬을 맞출 때 사용 */
 function v54OverseasModeFlag(on) {
-  on = !!on; ovMode = on; window.__ovMode = on;
+  on = !!on;
+  const wasV74 = document.body.classList.contains('overseas-mode');
+  ovMode = on; window.__ovMode = on;
   document.body.classList.toggle('overseas-mode', on);
   const bd = document.getElementById('modeDomestic'), bo = document.getElementById('modeOverseas');
   if (bd) { bd.classList.toggle('on', !on); bd.setAttribute('aria-selected', String(!on)); }
   if (bo) { bo.classList.toggle('on', on); bo.setAttribute('aria-selected', String(on)); }
+  if (wasV74 !== on && typeof v74OnModeFlag === 'function') { try { v74OnModeFlag(on); } catch (e) { } }
   return ovMode;
 }
 function setOverseasMode(on) {
@@ -20258,6 +20256,8 @@ const V49_CHECK_CATS = [
 function v49Defaults() {
   return {
     started: false, step: 1, itinDay: 1, p4tab: 'attr', _guess: '',
+    /* v74 — 해외 여행 이름(상단 #tripTitle 입력칸에 적은 사용자 제목). 비어 있으면 여행지·박수 자동 제목 사용 */
+    ovTitle: '',
     concept: { quick: '', scope: 'dom', companion: '', people: 2, whenMode: 'undecided', month: 0, start: '', nights: 2, budgetMode: 'total', budget: 0, styles: [], pace: 'normal', paceManual: false, budgetQuick: '',
       detail: { distance: 'any', stay: '', fitness: '', weather: 'any', difficulty: 'any' } },
     filters: { q: '', scope: 'auto', region: 'all', season: 'auto', style: 'auto' },
@@ -20408,6 +20408,67 @@ function v49PeriodLabel() {
 function v49TripTitle() {
   const m = v49DestMeta(); if (!m) return '나의 여행';
   return m.name + ' ' + nightsLabel(v49Int(V49.concept.nights, 0, 14));
+}
+/* ===== v74 — 해외 여행 이름(제목): 국내 #tripTitle 입력칸과 같은 자리에서 해외 여행 제목도 입력·저장·불러오기·초기화·보고서 연동 ===== */
+let _v74DomTitle = ''; /* 국내 모드 제목 보관 — 국내/해외 전환 시 서로 덮어쓰지 않도록 */
+const V74_OV_PLACEHOLDER = '예: 오사카 3박 4일 먹방 여행';
+const V74_DOM_PLACEHOLDER = '예: 강릉 겨울 바다 여행';
+function v74IsOvMode() { return (typeof isOverseasMode === 'function' && isOverseasMode()) || document.body.classList.contains('overseas-mode'); }
+function v74OvTitleCustom() {
+  if (!V49 || typeof V49 !== 'object') return '';
+  const t = String(V49.ovTitle == null ? '' : V49.ovTitle).trim().slice(0, 60);
+  if (!t) return '';
+  /* 여행지·박수 자동 제목과 같은 글자면 사용자 제목으로 보지 않는다 → 박수를 바꾸면 자동 제목이 따라 바뀜 */
+  const m = v49DestMeta();
+  if (m && m.type === 'ov' && t === v49TripTitle()) return '';
+  return t;
+}
+function v74OvTitleSave() { return v74OvTitleCustom() || v49TripTitle(); }
+function v74OvReportTitle() {
+  const c = v74OvTitleCustom(); if (c) return c;
+  const m = v49DestMeta();
+  return m ? (m.name + ' · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14))) : '나의 여행';
+}
+function v74OvTitleDisplay() {
+  const c = v74OvTitleCustom(); if (c) return c;
+  const m = v49DestMeta();
+  return (m && m.type === 'ov') ? v49TripTitle() : '';
+}
+function v74DomTitleStash(v) { if (arguments.length) _v74DomTitle = String(v == null ? '' : v).slice(0, 60); return _v74DomTitle; }
+function v74CaptureModeTitle(leavingOv) {
+  const ti = document.getElementById('tripTitle'); if (!ti) return;
+  if (leavingOv) {
+    /* 해외 → 국내: 입력칸에 있던 해외 제목을 V49.ovTitle 에 저장 */
+    const m = v49DestMeta();
+    const auto = (m && m.type === 'ov') ? v49TripTitle() : '';
+    const v = String(ti.value || '').trim().slice(0, 60);
+    V49.ovTitle = (v && v !== auto) ? v : '';
+    try { v49Persist(); } catch (e) { }
+  } else {
+    /* 국내 → 해외: 지금 국내 화면의 제목을 보관(돌아오면 그대로 복원) */
+    v74DomTitleStash(String(ti.value || ''));
+  }
+}
+function v74SyncTitleUI(force) {
+  const ti = document.getElementById('tripTitle'); if (!ti) return;
+  const ov = v74IsOvMode();
+  const ph = ov ? V74_OV_PLACEHOLDER : V74_DOM_PLACEHOLDER;
+  if (ti.placeholder !== ph) ti.placeholder = ph;
+  if (!ov) return;
+  if (!force && document.activeElement === ti) return;
+  const want = v74OvTitleDisplay();
+  if (ti.value !== want) ti.value = want;
+}
+function v74OnModeFlag(on) {
+  on = !!on;
+  if (window.__v74Ready) v74CaptureModeTitle(!on);
+  const ti = document.getElementById('tripTitle'); if (!ti) return;
+  if (on) {
+    v74SyncTitleUI(true);
+  } else {
+    ti.placeholder = V74_DOM_PLACEHOLDER;
+    ti.value = v74DomTitleStash() || '';
+  }
 }
 
 /* ---------------- 저장/복원 ---------------- */
@@ -21849,6 +21910,7 @@ function v49ReportHTML() {
   const cp = v49CheckProgress();
   const esc2 = esc;
   let h = '<div class="v49-rp-sec"><h4>① 여행 컨셉 · 기본 조건</h4><dl class="v49-kv">' +
+    '<dt>여행 제목</dt><dd><b>' + esc(typeof v74OvTitleSave === 'function' ? v74OvTitleSave() : v49TripTitle()) + '</b></dd>' +
     '<dt>한 줄 컨셉</dt><dd>' + esc(c.quick || '—') + '</dd>' +
     '<dt>구분 · 동행 · 인원</dt><dd>' + esc(v49ScopeLabel()) + ' · ' + esc(v49CompanionLabel()) + ' · ' + people + '명</dd>' +
     '<dt>시기 · 기간</dt><dd>' + esc(v49PeriodLabel()) + '</dd>' +
@@ -21936,12 +21998,12 @@ function v49OpenReport() {
   if (V49.step === 7) { const b = v49El('v49Step7Calc'); if (b) b.innerHTML = v49Step7CalcHTML(); }
   const body = v49El('v49ReportBody'), modal = v49El('v49ReportModal'); if (!modal || !body) return;
   body.innerHTML = v49ReportHTML();
-  const t = v49El('v49RpTitle'); if (t) t.textContent = '📄 최종 여행 보고서 — ' + (v49DestMeta() ? (v49DestMeta().name + ' · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14))) : '나의 여행');
+  const t = v49El('v49RpTitle'); if (t) t.textContent = '📄 최종 여행 보고서 — ' + (typeof v74OvReportTitle === 'function' ? v74OvReportTitle() : (v49DestMeta() ? (v49DestMeta().name + ' · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14))) : '나의 여행'));
   const sub = v49El('v49RpSub'); if (sub) sub.textContent = v49DestMeta() ? (v49DestMeta().flag + ' ' + v49DestMeta().name + ' · ' + peopleLabel()) : '여행지 미정';
   modal.hidden = false; document.body.style.overflow = 'hidden';
   const rb = v49El('v49ReportBody'); if (rb) { try { rb.scrollTop = 0; } catch (e) { } }
   const x = v49El('v49ReportClose'); if (x) { try { x.focus(); } catch (e) { } }
-  window.__v49Report = { open: true, est: v49Estimate().total, budget: v49TotalBudget(), actual: v49ActualTotal(), review: v49ReviewOf(V49.dest) ? v49ReviewOf(V49.dest).overall : null };
+  window.__v49Report = { open: true, title: (typeof v74OvTitleSave === 'function' ? v74OvTitleSave() : v49TripTitle()), est: v49Estimate().total, budget: v49TotalBudget(), actual: v49ActualTotal(), review: v49ReviewOf(V49.dest) ? v49ReviewOf(V49.dest).overall : null };
   return window.__v49Report;
 }
 function peopleLabel() { return v49Int(V49.concept.people, 1, 10) + '명 · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14)); }
@@ -21973,7 +22035,7 @@ function v49ConfirmOverseas(m) {
   const ci = $('#ovCity'); if (ci) ci.value = OV.city;
   const tb = v49TotalBudget(); OV.budget = tb;
   const b = $('#ovBudget'); if (b) b.value = tb ? ovFmtNum(tb) : '';
-  const ti = $('#tripTitle'); if (ti && !ti.value) ti.value = v49TripTitle();
+  if (typeof v74SyncTitleUI === 'function') v74SyncTitleUI(true);
   if (typeof ovInitDefaults === 'function') ovInitDefaults();
   if (typeof ovSyncInputs === 'function') ovSyncInputs();
   if (typeof ovRenderAll === 'function') ovRenderAll();
@@ -22105,7 +22167,7 @@ async function v49SaveTrip() {
   const snap = v49Snapshot();
   const m = v49DestMeta();
   const d = v49Dates();
-  const title = v49TripTitle();
+  const title = (typeof v74OvTitleSave === 'function') ? v74OvTitleSave() : v49TripTitle();
   const arr = tripStoreRead();
   let idx = V49.tripId ? arr.findIndex(function (t) { return t.id === V49.tripId; }) : -1;
   if (idx < 0) idx = arr.findIndex(function (t) { return t.kind === 'v49' && t.title === title; });
@@ -22871,11 +22933,34 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     if (t.savedAt) { var d = new Date(t.savedAt); if (!isNaN(d.getTime())) out += ' · ' + d.toLocaleDateString('ko-KR') + ' 저장'; }
     return out;
   }
+  /* v74 — 📂 불러오기 모달: 지금 고른 여행 모드(🇰🇷 국내 / 🌍 해외)에 해당하는 저장 여행만 보여 준다
+     · 모드 필드가 없는 옛 저장본은 국내로 안전하게 간주 · v49 저장본은 확정 여행지 유형(또는 concept.scope)으로 판정 */
+  function modeOf(t) {
+    t = t || {};
+    if (t.kind === 'overseas' || t.overseas) return 'ov';
+    if (t.kind === 'v49' && t.v49) {
+      var dk = t.v49.dest;
+      var d = (dk && typeof V49_DEST !== 'undefined' && V49_DEST[dk]) ? V49_DEST[dk] : null;
+      if (d) return d.type === 'ov' ? 'ov' : 'dom';
+      if (t.v49.concept && t.v49.concept.scope === 'ov') return 'ov';
+      return 'dom';
+    }
+    return 'dom';
+  }
+  function curMode() {
+    try { if (typeof isOverseasMode === 'function') return isOverseasMode() ? 'ov' : 'dom'; } catch (e) { }
+    return document.body.classList.contains('overseas-mode') ? 'ov' : 'dom';
+  }
   function render() {
     var body = document.getElementById('v56LoadBody'); if (!body) return 0;
-    var arr = readArr().slice().sort(function (a, b) { return (Date.parse(b && b.savedAt) || 0) - (Date.parse(a && a.savedAt) || 0); });
+    var mode = curMode();
+    var arr = readArr().filter(function (t) { return modeOf(t) === mode; }).sort(function (a, b) { return (Date.parse(b && b.savedAt) || 0) - (Date.parse(a && a.savedAt) || 0); });
+    var titleEl = document.getElementById('v56LoadTitle');
+    if (titleEl) titleEl.textContent = '📂 저장된 ' + (mode === 'ov' ? '해외' : '국내') + ' 여행 불러오기 (' + arr.length + '개)';
     if (!arr.length) {
-      body.innerHTML = '<div class="v56-empty"><div class="v56-empty-ic" aria-hidden="true">📭</div><b>저장된 여행이 아직 없어요</b><p>여행을 저장하면 여기에 모여서 언제든 다시 불러올 수 있어요.<br>① 컨셉에서 조건을 고르고 💾 저장을 눌러 보세요.</p></div>';
+      body.innerHTML = mode === 'ov'
+        ? '<div class="v56-empty"><div class="v56-empty-ic" aria-hidden="true">📭</div><b>저장된 해외 여행이 없어요</b><p>🌍 해외 모드에서 여행을 만든 뒤 💾 저장하면 여기에 모여서 언제든 다시 불러올 수 있어요.</p></div>'
+        : '<div class="v56-empty"><div class="v56-empty-ic" aria-hidden="true">📭</div><b>저장된 국내 여행이 없어요</b><p>🇰🇷 국내 여행을 만든 뒤 💾 저장하면 여기에 모여서 언제든 다시 불러올 수 있어요.<br>① 컨셉에서 조건을 고르고 💾 저장을 눌러 보세요.</p></div>';
       return 0;
     }
     body.innerHTML = arr.map(function (t) {
@@ -22901,7 +22986,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape') { var mm = document.getElementById('v56LoadModal'); if (mm && !mm.hidden) close(); } });
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
-  window.__v56 = { open: open, close: close, render: render, subOf: subOf };
+  window.__v56 = { open: open, close: close, render: render, subOf: subOf, modeOf: modeOf, curMode: curMode };
 })();
 </script>
 <script>
@@ -24105,6 +24190,7 @@ function v67RefreshUI() {
     v67RenderPrep();
     v67RenderRating();
   } catch (e) { try { console.warn('[v67 refresh]', e); } catch (e2) { } }
+  try { if (typeof v74SyncTitleUI === 'function') v74SyncTitleUI(false); } catch (e) { }
   _v67Busy = false;
 }
 
@@ -28055,8 +28141,44 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 
 </script>
 <!-- v73 marker: 🧳 내 여행 제목 입력칸 + 국내|해외·불러오기·입력 초기화 1줄 통합 (601px 이상) -->
+<!-- v74 marker: 해외 여행 모드에서도 🧳 내 여행 제목 입력칸 표시·저장/불러오기/초기화/보고서 연동 + 📂 불러오기 국내/해외 모드별 필터 -->
 <script>
 window.__pt73 = { version: 'v73', breakpoint: 601 };
+(function () {
+  function initV74() {
+    var ti = document.getElementById('tripTitle');
+    if (ti) {
+      var timer = null;
+      ti.addEventListener('input', function () {
+        try {
+          if (typeof v74IsOvMode === 'function' && v74IsOvMode()) {
+            var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
+            var auto = (m && m.type === 'ov') ? v49TripTitle() : '';
+            var v = String(ti.value || '').trim().slice(0, 60);
+            V49.ovTitle = (v && v !== auto) ? v : '';
+            clearTimeout(timer);
+            timer = setTimeout(function () { try { v49Persist(); } catch (e) { } }, 150);
+          } else if (typeof v74DomTitleStash === 'function') {
+            v74DomTitleStash(String(ti.value || ''));
+          }
+        } catch (e) { }
+      });
+      ti.addEventListener('change', function () {
+        try { if (typeof v74IsOvMode === 'function' && v74IsOvMode()) { clearTimeout(timer); v49Persist(); } } catch (e) { }
+      });
+    }
+    try { if (typeof v74SyncTitleUI === 'function') v74SyncTitleUI(false); } catch (e) { }
+    window.__v74Ready = true;
+  }
+  window.__pt74 = {
+    version: 'v74',
+    placeholder: { domestic: '예: 강릉 겨울 바다 여행', overseas: '예: 오사카 3박 4일 먹방 여행' },
+    syncTitle: function () { try { v74SyncTitleUI(true); } catch (e) { } },
+    ovTitle: function () { try { return v74OvTitleCustom(); } catch (e) { return ''; } },
+    reportTitle: function () { try { return v74OvReportTitle(); } catch (e) { return ''; } }
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initV74); else initV74();
+})();
 </script>
 </body>
 </html>
