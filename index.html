@@ -16965,6 +16965,8 @@ async function tgOnFilesPicked(fileList) {
   const imgs = files.filter(f => (f.type && /^image\//i.test(f.type)) || /\.(jpe?g|png|gif|webp|bmp|heic|heif|avif|svg)$/i.test(f.name || ''));
   if (!imgs.length) { showToast('❗ 이미지 파일만 등록할 수 있습니다.', true); return; }
   let city0 = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+  /* v75 — 해외 여행도 여행별 사진 갤러리: 도시 키 자리에 'ov:<도시 id>' 를 쓴다 */
+  if (!city0 && typeof isOverseasMode === 'function' && isOverseasMode() && typeof V49 !== 'undefined' && V49 && V49.dest && V49.dest.indexOf('ov:') === 0) city0 = V49.dest;
   /* v42 — 전체보기: 갤러리 구간 선택(#tgSegSel)이 있으면 그 구간(도시)에 등록한다 */
   if (TG.allView) {
     const selEl = document.getElementById('tgSegSel');
@@ -17181,7 +17183,8 @@ async function tripGalleryOnSave(snap, prevTripId) {
   if (oldBase !== newBase) { try { await tgStoreRekey(oldBase, newBase, tripGalleryCitiesOfSnap(snap)); } catch (e) { } }
   /* 현재 화면의 갤러리 scope 도 새 키로 맞춰 둔다 */
   if (TG.scope) {
-    const cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+    let cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+    if (!cid && typeof isOverseasMode === 'function' && isOverseasMode() && typeof V49 !== 'undefined' && V49 && V49.dest && V49.dest.indexOf('ov:') === 0) cid = V49.dest;
     if (cid && TG.scope.indexOf(oldBase + '|') === 0) TG.scope = newBase + '|' + cid;
   }
   try { snap.gallery = await tripGalleryMeta(snap.id); } catch (e) { snap.gallery = { db: TG_DB, base: newBase, scopes: {}, total: 0 }; }
@@ -22569,7 +22572,7 @@ function v49ReportHTML() {
     '</div>' +
     '<div style="overflow-x:auto;margin-top:8px"><table class="v49-cat-table"><thead><tr><th>카테고리</th><th class="num">예상</th><th class="num">실제</th></tr></thead><tbody>' + catRows +
     '<tr class="total"><td>합계</td><td class="num">' + esc(v49Won(est.total)) + '</td><td class="num">' + (actOn ? esc(v49Won(actTot)) : '—') + '</td></tr></tbody></table></div>' + v49CostReportHTML('v49rp') + '</div>';
-  h += '<div class="v49-rp-sec"><h4>⑧ 여행 후 기록 · 여행지 평가</h4>' + (rev ?
+  h += '<div class="v49-rp-sec"><h4>⭐ 여행 후 기록 · 여행지 평가</h4>' + (rev ?
     '<dl class="v49-kv"><dt>종합 별점</dt><dd>★ ' + Number(rev.overall || 0).toFixed(1) + ' / 5</dd>' +
     '<dt>세부 별점</dt><dd>가성비 ' + (rev.value || 0) + ' · 교통 편의 ' + (rev.transit || 0) + ' · 먹거리 ' + (rev.food || 0) + ' · 재방문 의사 ' + (rev.revisit || 0) + '</dd>' +
     '<dt>추천 계절</dt><dd>' + esc(rev.season || '—') + '</dd>' +
@@ -22776,7 +22779,7 @@ async function v49SaveTrip() {
   try { if (typeof renderTripList === 'function') renderTripList(entry.id); } catch (e) { }
   try { if (typeof setTripStatus === 'function') setTripStatus('💾 「' + title + '」 저장 완료 — 저장된 여행 ' + arr.length + '개 (' + new Date(entry.savedAt).toLocaleTimeString('ko-KR') + ')' + (savedMode === 'idb' ? ' · 브라우저 저장소(IndexedDB)에 안전하게 보관' : ''), true); } catch (e) { }
   v49RenderStepsBar(); v49UpdateDock();
-  showToast('💾 「' + title + '」 8단계 여정을 저장했습니다.');
+  showToast('💾 「' + title + '」 1~9단계 통합 여행을 저장했습니다.');
   window.__v49Saved = { id: entry.id, title: title, count: arr.length };
   return { id: entry.id, title: title, count: arr.length };
 }
@@ -22810,8 +22813,8 @@ async function v49LoadTrip(t) {
   } else {
     try { if (typeof v67RefreshUI === 'function') v67RefreshUI(); } catch (e) { }
   }
-  try { if (typeof setTripStatus === 'function') setTripStatus('📂 「' + (t.title || '') + '」 8단계 여정 불러오기 완료', true); } catch (e) { }
-  showToast('📂 「' + (t.title || '') + '」 8단계 여정을 불러왔습니다.');
+  try { if (typeof setTripStatus === 'function') setTripStatus('📂 「' + (t.title || '') + '」 여행 불러오기 완료', true); } catch (e) { }
+  showToast('📂 「' + (t.title || '') + '」 1~9단계 통합 여행을 불러왔습니다.');
   return true;
 }
 
@@ -23518,7 +23521,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     if (t.kind === 'v49' && t.v49) {
       var vc = (t.v49.dest && typeof V49_DEST !== 'undefined' && V49_DEST[t.v49.dest]) ? V49_DEST[t.v49.dest] : null;
       var c = t.v49.concept || {};
-      out = '🧭 8단계 여정 · ' + (vc ? (vc.type === 'dom' ? '🇰🇷 국내 ' : '🌏 해외 ') + vc.name : '여행지 미확정');
+      out = '🧭 1~9단계 통합 · ' + (vc ? (vc.type === 'dom' ? '🇰🇷 국내 ' : '🌏 해외 ') + vc.name : '여행지 미확정');
       if (c.nights != null && typeof nightsLabel === 'function') out += ' · ' + nightsLabel(Number(c.nights) || 0);
     } else if (t.kind === 'overseas' || t.overseas) {
       out = '🌏 해외 · ' + ((t.overseas && t.overseas.city) ? String(t.overseas.city) : '직접 입력');
