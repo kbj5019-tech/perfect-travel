@@ -2842,7 +2842,8 @@
   }
   /* v67 — 🌍 해외 여행: 「내 여행」 통합 카드가 그대로 보이고 그 아래 ①~⑧ 해외 플래너가 이어진다 */
   body.overseas-mode .tripbar{display:grid!important;padding:11px 12px;margin-top:10px;}
-  body.overseas-mode .tripbar .tb-title-row{display:none!important;} /* v67 — 해외 플래너는 제목을 여행지·기간으로 자동 생성하므로 국내 자동 제목 줄은 숨김 */
+  body.overseas-mode .tripbar .tb-title-row > #tripTitle,
+  body.overseas-mode .tripbar .tb-title-row > label{display:none!important;} /* v67/v73 — 해외 플래너는 제목을 여행지·기간으로 자동 생성하므로 국내 자동 제목 입력칸만 숨김(🌍 해외·📂 불러오기 버튼 줄은 그대로 보임) */
   body.overseas-mode #v49ClassicBtn{display:none!important;}
   body.no-city #v49ClassicBtn{display:none!important;} /* v56 — 확정한 국내 상세가 있을 때만 📋 상세 화면 표시 */
   body.overseas-mode #overseasPanel{display:none!important;}
@@ -3081,7 +3082,6 @@
   .v67-rating-msg.warn{color:var(--pt50-fg-c0392b);}
   .rp-sec.v67-rp-rating{margin:10px 16px 0;border-radius:13px;padding:11px 12px;}
   @media(max-width:560px){
-    .tripbar .tb-head .mode-switch{margin:0;width:100%;}
     .v67-clbl{min-width:100%;padding-top:0;}
     .v67-reco-grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));}
     .v67-base-field{flex:1 1 100%;}
@@ -3110,6 +3110,44 @@
   .v69-rp-sec .v69-rp-dist{font-weight:800;color:#7a4a00;}
   .v69-rp-sec .v69-rp-memo{margin-top:4px;font-weight:700;color:#5a4a20;font-size:12px;line-height:1.5;}
   @media (max-width:520px){ .v69-bar .v69-sum{font-size:12px;} .v69-sortbtn{font-size:11.5px;padding:5px 9px;} .v69-banner{padding:9px 10px;} }
+  /* ================= v73 — 🧳 내 여행 제목 입력칸 + [국내|해외·불러오기·입력 초기화] 1줄 통합 =================
+     · 601px 이상(태블릿 720·800px / PC): 왼쪽 여행 제목 입력칸(flex:1 1 180px; min-width:140px;) + 오른쪽 모드 전환·불러오기·입력 초기화(flex:0 0 auto; nowrap) = 딱 한 줄
+     · 600px 이하(모바일): 입력칸이 한 줄 전체, 그 아래 [국내|해외·불러오기]+[입력 초기화] = 자연스러운 2줄 */
+  .tripbar .tb-title-row{display:flex;align-items:center;gap:8px;min-width:0;}
+  .tripbar .tb-title-row .mode-switch{margin:0;flex-wrap:nowrap;flex:0 0 auto;white-space:nowrap;box-shadow:none;background:var(--pt50-bg-f7fbff);border-color:var(--pt50-bd-cfe0ee);padding:3px;}
+  .tripbar .tb-title-row .tb-reset{margin-left:0;flex:0 0 auto;}
+  @media(min-width:601px){
+    .tripbar .tb-title-row{flex-wrap:nowrap;}
+    .tripbar .tb-title-row > #tripTitle{flex:1 1 180px;min-width:140px;width:auto;}
+  }
+  @media(max-width:600px){
+    .tripbar .tb-title-row{flex-wrap:wrap;gap:6px 8px;}
+    .tripbar .tb-title-row > #tripTitle{flex:1 1 100%;min-width:0;width:100%;}
+    .tripbar .tb-title-row .mode-switch{flex:1 1 auto;min-width:0;justify-content:flex-start;}
+    .tripbar .tb-title-row .tb-reset{margin-left:auto;}
+  }
+  body.overseas-mode .tripbar .tb-title-row{justify-content:flex-end;}
+  body.overseas-mode .tripbar .tb-title-row .mode-switch{flex:0 1 auto;}
+  @media(max-width:600px){
+    body.overseas-mode .tripbar .tb-title-row .mode-switch{flex:1 1 auto;}
+  }
+  /* v73 — 🎨 여행 컨셉: 작은 기본 삼각형 ▸/▾ 대신 오른쪽 끝 예쁜 알약형 화살표 배지(접힘: 하늘·파랑 「선택하기 ⌄」, 펼침: 연파랑 「접기 ⌃」) */
+  .v67-concept > summary{position:relative;}
+  .v67-concept > summary::before,.v67-concept[open] > summary::before{content:none!important;display:none!important;}
+  .v73-chev-pill{display:inline-flex;align-items:center;gap:4px;margin-left:auto;flex:0 0 auto;padding:2px 9px 2px 11px;border-radius:999px;border:1px solid var(--sky-600);background:linear-gradient(135deg,var(--sky-500),var(--sky-600));color:var(--pt50-fg-ffffff);font-size:11.5px;font-weight:900;line-height:1.2;white-space:nowrap;box-shadow:0 3px 10px var(--pt50-sh-k2b73b8a250);transition:background .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease;}
+  .v73-chev-pill .v73-chev-t{display:inline-block;}
+  .v73-chev-pill .v73-chev-t.close{display:none;}
+  .v73-chev-pill .v73-chev{display:block;width:15px;height:15px;transition:transform .22s ease;}
+  .v67-concept[open] > summary .v73-chev-pill{background:var(--pt50-bg-eaf4fc);color:var(--pt50-fg-145a86);border-color:var(--pt50-bd-8cc4ec);box-shadow:none;}
+  .v67-concept[open] > summary .v73-chev-pill .v73-chev-t.open{display:none;}
+  .v67-concept[open] > summary .v73-chev-pill .v73-chev-t.close{display:inline-block;}
+  .v67-concept[open] > summary .v73-chev-pill .v73-chev{transform:rotate(180deg);}
+  @keyframes v73Nudge{0%,100%{transform:translateY(-1.5px);}50%{transform:translateY(1.5px);}}
+  .v67-concept:not([open]) > summary .v73-chev-pill .v73-chev{animation:v73Nudge 1.7s ease-in-out infinite;}
+  @media (prefers-reduced-motion: reduce){
+    .v67-concept:not([open]) > summary .v73-chev-pill .v73-chev{animation:none;}
+    .v73-chev-pill,.v73-chev-pill .v73-chev{transition:none;}
+  }
 </style>
 <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
 </head>
@@ -3156,7 +3194,12 @@
       <div class="tb-head">
         <h2 class="tb-title" id="tbTitle">🧳 내 여행</h2>
         <span class="tb-sub">제목·날짜·인원·예산·컨셉을 정하면 모든 단계와 보고서까지 그대로 이어집니다</span>
-        <!-- v47/v56 — 🇰🇷 국내 · 🌍 해외 · 📂 불러오기 (v67: routebar 에서 이 카드 안으로 이동 — 유일한 전환·불러오기 자리) -->
+      </div>
+      <!-- v73 — 601px 이상(태블릿·PC)에서는 [여행 제목 입력칸]과 [🇰🇷 국내|🌍 해외·📂 불러오기·입력 초기화]를 딱 한 줄로 통합 · 600px 이하(모바일)에서는 자연스럽게 2줄 -->
+      <div class="tb-row tb-title-row" id="tbTitleRow">
+        <label class="sr-only" for="tripTitle">여행 제목</label>
+        <input id="tripTitle" type="text" maxlength="60" placeholder="예: 강릉 겨울 바다 여행" aria-label="여행 제목" autocomplete="off">
+        <!-- v47/v56 — 🇰🇷 국내 · 🌍 해외 · 📂 불러오기 (v67: routebar 에서 이 카드 안으로 이동 — 유일한 전환·불러오기 자리 / v73: 제목 입력칸 오른쪽 한 줄로) -->
         <div class="mode-switch" id="travelModeSwitch" role="group" aria-label="여행 모드 선택과 저장된 여행 불러오기">
           <button type="button" class="mode-btn on" id="modeDomestic" role="tab" aria-selected="true" data-mode="domestic" aria-controls="main" title="국내 24개 시·군">🇰🇷 국내</button>
           <button type="button" class="mode-btn" id="modeOverseas" role="tab" aria-selected="false" data-mode="overseas" aria-controls="overseasPanel" title="해외 여행">🌍 해외</button>
@@ -3164,10 +3207,6 @@
           <button type="button" class="mode-btn mode-load" id="modeLoadBtn" title="저장된 여행 목록에서 불러오기">📂 불러오기</button>
         </div>
         <button type="button" class="tb-reset" id="btnResetTripInputs" aria-label="현재 화면에 입력한 내용만 초기화 (저장된 여행 목록은 그대로 유지)" title="현재 화면에 입력한 내용만 초기화합니다 — 저장된 여행 목록은 그대로 안전하게 남아 있어요">입력 초기화</button>
-      </div>
-      <div class="tb-row tb-title-row">
-        <label class="sr-only" for="tripTitle">여행 제목</label>
-        <input id="tripTitle" type="text" maxlength="60" placeholder="예: 강릉 겨울 바다 여행" aria-label="여행 제목" autocomplete="off">
       </div>
       <div class="tb-row">
         <label for="tripStart">📅 여행 날짜</label>
@@ -3198,7 +3237,7 @@
       </div>
       <!-- v67 — 접이식 🎨 여행 컨셉 (동행 7종 · 어떤 여행? 11종 · 예산 빠른 선택 50/80/100/150/200/300만원) -->
       <details class="v67-concept" id="v67ConceptBox">
-        <summary>🎨 여행 컨셉 <span class="v67-concept-sum" id="v67ConceptSummary">동행 · 어떤 여행? · 예상 예산</span> <span class="v67-more-badge off" id="v67ConceptBadge">0</span></summary>
+        <summary><span class="v73-csum-label">🎨 여행 컨셉</span> <span class="v67-concept-sum" id="v67ConceptSummary">동행 · 어떤 여행? · 예상 예산</span> <span class="v67-more-badge off" id="v67ConceptBadge">0</span><span class="v73-chev-pill"><span class="v73-chev-t open">선택하기</span><span class="v73-chev-t close">접기</span><svg class="v73-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"/></svg></span></summary>
         <div class="v67-concept-body" id="v67ConceptBody"></div>
       </details>
       <div class="tb-row tb-actions tb-legacy" id="tbActionsLegacy">
@@ -28014,6 +28053,10 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
   window.addEventListener('load', function () { setTimeout(refreshAll, 200); });
 })();
 
+</script>
+<!-- v73 marker: 🧳 내 여행 제목 입력칸 + 국내|해외·불러오기·입력 초기화 1줄 통합 (601px 이상) -->
+<script>
+window.__pt73 = { version: 'v73', breakpoint: 601 };
 </script>
 </body>
 </html>
