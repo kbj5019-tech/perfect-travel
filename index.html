@@ -27174,25 +27174,25 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 </script>
 <!-- v71 bridge marker: 본문 좌우 스와이프 이전/다음 단계 창 이동 -->
 <script>
-/* ================= 완벽한 여행 v71 — 본문 좌우 스와이프로 이전/다음 단계 창 이동 =================
-   · 한국사 탐색기 연표 탭 좌우 스와이프와 같은 감각(방향 잠금 · 임계값 60px 내외/빠른 플릭 · 손가락을 살짝 따라오는 이동 · 슬라이드-페이드 전환).
+/* ================= 완벽한 여행 v71(→v72 보강) — 본문 좌우 스와이프로 이전/다음 단계 창 이동 =================
+   · 한국사 탐색기 연표 탭 좌우 스와이프와 같은 감각(방향 잠금 · 임계값 40~55px/빠른 플릭 · 손가락을 살짝 따라오는 이동 · 슬라이드-페이드 전환).
    · 왼쪽으로 밀기(손가락 ←) = 다음 창(단계), 오른쪽으로 밀기(손가락 →) = 이전 창(단계).
-   · 대상 탭: 화면에 실제로 표시되는 단계 탭 순서 그대로.
-       - 🇰🇷 국내 1~9단계 탭(#quickNav .tabbtn[data-target], SECTIONS 순서) → 기존 showSection() 호출
+   · 대상 탭: 화면에 실제로 표시되는 단계 탭을 매번 DOM에서 최신으로 읽습니다.
+       - 🇰🇷 국내 1~9단계 탭(#quickNav .tabbtn[data-target], 도시 활성) → 기존 showSection() 호출
        - 🌍 해외 ①~⑧ 8단계 플래너 탭(#v49Steps .v49-step[data-v49-step]) → 기존 v49GoStep() 호출
-       - 전체 펼치기 모드(body:not(.nav-tab-mode))·시작 화면(no-city)·모달 열림은 제외
-   · 충돌 차단: 처음 12px에서 |dx| > |dy| * 1.3 일 때만 가로 스와이프로 판정(세로 스크롤 0건).
+       - 전체 펼치기 모드(navExpandAll)만 제외 — 스크롤 위치(맨 위/중간/아래)·섹션 종류·불러오기 직후와 무관하게 어디서든 동작
+   · 충돌 차단: 처음 10px에서 |dx| > |dy| * 1.1 일 때만 가로 스와이프로 판정(세로 스크롤 0건).
        제외 대상: input/textarea/select/[contenteditable]/range/지도(.leaflet-container)/캔버스,
        v70 ○ 점 드래그 핸들(.pt70-dot, touch-action:none)·touch-action 이 가로를 막는 요소,
-       가로 스크롤 컨테이너에 아직 그 방향으로 스크롤 여지가 있을 때,
-       텍스트 선택 상태, 모달·팝업 열림.
+       실제로 가로 스크롤 여지가 4px 넘게 남은 컨테이너(scrollWidth > clientWidth + 10),
+       텍스트 선택 상태, 모달·팝업 열림, 탭 바(#quickNav·#v49Steps)와 고정 독/유리 헤더 자체.
    · 첫 창에서 →, 마지막 창에서 ← 는 경계 저항(살짝 고무줄)만 주고 이동하지 않음.
    · 기존 코드·데이터는 건드리지 않고 터치 이벤트만 추가합니다. */
 (function () {
   'use strict';
   var PT71 = window.__pt71 = {
     version: 'v71', last: null,
-    state: function () { var c = getCtx(); return c ? { mode: c.mode, cur: c.cur, index: c.index, keys: c.keys.slice(), threshold: thresholdPx(), expandAll: (typeof navExpandAll !== 'undefined') ? !!navExpandAll : null } : null; },
+    state: function () { var c = getCtx(); return c ? { mode: c.mode, cur: c.cur, index: c.index, keys: c.keys.slice(), threshold: thresholdPx(), expandAll: isExpandAll() } : null; },
     go: function (dir) { var c = getCtx(); if (!c) return false; var n = c.index + dir; if (n < 0 || n >= c.keys.length) return false; return doSwitch(c, dir); },
     _modalOpen: function () { return !!modalOpen(); },
     _selectionActive: function () { return selectionActive(); },
@@ -27200,14 +27200,15 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     _dbg: function (x, y) { var t = document.elementFromPoint(x, y); return { tag: t && t.tagName, cls: t && String(t.className || '').slice(0, 60), excl: excludedTarget(t), ta: badTouchAction(t), chain: scrollChain(t), modal: modalOpen(), sel: selectionActive(), ctx: getCtx() }; }
   };
 
-  var EXCL_SEL = 'input, textarea, select, option, [contenteditable]:not([contenteditable="false"]), .leaflet-container, .leaflet-pane, .leaflet-control, canvas, video, audio, .pt70-dot, [data-pt70-dot], .gstage, [data-pt71-noswipe]';
-  var OUTER_SEL = '#pt50GlassBar, header, nav, footer, .foot, #v49Steps, #v49Dock, .v49-head, .modal, .v49-modal, .pt59-popover, #pt70Bubble, #pt71Style';
-  var LOCK_PX = 12, RATIO = 1.3;
-  var FLICK_MIN = 32, FLICK_V = 0.45, FLICK_MS = 260;
+  var EXCL_SEL = 'input, textarea, select, option, [contenteditable]:not([contenteditable="false"]), button[type="range"], .leaflet-container, .leaflet-pane, .leaflet-control, canvas, video, audio, .pt70-dot, [data-pt70-dot], .gstage, [data-pt71-noswipe]';
+  var OUTER_SEL = 'nav.quick, #quickNav, #v49Steps, #v49Dock, #pt50GlassBar, .modal, .v49-modal, .pt59-popover, #pt70Bubble, #pt71Style';
+  var LOCK_PX = 10, RATIO = 1.1;
+  var FLICK_MIN = 24, FLICK_V = 0.35, FLICK_MS = 300;
+  var HSCROLL_MIN = 10, HSCROLL_MARGIN = 4;
 
   var S = { tracking: false, decided: 0, sx: 0, sy: 0, st: 0, dx: 0, dy: 0, pt: null, ctx: null, chain: null, dir: 0 };
 
-  function thresholdPx() { return Math.round(Math.max(55, Math.min(70, window.innerWidth * 0.16))); }
+  function thresholdPx() { return Math.round(Math.max(40, Math.min(55, window.innerWidth * 0.12))); }
 
   function injectStyle() {
     if (document.getElementById('pt71Style')) return;
@@ -27224,7 +27225,7 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     (document.head || document.documentElement).appendChild(st);
   }
 
-  /* ---------- 현재 단계 탭 상태 ---------- */
+  /* ---------- 현재 단계 탭 상태 (매번 DOM에서 최신으로 읽음) ---------- */
   function isShown(el) {
     if (!el || el.hidden) return false;
     try {
@@ -27234,25 +27235,53 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
       return r.width > 1 && r.height > 1;
     } catch (e) { return false; }
   }
+  function isExpandAll() {
+    try { if (typeof navExpandAll !== 'undefined' && navExpandAll) return true; } catch (e) { }
+    return false;
+  }
   function domState() {
-    var ids = (typeof SECTIONS !== 'undefined' && SECTIONS) ? SECTIONS.map(function (s) { return s.id; }) : [];
-    if (!ids.length) return null;
-    var cur = (typeof activeId !== 'undefined') ? activeId : ids[0];
-    var idx = ids.indexOf(cur); if (idx < 0) idx = 0;
+    var tabs = document.querySelectorAll('#quickNav .tabbtn[data-target]');
+    var ids = [];
+    for (var i = 0; i < tabs.length; i++) {
+      var t = tabs[i].getAttribute('data-target');
+      if (t && ids.indexOf(t) < 0) ids.push(t);
+    }
+    if (!ids.length && typeof SECTIONS !== 'undefined' && SECTIONS) {
+      ids = SECTIONS.map(function (s) { return s.id; });
+    }
+    if (ids.length < 2) return null;
+    var cur = '';
+    try { if (typeof activeId !== 'undefined' && activeId && ids.indexOf(activeId) >= 0) cur = activeId; } catch (e) { }
+    if (!cur) {
+      var on = document.querySelector('#quickNav .tabbtn[aria-current="true"]');
+      if (on) cur = on.getAttribute('data-target') || '';
+    }
+    if (!cur || ids.indexOf(cur) < 0) cur = ids[0];
+    var idx = ids.indexOf(cur);
     return { mode: 'dom', keys: ids, index: idx, cur: ids[idx] };
   }
   function ovState() {
     var tabs = Array.prototype.map.call(document.querySelectorAll('#v49Steps .v49-step[data-v49-step]'), function (b) { return b.getAttribute('data-v49-step'); });
-    if (!tabs.length) return null;
-    var cur = String((typeof V49 !== 'undefined' && V49 && V49.step) ? V49.step : 1);
-    var idx = tabs.indexOf(cur); if (idx < 0) idx = 0;
+    if (tabs.length < 2) return null;
+    var cur = '';
+    try { cur = String((typeof V49 !== 'undefined' && V49 && V49.step) ? V49.step : ''); } catch (e) { }
+    if (tabs.indexOf(cur) < 0) {
+      var on = document.querySelector('#v49Steps .v49-step.on');
+      cur = on ? (on.getAttribute('data-v49-step') || '') : '';
+    }
+    if (tabs.indexOf(cur) < 0) cur = tabs[0];
+    var idx = tabs.indexOf(cur);
     return { mode: 'ov', keys: tabs, index: idx, cur: tabs[idx] };
   }
   function getCtx() {
     try {
-      var b = document.body;
-      if (b.classList.contains('v49-on') && isShown(document.getElementById('v49Steps')) && typeof V49 !== 'undefined' && V49) return ovState();
-      if (b.classList.contains('nav-tab-mode') && !b.classList.contains('no-city') && !b.classList.contains('overseas-mode') && typeof CITY !== 'undefined' && CITY && isShown(document.querySelector('nav.quick'))) return domState();
+      if (isExpandAll()) return null;                                  /* 전체 펼치기 모드만 제외 */
+      var ovBar = document.getElementById('v49Steps');
+      if (ovBar && isShown(ovBar) && ovBar.querySelector('.v49-step[data-v49-step]')) return ovState();
+      var nav = document.querySelector('nav.quick');
+      var cityOn = false;
+      try { cityOn = (typeof CITY !== 'undefined' && !!CITY); } catch (e2) { }
+      if (nav && isShown(nav) && cityOn && document.querySelector('#quickNav .tabbtn[data-target]')) return domState();
     } catch (e) { }
     return null;
   }
@@ -27341,8 +27370,6 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     try {
       if (t.closest(EXCL_SEL)) return true;
       if (t.closest(OUTER_SEL)) return true;
-      if (!t.closest('#main')) return true;           /* 본문(#main) 안에서 시작한 터치만 */
-      if (t.closest('#legalFooter')) return true;
     } catch (e) { return true; }
     return false;
   }
@@ -27362,7 +27389,7 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     var out = [], el = t, n = 0;
     while (el && el.nodeType === 1 && el !== document.body && el !== document.documentElement && n < 40) {
       try {
-        if (el.scrollWidth > el.clientWidth + 4) {
+        if (el.scrollWidth > el.clientWidth + HSCROLL_MIN) {
           var ox = getComputedStyle(el).overflowX;
           if (ox === 'auto' || ox === 'scroll') out.push({ sl: el.scrollLeft, max: el.scrollWidth - el.clientWidth });
         }
@@ -27375,8 +27402,8 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     if (!chain) return false;
     for (var i = 0; i < chain.length; i++) {
       var c = chain[i];
-      if (dx < 0 && c.sl < c.max - 1) return true;   /* 손가락 ← = 그 컨테이너가 오른쪽으로 더 스크롤될 수 있음 */
-      if (dx > 0 && c.sl > 1) return true;
+      if (dx < 0 && c.sl < c.max - HSCROLL_MARGIN) return true;   /* 손가락 ← = 그 컨테이너가 오른쪽으로 더 스크롤될 수 있음 */
+      if (dx > 0 && c.sl > HSCROLL_MARGIN) return true;
     }
     return false;
   }
@@ -27420,10 +27447,10 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     S.sx = e.touches[0].clientX; S.sy = e.touches[0].clientY; S.st = Date.now();
     if (modalOpen()) return;                 /* 모달·팝업 열림 */
     if (selectionActive()) return;           /* 텍스트 선택 상태 */
-    if (excludedTarget(t)) return;           /* 입력·지도·캔버스·pt70 ○ 점·상단 바·본문 밖 */
+    if (excludedTarget(t)) return;           /* 입력·지도·캔버스·pt70 ○ 점·탭 바 */
     if (badTouchAction(t)) return;           /* touch-action:none / pan-y 영역 */
     var ctx = getCtx(); if (!ctx) return;    /* 단계 탭이 없는 화면(시작·전체 펼치기) */
-    S.ctx = ctx; S.chain = scrollChain(t); S.tracking = true; S.moved = false;
+    S.ctx = ctx; S.chain = scrollChain(t); S.tracking = true;
   }
 
   function onMove(e) {
@@ -27496,6 +27523,495 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     document.addEventListener('touchcancel', onCancel, { passive: true, capture: true });
   }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init); else init();
+})();
+
+</script>
+<!-- v72 bridge marker: 숙소·항공·기차·고속버스 1탭 예약 직행 버튼 -->
+<script>
+/* ================= 완벽한 여행 v72 — 숙소·항공·기차·고속버스 1탭 예약 직행 버튼 =================
+   · 기존 코드·데이터·v70·v71 기능은 그대로 두고, 예약 직행 버튼 UI만 추가하는 가벼운 브리지입니다.
+   · 국내 5. 숙박: 각 숙소 카드(수기 숙소 포함) 하단에 [네이버 예약] [야놀자] [여기어때] [아고다] 1탭 줄.
+   · 국내 7. 교통(#s8): [KTX·코레일] [SRT] [고속버스] [시외버스] [항공권(네이버 항공)] + 구간 안내 칩·복사 버튼.
+   · 해외 ③ 교통·숙소: [네이버 항공권] [스카이스캐너] [구글 항공편] + [아고다] [부킹닷컴] [호텔스닷컴] [구글 호텔].
+   · 모든 링크는 각 사이트의 공식 공개 검색/예약 페이지만 새 탭(target=_blank rel=noopener noreferrer)으로 엽니다.
+   · 제휴·추적 파라미터 없음. 날짜·인원이 없으면 깨진 값(NaN/undefined) 없이 이름·도시만으로 검색합니다. */
+(function () {
+  'use strict';
+  var NOTE = '결제·예약·취소는 각 공식 예약 사이트에서 진행돼요.';
+
+  /* 국내 출발지(ORIGINS id) → 가까운 공항 코드, 국내 여행지(시·군 id) → 가까운 공항 코드.
+     확실한 곳만 넣고, 비어 있으면 네이버 항공 첫 화면(https://flight.naver.com/)으로 깔끔하게 엽니다. */
+  var AIR_ORIGIN = {
+    seoul: 'GMP', yongsan: 'GMP', cheongnyangni: 'GMP', suseo: 'GMP', incheon: 'ICN', suwon: 'GMP',
+    seongnam: 'GMP', yongin: 'GMP', namyangju: 'GMP', chuncheon: 'WJU', wonju: 'WJU', gangneung: 'WJU',
+    daejeon: 'CJJ', cheongju: 'CJJ', cheonan: 'CJJ', jeonju: 'KUV', daegu: 'TAE', busan: 'PUS',
+    ulsan: 'USN', changwon: 'HIN', gwangju: 'KWJ', jeju: 'CJU'
+  };
+  var AIR_CITY = {
+    seoul: 'GMP', incheon: 'ICN', suwon: 'GMP', gapyeong: 'GMP', gangneung: 'WJU', sokcho: '',
+    chuncheon: 'WJU', taean: '', seosan: '', chungju: 'CJJ', danyang: '', gongju: 'CJJ', buyeo: 'CJJ',
+    jeonju: 'KUV', yeosu: 'RSU', suncheon: 'RSU', damyang: 'KWJ', gyeongju: 'POH', busan: 'PUS',
+    andong: 'TAE', tongyeong: 'HIN', geoje: 'PUS', pohang: 'POH', jeju: 'CJU'
+  };
+
+  function q(sel, root) { try { return (root || document).querySelector(sel); } catch (e) { return null; } }
+  function qa(sel, root) { try { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); } catch (e) { return []; } }
+  function esc(v) {
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function clean(v) { return String(v == null ? '' : v).replace(/\s+/g, ' ').trim(); }
+  function enc(v) { return encodeURIComponent(clean(v)); }
+  function withCity(name, city) {
+    name = clean(name); city = clean(city);
+    if (!name) return city;
+    if (!city) return name;
+    return name.indexOf(city) >= 0 ? name : (name + ' ' + city);
+  }
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function addDays(iso, n) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+    var p = iso.split('-').map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    d.setUTCDate(d.getUTCDate() + (Number(n) || 0));
+    return d.getUTCFullYear() + '-' + pad2(d.getUTCMonth() + 1) + '-' + pad2(d.getUTCDate());
+  }
+  function md(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    return m ? (Number(m[2]) + '/' + Number(m[3])) : '';
+  }
+  function yymmdd(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    return m ? (m[1].slice(2) + m[2] + m[3]) : '';
+  }
+  function yyyymmdd(iso) { return String(iso || '').replace(/-/g, ''); }
+  function nightsBetween(a, b) {
+    if (!a || !b || b <= a) return 0;
+    var da = Date.parse(a + 'T00:00:00Z'), db = Date.parse(b + 'T00:00:00Z');
+    if (!isFinite(da) || !isFinite(db)) return 0;
+    return Math.max(0, Math.round((db - da) / 86400000));
+  }
+  function num(v, lo, hi, def) {
+    var n = Math.round(Number(v));
+    if (!isFinite(n)) n = def;
+    return Math.max(lo, Math.min(hi, n));
+  }
+
+  /* ---------- 국내 상태 읽기 ---------- */
+  function domCtx() {
+    var city = null;
+    try { if (typeof CITY !== 'undefined' && CITY) city = CITY; } catch (e) { }
+    var cityName = city ? clean(city.name) : '';
+    var cityId = city ? clean(city.id) : '';
+    var people = 0, nights = 0;
+    try { people = num(calcState.people, 0, 10, 0); } catch (e) { }
+    try { nights = num(calcState.nights, 0, 30, 0); } catch (e) { }
+    var s = clean((q('#tripStart') || {}).value || '');
+    var e = clean((q('#tripEnd') || {}).value || '');
+    var ci = '', co = '';
+    if (s && e && e > s) { ci = s; co = e; }
+    else if (s && nights > 0) { ci = s; co = addDays(s, nights); }
+    else if (s) { ci = s; }
+    /* v45 검색 바와 같은 기준(다도시 구간별 날짜·인원) */
+    try {
+      if (typeof staySearchCtx === 'function' && city) {
+        var sc = staySearchCtx();
+        if (sc) {
+          if (sc.checkin) { ci = clean(sc.checkin); co = clean(sc.checkout || co); }
+          if (!people && sc.adults) people = num(sc.adults, 0, 10, 0);
+        }
+      }
+    } catch (e2) { }
+    var oid = '', oname = '';
+    try { if (typeof origin !== 'undefined' && origin && !origin.custom) { oid = clean(origin.id); oname = clean(origin.name); } } catch (e3) { }
+    if (!oname) {
+      var sel = q('#originSelect');
+      if (sel && sel.value && sel.value !== '__input' && sel.value !== 'custom') {
+        var op = sel.options[sel.selectedIndex];
+        oname = op ? clean(op.textContent) : '';
+        oid = clean(sel.value);
+      }
+    }
+    return {
+      isOv: false,
+      cityId: cityId, cityName: cityName, people: people, nights: nights,
+      checkin: ci, checkout: co,
+      startDate: s || ci, endDate: (s && e && e > s) ? e : co,
+      originId: oid, originName: oname,
+      airFrom: (oid && AIR_ORIGIN[oid]) ? AIR_ORIGIN[oid] : '',
+      airTo: (cityId && AIR_CITY[cityId]) ? AIR_CITY[cityId] : ''
+    };
+  }
+
+  /* ---------- 해외(③ 교통·숙소) 상태 읽기 ---------- */
+  function ovCtx(m) {
+    m = m || (typeof v49DestMeta === 'function' ? v49DestMeta() : null);
+    if (!m) return null;
+    var d = { start: '', end: '' };
+    try { if (typeof v49Dates === 'function') d = v49Dates() || d; } catch (e) { }
+    var c = {};
+    try { if (typeof V49 !== 'undefined' && V49 && V49.concept) c = V49.concept; } catch (e2) { }
+    var people = num(c.people, 1, 10, 1);
+    var nights = num(c.nights, 0, 14, 0);
+    var start = clean(d.start || ''), end = clean(d.end || '');
+    if (start && !end && nights > 0) end = addDays(start, nights);
+    if (start && end) nights = nightsBetween(start, end) || nights;
+    var code = clean(m.code || '').toUpperCase();
+    var enName = clean(m.name);
+    try { if (typeof v49EnName === 'function') { var en = v49EnName(m); if (en) enName = clean(en); } } catch (e3) { }
+    return {
+      isOv: true, cityName: clean(m.name), enName: enName, code: code,
+      start: start, end: end, people: people, nights: nights,
+      checkin: start, checkout: end
+    };
+  }
+
+  /* ---------- 링크 만들기 (공식 공개 페이지만 · 제휴/추적 파라미터 없음) ---------- */
+  function domStayLinks(name, cx) {
+    var qq = withCity(name, cx.cityName) || '숙소';
+    var ci = cx.checkin || '', co = cx.checkout || '';
+    var nt = nightsBetween(ci, co) || cx.nights || 0;
+    var ad = cx.people || 0;
+    return {
+      naver: 'https://map.naver.com/p/search/' + enc(qq),
+      yanolja: 'https://www.yanolja.com/search/' + enc(qq),
+      yeogi: 'https://www.yeogi.com/domestic-accommodations?keyword=' + enc(qq),
+      agoda: 'https://www.agoda.com/ko-kr/search?q=' + enc(qq)
+        + (ci ? '&checkIn=' + enc(ci) + (nt > 0 ? '&los=' + nt : '') : '')
+        + (ad ? '&adults=' + ad + '&rooms=1' : '')
+    };
+  }
+  function ovStayLinks(name, cx) {
+    var qq = withCity(name, cx.cityName) || '호텔';
+    var ci = cx.start || '', co = cx.end || '';
+    var nt = cx.nights || nightsBetween(ci, co) || 0;
+    var ad = cx.people || 1;
+    var gq = qq + ' 호텔' + (ci && co ? ' ' + ci + ' ~ ' + co : '');
+    return {
+      agoda: 'https://www.agoda.com/ko-kr/search?q=' + enc(qq)
+        + (ci ? '&checkIn=' + enc(ci) + (nt > 0 ? '&los=' + nt : '') : '')
+        + '&adults=' + ad + '&rooms=1',
+      booking: 'https://www.booking.com/searchresults.ko.html?ss=' + enc(qq)
+        + (ci && co ? '&checkin=' + enc(ci) + '&checkout=' + enc(co) : '')
+        + '&group_adults=' + ad + '&no_rooms=1&group_children=0&selected_currency=KRW',
+      hotels: 'https://kr.hotels.com/Hotel-Search?destination=' + enc(qq)
+        + (ci && co ? '&startDate=' + enc(ci) + '&endDate=' + enc(co) : '')
+        + '&adults=' + ad,
+      ghotel: 'https://www.google.com/travel/search?q=' + enc(gq) + '&hl=ko&gl=kr'
+    };
+  }
+  function domFlightUrl(cx) {
+    var dt = cx.startDate || cx.checkin || '';
+    var from = cx.airFrom, to = cx.airTo, ad = cx.people || 1;
+    if (from && to && from !== to && /^\d{4}-\d{2}-\d{2}$/.test(dt)) {
+      var path = '/flights/domestic/' + from + '-' + to + '-' + yyyymmdd(dt);
+      var en = cx.endDate || cx.checkout || '';
+      if (en && en > dt) path += '/' + to + '-' + from + '-' + yyyymmdd(en);
+      return 'https://flight.naver.com' + path + '?adult=' + ad + '&child=0&infant=0&fareType=YC';
+    }
+    return 'https://flight.naver.com/';
+  }
+  function ovFlightLinks(cx) {
+    var code = cx.code, people = cx.people || 1, st = cx.start, en = cx.end;
+    var gq = 'Flights to ' + (cx.enName || cx.cityName) + ' from Seoul' + (st && en ? ' ' + st + ' to ' + en : '') + ' ' + people + ' adults';
+    var sky = 'https://www.skyscanner.co.kr/';
+    if (code) {
+      sky = 'https://www.skyscanner.co.kr/transport/flights/sel/' + enc(code.toLowerCase()) + '/'
+        + (st && en ? yymmdd(st) + '/' + yymmdd(en) + '/' : '')
+        + '?adultsv2=' + people + '&cabinclass=economy&currency=KRW&locale=ko-KR';
+    }
+    var naver = 'https://flight.naver.com/';
+    if (code && /^\d{4}-\d{2}-\d{2}$/.test(st)) {
+      var path = '/flights/international/SEL-' + code + '-' + yyyymmdd(st);
+      if (en && en > st) path += '/' + code + '-SEL-' + yyyymmdd(en);
+      naver = 'https://flight.naver.com' + path + '?adult=' + people + '&child=0&infant=0&fareType=Y';
+    }
+    return {
+      naver: naver,
+      skyscanner: sky,
+      google: 'https://www.google.com/travel/flights?hl=ko&q=' + enc(gq)
+    };
+  }
+
+  function dateCtxLine(cx, isOv) {
+    var bits = [];
+    if (cx.checkin && cx.checkout) bits.push('📅 ' + md(cx.checkin) + '~' + md(cx.checkout));
+    else if (cx.checkin) bits.push('📅 ' + md(cx.checkin));
+    if (cx.people) bits.push('👥 ' + cx.people + (isOv ? '명' : '명'));
+    return bits.join(' · ');
+  }
+
+  function pill(key, label, href, title) {
+    return '<a class="pt72-pill" data-pt72="' + esc(key) + '" href="' + esc(href) + '" target="_blank" rel="noopener noreferrer" title="' + esc(title || label) + '">' + esc(label) + '</a>';
+  }
+
+  /* ---------- 숙소 카드 1탭 예약 직행 줄 ---------- */
+  function stayRowHTML(name, cx, isOv) {
+    var html = '<div class="pt72-book-h">🎫 1탭 예약 직행</div>';
+    if (isOv) {
+      var L = ovStayLinks(name, cx);
+      html += pill('agoda', '🏨 아고다', L.agoda, name + ' 아고다 공식 검색 (새 탭)')
+        + pill('booking', '🛏️ 부킹닷컴', L.booking, name + ' 부킹닷컴 공식 검색 (새 탭)')
+        + pill('hotels', '🏩 호텔스닷컴', L.hotels, name + ' 호텔스닷컴 공식 검색 (새 탭)')
+        + pill('ghotel', '🔎 구글 호텔', L.ghotel, name + ' 구글 호텔 검색 (새 탭)');
+    } else {
+      var D = domStayLinks(name, cx);
+      html += pill('naver', '🟢 네이버 예약', D.naver, name + ' 네이버 지도 검색 (새 탭)')
+        + pill('yanolja', '🛎️ 야놀자', D.yanolja, name + ' 야놀자 공식 검색 (새 탭)')
+        + pill('yeogi', '🏠 여기어때', D.yeogi, name + ' 여기어때 공식 검색 (새 탭)')
+        + pill('agoda', '🏨 아고다', D.agoda, name + ' 아고다 공식 검색 (새 탭)');
+    }
+    var dl = dateCtxLine(cx, isOv);
+    html += '<div class="pt72-note">' + esc(NOTE) + (dl ? ' <span class="pt72-ctx">· ' + esc(dl) + '</span>' : '') + '</div>';
+    return html;
+  }
+
+  /* ---------- 국내 7. 교통 바로 예매하기 바 ---------- */
+  function routeChipText(cx) {
+    var from = cx.originName || '', to = cx.cityName || '';
+    var route = (from && to) ? (from + ' → ' + to) : (from || to || '여행지 미선택');
+    var d = md(cx.startDate || cx.checkin);
+    return route + (d ? ' · ' + d : '');
+  }
+  function transportBarHTML(cx) {
+    var flight = domFlightUrl(cx);
+    var chip = routeChipText(cx);
+    var bits = [];
+    if (cx.checkin) bits.push('📅 ' + md(cx.checkin) + (cx.checkout ? '~' + md(cx.checkout) : ''));
+    if (cx.people) bits.push('👥 ' + cx.people + '명');
+    var html = '<div class="pt72-tbar-h"><span class="pt72-tbar-title">🎫 바로 예매하기</span>'
+      + '<span class="pt72-chip" id="pt72RouteChip">🚩 ' + esc(chip) + '</span>'
+      + '<button type="button" class="pt72-pill copy" id="pt72CopyRoute" data-pt72="copy" title="출발지 → 도착지 · 날짜를 복사해 코레일톡·KOBUS 앱에 붙여넣기">📋 구간 복사</button>'
+      + '<span class="pt72-copy-ok" id="pt72CopyState" aria-live="polite"></span></div>'
+      + '<div class="pt72-pills">'
+      + pill('ktx', '🚄 KTX·코레일', 'https://www.letskorail.com/', '코레일(KTX) 공식 예매 사이트 (새 탭)')
+      + pill('srt', '🚄 SRT', 'https://etk.srail.kr/main.do', 'SRT 공식 예매 사이트 (새 탭)')
+      + pill('kobus', '🚌 고속버스', 'https://www.kobus.co.kr/main.do', '고속버스(코버스) 공식 예매 사이트 (새 탭)')
+      + pill('txbus', '🚌 시외버스', 'https://txbus.t-money.co.kr/', '시외버스(티머니) 공식 예매 사이트 (새 탭)')
+      + pill('naverflight', '✈️ 항공권(네이버 항공)', flight, '네이버 항공권 공식 검색 (새 탭)')
+      + '</div>'
+      + '<div class="pt72-note">' + esc(NOTE) + (bits.length ? ' <span class="pt72-ctx">· ' + esc(bits.join(' · ')) + '</span>' : '') + '</div>';
+    return html;
+  }
+
+  /* ---------- 해외 ③ 교통·숙소 1탭 예약 직행 바 ---------- */
+  function ovBarHTML(cx) {
+    var F = ovFlightLinks(cx), L = ovStayLinks('', cx);
+    var bits = [];
+    if (cx.cityName) bits.push((cx.isOv ? '🌏 ' : '') + cx.cityName);
+    if (cx.start && cx.end) bits.push('📅 ' + md(cx.start) + '~' + md(cx.end));
+    else if (cx.start) bits.push('📅 ' + md(cx.start));
+    bits.push('👥 ' + cx.people + '명');
+    var html = '<div class="pt72-tbar-h"><span class="pt72-tbar-title">🎫 1탭 예약 직행</span>'
+      + '<span class="pt72-chip">' + esc(bits.join(' · ')) + '</span></div>'
+      + '<div class="pt72-grp"><span class="pt72-glabel">✈️ 항공권</span>'
+      + pill('naverflight', '네이버 항공권', F.naver, '네이버 항공권 국제선 공식 검색 (새 탭)')
+      + pill('skyscanner', '스카이스캐너', F.skyscanner, '스카이스캐너 공식 검색 (새 탭)')
+      + pill('gflight', '구글 항공편', F.google, '구글 항공편 공식 검색 (새 탭)')
+      + '</div>'
+      + '<div class="pt72-grp"><span class="pt72-glabel">🏨 숙소</span>'
+      + pill('agoda', '아고다', L.agoda, '아고다 공식 검색 (새 탭)')
+      + pill('booking', '부킹닷컴', L.booking, '부킹닷컴 공식 검색 (새 탭)')
+      + pill('hotels', '호텔스닷컴', L.hotels, '호텔스닷컴 공식 검색 (새 탭)')
+      + pill('ghotel', '구글 호텔', L.ghotel, '구글 호텔 검색 (새 탭)')
+      + '</div>'
+      + '<div class="pt72-note">' + esc(NOTE) + '</div>';
+    return html;
+  }
+
+  /* ---------- DOM 반영 ---------- */
+  function setIfChanged(el, sig, html) {
+    if (el.getAttribute('data-pt72-sig') === sig) return false;
+    el.innerHTML = html;
+    el.setAttribute('data-pt72-sig', sig);
+    return true;
+  }
+  function decorateStays() {
+    var cx = domCtx();
+    if (!cx.cityName) return;
+    var base = [cx.cityName, cx.checkin, cx.checkout, cx.people, cx.nights].join('|');
+    qa('#stayList .place[data-staycard]').forEach(function (card) {
+      var h = q('h4', card); if (!h) return;
+      var name = clean(h.textContent); if (!name) return;
+      var row = null;
+      var kids = card.children;
+      for (var i = 0; i < kids.length; i++) { if (kids[i].getAttribute && kids[i].getAttribute('data-pt72-for') === 'stay') { row = kids[i]; break; } }
+      if (!row) { row = document.createElement('div'); row.className = 'pt72-book'; row.setAttribute('data-pt72-for', 'stay'); card.appendChild(row); }
+      setIfChanged(row, base + '|' + name, stayRowHTML(name, cx, false));
+    });
+    qa('#csList5 .cs-item[data-cs-item]').forEach(function (item) {
+      var nm = q('.cs-inm', item); if (!nm) return;
+      var name = clean(nm.textContent); if (!name) return;
+      var row = null;
+      var kids = item.children;
+      for (var i = 0; i < kids.length; i++) { if (kids[i].className && String(kids[i].className).indexOf('pt72-book') >= 0) { row = kids[i]; break; } }
+      if (!row) { row = document.createElement('div'); row.className = 'pt72-book pt72-book-cs'; row.setAttribute('data-pt72-for', 'cs'); item.appendChild(row); }
+      setIfChanged(row, base + '|cs|' + name, stayRowHTML(name, cx, false));
+    });
+  }
+  function ensureTransportBar() {
+    var s8 = q('#s8'); if (!s8) return;
+    var bar = q('#pt72TransportBar', s8);
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'pt72TransportBar'; bar.className = 'pt72-tbar'; bar.setAttribute('data-pt72-for', 'transport');
+      var desc = q('.sec-desc', s8);
+      if (desc && desc.parentNode === s8) s8.insertBefore(bar, desc.nextSibling); else s8.insertBefore(bar, s8.firstChild);
+    }
+    var cx = domCtx();
+    var sig = [cx.originName, cx.cityName, cx.startDate, cx.endDate, cx.checkin, cx.checkout, cx.people, cx.airFrom, cx.airTo].join('|');
+    setIfChanged(bar, sig, transportBarHTML(cx));
+  }
+  function ensureOvBar() {
+    var body = q('#v49Body'); if (!body) return;
+    var step = 0;
+    try { if (typeof V49 !== 'undefined' && V49) step = Number(V49.step) || 0; } catch (e) { }
+    if (step !== 3) return;
+    var m = null;
+    try { m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null; } catch (e2) { }
+    if (!m || m.type !== 'ov') return;
+    var panel = q('.v49-panel', body); if (!panel) return;
+    var cx = ovCtx(m); if (!cx) return;
+    var bar = q('#pt72OvBar', panel);
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.id = 'pt72OvBar'; bar.className = 'pt72-tbar'; bar.setAttribute('data-pt72-for', 'ov');
+      var psub = q('.v49-psub', panel);
+      if (psub && psub.parentNode === panel) panel.insertBefore(bar, psub.nextSibling); else panel.insertBefore(bar, panel.firstChild);
+    }
+    var sig = [cx.cityName, cx.enName, cx.code, cx.start, cx.end, cx.people, cx.nights].join('|');
+    setIfChanged(bar, sig, ovBarHTML(cx));
+    qa('#v49StayList .v49-item[data-v49-stay]').forEach(function (item) {
+      var bEl = q('.v49-grow b', item); if (!bEl) return;
+      var name = clean(bEl.textContent); if (!name) return;
+      var row = null;
+      var kids = item.children;
+      for (var i = 0; i < kids.length; i++) { if (kids[i].getAttribute && kids[i].getAttribute('data-pt72-for') === 'ov-stay') { row = kids[i]; break; } }
+      if (!row) { row = document.createElement('div'); row.className = 'pt72-book'; row.setAttribute('data-pt72-for', 'ov-stay'); item.appendChild(row); }
+      setIfChanged(row, sig + '|' + name, stayRowHTML(name, cx, true));
+    });
+  }
+
+  var _timer = 0;
+  function refreshAll() {
+    try { ensureTransportBar(); } catch (e) { }
+    try { decorateStays(); } catch (e2) { }
+    try { ensureOvBar(); } catch (e3) { }
+  }
+  function schedule() {
+    if (_timer) return;
+    _timer = setTimeout(function () { _timer = 0; refreshAll(); }, 60);
+  }
+
+  /* ---------- 구간 복사 ---------- */
+  function legacyCopy(txt) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = txt; ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+      document.body.appendChild(ta);
+      ta.select(); ta.setSelectionRange(0, ta.value.length);
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      ta.remove();
+      return ok;
+    } catch (e2) { return false; }
+  }
+  function doCopy(txt) {
+    var p = null;
+    try { if (navigator.clipboard && navigator.clipboard.writeText) p = navigator.clipboard.writeText(txt); } catch (e) { p = null; }
+    if (p && p.then) {
+      return p.then(function () { return true; }, function () { return legacyCopy(txt); });
+    }
+    return Promise.resolve(legacyCopy(txt));
+  }
+  function copyFeedback(ok) {
+    var st = q('#pt72CopyState');
+    if (st) {
+      st.textContent = ok ? '복사됨 ✓' : '복사 실패 — 길게 눌러 직접 복사해 주세요';
+      st.classList.toggle('err', !ok);
+      setTimeout(function () { if (st) { st.textContent = ''; st.classList.remove('err'); } }, 2200);
+    }
+    try {
+      if (typeof showToast === 'function') {
+        showToast(ok ? ('📋 「' + window.__pt72.lastCopy + '」 복사했어요 — 코레일톡·KOBUS 앱에 붙여넣어 보세요.') : '구간을 복사하지 못했어요. 안내 칩을 길게 눌러 복사해 주세요.', !ok);
+      }
+    } catch (e) { }
+  }
+  function onCopy(e) {
+    if (e) { try { e.preventDefault(); } catch (er) { } }
+    var txt = routeChipText(domCtx());
+    window.__pt72.lastCopy = txt;
+    doCopy(txt).then(copyFeedback);
+  }
+
+  /* ---------- 스타일 ---------- */
+  function injectStyle() {
+    if (document.getElementById('pt72Style')) return;
+    var st = document.createElement('style');
+    st.id = 'pt72Style';
+    st.textContent = [
+      '.pt72-book{width:100%;max-width:100%;flex:0 0 auto;box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;padding-top:8px;border-top:1px dashed var(--pt50-bd-bcdcf7,#cfe0f2);min-width:0;}',
+      '.pt72-book.pt72-book-cs{margin-top:2px;padding-top:6px;}',
+      '.pt72-book-h{flex:0 0 100%;font-size:11.5px;font-weight:900;color:var(--pt50-fg-1c5f9e,#1c5f9e);letter-spacing:-.01em;}',
+      '.pt72-pill{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:30px;padding:5px 10px;border-radius:999px;border:1px solid var(--pt50-bd-bcdcf7,#bcdcf7);background:var(--pt50-bg-f2faff,#f2faff);color:var(--pt50-fg-0f3d5e,#0f3d5e);font-size:11.5px;font-weight:800;line-height:1.2;letter-spacing:-.01em;text-decoration:none;white-space:nowrap;cursor:pointer;box-sizing:border-box;font-family:inherit;transition:background .12s ease,border-color .12s ease,transform .08s ease;}',
+      '.pt72-pill:hover{border-color:var(--pt50-bd-7fb6ea,#7fb6ea);background:var(--pt50-bg-eaf5ff,#eaf5ff);}',
+      '.pt72-pill:active{transform:scale(.97);}',
+      '.pt72-pill:focus-visible{outline:2px solid var(--sky-400,#38bdf8);outline-offset:2px;}',
+      '.pt72-pill[data-pt72="naver"]{border-color:var(--pt50-bd-b6e3ce,#b6e3ce);background:var(--pt50-bg-eafaf1,#eafaf1);color:var(--pt50-fg-0d6b45,#0d6b45);}',
+      '.pt72-pill[data-pt72="ktx"],.pt72-pill[data-pt72="srt"]{border-color:var(--pt50-bd-bcdcf7,#bcdcf7);background:var(--pt50-bg-eaf5ff,#eaf5ff);color:var(--pt50-fg-0b568f,#0b568f);}',
+      '.pt72-pill[data-pt72="kobus"],.pt72-pill[data-pt72="txbus"]{border-color:var(--pt50-bd-ffe2b8,#ffe2b8);background:var(--pt50-bg-fff8ec,#fff8ec);color:var(--pt50-fg-8a4b00,#8a4b00);}',
+      '.pt72-pill[data-pt72="naverflight"]{border-color:var(--pt50-bd-b6e3ce,#b6e3ce);background:var(--pt50-bg-eafaf1,#eafaf1);color:var(--pt50-fg-0d6b45,#0d6b45);}',
+      '.pt72-pill.copy{border-style:dashed;background:var(--pt50-bg-ffffff,#fff);}',
+      '.pt72-tbar{margin:10px 0 4px;padding:10px 12px;border:1px solid var(--pt50-bd-bcdcf7,#bcdcf7);border-radius:14px;background:linear-gradient(180deg,var(--pt50-bg-f7fcff,#f7fcff),var(--pt50-bg-eef7ff,#eef7ff));min-width:0;}',
+      '.pt72-tbar-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;}',
+      '.pt72-tbar-title{font-size:12.5px;font-weight:900;color:var(--pt50-fg-0f3d5e,#0f3d5e);letter-spacing:-.01em;}',
+      '.pt72-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:4px 9px;border-radius:999px;border:1px solid var(--pt50-bd-cfe6f9,#cfe6f9);background:var(--pt50-bg-ffffff,#fff);color:var(--pt50-fg-17324a,#17324a);font-size:11.5px;font-weight:800;line-height:1.25;overflow-wrap:anywhere;min-width:0;}',
+      '.pt72-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;min-width:0;}',
+      '.pt72-grp{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;min-width:0;}',
+      '.pt72-glabel{flex:0 0 auto;font-size:11px;font-weight:900;color:var(--pt50-fg-54718a,#54718a);letter-spacing:-.01em;}',
+      '.pt72-note{flex:0 0 100%;font-size:10.5px;line-height:1.4;font-weight:700;color:var(--pt50-fg-54718a,#54718a);margin-top:2px;overflow-wrap:anywhere;}',
+      '.pt72-ctx{color:var(--pt50-fg-1c5f9e,#1c5f9e);font-weight:800;}',
+      '.pt72-copy-ok{font-size:11px;font-weight:900;color:var(--pt50-fg-0d6b45,#0d6b45);}',
+      '.pt72-copy-ok.err{color:var(--pt50-fg-c0392b,#c0392b);}',
+      '@media(max-width:420px){.pt72-pill{font-size:11px;padding:5px 8px;min-height:30px;}.pt72-tbar{padding:9px 10px;}}',
+      '@media (prefers-reduced-motion: reduce){.pt72-pill{transition:none;}}'
+    ].join('\n');
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  /* ---------- 이벤트·관찰 ---------- */
+  function observe() {
+    try {
+      var mo = new MutationObserver(schedule);
+      ['s8', 'stayList', 'csList5', 'v49Body'].forEach(function (id) {
+        var el = document.getElementById(id);
+        if (el) mo.observe(el, { childList: true, subtree: true });
+      });
+    } catch (e) { }
+    document.addEventListener('input', schedule, true);
+    document.addEventListener('change', schedule, true);
+    document.addEventListener('click', function (e) {
+      var t = e.target;
+      if (t && t.closest && t.closest('#pt72CopyRoute')) { onCopy(e); return; }
+      schedule();
+    }, true);
+  }
+
+  window.__pt72 = {
+    version: 'v72',
+    lastCopy: '',
+    refresh: refreshAll,
+    ctx: domCtx,
+    ovCtx: function () { try { return ovCtx(); } catch (e) { return null; } },
+    routeChipText: function () { return routeChipText(domCtx()); },
+    urls: { domStayLinks: domStayLinks, ovStayLinks: ovStayLinks, domFlightUrl: domFlightUrl, ovFlightLinks: ovFlightLinks }
+  };
+
+  function init() { injectStyle(); refreshAll(); observe(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+  window.addEventListener('load', function () { setTimeout(refreshAll, 200); });
 })();
 
 </script>
