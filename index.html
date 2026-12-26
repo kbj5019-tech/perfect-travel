@@ -23558,6 +23558,14 @@ function v49OnRootClick(e) {
     const npos = pos + dir;
     if (pos >= 0 && npos >= 0 && npos < slots.length) {
       const a = slots[pos], b = slots[npos], tmp = V49.itin[a]; V49.itin[a] = V49.itin[b]; V49.itin[b] = tmp;
+      /* v84 — 자리만 바꾸면 시각이 뒤섞여 시간 역전·체류 0분이 생기므로, 그 날의 시각 슬롯을 새 순서대로 다시 배정 + 최소 20분 보장 */
+      try {
+        const dayItems = slots.map(function (i) { return V49.itin[i]; });
+        const sortedTimes = dayItems.map(function (x) { return x.time || ''; }).filter(Boolean).sort();
+        let ti = 0;
+        dayItems.forEach(function (x) { if (x.time) x.time = sortedTimes[ti++] || x.time; });
+        if (typeof window.v77NormalizeDay === 'function') window.v77NormalizeDay(day);
+      } catch (e84u) { }
       v49Persist(); v49RenderStep();
     }
     return;
@@ -23611,7 +23619,27 @@ function v49OnChange(e) {
   if (t.id === 'v49CourseStart') { v49CourseObj().start = String(t.value || '09:00').slice(0, 5); v49Persist(); return; }
   if (d && d.v49ItinTime) {
     const it = (V49.itin || []).find(function (x) { return x.id === d.v49ItinTime; });
-    if (it) { it.time = String(t.value || '').slice(0, 5); V49.itin.sort(function (a, b) { const ka = v49Int(a.day, 1, 15) - v49Int(b.day, 1, 15); if (ka) return ka; return (a.time || '99:99').localeCompare(b.time || '99:99'); }); v49Persist(); v49RenderStep(); v49AfterStateChange(); }
+    if (it) {
+      const tv = String(t.value || '').slice(0, 5);
+      if (typeof v77ParseHM === 'function' && v77ParseHM(tv) == null) { v49RenderStep(); return; }  /* v84 — 잘못된/빈 시각은 되돌림 */
+      const cday = v49Int(it.day, 1, 15);
+      /* v84 — 하루(23:59) 안에 최소 체류 20분이 들어가지 않는 시각이면 되돌림 */
+      try {
+        const pvItems = (V49.itin || []).filter(function (x) { return v49Int(x.day, 1, 15) === cday && v77ParseHM(x.id === it.id ? tv : x.time) != null; }).map(function (x) { return { it: x, t: v77ParseHM(x.id === it.id ? tv : x.time) }; });
+        pvItems.sort(function (a, b) { return a.t - b.t; });
+        let pr = pvItems.length ? pvItems[0].t : 0, fits = true;
+        for (let pi = 1; pi < pvItems.length; pi++) {
+          const mt = pr + Math.max(20, v77DefDwell(pvItems[pi - 1].it));
+          if (mt > 23 * 60 + 59) { fits = false; break; }
+          pr = Math.max(pvItems[pi].t, mt);
+        }
+        if (!fits) { showToast('⚠️ 이 시각으로는 하루(23:59) 안에 최소 체류 20분을 지킬 수 없어 되돌렸습니다.', true); v49RenderStep(); return; }
+      } catch (e84fv) { }
+      it.time = tv;
+      V49.itin.sort(function (a, b) { const ka = v49Int(a.day, 1, 15) - v49Int(b.day, 1, 15); if (ka) return ka; return (a.time || '99:99').localeCompare(b.time || '99:99'); });
+      if (typeof window.v77NormalizeDay === 'function') { try { window.v77NormalizeDay(cday); } catch (e84t) { } }  /* v84 — 시간순 정렬 + 최소 체류 20분 보장(뒤 일정 밀어내기) */
+      v49Persist(); v49RenderStep(); v49AfterStateChange();
+    }
     return;
   }
   if (t.id === 'v49CourseEnd') { v49CourseObj().end = String(t.value || '17:00').slice(0, 5); v49Persist(); return; }
@@ -27665,6 +27693,44 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     return { cityId: cityId, day: dayIdx, items: items, keys: keys, active: act, sig: sig, startT: act.length ? act[0].baseT : null, mode: 'fixed' };
   }
 
+  /* v84 — 국내 타임라인 불변식(체류 >= 20분 · 시간 순차 증가 · 역전 0) 도우미 */
+  function pt70FreeKeep(a) {
+    if (!a || !visitKind(a.kind)) return 0;
+    var bd = (a.baseDwell != null) ? a.baseDwell : (a.baseDur || 0);
+    return Math.max(0, Math.min(a.baseDur || 0, MIN_DUR + (a.baseDur || 0) - bd));
+  }
+  function pt70NeedSlot(a) {
+    var tr = a.travel || 0;
+    if (visitKind(a.kind)) return tr + Math.max(MIN_DUR, pt70FreeKeep(a));   /* v84 — 방문 행 최소 20분 체류 간격 보장 */
+    return Math.max(tr, Math.min(MIN_DUR, (a.dur || 0) + tr));               /* 비방문(이동·대기·숙소) 행: 기본 간격 유지 */
+  }
+  function pt70FreeClampT(m, k, tNew) {
+    var act = m.active, a = act[k]; if (!a) return 0;
+    var lo = MIN_T, hi = MAX_T;
+    if (k > 0) { var p = act[k - 1]; lo = Math.max(lo, p.t + pt70NeedSlot(p)); }
+    if (k < act.length - 1) { var n = act[k + 1]; hi = Math.min(hi, n.t - pt70NeedSlot(a)); }
+    if (hi < lo) return a.t;
+    return clamp(tNew, lo, hi);
+  }
+  /* 저장된 자유 이동 시각이 뒤집혔거나 최소 간격이 깨졌으면 시간순으로 안전 복구 */
+  function pt70NormalizeFreeModel(m) {
+    var act = m.active; if (!act.length) return false;
+    var changed = false;
+    for (var i = 0; i < act.length; i++) {
+      var a = act[i];
+      if (i === 0) {
+        var c0 = clamp(a.t, MIN_T, MAX_T);
+        if (c0 !== a.t) { a.t = c0; changed = true; }
+      } else {
+        var p = act[i - 1];
+        var lo = Math.min(MAX_T, p.t + pt70NeedSlot(p));
+        if (a.t < lo) { a.t = lo; changed = true; }
+        if (a.t > MAX_T) { a.t = MAX_T; changed = true; }
+      }
+    }
+    return changed;
+  }
+
   function pt70RecomputeFixed(m) {
     var act = m.active; if (!act.length) return;
     var t = m.startT;
@@ -27696,16 +27762,25 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
       var st = cStore.days ? cStore.days[d] : null;
       if (st && st.sig === m.sig && st.items) {
         if (mode === 'fixed') {
+          var healed84 = false;
           m.active.forEach(function (a) {
             var o = st.items[a.key];
-            if (o && o.dur != null && isFinite(Number(o.dur))) a.dur = Math.max(0, Math.round(Number(o.dur)));
+            if (o && o.dur != null && isFinite(Number(o.dur))) {
+              var dv = Math.max(0, Math.round(Number(o.dur)));
+              var nd = visitKind(a.kind) ? Math.max(pt70MinKeep(a), dv) : dv;   /* v84 — 저장본 체류 < 20분 자동 치유 */
+              if (nd !== dv) healed84 = true;
+              a.dur = nd;
+            }
           });
           pt70RecomputeFixed(m);
+          if (healed84) { try { pt70SaveDay(m); } catch (e84f) { } }
         } else {
           m.active.forEach(function (a) {
             var o = st.items[a.key];
             if (o && o.t != null && isFinite(Number(o.t))) a.t = clamp(Math.round(Number(o.t)), MIN_T, MAX_T);
           });
+          /* v84 — 저장된 자유 이동 시각이 뒤집혔거나 최소 간격이 깨졌으면 시간순으로 안전 복구 */
+          if (pt70NormalizeFreeModel(m)) { try { pt70SaveDay(m); } catch (e84g) { } }
         }
         m.active.forEach(function (a) { a.it.tm = fmt70(a.t); });
       } else if (st) {
@@ -28263,7 +28338,7 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
       res = pt70ApplyFixedMove(m, d.k, dReq, d.snapDur);
       PT70.limitActive = res.limitHit;
     } else {
-      a.t = clamp(d.t0 + dReq, MIN_T, MAX_T);
+      a.t = pt70FreeClampT(m, d.k, d.t0 + dReq);   /* v84 — 자유 이동에서도 앞뒤 역전·체류 0분 금지 */
     }
     pt70RenderDay(m);
     pt70UpdateWarn(d.cityId);
@@ -28325,7 +28400,7 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
       m.active.forEach(function (x) { var dv = x.dur - snapDur[x.key]; if (dv) { diffs[x.key] = dv; any = true; } });
       if (any) { PT70.flash = { cityId: m.cityId, day: m.day, d: diffs }; PT70.timers.flash = setTimeout(function () { PT70.flash = null; pt70RenderDay(m); }, 2800); }
     } else {
-      a.t = clamp(a.t + delta, MIN_T, MAX_T);
+      a.t = pt70FreeClampT(m, info.k, a.t + delta);   /* v84 — 자유 이동 ↑↓도 역전 금지 */
     }
     pt70SaveDay(m);
     pt70RenderDay(m);
@@ -28341,9 +28416,10 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     clearTimeout(PT70.timers.limit); clearTimeout(PT70.timers.flash); clearTimeout(PT70.timers.lock);
     PT70.flash = null; PT70.limitActive = false;
     if (m.mode === 'free') {
-      a.t = clamp(a.t - delta, MIN_T, MAX_T);
+      var oldT84d = a.t;
+      a.t = pt70FreeClampT(m, k, a.t - delta);
       pt70SaveDay(m); pt70RenderDay(m); pt70UpdateWarn(cityId);
-      try { if (typeof showToast === 'function') showToast((delta > 0 ? '➕' : '➖') + ' 「' + a.name + '」 시작 시각을 ' + Math.abs(delta) + '분 ' + (delta > 0 ? '앞당겼습니다 (체류 여유 +' + delta + '분)' : '늦췄습니다') + '.'); } catch (e0) { }
+      try { if (typeof showToast === 'function') showToast(a.t === oldT84d ? '⚠️ 앞·뒤 일정과 겹치지 않는 범위를 넘어 더 옮길 수 없어요 (최소 체류 20분·역전 금지).' : ((delta > 0 ? '➕' : '➖') + ' 「' + a.name + '」 시작 시각을 ' + Math.abs(delta) + '분 ' + (delta > 0 ? '앞당겼습니다 (체류 여유 +' + delta + '분)' : '늦췄습니다') + '.')); } catch (e0) { }
       return true;
     }
     var snap = {}; act.forEach(function (x) { snap[x.key] = x.dur; });
@@ -28506,7 +28582,8 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
       },
       snapshot: pt70SnapshotFor, restore: pt70RestoreFor,
       model: pt70Model, reset: pt70ResetAll, toggleMode: pt70ToggleMode,
-      applyFixedMove: pt70ApplyFixedMove, recompute: pt70RecomputeFixed
+      applyFixedMove: pt70ApplyFixedMove, recompute: pt70RecomputeFixed,
+      freeClamp: pt70FreeClampT, normalizeFree: pt70NormalizeFreeModel
     };
   }
   if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded', init); else init();
@@ -29797,6 +29874,7 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
     ordered.forEach(function (x) { x.time = hadTime[x.id] ? (times[ti++] || '') : ''; });
     ordered.forEach(function (x, k) { V49.itin[slots[k]] = x; });
     V49._itinUndo = before;
+    if (typeof window.v77NormalizeDay === 'function') { try { window.v77NormalizeDay(day); } catch (e84d) { } }
     v49Persist(); v49RenderStep(); v49AfterStateChange();
     var movedName = (ordered[ids.indexOf(info.key)] || {}).place || '';
     try { showToast('🔀 「' + movedName + '」 순서를 바꿨습니다 — DAY ' + day + ' 시각도 앞 순서대로 다시 맞췄어요.'); } catch (e) { }
@@ -30471,8 +30549,95 @@ window.V77_OV_IMG = V77_OV_IMG;
   }
   function v77DefDwell(it) {
     var d = Number(it && it.dwell);
-    if (isFinite(d) && d > 0) return Math.round(d);
-    return (it && it.kind === 'meal') ? 50 : 60;
+    var w = (isFinite(d) && d > 0) ? Math.round(d) : ((it && it.kind === 'meal') ? 50 : 60);
+    return Math.max(TL.MIN_DUR, w);   /* v84 — 최소 체류 20분 절대 보장 */
+  }
+  /* v84 — 타임라인 불변식(체류 >= 20분 · 시간 순차 증가 · 역전 0) 정규화/자동 치유
+     · 시각이 뒤집혔으면 시간순으로 안정 정렬(그 날 자리만 교환)
+     · 앞 일정의 체류(want, 최소 20분)가 끝나기 전에 다음 일정이 시작하면 뒤 일정을 밀어낸다
+     · 바뀐 것이 있으면 true → 호출부에서 v49Persist() 로 저장본까지 치유 */
+  function v77NormalizeDay(day) {
+    day = v49Int(day, 1, 15);
+    var refs = [];
+    (V49.itin || []).forEach(function (it, idx) {
+      if (v49Int(it.day, 1, 15) !== day) return;
+      if (v77ParseHM(it.time) == null) return;
+      refs.push({ it: it, idx: idx });
+    });
+    if (!refs.length) return false;
+    var changed = false;
+    refs.forEach(function (r) {
+      var d = Number(r.it.dwell);
+      if (isFinite(d) && d > 0 && d < TL.MIN_DUR) { r.it.dwell = TL.MIN_DUR; changed = true; }
+    });
+    var sorted = refs.slice().sort(function (a, b) {
+      var ta = v77ParseHM(a.it.time), tb = v77ParseHM(b.it.time);
+      return (ta - tb) || (a.idx - b.idx);
+    });
+    var needSort = false;
+    for (var s0 = 0; s0 < refs.length; s0++) if (refs[s0].idx !== sorted[s0].idx) { needSort = true; break; }
+    if (needSort) {
+      for (var q0 = 0; q0 < refs.length; q0++) V49.itin[refs[q0].idx] = sorted[q0].it;
+      changed = true;
+    }
+    var items = sorted.map(function (r) { return r.it; });
+    var maxD = 23 * 60 + 59;   /* <input type=time> 표시 한계 23:59 */
+    var prevT = v77ParseHM(items[0].time);
+    if (prevT > maxD) { prevT = maxD; items[0].time = v77FmtHM(maxD); changed = true; }
+    var over84 = false;
+    for (var i = 1; i < items.length; i++) {
+      var t = v77ParseHM(items[i].time);
+      var minT = prevT + Math.max(TL.MIN_DUR, v77DefDwell(items[i - 1]));
+      if (t < minT) {
+        if (minT > maxD) over84 = true;
+        var nt = Math.min(maxD, minT);
+        var ns = v77FmtHM(nt);
+        if (items[i].time !== ns) { items[i].time = ns; changed = true; }
+        t = nt;
+      }
+      prevT = t;
+    }
+    if (over84) {
+      /* v84 — 23:59 안에 다 들어가지 않으면 마지막 일정을 23:59 에 두고 앞 일정을 체류만큼 뒤로 당겨 맞춘다 */
+      var lastPm = v77ParseHM(items[items.length - 1].time);
+      if (lastPm > maxD) { items[items.length - 1].time = v77FmtHM(maxD); changed = true; }
+      var backT = Math.min(maxD, lastPm);
+      for (var j = items.length - 2; j >= 0; j--) {
+        var wantJ = Math.max(TL.MIN_DUR, v77DefDwell(items[j]));
+        var lim = Math.max(0, backT - wantJ);
+        var cj = v77ParseHM(items[j].time);
+        if (cj > lim) { items[j].time = v77FmtHM(lim); changed = true; }
+        backT = v77ParseHM(items[j].time);
+      }
+    }
+    return changed;
+  }
+  function v77HealAll() {
+    if (typeof V49 === 'undefined' || !V49) return false;
+    var D = v49DayCount(), any = false;
+    for (var d = 1; d <= D; d++) { try { if (v77NormalizeDay(d)) any = true; } catch (e0) { } }
+    if (any) { try { v49Persist(); } catch (e1) { } }
+    return any;
+  }
+  /* v84 — 자유 이동 모드: 앞·뒤 일정과 역전되지 않도록(간격 최소 20분) 클램프 */
+  function v77FreeClampT(m, k, tNew) {
+    var act = m.active, lo = TL.MIN_T, hi = 23 * 60 + 59; /* <input type=time> 표시 가능한 최대 23:59 */
+    if (k > 0) lo = Math.max(lo, act[k - 1].t + TL.MIN_DUR);
+    if (k < act.length - 1) hi = Math.min(hi, act[k + 1].t - TL.MIN_DUR);
+    if (hi < lo) return act[k].t;
+    return Math.max(lo, Math.min(hi, tNew));
+  }
+  /* v84 — 자유 이동 중 시각 변경에 맞춰 체류·여유를 즉시 다시 계산(화면·말풍선이 실제 값과 어긋나지 않게) */
+  function v77RecomputeFreeDurs(act) {
+    for (var j = 0; j < act.length; j++) {
+      var a = act[j];
+      if (j < act.length - 1) {
+        var slot = act[j + 1].t - a.t;
+        var travel = Math.max(0, slot - a.baseDwell);
+        a.travel = travel;
+        a.dur = Math.max(0, slot - travel);
+      } else { a.dur = a.baseDwell; a.travel = 0; }
+    }
   }
   function v77TlMode() { return (typeof V49 !== 'undefined' && V49 && V49.tlMode === 'free') ? 'free' : 'fixed'; }
   function v77DayItems(day) {
@@ -30516,7 +30681,7 @@ window.V77_OV_IMG = V77_OV_IMG;
   function v77ApplyFixedMove(model, k, reqDelta, snapDur) {
     var act = model.active, last = act.length - 1, q;
     if (snapDur) act.forEach(function (x) { if (snapDur[x.id] != null) x.dur = snapDur[x.id]; });
-    function spareOf(x) { return Math.max(0, x.dur - Math.min(TL.MIN_DUR, x.baseDur)); }
+    function spareOf(x) { return Math.max(0, x.dur - TL.MIN_DUR); }   /* v84 — 체류 하한 20분 고정 */
     var limitHit = false, actual = 0;
     if (k <= 0) return { moved: 0, limitHit: false };
     if (reqDelta > 0) {
@@ -30830,7 +30995,8 @@ window.V77_OV_IMG = V77_OV_IMG;
       res = v77ApplyFixedMove(m, d.k, dReq, d.snapDur);
       TLD.limit = !!(res && res.limitHit);
     } else {
-      a.t = Math.max(TL.MIN_T, Math.min(TL.MAX_T, d.t0 + dReq));
+      a.t = v77FreeClampT(m, d.k, d.t0 + dReq);   /* v84 — 자유 이동에서도 앞뒤 역전·체류 0분 금지 */
+      v77RecomputeFreeDurs(m.active);
     }
     v77SyncDom(m, { mode: d.mode, snapDur: d.snapDur });
     v77UpdateBubble(d, res);
@@ -30852,6 +31018,7 @@ window.V77_OV_IMG = V77_OV_IMG;
       m.active.forEach(function (x) { var dv = Math.round(x.dur - d.snapDur[x.id]); if (dv) { diffs[x.id] = dv; any = true; } });
     }
     v77CommitModel(m, d.mode);
+    if (d.mode === 'free') { /* v84 — 자유 이동 커밋 후 새 시각 기준으로 체류·여유 재계산 */ try { var mf84 = v77BuildModel(d.day); if (mf84 && mf84.active.length === m.active.length) m = mf84; } catch (e84m) { } }
     if (any) {
       TLD.flash = { day: d.day, d: diffs };
       clearTimeout(TLD.flashTimer);
@@ -30878,8 +31045,9 @@ window.V77_OV_IMG = V77_OV_IMG;
     v77BaseFor(m, true);
     var res = null;
     if (m.mode === 'fixed') res = v77ApplyFixedMove(m, info.k, delta, snap);
-    else a.t = Math.max(TL.MIN_T, Math.min(TL.MAX_T, a.t + delta));
+    else { a.t = v77FreeClampT(m, info.k, a.t + delta); v77RecomputeFreeDurs(m.active); }   /* v84 — 자유 이동 ↑↓도 앞뒤 역전 금지 */
     v77CommitModel(m, m.mode);
+    if (m.mode === 'free') { try { var mk84 = v77BuildModel(m.day); if (mk84 && mk84.active.length === m.active.length) m = mk84; } catch (e84k) { } }
     var diffs = {}, any = false;
     if (m.mode === 'fixed') m.active.forEach(function (x) { var dv = Math.round(x.dur - snap[x.id]); if (dv) { diffs[x.id] = dv; any = true; } });
     if (any) {
@@ -30907,16 +31075,18 @@ window.V77_OV_IMG = V77_OV_IMG;
     var snap = {}; act.forEach(function (x) { snap[x.id] = x.dur; });
     var limitHit = false;
     if (m.mode === 'free') {
-      if (delta > 0) a.t = Math.max(TL.MIN_T, a.t - delta);
-      else if (delta < 0) a.t = Math.min(TL.MAX_T, a.t + delta);
+      var oldT84 = a.t;
+      a.t = v77FreeClampT(m, k, a.t - delta);   /* v84 — +10: 시작 앞당김(여유 +) · −10: 늦춤(여유 −), 앞뒤 역전 금지 */
+      v77RecomputeFreeDurs(m.active);
       v77CommitModel(m, 'free');
       v77SyncDom(m);
       try { if (typeof v49AfterStateChange === 'function') v49AfterStateChange(); } catch (e80) { }
-      showToast((delta > 0 ? '➕' : '➖') + ' 「' + a.name + '」 시작 시각을 ' + Math.abs(delta) + '분 ' + (delta > 0 ? '앞당겼습니다 (체류 여유 +' + delta + '분)' : '늦췄습니다') + '.');
+      if (a.t === oldT84) showToast('⚠️ 앞·뒤 일정과 겹치지 않는 범위를 넘어 더 옮길 수 없어요 (최소 체류 20분·역전 금지).', true);
+      else showToast((delta > 0 ? '➕' : '➖') + ' 「' + a.name + '」 시작 시각을 ' + Math.abs(delta) + '분 ' + (delta > 0 ? '앞당겼습니다 (체류 여유 +' + delta + '분)' : '늦췄습니다') + '.');
       return true;
     }
     v77BaseFor(m, true);
-    function spareOf(x) { return Math.max(0, x.dur - Math.min(TL.MIN_DUR, x.baseDur)); }
+    function spareOf(x) { return Math.max(0, x.dur - TL.MIN_DUR); }   /* v84 — 체류 하한 20분 고정 */
     if (delta > 0) {
       var cap = 0, q;
       for (q = k + 1; q <= last; q++) cap += spareOf(act[q]);
@@ -30947,6 +31117,7 @@ window.V77_OV_IMG = V77_OV_IMG;
 
   /* v49Step5HTML(앞선 스크립트)에서 호출하므로 전역 노출 */
   window.v77ParseHM = v77ParseHM; window.v77FmtHM = v77FmtHM; window.v77DefDwell = v77DefDwell;
+  window.v77NormalizeDay = v77NormalizeDay; window.v77HealAll = v77HealAll; window.v77FreeClampT = v77FreeClampT; window.v77RecomputeFreeDurs = v77RecomputeFreeDurs;
   window.v77StepDwell = v77StepDwell;
 
   document.addEventListener('pointerdown', v77DotDown, true);
@@ -31814,6 +31985,8 @@ window.V78_OV_GEO = V78_OV_GEO;
       });
       V49.itin = gen; V49.itinDay = 1;
       V49._itinUndo = null;
+      /* v84 — 자동 코스 직후 모든 일차 불변식(엄격 단조 증가 · 체류 >= 20분 · 겹침 0) 보장 */
+      if (typeof window.v77HealAll === 'function') { try { window.v77HealAll(); } catch (e84c) { } }
       try { V49._v78Auto = { filled: filled, userN: userN, total: items.length, days: D, locks: lockN, at: Date.now() }; } catch (e1) { }
       if (typeof v49AfterStateChange === 'function') v49AfterStateChange();
       if (typeof v49RenderStep === 'function') v49RenderStep();
@@ -34053,6 +34226,44 @@ window.__pt83 = { version: 'v83' };
     cards: function () { return document.querySelectorAll('#v49Cards .v49-card').length; },
     basis: function () { var e = document.getElementById('v83BasisNote'); return e ? e.textContent : ''; },
     conceptNow: function () { var e = document.getElementById('v83ConceptNow'); return e ? e.textContent : ''; }
+  };
+})();
+</script>
+
+<script id="v84Script">
+/* =========================================================
+   완벽한 여행 v84 — 일정·코스 타임라인 「체류 0분 · 시간 역전(399분 겹침)」 버그 근본 수정
+   · 원인 재현: 해외 8 DAY 1 에서 ▲▼ 로 순서를 바꾸면 자리만 교환되고 시각이 그대로 남아
+     예) 포케 09:00 → 와이키키 17:13 → 서핑 레슨 10:34 (역전) → v77BuildModel 이 slot<0 → dur 0(체류 0분) + 399분 겹침
+   · 해외(v77/TLD): v77DefDwell >= 20분 · v77NormalizeDay(시간순 정렬 + 체류 >= 20분 보장·뒤 일정 밀어내기)
+     · ▲▼ / 길게 눌러 순서 변경 / <input type="time"> 직접 변경 / v78 자동 코스 직후 정규화
+     · ○ 점 자유 이동 드래그 · ↑↓ · −10/+10 → 앞·뒤 일정과 역전 금지 클램프(v77FreeClampT) · 고정 모드 재분배 하한 20분
+   · 국내(PT70): 자유 이동 드래그 · ↑↓ · −10/+10 클램프(pt70FreeClampT) · 저장본 로드 시 체류 하한/시간 역전 자동 치유
+   · 렌더 전 자동 치유: 로드/렌더 시 체류 < 20분 또는 시간 역전이 감지되면 최소 20분 + 시간순으로 안전 복구(저장본 포함)
+   ========================================================= */
+window.__pt84 = { version: 'v84' };
+(function () {
+  'use strict';
+  if (window.__pt84Loaded) return;
+  window.__pt84Loaded = true;
+  function healBeforeRender() {
+    try { if (typeof window.v77HealAll === 'function' && typeof V49 !== 'undefined' && V49) window.v77HealAll(); } catch (e) { }
+  }
+  try {
+    if (typeof window.v49RenderStep === 'function' && !window.__v84StepHooked) {
+      window.__v84StepHooked = true;
+      var ors84 = window.v49RenderStep;
+      window.v49RenderStep = function () {
+        healBeforeRender();
+        return ors84.apply(this, arguments);
+      };
+    }
+  } catch (e1) { }
+  document.addEventListener('DOMContentLoaded', function () { healBeforeRender(); }, { once: true });
+  window.__pt84.api = {
+    heal: healBeforeRender,
+    normalizeDay: function (d) { return (typeof window.v77NormalizeDay === 'function') ? window.v77NormalizeDay(d) : false; },
+    freeClamp: function (m, k, t) { return (typeof window.v77FreeClampT === 'function') ? window.v77FreeClampT(m, k, t) : t; }
   };
 })();
 </script>
