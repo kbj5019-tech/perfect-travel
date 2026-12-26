@@ -4159,6 +4159,8 @@ body.overseas-mode .v76-direct{display:none!important;}
       </div>
       <div class="bd-kpis" id="budgetKpis"></div>
       <div class="bd-cats" id="budgetCats"></div>
+      <!-- v77 — 실제 지출 입력(직접 입력 · 1원 단위) -->
+      <div id="v77DomActualBox" hidden></div>
     </div>
 
     <div class="calc">
@@ -4410,7 +4412,7 @@ body.overseas-mode .v76-direct{display:none!important;}
         <div><dt>🔎 외부 검색 링크</dt><dd>에어비앤비·유튜브 버튼은 외부 공식 검색 페이지로 이동하는 링크이며, 별도 콘텐츠를 저장·수집하지 않습니다. 야놀자·아고다 버튼도 같은 방식의 공식 검색 링크입니다. 요금·예약·영상은 각 사이트에서 직접 확인하세요.</dd></div>
         <div><dt>🗺️ 지도</dt><dd>지도는 오픈소스 <b>Leaflet 1.9.4</b>(BSD-2-Clause)를 사용합니다. 일반 지도 © Esri (World Street Map) · 대체 지도 © OpenStreetMap contributors © CARTO (CartoDB Voyager) · 위성 지도 © Esri (World Imagery). 지도 타일은 인터넷 연결이 필요합니다.</dd></div>
         <div><dt>🌤️ 날씨·자료</dt><dd>실시간 날씨는 Open-Meteo 무료 API, 기후 평년값은 Open-Meteo ERA5 재분석(2005~2024)입니다. 입장료·운영시간·운임은 각 도시 공식 관광 안내, 코레일 운임표(2026.9.1), 고속버스 예매, 행정안전부 지방공공요금, 여객선 운임 안내를 참고했습니다(2026년 12월 조회).</dd></div>
-        <div id="legalOverseas47"><dt>🌏 해외 여행</dt><dd>해외 여행 환율·일정·경비는 직접 입력 기준이며, 참고 환율 조회 시 외부 공개 환율 API를 사용합니다(항공·숙소·지도·유튜브 버튼은 공식 검색 링크).</dd></div>
+        <div id="legalOverseas47"><dt>🌏 해외 여행</dt><dd>해외 여행 환율·일정·경비는 직접 입력 기준이며, 참고 환율 조회 시 외부 공개 환율 API를 사용합니다(항공·숙소·지도·유튜브 버튼은 공식 검색 링크). <b>해외 관광명소·맛집·사진명소 카드 사진</b>은 <b>위키미디어 공용의 자유이용(CC0·CC BY·CC BY-SA·퍼블릭 도메인)</b> 사진만 쓰며 카드마다 저작자·라이선스·원본 링크를 표시했습니다. <b>해외 숙소(상업 숙소) 사진은 저작권 보호를 위해 0장</b>이며 공식 예약 검색 링크와 아이콘·이니셜 플레이스홀더만 제공합니다. 사진이 없는 항목은 깨진 이미지 대신 플레이스홀더로 표시합니다.</dd></div>
         <div><dt>📜 라이선스</dt><dd>완벽한 여행 © 2026 · 무료 공개 서비스입니다. 포함된 오픈소스: Leaflet 1.9.4 (BSD-2-Clause) · 글꼴은 기기 기본 글꼴을 씁니다.</dd></div>
         <div><dt>🔒 개인정보</dt><dd>입력한 여행 계획·메모·갤러리 사진은 <b>이 브라우저 기기(localStorage·IndexedDB)에만</b> 저장되며 서버로 보내지 않습니다.</dd></div>
         <div><dt>💬 문의</dt><dd>오류 제보·건의는 <a href="https://github.com/kbj5019-tech/perfect-travel/issues" target="_blank" rel="noopener">GitHub 이슈</a>로 남겨 주세요. 외부 링크(야놀자·네이버 지도·코레일 등)는 각 사이트의 약관을 따릅니다.</dd></div>
@@ -20558,7 +20560,9 @@ function v49Defaults() {
     course: { start: '09:00', end: '17:00', excl: [] },
     /* v67 — 국내 통합 화면의 맞춤 준비물 체크·여행 후 별점/한줄 평가·추천 필터 상태 (로컬 저장·tripStore 저장본에 함께 보존) */
     v67: { prep: { cityId: '', done: {}, custom: [], del: [] }, rating: { cityId: '', stars: 0, memo: '' }, recoSeason: 'auto', recoQ: '', lastAutoTitle: '' },
-    tripId: null, savedAt: ''
+    tripId: null, savedAt: '',
+    /* v77 — 해외 8 세로 타임라인: 모드 · 되돌리기 기준(tlBase) */
+    tlMode: 'fixed', tlBase: null
   };
 }
 let V49 = v49Defaults();
@@ -21621,10 +21625,10 @@ function v49Step4HTML() {
   const m = v49DestMeta(); if (!m) return v49PanelNoDest(4);
   if (m.type === 'ov') {
     const rec = function (kind, label, names) {
-      if (!names || !names.length) return '';
-      return '<div class="v49-subh">' + label + ' <span class="v49-mini-note">추천 칩을 누르면 내 목록에 추가됩니다 (금액은 직접 입력)</span></div><div class="v49-chips">' +
-        names.map(function (n) { return '<button type="button" class="v49-chip" data-v49-addpick="' + esc(kind) + '|' + esc(n) + '">+ ' + esc(n) + '</button>'; }).join('') + '</div>';
-    };
+    if (!names || !names.length) return '';
+    return '<div class="v49-subh">' + label + ' <span class="v49-mini-note">사진 카드의 [＋ 일정에 추가]를 누르면 DAY를 골라 8 일정·코스 타임라인에 바로 담깁니다 · 사진은 위키미디어 공용 자유이용(CC0·CC BY·CC BY-SA·PD)만 사용하고 카드마다 출처 표시</span></div>' +
+      ((typeof v77OvCardsHTML === 'function') ? v77OvCardsHTML(kind, label, names) : '');
+  };
     const picks = (V49.picks || []);
     const pickRows = picks.length ? picks.map(function (p) {
       const kindLabel = (V49_PICK_KINDS.find(function (k) { return k.k === p.kind; }) || { l: '명소' }).l;
@@ -21828,24 +21832,43 @@ function v49Step5HTML() {
     tabsHtml += '<button type="button" class="v49-daytab' + (cur === i ? ' on' : '') + (over ? ' warn' : '') + '" data-v49-itinday="' + i + '" aria-selected="' + (cur === i) + '">DAY ' + i + dateTxt + ' <small>(' + stops + ')</small>' + (over ? ' ⚠️' : '') + '</button>';
   }
   const items = v49ItinOfDay(cur);
-  const kindLabel = { visit: '방문', meal: '식사', rest: '휴식', move: '이동' };
+  const kindLabel = { visit: '방문', meal: '식사', rest: '휴식', move: '이동', stay: '숙소', photo: '사진' };
   const listHtml = items.length ? items.map(function (it) {
     const place = it.place;
     const gm = m.type === 'ov' ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.name + ' ' + place)) : mapUrl(place);
     const yt = ytSearchUrl([m.name, place]);
-    return '<div class="v49-sit" data-v49-itin="' + esc(it.id) + '">' +
-      (it.time ? '<input type="time" class="v49-in v49-sit-time" data-v49-itin-time="' + esc(it.id) + '" value="' + esc(it.time) + '" aria-label="일정 시간">' : '<span class="v49-sit-time">시간 미정</span>') +
+    const tmin = v77ParseHM(it.time);
+    const timed = tmin != null;
+    const dwellMin = v77DefDwell(it);
+    const dot = timed
+      ? '<div class="pt70-dot v49-tl-dot" role="slider" tabindex="0" data-v49-tl-dot="' + esc(it.id) + '" aria-label="' + esc(place) + ' 시각·체류시간 조절 (위·아래로 드래그, 또는 ↑↓ 키)" aria-valuemin="0" aria-valuemax="1440" aria-valuenow="' + tmin + '" aria-valuetext="' + esc(it.time) + '"></div>'
+      : '<span class="v49-tl-nodot" aria-hidden="true"></span>';
+    return '<li class="v49-sit v49-tl-row' + (timed ? '' : ' v49-tl-untimed') + '" data-v49-itin="' + esc(it.id) + '">' +
+      dot +
+      '<div class="tm v49-tl-tm">' +
+        (timed
+          ? '<input type="time" class="v49-in v49-sit-time v49-tl-time" data-v49-itin-time="' + esc(it.id) + '" value="' + esc(v77FmtHM(tmin)) + '" aria-label="일정 시간"><span class="pt70-dur v49-tl-dur" data-v77-dur="' + esc(it.id) + '">체류 ' + dwellMin + '분</span><span class="pt70-delta v49-tl-delta" data-v77-delta="' + esc(it.id) + '" hidden></span><span class="pt70-gap v49-tl-gap" data-v77-gap="' + esc(it.id) + '" hidden></span>'
+          : '<span class="v49-sit-time">시간 미정</span>') +
+      '</div>' +
       '<span class="v49-kindbadge v49-kind-' + esc(it.kind || 'visit') + '">' + esc(kindLabel[it.kind] || '방문') + '</span>' +
       '<span class="v49-sit-place">' + esc(place) + '</span>' +
-      (it.dwell ? '<span class="v49-meta">⏱ ' + v49Int(it.dwell, 0, 1440) + '분</span>' : '') +
-      '<span class="v49-row" style="margin:0;gap:4px">' +
+      '<span class="v49-tl-acts">' +
       '<button type="button" class="v49-mini" data-v49-itin-up="' + esc(it.id) + '" aria-label="위로">▲</button>' +
       '<button type="button" class="v49-mini" data-v49-itin-down="' + esc(it.id) + '" aria-label="아래로">▼</button>' +
       '<a class="v49-mini" href="' + esc(gm) + '" target="_blank" rel="noopener">🗺️ 지도</a>' +
       '<a class="v49-mini" href="' + esc(yt) + '" target="_blank" rel="noopener">▶ 유튜브</a>' +
       '<button type="button" class="v49-mini del" data-v49-itin-del="' + esc(it.id) + '" aria-label="' + esc(place) + ' 삭제">🗑️</button></span>' +
-      '<input class="v49-in v49-sit-memo" data-v49-itin-memo="' + esc(it.id) + '" type="text" maxlength="200" placeholder="📝 메모 (선택)" value="' + esc(it.memo || '') + '" aria-label="일정 메모">' + '</div>';
-  }).join('') : '<p class="v49-note" style="margin:0">DAY ' + cur + '에 아직 일정이 없습니다. 아래에서 시간·분류·장소를 정해 하나씩 추가해 보세요.</p>';
+      '<input class="v49-in v49-sit-memo" data-v49-itin-memo="' + esc(it.id) + '" type="text" maxlength="200" placeholder="📝 메모 (선택)" value="' + esc(it.memo || '') + '" aria-label="일정 메모">' +
+      '</li>';
+  }).join('') : '';
+  const tlBar = '<div class="pt70-bar v77-tl-bar" id="v77TlBar" role="group" aria-label="일정 시각 드래그 도구" hidden>' +
+    '<div class="pt70-btns">' +
+    '<button type="button" class="pt70-btn" id="v77TlUndo" title="되돌릴 변경이 없습니다">↩ 원래대로</button>' +
+    '<button type="button" class="pt70-btn on" id="v77TlMode" aria-pressed="true">🔒 하루 시간 고정 <small>ON</small></button>' +
+    '</div><span class="pt70-hint" id="v77TlHint"></span></div>';
+  const listTag = items.length
+    ? '<ul class="v49-tl" id="v49ItinList" role="list" aria-label="DAY ' + cur + ' 세로 타임라인">' + listHtml + '</ul>'
+    : '<div class="v49-list" id="v49ItinList"><p class="v49-note" style="margin:0">DAY ' + cur + '에 아직 일정이 없습니다. 아래에서 시간·분류·장소를 정해 하나씩 추가해 보세요.</p></div>';
   const over = v49DayOver(cur);
   const pmax = v49PaceMax(), pmwhy = v49PaceMaxWhy();
   const fit = v49Detail().fitness;
@@ -21883,7 +21906,7 @@ function v49Step5HTML() {
     '<div class="v49-field" style="grid-column:span 2"><label for="v49ItinMemo">메모 (선택)</label><input id="v49ItinMemo" class="v49-in" type="text" placeholder="예: 공원 산책 후 근처 점심" autocomplete="off"></div>' +
     '<div class="v49-field" style="justify-content:flex-end"><button type="button" class="v49-btn primary" id="v49ItinAdd" data-v49-itin-add="1">+ DAY ' + cur + '에 추가</button></div></div>' +
     '<p class="v49-msg" id="v49ItinMsg"></p>' +
-    '<div class="v49-list" id="v49ItinList">' + listHtml + '</div>' +
+    tlBar + listTag +
     '<div class="v49-row" style="margin-top:8px">' + warnHtml + endWarn + '</div>' +
     (m.type === 'dom' ? '<div class="v49-row" style="margin-top:8px"><button type="button" class="v49-btn sm" data-v49-classic="s7">🧭 기존 8. 일정·코스 (자동 코스·지도 동선) 열기</button><span class="v49-note" style="margin:0">국내 24개 시·군의 최단동선 자동 코스·코스 지도·GPX와 그대로 이어집니다.</span></div>' : '<p class="v49-note">일정은 여기서 짠 뒤 📄 최종 여행 보고서에 그대로 들어갑니다. 카드를 길게 눌러 순서를 바꾸면 시각이 자동으로 다시 맞춰지고, 왼쪽 ○ 점으로 체류시간을 조절할 수 있어요.</p>') +
     '<div class="v49-row" style="margin-top:10px;justify-content:space-between"><button type="button" class="v49-btn" data-v49-step="7">← 7 교통</button><button type="button" class="v49-btn primary" data-v49-step="9">9 경비 →</button></div></div>';
@@ -22324,8 +22347,8 @@ function v75OvPicksHTML(cfg) {
   const picks = (V49.picks || []).filter(function (p) { return kinds.indexOf(p.kind) >= 0; });
   const rec = function (kind, label, names) {
     if (!names || !names.length) return '';
-    return '<div class="v49-subh">' + label + ' <span class="v49-mini-note">추천 칩을 누르면 내 목록에 추가됩니다 (금액은 직접 입력)</span></div><div class="v49-chips">' +
-      names.map(function (n) { return '<button type="button" class="v49-chip" data-v49-addpick="' + esc(kind) + '|' + esc(n) + '">+ ' + esc(n) + '</button>'; }).join('') + '</div>';
+    return '<div class="v49-subh">' + label + ' <span class="v49-mini-note">사진 카드의 [＋ 일정에 추가]를 누르면 DAY를 골라 8 일정·코스 타임라인에 바로 담깁니다 · 사진은 위키미디어 공용 자유이용(CC0·CC BY·CC BY-SA·PD)만 사용하고 카드마다 출처 표시</span></div>' +
+      ((typeof v77OvCardsHTML === 'function') ? v77OvCardsHTML(kind, label, names) : '');
   };
   let recs = '';
   (cfg.recs || []).forEach(function (r) { recs += rec(r.kind, r.label, r.names); });
@@ -22417,34 +22440,38 @@ function v75OvStayAddFormHTML() {
 function v75OvStep5HTML() {
   const m = v49DestMeta(); if (!m) return v49PanelNoDest(5);
   const links = v49StaySearchLinks();
-  let oneTab = '';
-  try {
-    const cx = (window.__pt72 && window.__pt72.ovCtx) ? window.__pt72.ovCtx() : null;
-    if (cx && window.__pt72.urls) {
-      const L = window.__pt72.urls.ovStayLinks('', cx);
-      oneTab = '<div class="v49-subh">🎫 1탭 예약 직행 <span class="v49-mini-note">' + esc(m.flag + ' ' + m.name + (cx.start && cx.end ? ' · ' + cx.start + ' ~ ' + cx.end : ' · 날짜 미정') + ' · ' + cx.people + '명') + ' — 공식 검색 결과가 새 탭으로 열립니다</span></div>' +
-        '<div class="v49-row" id="v75StayOneTab">' +
-        '<a class="v49-btn sm" id="v75StayAgoda" href="' + esc(L.agoda) + '" target="_blank" rel="noopener noreferrer">🏨 아고다</a>' +
-        '<a class="v49-btn sm" id="v75StayBooking" href="' + esc(L.booking) + '" target="_blank" rel="noopener noreferrer">🛏️ 부킹닷컴</a>' +
-        '<a class="v49-btn sm" id="v75StayHotels" href="' + esc(L.hotels) + '" target="_blank" rel="noopener noreferrer">🏩 호텔스닷컴</a>' +
-        '<a class="v49-btn sm" id="v75StayGhotel" href="' + esc(L.ghotel) + '" target="_blank" rel="noopener noreferrer">🔎 구글 호텔</a></div>';
-    }
-  } catch (e) { }
-  let sl = '';
-  if (links) {
-    sl = '<div class="v49-row" style="margin-top:4px">' +
-      '<a class="v49-btn sm" id="v49StayAir" href="' + esc(links.airbnb) + '" target="_blank" rel="noopener noreferrer">🏡 에어비앤비</a>' +
-      '<a class="v49-btn sm" id="v49StayYanolja" href="' + esc(links.yanolja) + '" target="_blank" rel="noopener noreferrer">🛎️ 야놀자</a>' +
-      '<a class="v49-btn sm" id="v49StayTrip" href="' + esc(links.trip) + '" target="_blank" rel="noopener noreferrer">🧳 트립닷컴</a></div>' +
-      '<p class="v49-note" id="v49StaySearchHint">📅 ' + (links.checkin ? esc(links.checkin + ' ~ ' + links.checkout) + ' · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14)) : '날짜 미정 (내 여행에서 출발일을 고르면 반영)') + ' · 👥 ' + links.adults + '명 — 확정한 여행지 「' + esc(links.city) + '」 기준 공식 검색 링크(새 탭)입니다. 요금·사진은 각 사이트에서 직접 확인합니다.</p>';
-  }
-  const inner = ((m.custom) ? '<div class="v76-custom-note">📍 <b>' + esc(m.name) + '</b>은(는) 직접 등록한 해외 여행지라 기본 숙소 목록이 없습니다 — 위 <b>검색 직행</b> 링크(아고다·부킹닷컴·호텔스·구글호텔·스카이스캐너·네이버항공)는 입력한 이름 「' + esc(m.name) + '」으로 만들어집니다. 아래에서 숙소를 직접 추가하세요.</div>' : '') + oneTab +
-    '<div class="v49-subh" style="margin-top:12px">🏨 숙소 공식 검색 바 <span class="v49-mini-note">확정한 도시 · 날짜 · 인원 자동 반영</span></div>' + sl + v75OvStayPrefHTML(links) +
+  let cx = null;
+  try { cx = (window.__pt72 && window.__pt72.ovCtx) ? window.__pt72.ovCtx() : null; } catch (e) { }
+  let L = null;
+  try { if (cx && window.__pt72 && window.__pt72.urls) L = window.__pt72.urls.ovStayLinks('', cx); } catch (e) { }
+  const stTxt = (cx && cx.start && cx.end) ? (cx.start + ' ~ ' + cx.end) : '날짜 미정 (내 여행에서 출발일을 고르면 반영)';
+  const peopleTxt = (cx && cx.people) ? cx.people : ((links && links.adults) || 1);
+  const platforms = [
+    { id: 'v75StayAgoda', name: '아고다', ic: '🏨', initial: 'A', href: (L && L.agoda) || (links && links.agoda) || 'https://www.agoda.com/ko-kr/', desc: '호텔·리조트 최저가 검색 — 도시·날짜·인원이 그대로 들어갑니다' },
+    { id: 'v75StayBooking', name: '부킹닷컴', ic: '🛏️', initial: 'B', href: (L && L.booking) || (links && links.booking) || 'https://www.booking.com/', desc: '무료 취소 상품이 많은 글로벌 예약 검색' },
+    { id: 'v75StayHotels', name: '호텔스닷컴', ic: '🏩', initial: 'H', href: (L && L.hotels) || (links && links.hotels) || 'https://kr.hotels.com/', desc: '호텔·리조트 공식 검색 결과 바로 열기' },
+    { id: 'v75StayGhotel', name: '구글 호텔', ic: '🔎', initial: 'G', href: (L && L.ghotel) || 'https://www.google.com/travel/', desc: '여러 예약처의 가격을 한눈에 비교' },
+    { id: 'v49StayAir', name: '에어비앤비', ic: '🏡', initial: 'Air', href: (links && links.airbnb) || 'https://www.airbnb.co.kr/', desc: '아파트·게스트하우스·원룸 검색' },
+    { id: 'v49StayTrip', name: '트립닷컴', ic: '🧳', initial: 'T', href: (links && links.trip) || 'https://kr.trip.com/hotels/', desc: '호텔·항공 특가 검색' },
+    { id: 'v49StayYanolja', name: '야놀자', ic: '🛎️', initial: 'Y', href: (links && links.yanolja) || 'https://www.yanolja.com/', desc: '국내 앱 기반 숙소 검색 (해외 일부)' }
+  ];
+  const platCards = '<div class="v77-ov-cards v77-stay-cards" id="v75StayOneTab">' + platforms.map(function (p) {
+    return '<article class="place v77-ov-card v77-book-card" data-v77-book="' + esc(p.id) + '">' +
+      '<div class="pimg tall v77-stayph"><span class="v77-initial" aria-hidden="true">' + esc(p.initial) + '</span><span class="v77-stayph-t"><b>' + p.ic + ' ' + esc(p.name) + '</b><small>공식 예약 검색 · 상업 숙소 사진 0장</small></span></div>' +
+      '<div class="top"><div class="emoji" aria-hidden="true">' + p.ic + '</div><div style="min-width:0"><h4>' + esc(p.name) + '</h4><div class="meta" style="margin-top:4px"><span class="badge type">공식 예약 검색</span></div></div></div>' +
+      '<div class="tip">💡 ' + esc(p.desc) + ' — 「' + esc(m.name) + '」 · ' + esc(stTxt) + ' · ' + peopleTxt + '명 반영, 새 탭으로 열립니다.</div>' +
+      '<div class="actions"><a class="btn primary" id="' + p.id + '" href="' + esc(p.href) + '" target="_blank" rel="noopener noreferrer">🎫 1탭 예약 직행</a></div></article>';
+  }).join('') + '</div>';
+  const hint = links ? '<p class="v49-note" id="v49StaySearchHint">📅 ' + (links.checkin ? esc(links.checkin + ' ~ ' + links.checkout) + ' · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14)) : '날짜 미정 (내 여행에서 출발일을 고르면 반영)') + ' · 👥 ' + links.adults + '명 — 확정한 여행지 「' + esc(links.city) + '」 기준 공식 검색 링크(새 탭)입니다. 요금·사진은 각 사이트에서 직접 확인합니다.</p>' : '';
+  const inner = ((m.custom) ? '<div class="v76-custom-note">📍 <b>' + esc(m.name) + '</b>은(는) 직접 등록한 해외 여행지라 기본 숙소 목록이 없습니다 — 아래 <b>공식 예약 검색</b> 카드의 링크(아고다·부킹닷컴·호텔스닷컴·구글호텔·에어비앤비)는 입력한 이름 「' + esc(m.name) + '」으로 만들어집니다. 아래에서 숙소를 직접 추가하세요.</div>' : '') +
+    '<div class="v49-subh">🎫 1탭 예약 직행 <span class="v49-mini-note">' + esc(m.flag + ' ' + m.name) + ' · ' + esc(stTxt) + ' · ' + peopleTxt + '명 — 공식 검색 결과가 새 탭으로 열립니다 · 상업 숙소 사진은 저작권 보호를 위해 넣지 않습니다</span></div>' + platCards + hint +
+    v75OvStayPrefHTML(links) +
     '<div class="v49-subh">➕ 숙소 직접 추가 <span class="v49-mini-note">1박 금액 × 박수 + 청소비·수수료 = 1원 단위 합산</span></div>' + v75OvStayAddFormHTML() +
+    '<div class="v49-subh">🏨 내가 추가한 숙소 <span class="v49-mini-note">사진 0장 · 이니셜 플레이스홀더 카드 · [＋ 일정에 추가]로 8 일정·코스에 넣기</span></div>' +
     '<div class="v49-list" id="v49StayList">' + v49StayListHTML() + '</div>' +
     '<div class="v49-subh">💰 숙박 합계</div><div class="v49-kv" id="v75StayTotals">' + v75OvStayTotalsHTML() + '</div>';
   return v75OvStepPanel(5, '숙박 — 1탭 예약 직행 · 숙소 직접 추가',
-    '확정한 여행지 <b>' + esc(m.flag + ' ' + m.name) + '</b> 기준으로 날짜·인원이 예약 링크에 자동 반영됩니다. 직접 입력한 금액만 1원 단위로 합산합니다.', inner, v75StepNav(4, 6));
+    '확정한 여행지 <b>' + esc(m.flag + ' ' + m.name) + '</b> 기준으로 날짜·인원이 예약 링크에 자동 반영됩니다. 상업 숙소 사진은 <b>0장</b>(저작권 보호)이고 공식 예약 카드·아이콘 플레이스홀더로 보여 줍니다. 직접 입력한 금액만 1원 단위로 합산합니다.', inner, v75StepNav(4, 6));
 }
 
 /* ---------- 7 교통 ---------- */
@@ -29802,5 +29829,985 @@ async function v76LoadDraft(t) {
 })();
 </script>
 
+
+<style id="v77Style">
+/* ===== v77 — 해외 8 세로 타임라인 · 국내 9 경비 KPI · 해외 3/4/5/6 사진 카드 ===== */
+/* ① 해외 8 일정·코스 — 국내식 세로 타임라인 */
+#v49ItinList.v49-tl{position:relative;margin:10px 0 0;padding:2px 0 2px 28px;list-style:none;border-left:2px solid var(--pt50-bd-dceafa,#dceafa);display:grid;gap:10px;min-width:0;}
+#v49ItinList.v49-tl > .v49-sit{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:5px 8px;margin:0;padding:8px 10px;border:1px solid var(--pt50-bd-d9e9f5,#d9e9f5);border-radius:12px;background:var(--pt50-bg-ffffff,#fff);min-width:0;}
+#v49ItinList.v49-tl > .v49-sit.v77-tl-dragging{background:rgba(91,140,181,.08);}
+#v49ItinList.v49-tl > .v49-sit > .pt70-dot.v49-tl-dot{left:-50px;top:calc(50% - 22px);}
+#v49ItinList.v49-tl > .v49-sit > .v49-tl-nodot{position:absolute;left:-46px;top:calc(50% - 7px);width:14px;height:14px;border-radius:50%;border:2px dashed #a9bdd0;background:#fff;box-sizing:border-box;}
+#v49ItinList .v49-tl-tm{display:flex;flex-wrap:wrap;align-items:center;gap:5px 6px;min-width:0;flex:0 1 auto;}
+#v49ItinList .v49-tl-time{width:112px;min-height:32px;padding:2px 6px;font-size:12.5px;font-weight:900;color:var(--v49-deep,#96504f);border:1px solid #cfe0f0;background:#eef5fb;border-radius:9px;text-align:center;font-variant-numeric:tabular-nums;}
+#v49ItinList .v49-tl-acts{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:auto;}
+#v49ItinList .v49-tl-untimed .v49-sit-time{display:inline-block;padding:3px 8px;border-radius:9px;border:1px dashed #cfe0f0;background:#f2f6fa;color:#5b7188;}
+#v49ItinList .v49-tl-delta.plus{color:#0d6b45;background:#e8f8ef;border:1px solid #b6e3ce;}
+#v49ItinList .v49-tl-delta.minus{color:#b3261e;background:#fff0ef;border:1px solid #f2c3b8;}
+.v49-kind-stay{background:#eef2ff;color:#3730a3;}
+.v49-kind-photo{background:#f3e8ff;color:#6b21a8;}
+.v77-tl-bar[hidden]{display:none!important;}
+.v77-tl-bubble[hidden]{display:none!important;}
+@media (max-width:559px){
+  #v49ItinList.v49-tl{padding-left:26px;}
+  #v49ItinList.v49-tl > .v49-sit > .pt70-dot.v49-tl-dot{left:-48px;}
+  #v49ItinList .v49-tl-acts{margin-left:0;}
+}
+
+/* ② 국내 9 경비 — 해외 스타일 5 KPI + 컬러 카테고리 리포트 */
+#budgetKpis.v77-has-dom > .v49-budget-grid{gap:7px;}
+.v77-dom-kpi{grid-template-columns:repeat(auto-fit,minmax(190px,1fr));}
+.v77-dom-kpi .v49-kpi{min-width:0;}
+.v77-dom-costrep{margin-top:0;}
+.v77-dom-costrep .v49-catbar .lbl{flex:0 0 104px;}
+.v77-catbar .track i{background:linear-gradient(90deg,#5aa9e6,#2b73b8);}
+.v77-catbar[data-k="stay"] .track i{background:linear-gradient(90deg,#a78bfa,#7c3aed);}
+.v77-catbar[data-k="food"] .track i{background:linear-gradient(90deg,#fbbf24,#ea580c);}
+.v77-catbar[data-k="admission"] .track i{background:linear-gradient(90deg,#34d399,#059669);}
+.v77-catbar[data-k="local"] .track i{background:linear-gradient(90deg,#f472b6,#db2777);}
+#v77DomActualBox{margin-top:9px;padding:9px 11px;border:1px solid var(--pt50-bd-cfe0ee,#cfe0ee);background:var(--pt50-bg-f8fbff,#f8fbff);border-radius:12px;}
+#v77DomActualBox .v49-grid{gap:7px;grid-template-columns:repeat(auto-fit,minmax(128px,1fr))!important;}
+#v77DomActualBox .v49-field label{font-size:11.5px;}
+#v77DomActualBox .v49-in{min-width:0;}
+#v77DomActualBox input[data-v77-act]{width:100%;text-align:right;font-variant-numeric:tabular-nums;}
+#v77DomActualBox .v77-act-row{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:7px;}
+@media (max-width:559px){
+  .v77-dom-kpi{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .v77-dom-costrep .v49-catbar .lbl{flex:0 0 82px;font-size:11px;}
+  .v77-dom-costrep .v49-catbar{align-items:flex-start;flex-wrap:wrap;}
+}
+
+/* ③ 해외 3·4·5·6 — 국내 스타일 사진 카드 + 일정에 추가 */
+.v77-ov-cards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));min-width:0;}
+.v77-ov-card{display:flex;flex-direction:column;gap:8px;border:1px solid var(--line,#e2effb);border-radius:14px;background:var(--pt50-bg-ffffff,#fff);padding:12px;box-shadow:var(--shadow-sm,0 2px 10px rgba(35,105,160,.08));min-width:0;}
+.v77-ov-card .pimg{position:relative;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,var(--pt50-bg-eaf6ff,#eaf6ff),var(--pt50-bg-d9eeff,#d9eeff));aspect-ratio:16/10;}
+.v77-ov-card .pimg img{width:100%;height:100%;object-fit:cover;display:block;}
+.v77-ov-card .pimg .ph{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:8px;color:var(--sky-700,#145a86);font-size:12.5px;font-weight:900;line-height:1.45;background:linear-gradient(135deg,var(--pt50-bg-eaf6ff,#eaf6ff),var(--pt50-bg-d9eeff,#d9eeff));}
+.v77-ov-card .pimg .ph span{display:inline-block;font-size:10.5px;font-weight:700;color:var(--ink-3,#6b8299);}
+.v77-ov-card .pimg .ph[hidden]{display:none!important;}
+.v77-ov-card .pimg .cap{position:absolute;left:0;right:0;bottom:0;display:block;padding:16px 8px 4px;color:#fff;font-size:10px;font-weight:700;line-height:1.3;text-decoration:none;background:linear-gradient(0deg,rgba(6,26,44,.74),rgba(6,26,44,0));white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v77-ov-card .pimg .cap:hover{text-decoration:underline;}
+.v77-ov-card .top{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;}
+.v77-ov-card .top > div:last-child{flex:1 1 auto;min-width:0;}
+.v77-ov-card h4{margin:0;font-size:15.5px;line-height:1.35;overflow-wrap:anywhere;}
+.v77-ov-card .emoji{width:34px;height:34px;flex:0 0 auto;border-radius:10px;display:grid;place-items:center;background:linear-gradient(135deg,#eaf6ff,#d6ecff);border:1px solid #cfe6f9;font-size:17px;}
+.v77-ov-card .meta{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.v77-ov-card .tip{font-size:12.5px;color:var(--sky-700,#145a86);background:var(--pt50-bg-f2f9ff,#f2f9ff);border:1px dashed #c9e4fa;border-radius:10px;padding:7px 9px;line-height:1.45;}
+.v77-cardrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+.v77-daylbl{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:900;color:var(--ink-3,#6b8299);white-space:nowrap;}
+.v77-daysel{width:auto!important;min-width:86px;min-height:32px;padding:4px 8px!important;font-size:12px!important;font-weight:800;}
+.v77-costwrap{display:flex;align-items:center;gap:3px;flex:1 1 120px;min-width:0;}
+.v77-costwrap input{flex:1 1 80px;min-width:0;min-height:32px;padding:4px 8px;font-size:12px;text-align:right;font-weight:800;}
+.v77-costwrap .v49-won{font-size:11.5px;font-weight:800;color:var(--ink-3,#6b8299);}
+.v77-ov-card .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:auto;padding-top:2px;}
+.v77-ov-card .actions .btn{width:100%;justify-content:center;padding:6px 6px!important;font-size:11.5px!important;line-height:1.2;min-height:30px!important;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v77-ov-card .actions .btn.primary,.v77-ov-card .actions .btn.v77-added{grid-column:1 / -1;}
+.v77-stay-card .actions{grid-template-columns:repeat(2,minmax(0,1fr));}
+.v77-stay-card .actions .btn:first-child{grid-column:1 / -1;}
+.v77-added{background:#e8f7ef!important;color:#1f7a50!important;border-color:#a9dcc0!important;font-weight:900!important;opacity:1!important;cursor:default!important;}
+.v77-stayph{aspect-ratio:16/7!important;display:flex!important;align-items:center;justify-content:center;gap:10px;padding:10px;}
+.v77-stayph .v77-initial{width:46px;height:46px;flex:0 0 auto;border-radius:50%;display:grid;place-items:center;background:#fff;border:2px solid #bcdcf7;color:var(--sky-700,#145a86);font-size:17px;font-weight:900;letter-spacing:-.5px;}
+.v77-stayph .v77-stayph-t{display:flex;flex-direction:column;line-height:1.3;min-width:0;color:var(--sky-700,#145a86);}
+.v77-stayph .v77-stayph-t b{font-size:13.5px;overflow-wrap:anywhere;}
+.v77-stayph .v77-stayph-t small{font-size:10.5px;font-weight:700;color:var(--ink-3,#6b8299);}
+.v77-book-card .actions .btn{flex:1 1 auto;}
+@media (max-width:559px){
+  .v77-ov-cards{grid-template-columns:1fr;}
+  .v77-ov-card{padding:10px;}
+}
+
+</style>
+<script id="v77Script">
+var V77_OV_IMG = {"tokyo":{"spot":{"센소지":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Sensoji_2023.jpg/500px-Sensoji_2023.jpg","a":"Akonnchiroll","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Sensoji_2023.jpg","w":3466,"h":2476},"도쿄 스카이트리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Worm%27s-eye_view_of_Tokyo_Skytree_with_vertical_symmetry_impression%2C_a_sunny_day%2C_in_Japan.jpg/500px-Worm%27s-eye_view_of_Tokyo_Skytree_with_vertical_symmetry_impression%2C_a_sunny_day%2C_in_Japan.jpg","a":"Basile Morin","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Worm%27s-eye_view_of_Tokyo_Skytree_with_vertical_symmetry_impression,_a_sunny_day,_in_Japan.jpg","w":6241,"h":4161},"시부야 스크램블 교차로":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg/500px-Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg","a":"Benh LIEU SONG (Flickr)","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Tokyo_Shibuya_Scramble_Crossing_2018-10-09.jpg","w":5853,"h":3902},"메이지신궁":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a0/%C5%8Ctorii%2C_Meiji_Shrine_-_Tokyo_IMG_1103_%2813002112963%29.jpg/500px-%C5%8Ctorii%2C_Meiji_Shrine_-_Tokyo_IMG_1103_%2813002112963%29.jpg","a":"William J Sisti from Morristown, NJ, USA","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:%C5%8Ctorii,_Meiji_Shrine_-_Tokyo_IMG_1103_(13002112963).jpg","w":4000,"h":3000},"아사쿠사":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Day2-2_%2840909714314%29.jpg/500px-Day2-2_%2840909714314%29.jpg","a":"Ajay Suresh from New York, NY, USA","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Day2-2_(40909714314).jpg","w":3932,"h":2949},"팀랩 플래닛":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Teamlab_toyosu.jpg/500px-Teamlab_toyosu.jpg","a":"Syced","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Teamlab_toyosu.jpg","w":4000,"h":3000}},"food":{"스시":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Various_sushi%2C_beautiful_October_night_at_midnight.jpg/500px-Various_sushi%2C_beautiful_October_night_at_midnight.jpg","a":"Yumi Kimura","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Various_sushi,_beautiful_October_night_at_midnight.jpg","w":1936,"h":1296},"라멘":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Shoyu_ramen%2C_at_Kasukabe_Station_%282014.05.05%29_1.jpg/500px-Shoyu_ramen%2C_at_Kasukabe_Station_%282014.05.05%29_1.jpg","a":"Lombroso","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Shoyu_ramen,_at_Kasukabe_Station_(2014.05.05)_1.jpg","w":3264,"h":2448},"규카츠":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/%E7%82%B8%E7%89%9B%E6%8E%92%2C_%E4%BA%AC%E9%83%BD%E5%8B%9D%E7%89%9B%2C_%E5%8B%9D%E7%89%9B%2C_%E4%BA%AC%E9%83%BD%2C_%E6%97%A5%E6%9C%AC%2C_%E4%BA%AC%E9%83%BD%E5%8B%9D%E7%89%9B%E4%BA%AC%E9%83%BD%E9%A7%85%E5%89%8D%2C_%E7%89%9B%E3%82%AB%E3%83%84%E5%B0%82%E9%96%80%E5%BA%97%2C_%E3%81%8D%E3%82%87%E3%81%86%E3%81%A8%2C_%E3%81%BF%E3%82%84%E3%81%93%2C_%E3%81%8D%E3%82%87%E3%81%86%E3%81%AE%E3%81%BF%E3%82%84%E3%81%93%2C_%E3%81%AB%E3%81%A3%E3%81%BD%E3%82%93%2C_%E3%81%AB%E3%81%BB%E3%82%93%2C_Kyoto_Katsugyu%2C_Kyoto%2C_Japan%2C_Nippon%2C_Nihon_%2824897293890%29.jpg/500px-thumbnail.jpg","a":"bryan... from Taipei, Taiwan","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:%E7%82%B8%E7%89%9B%E6%8E%92,_%E4%BA%AC%E9%83%BD%E5%8B%9D%E7%89%9B,_%E5%8B%9D%E7%89%9B,_%E4%BA%AC%E9%83%BD,_%E6%97%A5%E6%9C%AC,_%E4%BA%AC%E9%83%BD%E5%8B%9D%E7%89%9B%E4%BA%AC%E9%83%BD%E9%A7%85%E5%89%8D,_%E7%89%9B%E3%82%AB%E3%83%84%E5%B0%82%E9%96%80%E5%BA%97,_%E3%81%8D%E3%82%87%E3%81%86%E3%81%A8,_%E3%81%BF%E3%82%84%E3%81%93,_%E3%81%8D%E3%82%87%E3%81%86%E3%81%AE%E3%81%BF%E3%82%84%E3%81%93,_%E3%81%AB%E3%81%A3%E3%81%BD%E3%82%93,_%E3%81%AB%E3%81%BB%E3%82%93,_Kyoto_Katsugyu,_Kyoto,_Japan,_Nippon,_Nihon_(24897293890).jpg","w":4032,"h":3024},"몬자야키":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Monjayaki-2006-06-25.jpg/500px-Monjayaki-2006-06-25.jpg","a":"Syohei Arai","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Monjayaki-2006-06-25.jpg","w":2560,"h":1920}},"act":{"디즈니랜드·디즈니씨":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/CASTLE_IN_TOKYO_DISNEYLAND_2.jpg/500px-CASTLE_IN_TOKYO_DISNEYLAND_2.jpg","a":"Øyvind Holmstad","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:CASTLE_IN_TOKYO_DISNEYLAND_2.jpg","w":5472,"h":3648},"유닛 버스 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Tokyo_Yasaka_Sightseeing_Bus_SUNSHINE_Astromega.jpg/500px-Tokyo_Yasaka_Sightseeing_Bus_SUNSHINE_Astromega.jpg","a":"Comyu","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Tokyo_Yasaka_Sightseeing_Bus_SUNSHINE_Astromega.jpg","w":2048,"h":1536}}},"osaka":{"spot":{"오사카성":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Osaka_Castle_02bs3200.jpg/500px-Osaka_Castle_02bs3200.jpg","a":"663highland","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:Osaka_Castle_02bs3200.jpg","w":4167,"h":2728},"도톤보리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/D%C5%8Dtonbori_20230603.jpg/500px-D%C5%8Dtonbori_20230603.jpg","a":"Nkon21","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:D%C5%8Dtonbori_20230603.jpg","w":2967,"h":2559},"유니버설 스튜디오 재팬":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Super_Nintendo_World_Entrance_5th_Anniversary_decoration_at_Universal_Studios_Japan.jpg/500px-Super_Nintendo_World_Entrance_5th_Anniversary_decoration_at_Universal_Studios_Japan.jpg","a":"archive 2025 ark","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Super_Nintendo_World_Entrance_5th_Anniversary_decoration_at_Universal_Studios_Japan.jpg","w":4000,"h":3000},"신사이바시":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Shinsaibashi_Osaka_Japan01-r.jpg/500px-Shinsaibashi_Osaka_Japan01-r.jpg","a":"Oilstreet","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:Shinsaibashi_Osaka_Japan01-r.jpg","w":5472,"h":3648},"구로몬시장":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Kuromon_Ichiba_Market_at_Lalaport_Kadoma2.jpg/500px-Kuromon_Ichiba_Market_at_Lalaport_Kadoma2.jpg","a":"Mr.ちゅらさん","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Kuromon_Ichiba_Market_at_Lalaport_Kadoma2.jpg","w":3840,"h":2160},"아메리카무라":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8c/JP-osaka-amerikamura.jpg/500px-JP-osaka-amerikamura.jpg","a":"Bgabel","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:JP-osaka-amerikamura.jpg","w":1600,"h":1063}},"food":{"타코야키":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Takoyaki_by_yomi955.jpg/500px-Takoyaki_by_yomi955.jpg","a":"heiwa4126","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Takoyaki_by_yomi955.jpg","w":800,"h":600},"오코노미야키":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/Okonomiyaki_001.jpg/500px-Okonomiyaki_001.jpg","a":"ume-y","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Okonomiyaki_001.jpg","w":6000,"h":4000},"쿠시카츠":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/Kushikatsu_-_Shinsekai_%2828289215848%29.jpg/500px-Kushikatsu_-_Shinsekai_%2828289215848%29.jpg","a":"Ajay Suresh from New York, NY, USA","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Kushikatsu_-_Shinsekai_(28289215848).jpg","w":4368,"h":3276},"우동":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Udon_by_udono.jpg/500px-Udon_by_udono.jpg","a":"udono","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Udon_by_udono.jpg","w":1704,"h":2272}},"act":{"유니버설 스튜디오 익스프레스 패스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Super_Nintendo_World_Entrance_5th_Anniversary_decoration_at_Universal_Studios_Japan.jpg/500px-Super_Nintendo_World_Entrance_5th_Anniversary_decoration_at_Universal_Studios_Japan.jpg","a":"archive 2025 ark","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Super_Nintendo_World_Entrance_5th_Anniversary_decoration_at_Universal_Studios_Japan.jpg","w":4000,"h":3000},"오사카 주유패스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Osaka_Subway_32601F_20090918.jpg/500px-Osaka_Subway_32601F_20090918.jpg","a":"ja:user:Series207","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Osaka_Subway_32601F_20090918.jpg","w":1280,"h":853}}},"kyoto":{"spot":{"기요미즈데라":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Kiyomizu-dera%2C_Kyoto%2C_November_2016_-02.jpg/500px-Kiyomizu-dera%2C_Kyoto%2C_November_2016_-02.jpg","a":"Martin Falbisoner","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Kiyomizu-dera,_Kyoto,_November_2016_-02.jpg","w":5659,"h":3738},"후시미이나리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Fushimiinari-taisha%2C_naihaiden-1.jpg/500px-Fushimiinari-taisha%2C_naihaiden-1.jpg","a":"Saigen Jiro","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Fushimiinari-taisha,_naihaiden-1.jpg","w":6002,"h":3978},"금각사":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Water_reflection_of_Kinkaku-ji_Temple_a_sunny_day%2C_Kyoto%2C_Japan.jpg/500px-Water_reflection_of_Kinkaku-ji_Temple_a_sunny_day%2C_Kyoto%2C_Japan.jpg","a":"Basile Morin","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Water_reflection_of_Kinkaku-ji_Temple_a_sunny_day,_Kyoto,_Japan.jpg","w":5928,"h":3335},"아라시야마 대나무숲":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/2021_Sagano_Bamboo_forest_in_Arashiyama%2C_Kyoto%2C_Japan.jpg/500px-2021_Sagano_Bamboo_forest_in_Arashiyama%2C_Kyoto%2C_Japan.jpg","a":"Naokijp","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:2021_Sagano_Bamboo_forest_in_Arashiyama,_Kyoto,_Japan.jpg","w":3837,"h":2622},"기온 거리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Wooden_and_bamboo_facades_of_dwellings_with_sudare_in_a_cobbled_street_of_Gion%2C_perspective_effect_with_vanishing_point%2C_Kyoto%2C_Japan.jpg/500px-Wooden_and_bamboo_facades_of_dwellings_with_sudare_in_a_cobbled_street_of_Gion%2C_perspective_effect_with_vanishing_point%2C_Kyoto%2C_Japan.jpg","a":"위키미디어 공용","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Wooden_and_bamboo_facades_of_dwellings_with_sudare_in_a_cobbled_street_of_Gion,_perspective_effect_with_vanishing_point,_Kyoto,_Japan.jpg","w":5722,"h":3815},"니조성":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Honmaru_Genkan_%28Nijo_Castle%29_20260922a.jpg/500px-Honmaru_Genkan_%28Nijo_Castle%29_20260922a.jpg","a":"掬茶","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Honmaru_Genkan_(Nijo_Castle)_20260922a.jpg","w":6000,"h":3376}},"food":{"말차 디저트":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Matcha_ice_cream_001.jpg/500px-Matcha_ice_cream_001.jpg","a":"City Foodsters","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Matcha_ice_cream_001.jpg","w":3670,"h":2614},"유도후":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Yud%C5%8Dfu_001.jpg/500px-Yud%C5%8Dfu_001.jpg","a":"Flickr user cobacco(hiro kobashi)","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Yud%C5%8Dfu_001.jpg","w":3008,"h":2000},"오반자이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Obanzai_yasai.JPG/500px-Obanzai_yasai.JPG","a":"Takoradee","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Obanzai_yasai.JPG","w":4000,"h":3000},"두부 요리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Pasta_tofu_dish_%2846757280821%29.jpg/500px-Pasta_tofu_dish_%2846757280821%29.jpg","a":"Ella Olsson from Stockholm, Sweden","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Pasta_tofu_dish_(46757280821).jpg","w":5345,"h":3563}},"act":{"기모노 대여":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/2019-04-16_Two_lovely_lasses_in_kimonos_smile_for_me_against_the_Togetsukya_bridge.jpg/500px-2019-04-16_Two_lovely_lasses_in_kimonos_smile_for_me_against_the_Togetsukya_bridge.jpg","a":"shankar s.","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:2019-04-16_Two_lovely_lasses_in_kimonos_smile_for_me_against_the_Togetsukya_bridge.jpg","w":6016,"h":4016},"아라시야마 토롯코 열차":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Hozukyo_Station_seen_from_Sagano_Scenic_Railway_train_2016-08-26.jpg/500px-Hozukyo_Station_seen_from_Sagano_Scenic_Railway_train_2016-08-26.jpg","a":"pang yu liu from Taoyuan, TW","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Hozukyo_Station_seen_from_Sagano_Scenic_Railway_train_2016-08-26.jpg","w":7854,"h":5238}}},"fukuoka":{"spot":{"오호리 공원":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/%E5%A4%A7%E6%BF%A0%E5%85%AC%E5%9C%92_%283359545709%29.jpg/500px-%E5%A4%A7%E6%BF%A0%E5%85%AC%E5%9C%92_%283359545709%29.jpg","a":"Tzuhsun Hsu from Taipei, Taiwan","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:%E5%A4%A7%E6%BF%A0%E5%85%AC%E5%9C%92_(3359545709).jpg","w":3264,"h":2448},"캐널시티":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Canal_City_Hakata_2011.jpg/500px-Canal_City_Hakata_2011.jpg","a":"ぱちょぴ（pacyopi）","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Canal_City_Hakata_2011.jpg","w":1600,"h":1066},"다자이후":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/20100719_Dazaifu_Tenmangu_Shrine_3328.jpg/500px-20100719_Dazaifu_Tenmangu_Shrine_3328.jpg","a":"Jakub Hałun","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:20100719_Dazaifu_Tenmangu_Shrine_3328.jpg","w":3917,"h":2606},"후쿠오카 타워":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/View_of_Fukuoka_Tower_from_Seaside_Momochi_Seaside_Park_area_around_902-1_Momochihama-2-ch%C5%8Dme_Sawara-ku_Fukuoka_City_20221213.jpg/500px-View_of_Fukuoka_Tower_from_Seaside_Momochi_Seaside_Park_area_around_902-1_Momochihama-2-ch%C5%8Dme_Sawara-ku_Fukuoka_City_20221213.jpg","a":"Hirho","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:View_of_Fukuoka_Tower_from_Seaside_Momochi_Seaside_Park_area_around_902-1_Momochihama-2-ch%C5%8Dme_Sawara-ku_Fukuoka_City_20221213.jpg","w":4000,"h":3000},"야나기바시":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Yanagibashi_Rengo_Ichiba_by_LWY_in_Fukuoka.jpg/500px-Yanagibashi_Rengo_Ichiba_by_LWY_in_Fukuoka.jpg","a":"LWY from Yanagibashi Rengo Ichiba in Haruyoshi, Chuo, Fukuok","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Yanagibashi_Rengo_Ichiba_by_LWY_in_Fukuoka.jpg","w":2256,"h":1496}},"food":{"하카타 라멘":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Tonkotsu_Ramen_Special%2C_Hakata_Choten%2C_Paris_001.jpg/500px-Tonkotsu_Ramen_Special%2C_Hakata_Choten%2C_Paris_001.jpg","a":"Guilhem Vellut from Paris, France","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Tonkotsu_Ramen_Special,_Hakata_Choten,_Paris_001.jpg","w":5472,"h":3648},"모츠나베":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Motsunabe_002.jpg/500px-Motsunabe_002.jpg","a":"徳永涼","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Motsunabe_002.jpg","w":1314,"h":947},"야타이 포장마차":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Fukuoka_Hakata_Yatai_the_parking_lot_Reisenmachi_Hakata-ku_Fukuoka_20240122.jpg/500px-Fukuoka_Hakata_Yatai_the_parking_lot_Reisenmachi_Hakata-ku_Fukuoka_20240122.jpg","a":"Hirho","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Fukuoka_Hakata_Yatai_the_parking_lot_Reisenmachi_Hakata-ku_Fukuoka_20240122.jpg","w":4000,"h":2256},"멘타이코":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Fukuya_mentaiko_Fukkoku.JPG/500px-Fukuya_mentaiko_Fukkoku.JPG","a":"Nissy-KITAQ","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Fukuya_mentaiko_Fukkoku.JPG","w":2816,"h":2112}},"act":{"야타이 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Fukuoka_Hakata_Yatai_the_parking_lot_Reisenmachi_Hakata-ku_Fukuoka_20240122.jpg/500px-Fukuoka_Hakata_Yatai_the_parking_lot_Reisenmachi_Hakata-ku_Fukuoka_20240122.jpg","a":"Hirho","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Fukuoka_Hakata_Yatai_the_parking_lot_Reisenmachi_Hakata-ku_Fukuoka_20240122.jpg","w":4000,"h":2256},"온천 체험":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Beitou_Hot_Spring_Museum%2C_main_hot_spring_pool%2C_Taipei_City_%28Taiwan%29.jpg/500px-Beitou_Hot_Spring_Museum%2C_main_hot_spring_pool%2C_Taipei_City_%28Taiwan%29.jpg","a":"Mkoo2010","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Beitou_Hot_Spring_Museum,_main_hot_spring_pool,_Taipei_City_(Taiwan).jpg","w":3681,"h":2071}}},"sapporo":{"spot":{"오도리 공원":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Odori_Park_%2815982613668%29.jpg/500px-Odori_Park_%2815982613668%29.jpg","a":"redlegsfan21","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Odori_Park_(15982613668).jpg","w":4000,"h":3000},"삿포로 시계탑":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/25/Sapporo_Clock_Tower_Hokkaido_Japan_2.jpg/500px-Sapporo_Clock_Tower_Hokkaido_Japan_2.jpg","a":"위키미디어 공용","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Sapporo_Clock_Tower_Hokkaido_Japan_2.jpg","w":1280,"h":960},"모에레누마 공원":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Playmountain_in_Moerenuma_Park_202607.jpg/500px-Playmountain_in_Moerenuma_Park_202607.jpg","a":"掬茶","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Playmountain_in_Moerenuma_Park_202607.jpg","w":6000,"h":3376},"홋카이도 신궁":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Hokkaido_Jingu.JPG/500px-Hokkaido_Jingu.JPG","a":"Daigaku2051","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Hokkaido_Jingu.JPG","w":1280,"h":960},"스스키노":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Chuo_Sapporo_S4W4S4W3_01s4s3200.jpg/500px-Chuo_Sapporo_S4W4S4W3_01s4s3200.jpg","a":"663highland","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:Chuo_Sapporo_S4W4S4W3_01s4s3200.jpg","w":3200,"h":2133}},"food":{"삿포로 라멘":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/151010_Sapporo_ramen_at_Susukino_Sapporo_Hokkaido_Japan01s.jpg/500px-151010_Sapporo_ramen_at_Susukino_Sapporo_Hokkaido_Japan01s.jpg","a":"663highland","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:151010_Sapporo_ramen_at_Susukino_Sapporo_Hokkaido_Japan01s.jpg","w":4875,"h":3250},"징기스칸":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Jingisukan_at_Asahi_Beer_Community_Hall.jpg/500px-Jingisukan_at_Asahi_Beer_Community_Hall.jpg","a":"mdid","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Jingisukan_at_Asahi_Beer_Community_Hall.jpg","w":1600,"h":1200},"스프 카레":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Soupcurry-hareruya.jpg/500px-Soupcurry-hareruya.jpg","a":"No machine-readable author provided. Oga~commonswiki assumed","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Soupcurry-hareruya.jpg","w":1024,"h":768},"해산물 덮밥":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Seafood_Donburi_at_Tsukiji_fish_market.jpg/500px-Seafood_Donburi_at_Tsukiji_fish_market.jpg","a":"User:Satellizer","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Seafood_Donburi_at_Tsukiji_fish_market.jpg","w":2899,"h":2397}},"act":{"스키·스노보드":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Rastkogel_ski_slope.jpg/500px-Rastkogel_ski_slope.jpg","a":"che (Please credit as \"Petr Novák, Wikipedia\" in case you us","l":"CC BY-SA 2.5","p":"https://commons.wikimedia.org/wiki/File:Rastkogel_ski_slope.jpg","w":3456,"h":2304},"삿포로 맥주 박물관":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Sapporo_Beer_Museum.JPG/500px-Sapporo_Beer_Museum.JPG","a":"The original uploader was K. Takeda at Japanese Wikipedia.","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Sapporo_Beer_Museum.JPG","w":1280,"h":960}}},"okinawa":{"spot":{"슈리성":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/84/Naha_Shuri_Castle51s3s4200.jpg/500px-Naha_Shuri_Castle51s3s4200.jpg","a":"663highland","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:Naha_Shuri_Castle51s3s4200.jpg","w":4200,"h":2800},"만좌모":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Onna_Okinawa_Japan_Cape-Manzamo-01.jpg/500px-Onna_Okinawa_Japan_Cape-Manzamo-01.jpg","a":"CEphoto, Uwe Aranas","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Onna_Okinawa_Japan_Cape-Manzamo-01.jpg","w":5387,"h":3591},"추라우미 수족관":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/%E6%B2%96%E7%B8%84%E7%BE%8E%E3%82%89%E6%B5%B7%E6%B0%B4%E6%97%8F%E9%A4%A8%EF%BC%BF%E5%A4%A7.jpg/500px-%E6%B2%96%E7%B8%84%E7%BE%8E%E3%82%89%E6%B5%B7%E6%B0%B4%E6%97%8F%E9%A4%A8%EF%BC%BF%E5%A4%A7.jpg","a":"sinnosuke uchida","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:%E6%B2%96%E7%B8%84%E7%BE%8E%E3%82%89%E6%B5%B7%E6%B0%B4%E6%97%8F%E9%A4%A8%EF%BC%BF%E5%A4%A7.jpg","w":2048,"h":1437},"고우리 섬":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/df/Kouri_Island.JPG/500px-Kouri_Island.JPG","a":"Kugel~commonswiki","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Kouri_Island.JPG","w":4000,"h":3000},"국제거리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Kokusai-dori08s3s4440.jpg/500px-Kokusai-dori08s3s4440.jpg","a":"663highland","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:Kokusai-dori08s3s4440.jpg","w":4440,"h":2960}},"food":{"오키나와 소바":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5f/%E3%82%BD%E3%83%BC%E3%82%AD%E3%81%9D%E3%81%B0%EF%BC%88%E6%B2%96%E7%B8%84%E3%81%9D%E3%81%B0%E5%B0%82%E9%96%80%E3%82%84%E3%82%93%E3%81%B0%E3%82%8B%E3%83%BB%E6%9C%89%E6%A5%BD%E7%94%BA%E4%BA%A4%E9%80%9A%E4%BC%9A%E9%A4%A8%EF%BC%8920240608-P1043176.jpg/500px-%E3%82%BD%E3%83%BC%E3%82%AD%E3%81%9D%E3%81%B0%EF%BC%88%E6%B2%96%E7%B8%84%E3%81%9D%E3%81%B0%E5%B0%82%E9%96%80%E3%82%84%E3%82%93%E3%81%B0%E3%82%8B%E3%83%BB%E6%9C%89%E6%A5%BD%E7%94%BA%E4%BA%A4%E9%80%9A%E4%BC%9A%E9%A4%A8%EF%BC%8920240608-P1043176.jpg","a":"くろふね","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:%E3%82%BD%E3%83%BC%E3%82%AD%E3%81%9D%E3%81%B0%EF%BC%88%E6%B2%96%E7%B8%84%E3%81%9D%E3%81%B0%E5%B0%82%E9%96%80%E3%82%84%E3%82%93%E3%81%B0%E3%82%8B%E3%83%BB%E6%9C%89%E6%A5%BD%E7%94%BA%E4%BA%A4%E9%80%9A%E4%BC%9A%E9%A4%A8%EF%BC%8920240608-P1043176.jpg","w":1600,"h":1200},"타코라이스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Taco_Rice.jpg/500px-Taco_Rice.jpg","a":"Nelo Hotsuma","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Taco_Rice.jpg","w":2000,"h":1500},"고야참푸루":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Goya_Champuru_at_Yumenoya.jpg/500px-Goya_Champuru_at_Yumenoya.jpg","a":"Jpatokal","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Goya_Champuru_at_Yumenoya.jpg","w":4928,"h":3264},"블루씰 아이스크림":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Polar_bear_%28Ursus_maritimus%29_in_the_drift_ice_region_north_of_Svalbard.jpg/500px-Polar_bear_%28Ursus_maritimus%29_in_the_drift_ice_region_north_of_Svalbard.jpg","a":"Andreas Weith","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Polar_bear_(Ursus_maritimus)_in_the_drift_ice_region_north_of_Svalbard.jpg","w":2987,"h":1680}},"act":{"스노클링":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg/500px-Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg","a":"Jakub Hałun","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Snorkeling_near_Manjarite_Beach,_west_coast_of_Flores_Island,_Indonesia,_20250825_1615_3248.jpg","w":5231,"h":3493},"돌고래 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Madeira-Atlantic-Whale_and_Dolphin_Watching_Tours-01ASD.jpg/500px-Madeira-Atlantic-Whale_and_Dolphin_Watching_Tours-01ASD.jpg","a":"Asurnipal","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Madeira-Atlantic-Whale_and_Dolphin_Watching_Tours-01ASD.jpg","w":3709,"h":2120}}},"bangkok":{"spot":{"왕궁":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/0005574-%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%A3%E0%B8%A1%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%A7%E0%B8%B1%E0%B8%87%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A8%E0%B8%A3%E0%B8%B5%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%A3%E0%B8%B2%E0%B8%A8%E0%B8%94%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%A1.jpg/500px-0005574-%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%A3%E0%B8%A1%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%A7%E0%B8%B1%E0%B8%87%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A8%E0%B8%A3%E0%B8%B5%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%A3%E0%B8%B2%E0%B8%A8%E0%B8%94%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%A1.jpg","a":"Preecha.MJ","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:0005574-%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%9A%E0%B8%A3%E0%B8%A1%E0%B8%A1%E0%B8%AB%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%8A%E0%B8%A7%E0%B8%B1%E0%B8%87%E0%B9%81%E0%B8%A5%E0%B8%B0%E0%B8%A7%E0%B8%B1%E0%B8%94%E0%B8%9E%E0%B8%A3%E0%B8%B0%E0%B8%A8%E0%B8%A3%E0%B8%B5%E0%B8%A3%E0%B8%B1%E0%B8%95%E0%B8%99%E0%B8%A3%E0%B8%B2%E0%B8%A8%E0%B8%94%E0%B8%B2%E0%B8%A3%E0%B8%B2%E0%B8%A1.jpg","w":4256,"h":2832},"왓 아룬":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Wat_Arun_from_Chao_Phraya_River.jpg/500px-Wat_Arun_from_Chao_Phraya_River.jpg","a":"Diliff","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:Wat_Arun_from_Chao_Phraya_River.jpg","w":1000,"h":667},"짜뚜짝 시장":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/%D0%A0%D1%8B%D0%BD%D0%BE%D0%BA_%D0%A7%D0%B0%D1%82%D1%83%D1%87%D0%B0%D0%BA_%2820250329152435%29.jpg/500px-%D0%A0%D1%8B%D0%BD%D0%BE%D0%BA_%D0%A7%D0%B0%D1%82%D1%83%D1%87%D0%B0%D0%BA_%2820250329152435%29.jpg","a":"MikSed","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:%D0%A0%D1%8B%D0%BD%D0%BE%D0%BA_%D0%A7%D0%B0%D1%82%D1%83%D1%87%D0%B0%D0%BA_(20250329152435).jpg","w":2800,"h":2100},"카오산로드":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Kohsan_Road_Bangkok.JPG/500px-Kohsan_Road_Bangkok.JPG","a":"Mr Bullitt","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:Kohsan_Road_Bangkok.JPG","w":1600,"h":1200},"아이콘시암":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Iconsiam_at_Night.jpg/500px-Iconsiam_at_Night.jpg","a":"This Photo was taken by Supanut Arunoprayote. Feel free to u","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Iconsiam_at_Night.jpg","w":4369,"h":5461}},"food":{"팟타이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f8/Phat_thai_-_Chiang_Mai_-_2017-07-08_%28002%29.jpg/500px-Phat_thai_-_Chiang_Mai_-_2017-07-08_%28002%29.jpg","a":"Iudexvivorum","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Phat_thai_-_Chiang_Mai_-_2017-07-08_(002).jpg","w":4032,"h":3024},"똠얌꿍":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Tom_yam_kung_1.jpg/500px-Tom_yam_kung_1.jpg","a":"Vee Satayamas","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Tom_yam_kung_1.jpg","w":6000,"h":3376},"카오팟":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Khao_Pad_%28Rosa%27s_Fried_Rice%29_with_Chicken_-_Rosa%27s_Thai_2025-07-22.jpg/500px-Khao_Pad_%28Rosa%27s_Fried_Rice%29_with_Chicken_-_Rosa%27s_Thai_2025-07-22.jpg","a":"Andy Li","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Khao_Pad_(Rosa%27s_Fried_Rice)_with_Chicken_-_Rosa%27s_Thai_2025-07-22.jpg","w":8160,"h":6144},"망고밥":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Mango_sticy_rice_%283859549574%29.jpg/500px-Mango_sticy_rice_%283859549574%29.jpg","a":"Dennis Wong from Hong Kong, Hong Kong","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Mango_sticy_rice_(3859549574).jpg","w":3888,"h":2592}},"act":{"짜마야 마사지":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/69/Classical_Thai_Massage_at_Tara_Angkor_Hotel_%285918685202%29.jpg/500px-Classical_Thai_Massage_at_Tara_Angkor_Hotel_%285918685202%29.jpg","a":"Tara Angkor Hotel","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Classical_Thai_Massage_at_Tara_Angkor_Hotel_(5918685202).jpg","w":1024,"h":683},"차오프라야 강 유람선":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Chao_Phraya_River%2C_Boats%2C_Bangkok%2C_Thailand.jpg/500px-Chao_Phraya_River%2C_Boats%2C_Bangkok%2C_Thailand.jpg","a":"Vyacheslav Argenberg","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Chao_Phraya_River,_Boats,_Bangkok,_Thailand.jpg","w":3072,"h":2048}}},"chiangmai":{"spot":{"와트 프라탓 도이수텝":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Phra_That_Doi_Suthep_01.jpg/500px-Phra_That_Doi_Suthep_01.jpg","a":"ผู้สร้างสรรค์ผลงาน/ส่งข้อมูลเก็บในคลังข้อมูลเสรีวิกิมีเดียคอ","l":"CC BY 3.0","p":"https://commons.wikimedia.org/wiki/File:Phra_That_Doi_Suthep_01.jpg","w":2304,"h":1536},"올드시티":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Chiang_Mai_city_walls.jpg/500px-Chiang_Mai_city_walls.jpg","a":"Houghton Mifflin Harcourt","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Chiang_Mai_city_walls.jpg","w":3500,"h":2385},"님만해민":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Nimmanhaeminda_Road_Sign.jpg/500px-Nimmanhaeminda_Road_Sign.jpg","a":"Setawut","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Nimmanhaeminda_Road_Sign.jpg","w":8064,"h":6048},"치앙마이 야시장":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/CHIANG_MAI_NIGHT_BAZAAR_THAILAND_FEB_2012_%286869571256%29.jpg/500px-CHIANG_MAI_NIGHT_BAZAAR_THAILAND_FEB_2012_%286869571256%29.jpg","a":"calflier001","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:CHIANG_MAI_NIGHT_BAZAAR_THAILAND_FEB_2012_(6869571256).jpg","w":3648,"h":2736}},"food":{"카오소이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Chiang_Mai_-_Khao_Soi_Khun_Yai_-_%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%8B%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%A2%E0%B8%B2%E0%B8%A2_%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88_%282026%29_-_IMG_03.jpg/500px-Chiang_Mai_-_Khao_Soi_Khun_Yai_-_%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%8B%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%A2%E0%B8%B2%E0%B8%A2_%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88_%282026%29_-_IMG_03.jpg","a":"Chainwit.","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Chiang_Mai_-_Khao_Soi_Khun_Yai_-_%E0%B8%82%E0%B9%89%E0%B8%B2%E0%B8%A7%E0%B8%8B%E0%B8%AD%E0%B8%A2%E0%B8%84%E0%B8%B8%E0%B8%93%E0%B8%A2%E0%B8%B2%E0%B8%A2_%E0%B9%80%E0%B8%8A%E0%B8%B5%E0%B8%A2%E0%B8%87%E0%B9%83%E0%B8%AB%E0%B8%A1%E0%B9%88_(2026)_-_IMG_03.jpg","w":5712,"h":4284},"사이우아":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ae/Sai_Ua_-_Namo_2025-10-28.jpg/500px-Sai_Ua_-_Namo_2025-10-28.jpg","a":"Andy Li","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Sai_Ua_-_Namo_2025-10-28.jpg","w":8160,"h":6144},"로티":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Roti_%2818131%29.jpg/500px-Roti_%2818131%29.jpg","a":"Dibrugarh2006","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Roti_(18131).jpg","w":3000,"h":4000},"생과일주스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Fruit_Juice_01.jpg/500px-Fruit_Juice_01.jpg","a":"Amuzujoe","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Fruit_Juice_01.jpg","w":6016,"h":4016}},"act":{"타이 쿠킹 클래스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Thai-Cooking-Class-Chiang-Mai-Thailand.jpg/500px-Thai-Cooking-Class-Chiang-Mai-Thailand.jpg","a":"Thai Secret Cooking School","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Thai-Cooking-Class-Chiang-Mai-Thailand.jpg","w":1024,"h":822},"코끼리 보호구역 방문":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b0/Patara_Elephant_Sanctuary%2C_Chiang_Mai_2012.jpg/500px-Patara_Elephant_Sanctuary%2C_Chiang_Mai_2012.jpg","a":"Evo Flash","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Patara_Elephant_Sanctuary,_Chiang_Mai_2012.jpg","w":4912,"h":3264}}},"phuket":{"spot":{"빠통 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Patong_Beach_%281%29.jpg/500px-Patong_Beach_%281%29.jpg","a":"Wolfgang Holzem","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Patong_Beach_(1).jpg","w":3648,"h":2432},"카타 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Phuket_-_Kata_Beach_001.jpg/500px-Phuket_-_Kata_Beach_001.jpg","a":"ADwarf","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Phuket_-_Kata_Beach_001.jpg","w":4416,"h":3312},"빅 부다":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/The_Big_Buddha%2C_Phuket.jpg/500px-The_Big_Buddha%2C_Phuket.jpg","a":"Subhrajyoti07","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:The_Big_Buddha,_Phuket.jpg","w":6016,"h":4000},"올드타운":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Phuket_old_town_%2852549766215%29.jpg/500px-Phuket_old_town_%2852549766215%29.jpg","a":"Mussi Katz from Israel","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Phuket_old_town_(52549766215).jpg","w":6132,"h":4088},"프롬텝 곶":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Laem_Phromthep_in_Phuket_%285733622568%29.jpg/500px-Laem_Phromthep_in_Phuket_%285733622568%29.jpg","a":"edwin.11","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Laem_Phromthep_in_Phuket_(5733622568).jpg","w":3008,"h":2000}},"food":{"똠얌꿍":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Tom_yam_kung_1.jpg/500px-Tom_yam_kung_1.jpg","a":"Vee Satayamas","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Tom_yam_kung_1.jpg","w":6000,"h":3376},"팟씨유":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Sriwan_KuayTiow.JPG/500px-Sriwan_KuayTiow.JPG","a":"Jpatokal","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Sriwan_KuayTiow.JPG","w":3008,"h":2000},"해산물 바비큐":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Platter_of_grilled_fish_and_seafood%2C_Puerto_Esp%C3%ADndola%2C_La_Palma.jpg/500px-Platter_of_grilled_fish_and_seafood%2C_Puerto_Esp%C3%ADndola%2C_La_Palma.jpg","a":"Gerda Arendt","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Platter_of_grilled_fish_and_seafood,_Puerto_Esp%C3%ADndola,_La_Palma.jpg","w":4000,"h":3000},"망고 스티키라이스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Mango_sticy_rice_%283859549574%29.jpg/500px-Mango_sticy_rice_%283859549574%29.jpg","a":"Dennis Wong from Hong Kong, Hong Kong","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Mango_sticy_rice_(3859549574).jpg","w":3888,"h":2592}},"act":{"피피섬 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/KohPhiPhi.JPG/500px-KohPhiPhi.JPG","a":"Luxure","l":"CC BY 3.0 au","p":"https://commons.wikimedia.org/wiki/File:KohPhiPhi.JPG","w":4928,"h":3264},"스노클링":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg/500px-Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg","a":"Jakub Hałun","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Snorkeling_near_Manjarite_Beach,_west_coast_of_Flores_Island,_Indonesia,_20250825_1615_3248.jpg","w":5231,"h":3493}}},"danang":{"spot":{"미케 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/My_Khe_Beach%2C_Da_Nang%2C_Vietnam.jpg/500px-My_Khe_Beach%2C_Da_Nang%2C_Vietnam.jpg","a":". Ray in Manila","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:My_Khe_Beach,_Da_Nang,_Vietnam.jpg","w":7669,"h":5011},"바나힐":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Vietnam%2C_Ba_Na_Hill%2C_Golden_Bridge_-_Laslovarga_%281%29.jpg/500px-Vietnam%2C_Ba_Na_Hill%2C_Golden_Bridge_-_Laslovarga_%281%29.jpg","a":"Laslovarga","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Vietnam,_Ba_Na_Hill,_Golden_Bridge_-_Laslovarga_(1).jpg","w":5184,"h":3456},"한시장":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Han_Market_Da_Nang.JPG/500px-Han_Market_Da_Nang.JPG","a":"Dragfyre","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Han_Market_Da_Nang.JPG","w":3072,"h":2304},"용다리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/Dragon_Bridge%2C_Da_Nang%2C_2026_04_30_Reunification_Day_anniversary.jpg/500px-Dragon_Bridge%2C_Da_Nang%2C_2026_04_30_Reunification_Day_anniversary.jpg","a":"Shenzybaby","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Dragon_Bridge,_Da_Nang,_2026_04_30_Reunification_Day_anniversary.jpg","w":2040,"h":1536},"대성당":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Da_Nang_Cathedral_in_2015_08.jpg/500px-Da_Nang_Cathedral_in_2015_08.jpg","a":"Vuong Tri Binh","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Da_Nang_Cathedral_in_2015_08.jpg","w":3072,"h":1728}},"food":{"미꽝":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Mi_Quang_at_Ngoc_Mai_%28with_noodles_uncovered%29.jpg/500px-Mi_Quang_at_Ngoc_Mai_%28with_noodles_uncovered%29.jpg","a":"Gary Stevens","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Mi_Quang_at_Ngoc_Mai_(with_noodles_uncovered).jpg","w":3268,"h":2450},"반쎄오":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/B%C3%A1nh_x%C3%A8o_1.jpg/500px-B%C3%A1nh_x%C3%A8o_1.jpg","a":"Kent Wang from Austin, TX","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:B%C3%A1nh_x%C3%A8o_1.jpg","w":2289,"h":1584},"분짜":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/B%C3%BAn_ch%E1%BA%A3_H%C3%A0ng_M%C3%A0nh.jpg/500px-B%C3%BAn_ch%E1%BA%A3_H%C3%A0ng_M%C3%A0nh.jpg","a":"Larry","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:B%C3%BAn_ch%E1%BA%A3_H%C3%A0ng_M%C3%A0nh.jpg","w":4000,"h":3000},"해산물":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Seafood_and_fish_dish.jpg/500px-Seafood_and_fish_dish.jpg","a":"Luca.favorido","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Seafood_and_fish_dish.jpg","w":4160,"h":3120}},"act":{"바나힐 케이블카":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/BaNaHillsCableCar.jpg/500px-BaNaHillsCableCar.jpg","a":"vtt","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:BaNaHillsCableCar.jpg","w":800,"h":487},"호이안 당일치기":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Boat_by_the_water_-_Hoi_An_%2816922189291%29.jpg/500px-Boat_by_the_water_-_Hoi_An_%2816922189291%29.jpg","a":"Ryan Milani","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Boat_by_the_water_-_Hoi_An_(16922189291).jpg","w":5472,"h":3648}}},"hochiminh":{"spot":{"벤탄 시장":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Ben_Thanh_market_in_Vietnam_%28340932410%29.jpg/500px-Ben_Thanh_market_in_Vietnam_%28340932410%29.jpg","a":"MrTMan from Jyväskylä, Finland","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Ben_Thanh_market_in_Vietnam_(340932410).jpg","w":2592,"h":1944},"통일궁":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/20190923_Independence_Palace-10.jpg/500px-20190923_Independence_Palace-10.jpg","a":"Balon Greyjoy","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:20190923_Independence_Palace-10.jpg","w":5619,"h":3746},"노트르담 대성당":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Saigon_Notre-Dame_Cathedral.jpg/500px-Saigon_Notre-Dame_Cathedral.jpg","a":"Allan Henderson","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Saigon_Notre-Dame_Cathedral.jpg","w":4032,"h":2268},"부이비엔 거리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/B%C3%B9i_vi%E1%BB%87n_street-Ph%E1%BA%A1m_Ng%C5%A9_L%C3%A3o%2C_Qu%E1%BA%ADn_1%2C_TPHCM%2C_Vi%E1%BB%87t_Nam_-_panoramio.jpg/500px-B%C3%B9i_vi%E1%BB%87n_street-Ph%E1%BA%A1m_Ng%C5%A9_L%C3%A3o%2C_Qu%E1%BA%ADn_1%2C_TPHCM%2C_Vi%E1%BB%87t_Nam_-_panoramio.jpg","a":"trungydang","l":"CC BY 3.0","p":"https://commons.wikimedia.org/wiki/File:B%C3%B9i_vi%E1%BB%87n_street-Ph%E1%BA%A1m_Ng%C5%A9_L%C3%A3o,_Qu%E1%BA%ADn_1,_TPHCM,_Vi%E1%BB%87t_Nam_-_panoramio.jpg","w":3648,"h":2048}},"food":{"쌀국수":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Pho_Vietnamese_noodle_soup_in_Ho_Chi_Minh_City%2C_Vietnam.jpg/500px-Pho_Vietnamese_noodle_soup_in_Ho_Chi_Minh_City%2C_Vietnam.jpg","a":"Vyacheslav Argenberg","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Pho_Vietnamese_noodle_soup_in_Ho_Chi_Minh_City,_Vietnam.jpg","w":3984,"h":2656},"반미":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Vietnamese_B%C3%A1nh_m%C3%AC_%28Banh_Mi%29_Sandwich.jpg/500px-Vietnamese_B%C3%A1nh_m%C3%AC_%28Banh_Mi%29_Sandwich.jpg","a":"Jimmy Chen","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Vietnamese_B%C3%A1nh_m%C3%AC_(Banh_Mi)_Sandwich.jpg","w":3264,"h":2448},"분보후에":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Bun-Bo-Hue-from-Huong-Giang-2011.jpg/500px-Bun-Bo-Hue-from-Huong-Giang-2011.jpg","a":"Kham Tran - www.khamtran.com","l":"CC BY 3.0","p":"https://commons.wikimedia.org/wiki/File:Bun-Bo-Hue-from-Huong-Giang-2011.jpg","w":2724,"h":1816},"커피":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/500px-A_small_cup_of_coffee.JPG","a":"Julius Schorzman","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG","w":1600,"h":1200}},"act":{"메콩 델타 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Ferry_boat_on_Mekong_River_in_My_Tho.jpg/500px-Ferry_boat_on_Mekong_River_in_My_Tho.jpg","a":"Yuqiao","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Ferry_boat_on_Mekong_River_in_My_Tho.jpg","w":5895,"h":3316},"야시장 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Fish_for_sale_in_Phu_Quoc_night_market_Vietnam_3.jpg/500px-Fish_for_sale_in_Phu_Quoc_night_market_Vietnam_3.jpg","a":"FrogsLegs71","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Fish_for_sale_in_Phu_Quoc_night_market_Vietnam_3.jpg","w":4096,"h":3072}}},"hanoi":{"spot":{"호안끼엠 호수":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Ho_Hoan_Kiem_%2813574475044%29.jpg/500px-Ho_Hoan_Kiem_%2813574475044%29.jpg","a":"Bem photography:","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Ho_Hoan_Kiem_(13574475044).jpg","w":4288,"h":2412},"문묘":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f4/%E6%9B%B2%E9%98%9C%E5%AD%94%E5%BB%9F%E5%A4%A7%E6%88%90%E6%AE%BF.jpg/500px-%E6%9B%B2%E9%98%9C%E5%AD%94%E5%BB%9F%E5%A4%A7%E6%88%90%E6%AE%BF.jpg","a":"kanegen","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:%E6%9B%B2%E9%98%9C%E5%AD%94%E5%BB%9F%E5%A4%A7%E6%88%90%E6%AE%BF.jpg","w":3008,"h":2000},"호치민 묘소":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Ho_chi_minh_mausoleum.jpg/500px-Ho_chi_minh_mausoleum.jpg","a":"Gregor Dodson","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Ho_chi_minh_mausoleum.jpg","w":3024,"h":1998},"기찻길 마을":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Hanoi_Train_Street_%2820231225b%29_%2853489076293%29.jpg/500px-Hanoi_Train_Street_%2820231225b%29_%2853489076293%29.jpg","a":"Takeshi Aida from Hong Kong, Hong Kong","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Hanoi_Train_Street_(20231225b)_(53489076293).jpg","w":7703,"h":5135},"올드쿼터":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/Old_Quarter_street_scene%2C_Hanoi_%281%29_%2838464672752%29.jpg/500px-Old_Quarter_street_scene%2C_Hanoi_%281%29_%2838464672752%29.jpg","a":"Richard Mortel from Riyadh, Saudi Arabia","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Old_Quarter_street_scene,_Hanoi_(1)_(38464672752).jpg","w":6000,"h":4000}},"food":{"퍼":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Pho_Vietnamese_noodle_soup_in_Ho_Chi_Minh_City%2C_Vietnam.jpg/500px-Pho_Vietnamese_noodle_soup_in_Ho_Chi_Minh_City%2C_Vietnam.jpg","a":"Vyacheslav Argenberg","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Pho_Vietnamese_noodle_soup_in_Ho_Chi_Minh_City,_Vietnam.jpg","w":3984,"h":2656},"분짜":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/B%C3%BAn_ch%E1%BA%A3_H%C3%A0ng_M%C3%A0nh.jpg/500px-B%C3%BAn_ch%E1%BA%A3_H%C3%A0ng_M%C3%A0nh.jpg","a":"Larry","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:B%C3%BAn_ch%E1%BA%A3_H%C3%A0ng_M%C3%A0nh.jpg","w":4000,"h":3000},"에그커피":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng.jpg/500px-C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng.jpg","a":"travel oriented","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:C%C3%A0_ph%C3%AA_tr%E1%BB%A9ng.jpg","w":4592,"h":3064},"반미":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Vietnamese_B%C3%A1nh_m%C3%AC_%28Banh_Mi%29_Sandwich.jpg/500px-Vietnamese_B%C3%A1nh_m%C3%AC_%28Banh_Mi%29_Sandwich.jpg","a":"Jimmy Chen","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Vietnamese_B%C3%A1nh_m%C3%AC_(Banh_Mi)_Sandwich.jpg","w":3264,"h":2448}},"act":{"하롱베이 당일 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/View_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg/500px-View_of_sea_from_Titov_Island%2C_Ha_Long_Bay%2C_Vietnam%2C_20240128_1337_3732.jpg","a":"Jakub Hałun","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:View_of_sea_from_Titov_Island,_Ha_Long_Bay,_Vietnam,_20240128_1337_3732.jpg","w":5616,"h":3749},"수상인형극":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Hanoi_Vietnam_Thang-Long-Water-Puppet-Theatre-01.jpg/500px-Hanoi_Vietnam_Thang-Long-Water-Puppet-Theatre-01.jpg","a":"CEphoto, Uwe Aranas","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Hanoi_Vietnam_Thang-Long-Water-Puppet-Theatre-01.jpg","w":4272,"h":2848}}},"singapore":{"spot":{"마리나베이 샌즈":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Marina_Bay_Sands_Hotel_3_%2831345110894%29.jpg/500px-Marina_Bay_Sands_Hotel_3_%2831345110894%29.jpg","a":"Tony Hisgett from Birmingham, UK","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Marina_Bay_Sands_Hotel_3_(31345110894).jpg","w":4536,"h":2816},"가든스 바이 더 베이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore_-_20120712-02.jpg/500px-Supertree_Grove%2C_Gardens_by_the_Bay%2C_Singapore_-_20120712-02.jpg","a":"Shiny Things.","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Supertree_Grove,_Gardens_by_the_Bay,_Singapore_-_20120712-02.jpg","w":5760,"h":3840},"멀라이언":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Singapore_Merlion_BCT.jpg/500px-Singapore_Merlion_BCT.jpg","a":"Bjørn Christian Tørrissen","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Singapore_Merlion_BCT.jpg","w":3366,"h":2570},"차이나타운":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Pagoda_Street_Chinatown_Singapore.jpg/500px-Pagoda_Street_Chinatown_Singapore.jpg","a":"kallerna","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Pagoda_Street_Chinatown_Singapore.jpg","w":5400,"h":3600},"센토사":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Sentosa_viewed_from_the_Carlsberg_Sky_Tower%2C_Singapore_-_20060716-03.jpg/500px-Sentosa_viewed_from_the_Carlsberg_Sky_Tower%2C_Singapore_-_20060716-03.jpg","a":"Terence Ong at the English Wikipedia.","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:Sentosa_viewed_from_the_Carlsberg_Sky_Tower,_Singapore_-_20060716-03.jpg","w":1600,"h":1200}},"food":{"치킨라이스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/Hainanese_chicken_rice.jpg/500px-Hainanese_chicken_rice.jpg","a":"Misaochan","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Hainanese_chicken_rice.jpg","w":4032,"h":3024},"칠리크랩":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Chilli_crab-02.jpg/500px-Chilli_crab-02.jpg","a":"megawatts86","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Chilli_crab-02.jpg","w":876,"h":584},"락사":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Thai_laksa_dish_at_Yim_Thai_Yeronga%2C_Queensland.jpg/500px-Thai_laksa_dish_at_Yim_Thai_Yeronga%2C_Queensland.jpg","a":"Chris Olszewski","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Thai_laksa_dish_at_Yim_Thai_Yeronga,_Queensland.jpg","w":4032,"h":3024},"카야토스트":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Kaya_toast_with_butter_set%2C_Ya_Kun_Kaya_Toast%2C_KLIA1%2C_2025_%2801%29.jpg/500px-Kaya_toast_with_butter_set%2C_Ya_Kun_Kaya_Toast%2C_KLIA1%2C_2025_%2801%29.jpg","a":"Bahnfrend","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Kaya_toast_with_butter_set,_Ya_Kun_Kaya_Toast,_KLIA1,_2025_(01).jpg","w":2881,"h":2304}},"act":{"유니버설 스튜디오":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Universal_Studios_lake_%286952709373%29.jpg/500px-Universal_Studios_lake_%286952709373%29.jpg","a":"Ivan Bandura","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Universal_Studios_lake_(6952709373).jpg","w":3872,"h":2592},"나이트 사파리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Night_Safari_entrance_2016.jpg/500px-Night_Safari_entrance_2016.jpg","a":"Orderinchaos","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Night_Safari_entrance_2016.jpg","w":3264,"h":2448}}},"bali":{"spot":{"우붓 몽키포레스트":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/98/Macaca_fascicularis%2C_Ubud_Monkey_Forest%2C_Bali%2C_20220822_1053_0056.jpg/500px-Macaca_fascicularis%2C_Ubud_Monkey_Forest%2C_Bali%2C_20220822_1053_0056.jpg","a":"Jakub Hałun","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Macaca_fascicularis,_Ubud_Monkey_Forest,_Bali,_20220822_1053_0056.jpg","w":3775,"h":2520},"따나롯 사원":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2b/Bali_-_Pura_Tanah_Lot%2C_20220827_1005_1141.jpg/500px-Bali_-_Pura_Tanah_Lot%2C_20220827_1005_1141.jpg","a":"Jakub Hałun","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Bali_-_Pura_Tanah_Lot,_20220827_1005_1141.jpg","w":3090,"h":2063},"스미냑 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Seminyak_Beach_Resort_Large.JPG/500px-Seminyak_Beach_Resort_Large.JPG","a":"User: (WT-shared) Jpatokal at wts wikivoyage","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Seminyak_Beach_Resort_Large.JPG","w":3008,"h":2000},"우루와투 절벽":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Uluwatu_Temple.jpg/500px-Uluwatu_Temple.jpg","a":"GeoffClarke","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Uluwatu_Temple.jpg","w":3648,"h":2736}},"food":{"나시고렝":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/Nasi_goreng_2.jpg/500px-Nasi_goreng_2.jpg","a":"Rdiyansyah","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Nasi_goreng_2.jpg","w":1776,"h":1184},"베벡 베투투":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Ayam_Betutu_Bali.jpg/500px-Ayam_Betutu_Bali.jpg","a":"Gunawan Kartapranata","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Ayam_Betutu_Bali.jpg","w":3264,"h":2416},"사테":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Chicken_satay_on_banana_leaf_in_Java.jpg/500px-Chicken_satay_on_banana_leaf_in_Java.jpg","a":"Gunawan Kartapranata","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Chicken_satay_on_banana_leaf_in_Java.jpg","w":1984,"h":1488},"해산물":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Seafood_and_fish_dish.jpg/500px-Seafood_and_fish_dish.jpg","a":"Luca.favorido","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Seafood_and_fish_dish.jpg","w":4160,"h":3120}},"act":{"스노클링":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg/500px-Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg","a":"Jakub Hałun","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Snorkeling_near_Manjarite_Beach,_west_coast_of_Flores_Island,_Indonesia,_20250825_1615_3248.jpg","w":5231,"h":3493},"요가 클래스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Outdoor_Yoga_At_the_Park.jpg/500px-Outdoor_Yoga_At_the_Park.jpg","a":"Vuemobi Media","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Outdoor_Yoga_At_the_Park.jpg","w":4032,"h":2497}}},"cebu":{"spot":{"막탄 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Mactan-beach.jpg/500px-Mactan-beach.jpg","a":"Lsj","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Mactan-beach.jpg","w":2885,"h":2144},"마젤란 십자가":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Magellan%27s_Cross_Cebu_City.jpg/500px-Magellan%27s_Cross_Cebu_City.jpg","a":"Elmer B. Domingo","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Magellan%27s_Cross_Cebu_City.jpg","w":5262,"h":3508},"산토니뇨 성당":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Basilica_Minore_del_Santo_Ni%C3%B1o_de_Cebu_%28Osme%C3%B1a_Boulevard%2C_Cebu_City%3B_09-05-2022%29.jpg/500px-Basilica_Minore_del_Santo_Ni%C3%B1o_de_Cebu_%28Osme%C3%B1a_Boulevard%2C_Cebu_City%3B_09-05-2022%29.jpg","a":"Patrickroque01","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Basilica_Minore_del_Santo_Ni%C3%B1o_de_Cebu_(Osme%C3%B1a_Boulevard,_Cebu_City;_09-05-2022).jpg","w":3552,"h":2664},"코타 공원":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bb/San_Pedro_Fort_Cebu_03.jpg/500px-San_Pedro_Fort_Cebu_03.jpg","a":"Philip Nalangan","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:San_Pedro_Fort_Cebu_03.jpg","w":2848,"h":2134}},"food":{"르촌":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Lechon_%28restaurant%29%2C_Portland%2C_Oregon%2C_2020_-_2.jpg/500px-Lechon_%28restaurant%29%2C_Portland%2C_Oregon%2C_2020_-_2.jpg","a":"Another Believer","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Lechon_(restaurant),_Portland,_Oregon,_2020_-_2.jpg","w":5312,"h":2988},"시니강":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Sinigang_na_Baboy.jpg/500px-Sinigang_na_Baboy.jpg","a":"??? ??? from San Francisco, California, USA","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Sinigang_na_Baboy.jpg","w":1600,"h":1200},"망고":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/af/Mango_fruit_Nam_Dok_Mai.jpg/500px-Mango_fruit_Nam_Dok_Mai.jpg","a":"Ivar Leidus","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Mango_fruit_Nam_Dok_Mai.jpg","w":8256,"h":5504},"해산물":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Seafood_and_fish_dish.jpg/500px-Seafood_and_fish_dish.jpg","a":"Luca.favorido","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Seafood_and_fish_dish.jpg","w":4160,"h":3120}},"act":{"고래상어 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/Whale_shark_in_Oslob%2C_Cebu_02.jpg/500px-Whale_shark_in_Oslob%2C_Cebu_02.jpg","a":"Iampjanz","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Whale_shark_in_Oslob,_Cebu_02.jpg","w":3840,"h":2160},"아일랜드 호핑":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Island_Hopping_in_Palawan.jpg/500px-Island_Hopping_in_Palawan.jpg","a":"Daxster16","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Island_Hopping_in_Palawan.jpg","w":4000,"h":2248}}},"taipei":{"spot":{"타이베이 101":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Taipei_Taiwan_Taipei-101-Tower-01.jpg/500px-Taipei_Taiwan_Taipei-101-Tower-01.jpg","a":"CEphoto, Uwe Aranas","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Taipei_Taiwan_Taipei-101-Tower-01.jpg","w":5760,"h":3840},"시먼딩":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Ximending_rainbow_crossing_201910.jpg/500px-Ximending_rainbow_crossing_201910.jpg","a":"Volksabstimmung","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Ximending_rainbow_crossing_201910.jpg","w":4542,"h":3028},"중정기념당":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Chiang_Kai-shek_memorial_amk.jpg/500px-Chiang_Kai-shek_memorial_amk.jpg","a":"AngMoKio","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Chiang_Kai-shek_memorial_amk.jpg","w":2900,"h":1933},"예류 지질공원":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Yehliu%2C_northern_part.jpg/500px-Yehliu%2C_northern_part.jpg","a":"Jiekeren","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Yehliu,_northern_part.jpg","w":1696,"h":1272},"스펀":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/ShiFengWaterFall_002.jpg/500px-ShiFengWaterFall_002.jpg","a":"The original uploader was Weihao.chiu at Chinese Wikipedia.","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:ShiFengWaterFall_002.jpg","w":3456,"h":2304}},"food":{"우육면":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Xiangyang_beef_noodles_at_Shibao_Street%2C_Hangtianqiao%2C_Beijing_%2820210423173710%29.jpg/500px-Xiangyang_beef_noodles_at_Shibao_Street%2C_Hangtianqiao%2C_Beijing_%2820210423173710%29.jpg","a":"N509FZ","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Xiangyang_beef_noodles_at_Shibao_Street,_Hangtianqiao,_Beijing_(20210423173710).jpg","w":3912,"h":2608},"샤오롱바오":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Xiao_Long_Bao_at_Nanxiang_Mantou_Dian_1.jpg/500px-Xiao_Long_Bao_at_Nanxiang_Mantou_Dian_1.jpg","a":"Eason Lai from 上海","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Xiao_Long_Bao_at_Nanxiang_Mantou_Dian_1.jpg","w":1214,"h":910},"버블티":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg/500px-Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg","a":"Battlesnake1","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Pearl_Milk_Tea_in_Chun_Shui_Tang.jpg","w":3024,"h":4032},"야시장 간식":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Yellow_food_stall_and_price_board%2C_Shilin_Night_Market%2C_Taipei%2C_June_2019.jpg/500px-Yellow_food_stall_and_price_board%2C_Shilin_Night_Market%2C_Taipei%2C_June_2019.jpg","a":"NevinThompson","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Yellow_food_stall_and_price_board,_Shilin_Night_Market,_Taipei,_June_2019.jpg","w":4032,"h":3024}},"act":{"스펀 천등":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/20250707_lantern5.jpg/500px-20250707_lantern5.jpg","a":"Wombatjpw","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:20250707_lantern5.jpg","w":4000,"h":1868},"온천 체험":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/41/Beitou_Hot_Spring_Museum%2C_main_hot_spring_pool%2C_Taipei_City_%28Taiwan%29.jpg/500px-Beitou_Hot_Spring_Museum%2C_main_hot_spring_pool%2C_Taipei_City_%28Taiwan%29.jpg","a":"Mkoo2010","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Beitou_Hot_Spring_Museum,_main_hot_spring_pool,_Taipei_City_(Taiwan).jpg","w":3681,"h":2071}}},"hongkong":{"spot":{"빅토리아 피크":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg/500px-High_West_and_Victoria_Peak_from_Victoria_Gap_%28crop1%29.jpg","a":"Daniel Case","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:High_West_and_Victoria_Peak_from_Victoria_Gap_(crop1).jpg","w":3600,"h":2700},"스타페리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Solar_Star_20110730.jpg/500px-Solar_Star_20110730.jpg","a":"颐园新居","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Solar_Star_20110730.jpg","w":2560,"h":1920},"몽콕":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d1/IMG_8849_Mongkok.jpg/500px-IMG_8849_Mongkok.jpg","a":"CX257","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:IMG_8849_Mongkok.jpg","w":1426,"h":951},"침사추이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Tsim_Sha_Tsui_Overview_2018.jpg/500px-Tsim_Sha_Tsui_Overview_2018.jpg","a":"Wpcpey","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Tsim_Sha_Tsui_Overview_2018.jpg","w":1600,"h":1067},"홍콩 디즈니랜드":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Disneyland_Hong_Kong_China_4.jpg/500px-Disneyland_Hong_Kong_China_4.jpg","a":"Philip Nalangan","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Disneyland_Hong_Kong_China_4.jpg","w":5936,"h":4000}},"food":{"딤섬":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Chinesische_K%C3%BCche.jpg/500px-Chinesische_K%C3%BCche.jpg","a":"Kolumbusjogger","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Chinesische_K%C3%BCche.jpg","w":1600,"h":1200},"완탕면":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9c/CantoneseWontonnoodle.jpg/500px-CantoneseWontonnoodle.jpg","a":"avlxyz from (optional)","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:CantoneseWontonnoodle.jpg","w":2048,"h":1536},"에그와플":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/HK_food_products_%E9%9B%9E%E8%9B%8B%E4%BB%94_eggette_bubble_waffle_Kitchen_tools_Utensils_Sheung_Wan_shop_April-2012.JPG/500px-HK_food_products_%E9%9B%9E%E8%9B%8B%E4%BB%94_eggette_bubble_waffle_Kitchen_tools_Utensils_Sheung_Wan_shop_April-2012.JPG","a":"Yatadeihom","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:HK_food_products_%E9%9B%9E%E8%9B%8B%E4%BB%94_eggette_bubble_waffle_Kitchen_tools_Utensils_Sheung_Wan_shop_April-2012.JPG","w":3648,"h":2736},"밀크티":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Hong_Kong-style_Milk_Tea.jpg/500px-Hong_Kong-style_Milk_Tea.jpg","a":"WiNG","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Hong_Kong-style_Milk_Tea.jpg","w":1600,"h":1200}},"act":{"피크 트램":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Peak_Tram%28Green_light%29_10-09-2022%282%29.jpg/500px-Peak_Tram%28Green_light%29_10-09-2022%282%29.jpg","a":"LN9267","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Peak_Tram(Green_light)_10-09-2022(2).jpg","w":4032,"h":3024},"하버 크루즈":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c8/Dinner_Cruise_Victoria_Harbour_from_Kowloon_Hong_Kong_-_panoramio.jpg/500px-Dinner_Cruise_Victoria_Harbour_from_Kowloon_Hong_Kong_-_panoramio.jpg","a":"Hiroki Ogawa","l":"CC BY 3.0","p":"https://commons.wikimedia.org/wiki/File:Dinner_Cruise_Victoria_Harbour_from_Kowloon_Hong_Kong_-_panoramio.jpg","w":2400,"h":1800}}},"shanghai":{"spot":{"외탄":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Promenade_du_Bund.jpg/500px-Promenade_du_Bund.jpg","a":"Georgio","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Promenade_du_Bund.jpg","w":1748,"h":1162},"동방명주":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Shanghai_Oriental_Pearl_Tower-20150516-RM-123453.jpg/500px-Shanghai_Oriental_Pearl_Tower-20150516-RM-123453.jpg","a":"Ermell","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Shanghai_Oriental_Pearl_Tower-20150516-RM-123453.jpg","w":3966,"h":2975},"위위안":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/Shanghai_-_Yu_Garden_-_0035.jpg/500px-Shanghai_-_Yu_Garden_-_0035.jpg","a":"Stefan Fussan","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Shanghai_-_Yu_Garden_-_0035.jpg","w":4990,"h":2930},"신천지":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Xintiandi6.jpg/500px-Xintiandi6.jpg","a":"azureisle","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Xintiandi6.jpg","w":900,"h":600},"난징루":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/View_on_Nanjing_West_Road_in_Datong_District%2C_Taipei_01.jpg/500px-View_on_Nanjing_West_Road_in_Datong_District%2C_Taipei_01.jpg","a":"Tbatb","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:View_on_Nanjing_West_Road_in_Datong_District,_Taipei_01.jpg","w":5456,"h":3632}},"food":{"샤오롱바오":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/Xiao_Long_Bao_at_Nanxiang_Mantou_Dian_1.jpg/500px-Xiao_Long_Bao_at_Nanxiang_Mantou_Dian_1.jpg","a":"Eason Lai from 上海","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Xiao_Long_Bao_at_Nanxiang_Mantou_Dian_1.jpg","w":1214,"h":910},"훠궈":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Day177lilybday.JPG/500px-Day177lilybday.JPG","a":"Chensiyuan at English Wikipedia","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Day177lilybday.JPG","w":1600,"h":1200},"양저우 차오판":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0a/Chinese_fried_rice_by_stu_spivack_in_Cleveland%2C_OH.jpg/500px-Chinese_fried_rice_by_stu_spivack_in_Cleveland%2C_OH.jpg","a":"stu_spivack from C & Y Chinese Restaurant in Cleveland's Chi","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Chinese_fried_rice_by_stu_spivack_in_Cleveland,_OH.jpg","w":1760,"h":1168},"찐만두":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Steamed_dumplings_with_chili_CNE.jpg/500px-Steamed_dumplings_with_chili_CNE.jpg","a":"CNEcija12345","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Steamed_dumplings_with_chili_CNE.jpg","w":3541,"h":2489}},"act":{"황푸강 유람선":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Shanghai-_Huangpu_river_cruise_%28584850359%29.jpg/500px-Shanghai-_Huangpu_river_cruise_%28584850359%29.jpg","a":"KimonBerlin","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Shanghai-_Huangpu_river_cruise_(584850359).jpg","w":3101,"h":2067},"디즈니랜드":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Shanghai_disneyland_castle.jpg/500px-Shanghai_disneyland_castle.jpg","a":"Jeremy Thompson","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Shanghai_disneyland_castle.jpg","w":2736,"h":1824}}},"beijing":{"spot":{"자금성":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Hall_of_Supreme_Harmony_%2820241127120000%29.jpg/500px-Hall_of_Supreme_Harmony_%2820241127120000%29.jpg","a":"N509FZ","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Hall_of_Supreme_Harmony_(20241127120000).jpg","w":7190,"h":4793},"만리장성":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Badaling_China_Great-Wall-of-China-06.jpg/500px-Badaling_China_Great-Wall-of-China-06.jpg","a":"CEphoto, Uwe Aranas","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Badaling_China_Great-Wall-of-China-06.jpg","w":4093,"h":2729},"천안문":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Tian%27anmen_from_the_square_%2820200825114150%29.jpg/500px-Tian%27anmen_from_the_square_%2820200825114150%29.jpg","a":"N509FZ","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Tian%27anmen_from_the_square_(20200825114150).jpg","w":6621,"h":4414},"이화원":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Longevity_Hill_of_the_Summer_Palace.jpg/500px-Longevity_Hill_of_the_Summer_Palace.jpg","a":"xiquinhosilva","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Longevity_Hill_of_the_Summer_Palace.jpg","w":2560,"h":1702},"후하이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Beijinghouhaiboat.jpg/500px-Beijinghouhaiboat.jpg","a":"Cygnus78","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Beijinghouhaiboat.jpg","w":1024,"h":681}},"food":{"북경오리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/17/Peking_duck_slices.jpg/500px-Peking_duck_slices.jpg","a":"Fumikas Sagisavas","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Peking_duck_slices.jpg","w":4000,"h":3000},"자장면":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9e/Noodles_with_diced_meat_soybean_paste_before_stirring_%2820210102181759%29.jpg/500px-Noodles_with_diced_meat_soybean_paste_before_stirring_%2820210102181759%29.jpg","a":"N509FZ","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Noodles_with_diced_meat_soybean_paste_before_stirring_(20210102181759).jpg","w":3912,"h":2608},"훠궈":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Day177lilybday.JPG/500px-Day177lilybday.JPG","a":"Chensiyuan at English Wikipedia","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Day177lilybday.JPG","w":1600,"h":1200},"탕후루":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/59/TangHuLu.JPG/500px-TangHuLu.JPG","a":"Popo le Chien","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:TangHuLu.JPG","w":3888,"h":2592}},"act":{"만리장성 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Badaling_China_Great-Wall-of-China-06.jpg/500px-Badaling_China_Great-Wall-of-China-06.jpg","a":"CEphoto, Uwe Aranas","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Badaling_China_Great-Wall-of-China-06.jpg","w":4093,"h":2729},"후통 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/Beijing_hutong_2005-2.JPG/500px-Beijing_hutong_2005-2.JPG","a":"위키미디어 공용","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Beijing_hutong_2005-2.JPG","w":2304,"h":1728}}},"paris":{"spot":{"에펠탑":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg/500px-Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg","a":"Jorge Royan","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Paris_-_The_Eiffel_Tower_in_spring_-_2307.jpg","w":4368,"h":2912},"루브르 박물관":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/Fountain_of_the_Louvre_Pyramid%2C_Louvre_Museum%2C_Paris_1988_001.jpg/500px-Fountain_of_the_Louvre_Pyramid%2C_Louvre_Museum%2C_Paris_1988_001.jpg","a":"Jeff & Brian from Eastbourne","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Fountain_of_the_Louvre_Pyramid,_Louvre_Museum,_Paris_1988_001.jpg","w":1677,"h":1146},"노트르담 대성당":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Notre-Dame_de_Paris_and_%C3%8Ele_de_la_Cit%C3%A9_at_dusk_140516_1.jpg/500px-Notre-Dame_de_Paris_and_%C3%8Ele_de_la_Cit%C3%A9_at_dusk_140516_1.jpg","a":"DXR","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Notre-Dame_de_Paris_and_%C3%8Ele_de_la_Cit%C3%A9_at_dusk_140516_1.jpg","w":8188,"h":4094},"몽마르트르":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Paris%2C_Sacr%C3%A9-C%C5%93ur_de_Montmartre_--_2014_--_1193.jpg/500px-Paris%2C_Sacr%C3%A9-C%C5%93ur_de_Montmartre_--_2014_--_1193.jpg","a":"Dietmar Rabich","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Paris,_Sacr%C3%A9-C%C5%93ur_de_Montmartre_--_2014_--_1193.jpg","w":5471,"h":3321},"베르사유 궁전":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Vue_a%C3%A9rienne_du_domaine_de_Versailles_par_ToucanWings_-_Creative_Commons_By_Sa_3.0_-_083.jpg/500px-Vue_a%C3%A9rienne_du_domaine_de_Versailles_par_ToucanWings_-_Creative_Commons_By_Sa_3.0_-_083.jpg","a":"ToucanWings","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Vue_a%C3%A9rienne_du_domaine_de_Versailles_par_ToucanWings_-_Creative_Commons_By_Sa_3.0_-_083.jpg","w":4608,"h":3456}},"food":{"크루아상":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/Croissant_In_Austria.jpg/500px-Croissant_In_Austria.jpg","a":"בר","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Croissant_In_Austria.jpg","w":4032,"h":3024},"프랑스식 아침":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Having_french_breakfast_%287954300178%29.jpg/500px-Having_french_breakfast_%287954300178%29.jpg","a":"Guillaume Speurt","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Having_french_breakfast_(7954300178).jpg","w":3190,"h":2449},"달팽이 요리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Escargots_3.jpg/500px-Escargots_3.jpg","a":"Marianne Casamance","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Escargots_3.jpg","w":4000,"h":3000},"마카롱":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Des_macarons_de_chez_Bouillet_%28mars_2023%29.jpg/500px-Des_macarons_de_chez_Bouillet_%28mars_2023%29.jpg","a":"Benoît Prieur","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Des_macarons_de_chez_Bouillet_(mars_2023).jpg","w":3687,"h":2115}},"act":{"센강 유람선":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Seine_river_cruise_%2821676425874%29.jpg/500px-Seine_river_cruise_%2821676425874%29.jpg","a":"Umesh Gopinath from Bangalore, India","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Seine_river_cruise_(21676425874).jpg","w":2272,"h":1704},"디즈니랜드 파리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Disneyland_Park_05%2C_Paris_22_August_2013.jpg/500px-Disneyland_Park_05%2C_Paris_22_August_2013.jpg","a":"flightlog","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Disneyland_Park_05,_Paris_22_August_2013.jpg","w":3872,"h":2592}}},"london":{"spot":{"빅벤":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Big_Ben_at_sunset_-_2014-10-27_17-30.jpg/500px-Big_Ben_at_sunset_-_2014-10-27_17-30.jpg","a":"Colin","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Big_Ben_at_sunset_-_2014-10-27_17-30.jpg","w":5575,"h":3774},"런던 타워":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Tower_of_London_viewed_from_the_River_Thames.jpg/500px-Tower_of_London_viewed_from_the_River_Thames.jpg","a":"Bob Collowan","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Tower_of_London_viewed_from_the_River_Thames.jpg","w":3948,"h":2479},"대영박물관":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/British_Museum_from_NE_2_%28cropped%29.JPG/500px-British_Museum_from_NE_2_%28cropped%29.JPG","a":"Ham","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:British_Museum_from_NE_2_(cropped).JPG","w":2560,"h":1593},"버킹엄 궁전":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Buckingham_Palace%2C_London_-_April_2009.jpg/500px-Buckingham_Palace%2C_London_-_April_2009.jpg","a":"Diliff","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Buckingham_Palace,_London_-_April_2009.jpg","w":3072,"h":2011},"타워 브리지":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/71/London_-_London_Tower_Bridge_-_140806_171049.jpg/500px-London_-_London_Tower_Bridge_-_140806_171049.jpg","a":"Barcex","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:London_-_London_Tower_Bridge_-_140806_171049.jpg","w":4828,"h":2716}},"food":{"피시앤칩스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Fish_and_chips_blackpool.jpg/500px-Fish_and_chips_blackpool.jpg","a":"Matthias Meckel","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg","w":4928,"h":3264},"애프터눈 티":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/Mother_and_daughter_enjoying_afternoon_tea.PNG/500px-Mother_and_daughter_enjoying_afternoon_tea.PNG","a":"Gemini; prompted by Ikeya hikaru","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Mother_and_daughter_enjoying_afternoon_tea.PNG","w":1344,"h":768},"파이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Pie_mash_and_liquor_Manze_Bermondsey.jpg/500px-Pie_mash_and_liquor_Manze_Bermondsey.jpg","a":"Secretlondon","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Pie_mash_and_liquor_Manze_Bermondsey.jpg","w":2592,"h":1944},"브런치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Brunch_Kalaset.jpg/500px-Brunch_Kalaset.jpg","a":"Thomas Angermann from Copenhagen, Denmark","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Brunch_Kalaset.jpg","w":3264,"h":2176}},"act":{"런던 아이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/London_Eye_seen_from_the_north_bank_of_the_Thames%2C_London.jpg/500px-London_Eye_seen_from_the_north_bank_of_the_Thames%2C_London.jpg","a":"Christian David","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:London_Eye_seen_from_the_north_bank_of_the_Thames,_London.jpg","w":6869,"h":5152},"웨스트엔드 뮤지컬":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/03/Shaftesbury_Avenue_in_the_West_End_theatre_district.jpg/500px-Shaftesbury_Avenue_in_the_West_End_theatre_district.jpg","a":"APK","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Shaftesbury_Avenue_in_the_West_End_theatre_district.jpg","w":3432,"h":3475}}},"rome":{"spot":{"콜로세움":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Colosseo_2020.jpg/500px-Colosseo_2020.jpg","a":"FeaturedPics","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Colosseo_2020.jpg","w":12051,"h":8442},"바티칸 박물관":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0e/Mura_vaticane_-_ingresso_ai_Musei_00410.JPG/500px-Mura_vaticane_-_ingresso_ai_Musei_00410.JPG","a":"user:Lalupa","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Mura_vaticane_-_ingresso_ai_Musei_00410.JPG","w":1536,"h":2048},"판테온":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/Pantheon_%28Rome%29_-_Right_side_and_front.jpg/500px-Pantheon_%28Rome%29_-_Right_side_and_front.jpg","a":"NikonZ7II","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Pantheon_(Rome)_-_Right_side_and_front.jpg","w":7512,"h":6048},"트레비 분수":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Trevi_Fountain_-_Roma_cropped.jpg/500px-Trevi_Fountain_-_Roma_cropped.jpg","a":"NikonZ7II","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Trevi_Fountain_-_Roma_cropped.jpg","w":6570,"h":4380},"포로 로마노":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Foro_Romano_Musei_Capitolini_Roma.jpg/500px-Foro_Romano_Musei_Capitolini_Roma.jpg","a":"This Photo was taken by Wolfgang Moroder. Feel free to use m","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Foro_Romano_Musei_Capitolini_Roma.jpg","w":17000,"h":6980}},"food":{"파스타":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c1/Spaghetti_alla_Carbonara_%28cropped%29.jpg/500px-Spaghetti_alla_Carbonara_%28cropped%29.jpg","a":"Mattes Boch (Mboch on English Wikipedia)","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Spaghetti_alla_Carbonara_(cropped).jpg","w":974,"h":791},"젤라토":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Gelato_in_Hamilton.jpg/500px-Gelato_in_Hamilton.jpg","a":"Hannah Clover","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Gelato_in_Hamilton.jpg","w":4080,"h":3072},"티라미수":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Classic_Italian_Tiramisu-3_%2829989504485%29.jpg/500px-Classic_Italian_Tiramisu-3_%2829989504485%29.jpg","a":"Sharon Chen from Austin, United States","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Classic_Italian_Tiramisu-3_(29989504485).jpg","w":1000,"h":647}},"act":{"베스파 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/A_Vespa_scooter_covered_with_Graffitt%2C_Rome_-_3489.jpg/500px-A_Vespa_scooter_covered_with_Graffitt%2C_Rome_-_3489.jpg","a":"Jorge Royan","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:A_Vespa_scooter_covered_with_Graffitt,_Rome_-_3489.jpg","w":4368,"h":2912},"바티칸 가이드 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f5/Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg/500px-Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg","a":"Alvesgaspar","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Basilica_di_San_Pietro_in_Vaticano_September_2015-1a.jpg","w":13066,"h":6823}}},"barcelona":{"spot":{"사그라다 파밀리아":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/500px-Sagrada_Familia_March_2015-10a.jpg","a":"Alvesgaspar","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Sagrada_Familia_March_2015-10a.jpg","w":6249,"h":4698},"구엘 공원":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Mosaics_of_Park_G%C3%BCell_Barcelona_09.jpg/500px-Mosaics_of_Park_G%C3%BCell_Barcelona_09.jpg","a":"ABruszik","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Mosaics_of_Park_G%C3%BCell_Barcelona_09.jpg","w":2272,"h":1704},"람블라스 거리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/La_Rambla_Barcelona_bird_stall_1991.jpg/500px-La_Rambla_Barcelona_bird_stall_1991.jpg","a":"JopkeB","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:La_Rambla_Barcelona_bird_stall_1991.jpg","w":6968,"h":4365},"고딕 지구":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Gothic_Quarter%2C_Barcelona_%2847574875291%29.jpg/500px-Gothic_Quarter%2C_Barcelona_%2847574875291%29.jpg","a":"@markheybo","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Gothic_Quarter,_Barcelona_(47574875291).jpg","w":3603,"h":3603},"바르셀로네타 해변":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Barcelona_%2816877599244%29.jpg/500px-Barcelona_%2816877599244%29.jpg","a":"Kuba Bożanowski from Warsaw, Poland","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Barcelona_(16877599244).jpg","w":4218,"h":2807}},"food":{"타파스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Tapas_in_Barcelona_02.jpg/500px-Tapas_in_Barcelona_02.jpg","a":"Kritzolina","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Tapas_in_Barcelona_02.jpg","w":5472,"h":3648},"파에야":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Cooking_a_paella.jpg/500px-Cooking_a_paella.jpg","a":"Jebulon","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Cooking_a_paella.jpg","w":3344,"h":2224},"츄러스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Churros_el_hatillo.JPG/500px-Churros_el_hatillo.JPG","a":"Enano275 at English Wikipedia","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Churros_el_hatillo.JPG","w":3072,"h":2304},"산그리아":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Sangria_001.jpg/500px-Sangria_001.jpg","a":"Arnaud 25","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Sangria_001.jpg","w":1086,"h":887}},"act":{"가우디 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Sagrada_Familia_March_2015-10a.jpg/500px-Sagrada_Familia_March_2015-10a.jpg","a":"Alvesgaspar","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Sagrada_Familia_March_2015-10a.jpg","w":6249,"h":4698},"해변 산책":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Barcelona_%2816877599244%29.jpg/500px-Barcelona_%2816877599244%29.jpg","a":"Kuba Bożanowski from Warsaw, Poland","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Barcelona_(16877599244).jpg","w":4218,"h":2807}}},"prague":{"spot":{"카를교":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/North_view_of_Charles_Bridge_from_M%C3%A1nes%C5%AFv_most%2C_Prague_20160808_1.jpg/500px-North_view_of_Charles_Bridge_from_M%C3%A1nes%C5%AFv_most%2C_Prague_20160808_1.jpg","a":"DXR","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:North_view_of_Charles_Bridge_from_M%C3%A1nes%C5%AFv_most,_Prague_20160808_1.jpg","w":7164,"h":4030},"프라하 성":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Castillo_de_Praga%2C_Praga%2C_Rep%C3%BAblica_Checa%2C_2022-07-02%2C_DD_209.jpg/500px-Castillo_de_Praga%2C_Praga%2C_Rep%C3%BAblica_Checa%2C_2022-07-02%2C_DD_209.jpg","a":"Diego Delso","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Castillo_de_Praga,_Praga,_Rep%C3%BAblica_Checa,_2022-07-02,_DD_209.jpg","w":8688,"h":5792},"구시가지 광장":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Prague%2C_Old_Town_Square%2C_COVID.jpg/500px-Prague%2C_Old_Town_Square%2C_COVID.jpg","a":"Tadeáš Gregor","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Prague,_Old_Town_Square,_COVID.jpg","w":3648,"h":2736},"천문시계":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2d/Czech-2013-Prague-Astronomical_clock_face.jpg/500px-Czech-2013-Prague-Astronomical_clock_face.jpg","a":"Godot13","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Czech-2013-Prague-Astronomical_clock_face.jpg","w":5000,"h":3763}},"food":{"굴레시":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Beef_Goulash_and_Roasted_Sweet_Potatoes_-_Foodilic_2025-10-13.jpg/500px-Beef_Goulash_and_Roasted_Sweet_Potatoes_-_Foodilic_2025-10-13.jpg","a":"Andy Li","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Beef_Goulash_and_Roasted_Sweet_Potatoes_-_Foodilic_2025-10-13.jpg","w":8160,"h":6144},"트르들로":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/SkalickyTrdelnik.JPG/500px-SkalickyTrdelnik.JPG","a":"Zlerman","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:SkalickyTrdelnik.JPG","w":1237,"h":801},"맥주":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/NCI_Visuals_Food_Beer.jpg/500px-NCI_Visuals_Food_Beer.jpg","a":"Len Rizzi (photographer)","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:NCI_Visuals_Food_Beer.jpg","w":2700,"h":1800},"돼지고기 요리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Salad_and_Czech_roast_pork_knee.jpg/500px-Salad_and_Czech_roast_pork_knee.jpg","a":"Smlhd1993","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Salad_and_Czech_roast_pork_knee.jpg","w":3456,"h":3456}},"act":{"블타바 강 유람선":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Vltava_river_in_Prague.jpg/500px-Vltava_river_in_Prague.jpg","a":"Dmitry A. Mottl","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Vltava_river_in_Prague.jpg","w":5419,"h":3613},"야경 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Night_Prague_2010_1.jpg/500px-Night_Prague_2010_1.jpg","a":"Perituss","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Night_Prague_2010_1.jpg","w":5184,"h":3456}}},"zurich":{"spot":{"취리히 호수":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Zuerichsee.jpg/500px-Zuerichsee.jpg","a":"Adrian Michael","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:Zuerichsee.jpg","w":2448,"h":1635},"구시가지":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Zurich_Old_Town.jpg/500px-Zurich_Old_Town.jpg","a":"rboed*","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Zurich_Old_Town.jpg","w":4965,"h":3317},"린트 초콜릿":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/2026_Lindt_Excellence_90_percent_cocoa_dark_chocolate_bar_with_10_embossed_chocolate_squares.jpg/500px-2026_Lindt_Excellence_90_percent_cocoa_dark_chocolate_bar_with_10_embossed_chocolate_squares.jpg","a":"R. Henrik Nilsson","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:2026_Lindt_Excellence_90_percent_cocoa_dark_chocolate_bar_with_10_embossed_chocolate_squares.jpg","w":3696,"h":1832},"우에틀리베르크":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a1/%C3%9Cetliberg.jpg/500px-%C3%9Cetliberg.jpg","a":"Parpan05","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:%C3%9Cetliberg.jpg","w":1556,"h":1043}},"food":{"퐁뒤":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Fondue_au_fromage.jpg/500px-Fondue_au_fromage.jpg","a":"BiiJii","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Fondue_au_fromage.jpg","w":3641,"h":2492},"뢰스티":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/82/Swiss_rosti_20.jpg/500px-Swiss_rosti_20.jpg","a":"Weekend2","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Swiss_rosti_20.jpg","w":1231,"h":1118},"초콜릿":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Cadbury-Bournville.jpg/500px-Cadbury-Bournville.jpg","a":"Evan-Amos","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Cadbury-Bournville.jpg","w":3240,"h":1560},"소시지":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Chorizo_sausage.JPG/500px-Chorizo_sausage.JPG","a":"Jaydoo","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Chorizo_sausage.JPG","w":4000,"h":3000}},"act":{"알프스 기차 여행":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d6/RE_332_train_in_Swiss_Alps_bound_for_Visp.jpg/500px-RE_332_train_in_Swiss_Alps_bound_for_Visp.jpg","a":"Tim Adams","l":"CC BY 3.0","p":"https://commons.wikimedia.org/wiki/File:RE_332_train_in_Swiss_Alps_bound_for_Visp.jpg","w":4928,"h":3280},"호수 유람선":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Boat_on_Lake_Zurich.jpg/500px-Boat_on_Lake_Zurich.jpg","a":"AnonymousGuyFawkes","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Boat_on_Lake_Zurich.jpg","w":6120,"h":4440}}},"istanbul":{"spot":{"아야소피아":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Hagia_Sophia_Mars_2013.jpg/500px-Hagia_Sophia_Mars_2013.jpg","a":"Arild Vågen","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Hagia_Sophia_Mars_2013.jpg","w":5514,"h":3681},"블루 모스크":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/12/Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul%2C_Turkey_002.jpg/500px-Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul%2C_Turkey_002.jpg","a":"Moonik","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Exterior_of_Sultan_Ahmed_I_Mosque_in_Istanbul,_Turkey_002.jpg","w":4238,"h":2766},"그랜드 바자르":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/%D0%92%D0%BE%D1%80%D0%BE%D1%82%D0%B0_Beyaz%C4%B1t_.jpg/500px-%D0%92%D0%BE%D1%80%D0%BE%D1%82%D0%B0_Beyaz%C4%B1t_.jpg","a":"Masygreen","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:%D0%92%D0%BE%D1%80%D0%BE%D1%82%D0%B0_Beyaz%C4%B1t_.jpg","w":4000,"h":3000},"톱카프 궁전":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Topkapi_Palace_6.jpg/500px-Topkapi_Palace_6.jpg","a":"Slyronit","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Topkapi_Palace_6.jpg","w":2048,"h":1536}},"food":{"케밥":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Lula_kebab_2.jpg/500px-Lula_kebab_2.jpg","a":"Lesya Dolyk","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Lula_kebab_2.jpg","w":5184,"h":3456},"바클라바":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Baklava_-_Turkish_special%2C_80-ply.JPEG/500px-Baklava_-_Turkish_special%2C_80-ply.JPEG","a":"Kultigin","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Baklava_-_Turkish_special,_80-ply.JPEG","w":1542,"h":1024},"터키 커피":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Turkish_coffee_in_Istanbul.jpg/500px-Turkish_coffee_in_Istanbul.jpg","a":"Tema","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Turkish_coffee_in_Istanbul.jpg","w":2510,"h":1719},"메제":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4f/Syria%2C_Al-Husn%2C_Arabic_meze_or_mezze.jpg/500px-Syria%2C_Al-Husn%2C_Arabic_meze_or_mezze.jpg","a":"Vyacheslav Argenberg","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Syria,_Al-Husn,_Arabic_meze_or_mezze.jpg","w":4000,"h":3000}},"act":{"보스포루스 크루즈":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/PXL_20241210_122905199.MP_Istanbul_Cityscape_from_Bosphorus_Strait_Cruise_T%C3%BCrkiye_42_Bosphorus_Bridge.jpg/500px-PXL_20241210_122905199.MP_Istanbul_Cityscape_from_Bosphorus_Strait_Cruise_T%C3%BCrkiye_42_Bosphorus_Bridge.jpg","a":"Sourabh.biswas003","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:PXL_20241210_122905199.MP_Istanbul_Cityscape_from_Bosphorus_Strait_Cruise_T%C3%BCrkiye_42_Bosphorus_Bridge.jpg","w":3978,"h":2995},"터키 목욕탕":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/Turkish_bath_%28hamam%29_in_Paphos%2C_Cyprus.jpg/500px-Turkish_bath_%28hamam%29_in_Paphos%2C_Cyprus.jpg","a":"Michal Klajban","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Turkish_bath_(hamam)_in_Paphos,_Cyprus.jpg","w":5438,"h":3528}}},"newyork":{"spot":{"센트럴 파크":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/05/Southwest_corner_of_Central_Park%2C_looking_east%2C_NYC.jpg/500px-Southwest_corner_of_Central_Park%2C_looking_east%2C_NYC.jpg","a":"Ed Yourdon from New York City, USA","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Southwest_corner_of_Central_Park,_looking_east,_NYC.jpg","w":4226,"h":2798},"타임스스퀘어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/New_york_times_square-terabass.jpg/500px-New_york_times_square-terabass.jpg","a":"Terabass","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:New_york_times_square-terabass.jpg","w":3904,"h":2602},"자유의 여신상":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Statue_of_Liberty_and_a_sightseeing_boat%2C_Liberty_Island%2C_New_York.jpg/500px-Statue_of_Liberty_and_a_sightseeing_boat%2C_Liberty_Island%2C_New_York.jpg","a":"Christian David","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Statue_of_Liberty_and_a_sightseeing_boat,_Liberty_Island,_New_York.jpg","w":7728,"h":5152},"브루클린 브리지":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/NYCBrooklynBridge.jpg/500px-NYCBrooklynBridge.jpg","a":"Taken by Jeffrey Bary, uploaded by CPacker","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:NYCBrooklynBridge.jpg","w":3264,"h":2448}},"food":{"베이글":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/Bagel_from_Layla_Bagels.jpg/500px-Bagel_from_Layla_Bagels.jpg","a":"Mx. Granger","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Bagel_from_Layla_Bagels.jpg","w":4624,"h":3472},"피자":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/NYPizzaPie.jpg/500px-NYPizzaPie.jpg","a":"Hungrydudes","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:NYPizzaPie.jpg","w":1024,"h":685},"버거":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Big_Mac_hamburger.jpg/500px-Big_Mac_hamburger.jpg","a":"Evan-Amos","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Big_Mac_hamburger.jpg","w":2640,"h":2280},"치즈케이크":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Baked_cheesecake_with_raspberries_and_blueberries.jpg/500px-Baked_cheesecake_with_raspberries_and_blueberries.jpg","a":"zingyyellow","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Baked_cheesecake_with_raspberries_and_blueberries.jpg","w":3071,"h":2426}},"act":{"브로드웨이 뮤지컬":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Broadway_Theaters_45th_Street_Night.jpg/500px-Broadway_Theaters_45th_Street_Night.jpg","a":"UpstateNYer","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Broadway_Theaters_45th_Street_Night.jpg","w":2592,"h":2848},"자유의 여신상 페리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Statue_of_Liberty_from_Ferry_%281%29.jpg/500px-Statue_of_Liberty_from_Ferry_%281%29.jpg","a":"Ferfive","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Statue_of_Liberty_from_Ferry_(1).jpg","w":3072,"h":4080}}},"la":{"spot":{"할리우드 명예의 거리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Stan_Freberg_Walk_of_fame.jpg/500px-Stan_Freberg_Walk_of_fame.jpg","a":"BenSherman","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Stan_Freberg_Walk_of_fame.jpg","w":2003,"h":1478},"그리피스 천문대":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Griffith_Observatory_on_the_south-facing_slope_of_Mount_Hollywood_in_L.A.%27s_Griffith_Park_%28LC-DIG-highsm-_22255%29.tif/lossy-page1-500px-Griffith_Observatory_on_the_south-facing_slope_of_Mount_Hollywood_in_L.A.%27s_Griffith_Park_%28LC-DIG-highsm-_22255%29.tif.jpg","a":"Carol M. Highsmith","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Griffith_Observatory_on_the_south-facing_slope_of_Mount_Hollywood_in_L.A.%27s_Griffith_Park_(LC-DIG-highsm-_22255).tif","w":6144,"h":4096},"산타모니카 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Santa_Monica_Pier_sign%2C_CA.jpg/500px-Santa_Monica_Pier_sign%2C_CA.jpg","a":"AramilFeraxa","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Santa_Monica_Pier_sign,_CA.jpg","w":4608,"h":3456},"유니버설 스튜디오":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Universal_Studios_lake_%286952709373%29.jpg/500px-Universal_Studios_lake_%286952709373%29.jpg","a":"Ivan Bandura","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Universal_Studios_lake_(6952709373).jpg","w":3872,"h":2592}},"food":{"타코":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/2761Taco_Ockerse.JPG/500px-2761Taco_Ockerse.JPG","a":"Udo Grimberg","l":"CC BY-SA 3.0 de","p":"https://commons.wikimedia.org/wiki/File:2761Taco_Ockerse.JPG","w":3960,"h":3120},"버거":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Big_Mac_hamburger.jpg/500px-Big_Mac_hamburger.jpg","a":"Evan-Amos","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Big_Mac_hamburger.jpg","w":2640,"h":2280},"아보카도 토스트":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/18/Avocado_toast_at_the_girl_%26_the_fig_-_Sarah_Stierch.jpg/500px-Avocado_toast_at_the_girl_%26_the_fig_-_Sarah_Stierch.jpg","a":"Sarah Stierch","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Avocado_toast_at_the_girl_%26_the_fig_-_Sarah_Stierch.jpg","w":4032,"h":3024},"스테이크":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Tomahawk_steaks_03.jpg/500px-Tomahawk_steaks_03.jpg","a":"Pannet","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Tomahawk_steaks_03.jpg","w":4781,"h":2695}},"act":{"유니버설 스튜디오":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Universal_Studios_lake_%286952709373%29.jpg/500px-Universal_Studios_lake_%286952709373%29.jpg","a":"Ivan Bandura","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Universal_Studios_lake_(6952709373).jpg","w":3872,"h":2592},"할리우드 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5a/Hollywood_Sign_%28Zuschnitt%29.jpg/500px-Hollywood_Sign_%28Zuschnitt%29.jpg","a":"Thomas Wolf, www.foto-tw.de","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Hollywood_Sign_(Zuschnitt).jpg","w":11065,"h":6916}}},"sanfrancisco":{"spot":{"금문교":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/GoldenGateBridge-001.jpg/500px-GoldenGateBridge-001.jpg","a":"Rich Niewiroski Jr.","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:GoldenGateBridge-001.jpg","w":3264,"h":2448},"피셔맨스 워프":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/San_Francisco_%28CA%2C_USA%29%2C_Fisherman%27s_Wharf%2C_Liebesschl%C3%B6sser_--_2022_--_2873.jpg/500px-San_Francisco_%28CA%2C_USA%29%2C_Fisherman%27s_Wharf%2C_Liebesschl%C3%B6sser_--_2022_--_2873.jpg","a":"Dietmar Rabich","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:San_Francisco_(CA,_USA),_Fisherman%27s_Wharf,_Liebesschl%C3%B6sser_--_2022_--_2873.jpg","w":6720,"h":4480},"알카트라즈":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Alcatraz_Island_as_seen_from_the_East.jpg/500px-Alcatraz_Island_as_seen_from_the_East.jpg","a":"Frank Schulenburg","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Alcatraz_Island_as_seen_from_the_East.jpg","w":4708,"h":2942},"롬바드 거리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/San_Francisco_%28CA%2C_USA%29%2C_Lombard_Street%2C_Blick_auf_Alcatraz_--_2022_--_3080.jpg/500px-San_Francisco_%28CA%2C_USA%29%2C_Lombard_Street%2C_Blick_auf_Alcatraz_--_2022_--_3080.jpg","a":"Dietmar Rabich","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:San_Francisco_(CA,_USA),_Lombard_Street,_Blick_auf_Alcatraz_--_2022_--_3080.jpg","w":6720,"h":4480}},"food":{"클램 차우더":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Clam_juice_being_used_in_preparation_of_clam_chowder.jpg/500px-Clam_juice_being_used_in_preparation_of_clam_chowder.jpg","a":"timlewisnm from New Mexico, USA","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Clam_juice_being_used_in_preparation_of_clam_chowder.jpg","w":3456,"h":1944},"사워도우 빵":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Home_made_sour_dough_bread.jpg/500px-Home_made_sour_dough_bread.jpg","a":"Tomascastelazo","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Home_made_sour_dough_bread.jpg","w":8688,"h":5607},"커피":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/500px-A_small_cup_of_coffee.JPG","a":"Julius Schorzman","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG","w":1600,"h":1200},"해산물":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Seafood_and_fish_dish.jpg/500px-Seafood_and_fish_dish.jpg","a":"Luca.favorido","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Seafood_and_fish_dish.jpg","w":4160,"h":3120}},"act":{"알카트라즈 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/Alcatraz_Island_as_seen_from_the_East.jpg/500px-Alcatraz_Island_as_seen_from_the_East.jpg","a":"Frank Schulenburg","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Alcatraz_Island_as_seen_from_the_East.jpg","w":4708,"h":2942},"자전거 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Cycling_in_San_Francisco_%2825067852786%29.jpg/500px-Cycling_in_San_Francisco_%2825067852786%29.jpg","a":"Carlos ZGZ from Paris, France","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Cycling_in_San_Francisco_(25067852786).jpg","w":4945,"h":3297}}},"honolulu":{"spot":{"와이키키 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Waikiki_Beach_%282024%29-L1004709.jpg/500px-Waikiki_Beach_%282024%29-L1004709.jpg","a":"Frank Schulenburg","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Waikiki_Beach_(2024)-L1004709.jpg","w":8487,"h":5637},"다이아몬드 헤드":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Starr-130718-2724-aerial_view-Diamond_Head-Honolulu-Oahu_%2824925125850%29.jpg/500px-Starr-130718-2724-aerial_view-Diamond_Head-Honolulu-Oahu_%2824925125850%29.jpg","a":"Forest and Kim Starr","l":"CC BY 3.0 us","p":"https://commons.wikimedia.org/wiki/File:Starr-130718-2724-aerial_view-Diamond_Head-Honolulu-Oahu_(24925125850).jpg","w":3456,"h":2592},"하나우마 베이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Hanauma_Bay.JPG/500px-Hanauma_Bay.JPG","a":"ErgoSum88","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Hanauma_Bay.JPG","w":1600,"h":1200},"노스쇼어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4a/Shrimp_farm_in_Kahuku_on_the_North_Shore_of_Oahu%2C_Hawaii.jpg/500px-Shrimp_farm_in_Kahuku_on_the_North_Shore_of_Oahu%2C_Hawaii.jpg","a":"Flip Flops Hawaii","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Shrimp_farm_in_Kahuku_on_the_North_Shore_of_Oahu,_Hawaii.jpg","w":3941,"h":2955}},"food":{"포케":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Fried_Tofu_Poke_Bowl_%28S%29_with_kimchi_sauce_-_Kitokito.jpg/500px-Fried_Tofu_Poke_Bowl_%28S%29_with_kimchi_sauce_-_Kitokito.jpg","a":"Andy Li","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Fried_Tofu_Poke_Bowl_(S)_with_kimchi_sauce_-_Kitokito.jpg","w":4032,"h":3024},"쉐이브 아이스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/37/Fumi%27s_Shave_Ice_%283848642715%29.jpg/500px-Fumi%27s_Shave_Ice_%283848642715%29.jpg","a":"Kim","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Fumi%27s_Shave_Ice_(3848642715).jpg","w":3456,"h":2304},"로코모코":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Loco_moco_%2832605169782%29.jpg/500px-Loco_moco_%2832605169782%29.jpg","a":"California Cow from Seattle, USA","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Loco_moco_(32605169782).jpg","w":4032,"h":2268},"갈릭 새우":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/16/Walt%27s_Favorite_Shrimp_and_Garlic_Scampi_Shrimp_with_French_fries_and_sauces.jpg/500px-Walt%27s_Favorite_Shrimp_and_Garlic_Scampi_Shrimp_with_French_fries_and_sauces.jpg","a":"Ser Amantio di Nicolao","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Walt%27s_Favorite_Shrimp_and_Garlic_Scampi_Shrimp_with_French_fries_and_sauces.jpg","w":8160,"h":6120}},"act":{"스노클링":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg/500px-Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg","a":"Jakub Hałun","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Snorkeling_near_Manjarite_Beach,_west_coast_of_Flores_Island,_Indonesia,_20250825_1615_3248.jpg","w":5231,"h":3493},"서핑 레슨":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Class_time_%2847127071852%29.jpg/500px-Class_time_%2847127071852%29.jpg","a":"Kirt Edblom from Albany, Oregon, United States","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Class_time_(47127071852).jpg","w":4812,"h":3212}}},"sydney":{"spot":{"오페라하우스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/00_1375_Sydney_Opera_House_%28Australia%29.jpg/500px-00_1375_Sydney_Opera_House_%28Australia%29.jpg","a":"W. Bulach","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:00_1375_Sydney_Opera_House_(Australia).jpg","w":3063,"h":2000},"하버 브리지":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/SydneyHarbourBridge1_gobeirne.jpg/500px-SydneyHarbourBridge1_gobeirne.jpg","a":"Photograph by Greg O'Beirne","l":"CC BY 2.5","p":"https://commons.wikimedia.org/wiki/File:SydneyHarbourBridge1_gobeirne.jpg","w":2958,"h":1635},"본다이 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/2022-10-22_Bondi_Beach.jpg/500px-2022-10-22_Bondi_Beach.jpg","a":"Maksym Kozlenko","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:2022-10-22_Bondi_Beach.jpg","w":3874,"h":2025},"달링 하버":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Sydney_%28AU%29%2C_Darling_Harbour_--_2019_--_3193-5.jpg/500px-Sydney_%28AU%29%2C_Darling_Harbour_--_2019_--_3193-5.jpg","a":"Dietmar Rabich","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Sydney_(AU),_Darling_Harbour_--_2019_--_3193-5.jpg","w":6700,"h":4467}},"food":{"미트파이":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/96/Fydzhin_cross-section.jpg/500px-Fydzhin_cross-section.jpg","a":"Georgian Recipes at Georgia About","l":"CC BY 3.0","p":"https://commons.wikimedia.org/wiki/File:Fydzhin_cross-section.jpg","w":1315,"h":962},"피시앤칩스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Fish_and_chips_blackpool.jpg/500px-Fish_and_chips_blackpool.jpg","a":"Matthias Meckel","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg","w":4928,"h":3264},"플랫화이트":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Flat_white_coffee_at_Sainsbury%27s%2C_Chingford%2C_London%2C_England_4.jpg/500px-Flat_white_coffee_at_Sainsbury%27s%2C_Chingford%2C_London%2C_England_4.jpg","a":"Acabashi","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Flat_white_coffee_at_Sainsbury%27s,_Chingford,_London,_England_4.jpg","w":4025,"h":3220},"커피":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/500px-A_small_cup_of_coffee.JPG","a":"Julius Schorzman","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG","w":1600,"h":1200}},"act":{"하버 페리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Sydney_ferry_KAI_KAI_and_LADY_class_ferry_in_Sydney_Cove.jpg/500px-Sydney_ferry_KAI_KAI_and_LADY_class_ferry_in_Sydney_Cove.jpg","a":"A kodak postcard","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Sydney_ferry_KAI_KAI_and_LADY_class_ferry_in_Sydney_Cove.jpg","w":1612,"h":1037},"블루마운틴 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/72/Jamison_Valley%2C_Blue_Mountains%2C_Australia_-_Nov_2008.jpg/500px-Jamison_Valley%2C_Blue_Mountains%2C_Australia_-_Nov_2008.jpg","a":"Diliff","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Jamison_Valley,_Blue_Mountains,_Australia_-_Nov_2008.jpg","w":4284,"h":1953}}},"melbourne":{"spot":{"페더레이션 스퀘어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/81/Fed_Square_August_2007.jpg/500px-Fed_Square_August_2007.jpg","a":"AussieNickuss at en.wikipedia","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Fed_Square_August_2007.jpg","w":1200,"h":900},"퀸 빅토리아 마켓":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/Melbourne_%28AU%29%2C_Queen_Victoria_Market_--_2019_--_1535.jpg/500px-Melbourne_%28AU%29%2C_Queen_Victoria_Market_--_2019_--_1535.jpg","a":"Dietmar Rabich","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Melbourne_(AU),_Queen_Victoria_Market_--_2019_--_1535.jpg","w":6547,"h":4365},"그레이트 오션 로드":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Great_ocean_road.jpg/500px-Great_ocean_road.jpg","a":"User:Summi","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Great_ocean_road.jpg","w":800,"h":461},"세인트 킬다 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Melbourne_%28AU%29%2C_St_Kilda_Beach_--_2019_--_1592.jpg/500px-Melbourne_%28AU%29%2C_St_Kilda_Beach_--_2019_--_1592.jpg","a":"Dietmar Rabich","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Melbourne_(AU),_St_Kilda_Beach_--_2019_--_1592.jpg","w":6378,"h":3189}},"food":{"브런치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/Brunch_Kalaset.jpg/500px-Brunch_Kalaset.jpg","a":"Thomas Angermann from Copenhagen, Denmark","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Brunch_Kalaset.jpg","w":3264,"h":2176},"커피":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/45/A_small_cup_of_coffee.JPG/500px-A_small_cup_of_coffee.JPG","a":"Julius Schorzman","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:A_small_cup_of_coffee.JPG","w":1600,"h":1200},"베이커리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Factory_Automation_Robotics_Palettizing_Bread.jpg/500px-Factory_Automation_Robotics_Palettizing_Bread.jpg","a":"KUKA Roboter GmbH, Bachmann","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Factory_Automation_Robotics_Palettizing_Bread.jpg","w":3417,"h":2563}},"act":{"그레이트 오션 로드 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Great_ocean_road.jpg/500px-Great_ocean_road.jpg","a":"User:Summi","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Great_ocean_road.jpg","w":800,"h":461},"스타디움 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/2017_AFL_Grand_Final_panorama_during_national_anthem.jpg/500px-2017_AFL_Grand_Final_panorama_during_national_anthem.jpg","a":"Flickerd","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:2017_AFL_Grand_Final_panorama_during_national_anthem.jpg","w":7386,"h":3918}}},"guam":{"spot":{"투몬 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8f/Tumon_Beach%2C_Guam.jpg/500px-Tumon_Beach%2C_Guam.jpg","a":"Ken Eckert","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Tumon_Beach,_Guam.jpg","w":2000,"h":1333},"러버스 포인트":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/NOAA_scuba_diver_entering_water_Two_Lovers_Point_Guam_2022.png/500px-NOAA_scuba_diver_entering_water_Two_Lovers_Point_Guam_2022.png","a":"NOAA (uncredited)","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:NOAA_scuba_diver_entering_water_Two_Lovers_Point_Guam_2022.png","w":1116,"h":812},"투몬 샌드 플라자":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Tumon_Sands_Plaza.JPG/500px-Tumon_Sands_Plaza.JPG","a":"Abasaa","l":"Public domain","p":"https://commons.wikimedia.org/wiki/File:Tumon_Sands_Plaza.JPG","w":2048,"h":1536},"차모로 빌리지":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Chamorro_Village_%2827223955914%29.jpg/500px-Chamorro_Village_%2827223955914%29.jpg","a":"yuki5287 from Fukuoka city, Japan","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Chamorro_Village_(27223955914).jpg","w":4928,"h":3264}},"food":{"차모로 바비큐":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f6/Chamorro_bbq_meat_%26_fried_rice_plate_%283914403609%29.jpg/500px-Chamorro_bbq_meat_%26_fried_rice_plate_%283914403609%29.jpg","a":"Janine from South Korea, United States","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Chamorro_bbq_meat_%26_fried_rice_plate_(3914403609).jpg","w":1280,"h":857},"코코넛":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/Coconuts_-_single_and_cracked_open.jpg/500px-Coconuts_-_single_and_cracked_open.jpg","a":"Ivar Leidus","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Coconuts_-_single_and_cracked_open.jpg","w":8256,"h":5504},"스팸 무스비":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Homemade_Spam_Musubi.jpg/500px-Homemade_Spam_Musubi.jpg","a":"Chris Hackmann","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Homemade_Spam_Musubi.jpg","w":4769,"h":3406},"레드 라이스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Rice%2C_red-rice%2C_AIVANAM-like.JPG/500px-Rice%2C_red-rice%2C_AIVANAM-like.JPG","a":"Sengai Podhuvan","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Rice,_red-rice,_AIVANAM-like.JPG","w":4000,"h":3000}},"act":{"돌고래 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Madeira-Atlantic-Whale_and_Dolphin_Watching_Tours-01ASD.jpg/500px-Madeira-Atlantic-Whale_and_Dolphin_Watching_Tours-01ASD.jpg","a":"Asurnipal","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Madeira-Atlantic-Whale_and_Dolphin_Watching_Tours-01ASD.jpg","w":3709,"h":2120},"스노클링":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg/500px-Snorkeling_near_Manjarite_Beach%2C_west_coast_of_Flores_Island%2C_Indonesia%2C_20250825_1615_3248.jpg","a":"Jakub Hałun","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Snorkeling_near_Manjarite_Beach,_west_coast_of_Flores_Island,_Indonesia,_20250825_1615_3248.jpg","w":5231,"h":3493}}},"auckland":{"spot":{"스카이 타워":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bc/2020_Auckland_Sky_Tower.jpg/500px-2020_Auckland_Sky_Tower.jpg","a":"PLBechly","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:2020_Auckland_Sky_Tower.jpg","w":2448,"h":3264},"마운트 이든":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Ceiling%2C_Mount_Eden_Methodist_Church.jpg/500px-Ceiling%2C_Mount_Eden_Methodist_Church.jpg","a":"Bjankuloski06","l":"CC BY 4.0","p":"https://commons.wikimedia.org/wiki/File:Ceiling,_Mount_Eden_Methodist_Church.jpg","w":5880,"h":3920},"와이헤케 섬":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1a/Oneroa.jpg/500px-Oneroa.jpg","a":"위키미디어 공용","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Oneroa.jpg","w":1024,"h":670},"호벤 비치":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bd/Eastern_Beach%2C_Howick%2C_Auckland.jpg/500px-Eastern_Beach%2C_Howick%2C_Auckland.jpg","a":"russellstreet","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Eastern_Beach,_Howick,_Auckland.jpg","w":5398,"h":3598}},"food":{"양고기":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Mutton_chop.jpg/500px-Mutton_chop.jpg","a":"Tvabutzku1234","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Mutton_chop.jpg","w":3260,"h":2445},"피시앤칩스":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Fish_and_chips_blackpool.jpg/500px-Fish_and_chips_blackpool.jpg","a":"Matthias Meckel","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Fish_and_chips_blackpool.jpg","w":4928,"h":3264},"플랫화이트":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Flat_white_coffee_at_Sainsbury%27s%2C_Chingford%2C_London%2C_England_4.jpg/500px-Flat_white_coffee_at_Sainsbury%27s%2C_Chingford%2C_London%2C_England_4.jpg","a":"Acabashi","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Flat_white_coffee_at_Sainsbury%27s,_Chingford,_London,_England_4.jpg","w":4025,"h":3220},"키위":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Kiwi_%28Actinidia_chinensis%29_1_Luc_Viatour.jpg/500px-Kiwi_%28Actinidia_chinensis%29_1_Luc_Viatour.jpg","a":"Luc Viatour","l":"CC BY-SA 2.5","p":"https://commons.wikimedia.org/wiki/File:Kiwi_(Actinidia_chinensis)_1_Luc_Viatour.jpg","w":3983,"h":2720}},"act":{"와이헤케 와이너리 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/da/Waiheke_Island_Vineyard.jpg/500px-Waiheke_Island_Vineyard.jpg","a":"russellstreet","l":"CC BY-SA 2.0","p":"https://commons.wikimedia.org/wiki/File:Waiheke_Island_Vineyard.jpg","w":3888,"h":2592},"카약":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Tongariro_Kayak_Expedition.jpg/500px-Tongariro_Kayak_Expedition.jpg","a":"Robert Engberg from Albany, Auckland, New Zealand","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:Tongariro_Kayak_Expedition.jpg","w":1024,"h":683}}},"dubai":{"spot":{"부르즈 할리파":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Dubai_skyline_2015_%28crop%29.jpg/500px-Dubai_skyline_2015_%28crop%29.jpg","a":"Tim.Reckmann","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Dubai_skyline_2015_(crop).jpg","w":1558,"h":1179},"두바이 몰":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/66/13_Dubai_Mall_interior_with_palm_trees_-_Dubai_UAE.jpg/500px-13_Dubai_Mall_interior_with_palm_trees_-_Dubai_UAE.jpg","a":"Marek Ślusarczyk (Tupungato) Photo portfolio","l":"CC BY 3.0","p":"https://commons.wikimedia.org/wiki/File:13_Dubai_Mall_interior_with_palm_trees_-_Dubai_UAE.jpg","w":3600,"h":2399},"두바이 마리나":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/10/Dubai_Marina_27.12.2024.jpg/500px-Dubai_Marina_27.12.2024.jpg","a":"Maaroo24","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Dubai_Marina_27.12.2024.jpg","w":3840,"h":2160},"사막 투어":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Dubai_Desert_Safari_Liwa.jpg/500px-Dubai_Desert_Safari_Liwa.jpg","a":"Grocerbix","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Dubai_Desert_Safari_Liwa.jpg","w":4032,"h":1960}},"food":{"샤와르마":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/64/Al-Naser_Restaurant.jpg/500px-Al-Naser_Restaurant.jpg","a":"جنان مريش","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Al-Naser_Restaurant.jpg","w":5312,"h":2988},"만두":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Dumplings_at_New_Dumpling.jpg/500px-Dumplings_at_New_Dumpling.jpg","a":"Mx. Granger","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Dumplings_at_New_Dumpling.jpg","w":4624,"h":3472},"아랍 커피":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg/500px-A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg","a":"Canbel","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg","w":759,"h":753},"날짜 디저트":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Ripe_and_dry_dates_fruit_bunches.jpg/500px-Ripe_and_dry_dates_fruit_bunches.jpg","a":"Kerina yin","l":"CC0","p":"https://commons.wikimedia.org/wiki/File:Ripe_and_dry_dates_fruit_bunches.jpg","w":2288,"h":1712}},"act":{"사막 사파리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Dubai_Desert_Safari_Liwa.jpg/500px-Dubai_Desert_Safari_Liwa.jpg","a":"Grocerbix","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Dubai_Desert_Safari_Liwa.jpg","w":4032,"h":1960},"크루즈 디너":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Dubai_Abra_%28Creek%29.jpg/500px-Dubai_Abra_%28Creek%29.jpg","a":"Muhammad Tahir Bhatti","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Dubai_Abra_(Creek).jpg","w":5184,"h":3456}}},"cairo":{"spot":{"기자 피라미드":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/8/87/Giza_pyramid_complex_from_air_%282928%29.jpg/500px-Giza_pyramid_complex_from_air_%282928%29.jpg","a":"Raimond Spekking","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Giza_pyramid_complex_from_air_(2928).jpg","w":1800,"h":1350},"이집트 박물관":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Cairo_Egyptian_Museum3.JPG/500px-Cairo_Egyptian_Museum3.JPG","a":"Ashashyou","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Cairo_Egyptian_Museum3.JPG","w":2560,"h":1920},"칸 엘 칼릴리 시장":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/The_Khan_el-Khalili_market_in_Cairo%2C_Egypt_%282743501345%29.jpg/500px-The_Khan_el-Khalili_market_in_Cairo%2C_Egypt_%282743501345%29.jpg","a":"V Manninen from Funland","l":"CC BY 2.0","p":"https://commons.wikimedia.org/wiki/File:The_Khan_el-Khalili_market_in_Cairo,_Egypt_(2743501345).jpg","w":2048,"h":1536},"나일강":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0d/A_bridge_on_the_Nile_river_in_Cairo.jpg/500px-A_bridge_on_the_Nile_river_in_Cairo.jpg","a":"Jim Joel","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:A_bridge_on_the_Nile_river_in_Cairo.jpg","w":4032,"h":3024}},"food":{"코샤리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e9/Egyptian_food_Koshary.jpg/500px-Egyptian_food_Koshary.jpg","a":"Dina Said","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Egyptian_food_Koshary.jpg","w":3031,"h":2101},"팔라펠":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Falafel_beim_Isarinselfest_M%C3%BCnchen_2.jpg/500px-Falafel_beim_Isarinselfest_M%C3%BCnchen_2.jpg","a":"Burkhard Mücke","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Falafel_beim_Isarinselfest_M%C3%BCnchen_2.jpg","w":5100,"h":2769},"푸울":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Foul_Mdammis%2C_Tunisie.jpg/500px-Foul_Mdammis%2C_Tunisie.jpg","a":"Habib M'henni","l":"CC BY-SA 3.0","p":"https://commons.wikimedia.org/wiki/File:Foul_Mdammis,_Tunisie.jpg","w":4644,"h":3084},"아랍 커피":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg/500px-A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg","a":"Canbel","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:A_dallah_a_traditional_Arabic_coffee_pot_with_cups_and_coffee_beans.jpg","w":759,"h":753}},"act":{"나일강 크루즈":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Nile_Cruise_R01.jpg/500px-Nile_Cruise_R01.jpg","a":"Marc Ryckaert","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Nile_Cruise_R01.jpg","w":3332,"h":2300},"사막 사파리":{"u":"https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Dubai_Desert_Safari_Liwa.jpg/500px-Dubai_Desert_Safari_Liwa.jpg","a":"Grocerbix","l":"CC BY-SA 4.0","p":"https://commons.wikimedia.org/wiki/File:Dubai_Desert_Safari_Liwa.jpg","w":4032,"h":1960}}}};
+window.V77_OV_IMG = V77_OV_IMG;
+
+/* =========================================================
+   완벽한 여행 v77 — ① 해외 8 일정·코스 국내식 세로 타임라인(○ 점 체류시간 드래그)
+   ② 국내 9 경비 해외 스타일 5 KPI + 카테고리별 예산 대비 리포트 + 실제 지출 입력
+   ③ 해외 3·4·5·6 국내 스타일 사진 카드 + 일정에 추가 (위키미디어 공용 자유이용 사진 · 숙소 사진 0장)
+   ========================================================= */
+/*__V77_OV_IMG__*/
+
+(function () {
+  'use strict';
+  if (window.__pt77Loaded) return;
+  window.__pt77Loaded = true;
+
+  function $(id) { return document.getElementById(id); }
+  function escv(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function won77(n) { n = Math.round(Number(n) || 0); return n.toLocaleString('ko-KR') + '원'; }
+  function ov77() { try { return typeof isOverseasMode === 'function' && isOverseasMode(); } catch (e) { return false; } }
+  function city77() { try { return (typeof CITY !== 'undefined' && CITY) ? CITY : null; } catch (e) { return null; } }
+
+  /* =========================================================
+     ① 해외 8 일정·코스 — 국내식 세로 타임라인
+     ========================================================= */
+  var TL = { MIN_DUR: 20, STEP: 10, PX_PER_MIN: 1.15, OVERLAP_MIN: 15, MIN_T: 5 * 60, MAX_T: 24 * 60 };
+  var TLD = { drag: null, bubble: null, flash: null, flashTimer: 0, lockTimer: 0, suppressClickUntil: 0 };
+
+  function v77ParseHM(s) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(String(s == null ? '' : s).trim());
+    return m ? (+m[1]) * 60 + (+m[2]) : null;
+  }
+  function v77FmtHM(m) {
+    m = Math.max(0, Math.round(Number(m) || 0));
+    var hh = Math.floor(m / 60), mm = m % 60;
+    return (hh < 10 ? '0' : '') + hh + ':' + (mm < 10 ? '0' : '') + mm;
+  }
+  function v77DefDwell(it) {
+    var d = Number(it && it.dwell);
+    if (isFinite(d) && d > 0) return Math.round(d);
+    return (it && it.kind === 'meal') ? 50 : 60;
+  }
+  function v77TlMode() { return (typeof V49 !== 'undefined' && V49 && V49.tlMode === 'free') ? 'free' : 'fixed'; }
+  function v77DayItems(day) {
+    return (V49.itin || []).filter(function (x) { return v49Int(x.day, 1, 15) === v49Int(day, 1, 15); });
+  }
+  function v77BuildModel(day) {
+    day = v49Int(day, 1, 15);
+    var items = v77DayItems(day);
+    var keys = items.map(function (x) { return x.id; });
+    var act = [];
+    items.forEach(function (it) {
+      var t = v77ParseHM(it.time);
+      if (t == null) return;
+      var dw = v77DefDwell(it);
+      act.push({ id: it.id, it: it, name: String(it.place || ''), kind: it.kind || 'visit', t: t, baseT: t, travel: 0, dur: 0, baseDur: 0, baseDwell: dw });
+    });
+    for (var k = 0; k < act.length; k++) {
+      var a = act[k];
+      if (k < act.length - 1) {
+        var slot = act[k + 1].t - a.t;
+        var travel = Math.max(0, slot - a.baseDwell);
+        a.travel = travel;
+        a.dur = Math.max(0, slot - travel);
+      } else {
+        a.dur = a.baseDwell; a.travel = 0;
+      }
+      a.baseDur = a.dur;
+    }
+    var sig = 'order:' + keys.join(',');   /* 되돌리기 기준은 일정 구성·순서로만 판별(새로고침에도 유지) */
+    return { day: day, items: items, keys: keys, active: act, sig: sig, startT: act.length ? act[0].baseT : null, mode: v77TlMode() };
+  }
+  function v77RecomputeFixed(m) {
+    var act = m.active; if (!act.length) return;
+    var t = m.startT;
+    for (var k = 0; k < act.length; k++) {
+      var a = act[k];
+      a.t = t;
+      t = a.t + a.dur + (k < act.length - 1 ? a.travel : 0);
+    }
+  }
+  function v77ApplyFixedMove(model, k, reqDelta, snapDur) {
+    var act = model.active, last = act.length - 1, q;
+    if (snapDur) act.forEach(function (x) { if (snapDur[x.id] != null) x.dur = snapDur[x.id]; });
+    function spareOf(x) { return Math.max(0, x.dur - Math.min(TL.MIN_DUR, x.baseDur)); }
+    var limitHit = false, actual = 0;
+    if (k <= 0) return { moved: 0, limitHit: false };
+    if (reqDelta > 0) {
+      var cap = 0; for (q = k; q <= last; q++) cap += spareOf(act[q]);
+      actual = Math.min(reqDelta, cap);
+      if (reqDelta > cap) limitHit = true;
+      if (actual > 0) {
+        act[k - 1].dur += actual;
+        var g = actual;
+        for (q = k; q <= last && g > 0; q++) {
+          var sp = spareOf(act[q]), take = Math.min(g, sp);
+          act[q].dur -= take; g -= take;
+        }
+      }
+    } else if (reqDelta < 0) {
+      var need = -reqDelta, cap2 = 0;
+      for (q = 0; q <= k - 1; q++) cap2 += spareOf(act[q]);
+      actual = -Math.min(need, cap2);
+      if (need > cap2) limitHit = true;
+      if (actual < 0) {
+        act[k].dur += -actual;
+        var g2 = -actual;
+        for (q = k - 1; q >= 0 && g2 > 0; q--) {
+          var sp2 = spareOf(act[q]), take2 = Math.min(g2, sp2);
+          act[q].dur -= take2; g2 -= take2;
+        }
+      }
+    }
+    v77RecomputeFixed(model);
+    return { moved: actual, limitHit: limitHit };
+  }
+
+  /* 되돌리기 기준(baseline) — V49.tlBase[dest][day] 에 저장(새로고침에도 유지) */
+  function v77TlBaseMap(create) {
+    if (!V49.tlBase || typeof V49.tlBase !== 'object') { if (!create) return null; V49.tlBase = {}; }
+    var d = V49.dest || '';
+    if (!V49.tlBase[d] || typeof V49.tlBase[d] !== 'object') { if (!create) return null; V49.tlBase[d] = {}; }
+    return V49.tlBase[d];
+  }
+  function v77BaseFor(m, create) {
+    var bm = v77TlBaseMap(!!create); if (!bm) return null;
+    var b = bm[m.day];
+    if (b && b.sig === m.sig && Array.isArray(b.items)) return b;
+    if (b && b.sig !== m.sig) delete bm[m.day];
+    if (create) {
+      b = { sig: m.sig, items: m.active.map(function (a) { return { id: a.id, time: a.it.time || '', dwell: a.it.dwell }; }) };
+      bm[m.day] = b;
+      try { v49Persist(); } catch (e) { }
+    }
+    return b;
+  }
+  function v77UndoDay() {
+    if (!ov77()) return false;
+    var day = v49Int(V49.itinDay || 1, 1, v49DayCount());
+    var m = v77BuildModel(day);
+    var bm = v77TlBaseMap(false), b = bm ? bm[day] : null;
+    if (!b || b.sig !== m.sig) { showToast('↩ 원래대로 되돌릴 변경이 없습니다.', true); return false; }
+    var map = {}; (b.items || []).forEach(function (x) { map[x.id] = x; });
+    (V49.itin || []).forEach(function (it) {
+      var r = map[it.id]; if (!r) return;
+      it.time = r.time || '';
+      if (r.dwell != null) it.dwell = r.dwell;
+    });
+    delete bm[day];
+    try { v49Persist(); } catch (e) { }
+    TLD.flash = null; clearTimeout(TLD.flashTimer);
+    if (typeof v49RenderStep === 'function') v49RenderStep();
+    try { if (typeof v49AfterStateChange === 'function') v49AfterStateChange(); } catch (e2) { }
+    showToast('↩ 원래대로 — ○ 점으로 바꾼 시각·체류시간을 되돌렸습니다.');
+    return true;
+  }
+  function v77ToggleMode() {
+    if (!ov77()) return;
+    V49.tlMode = (v77TlMode() === 'fixed') ? 'free' : 'fixed';
+    try { v49Persist(); } catch (e) { }
+    TLD.flash = null; clearTimeout(TLD.flashTimer);
+    if (typeof v49RenderStep === 'function') v49RenderStep();
+    showToast(V49.tlMode === 'free'
+      ? '🔓 자유 이동 모드 — ○ 점을 끌어 시각을 자유롭게 옮겨요 (15분 미만이면 겹침 경고).'
+      : '🔒 하루 시간 고정 모드 — 한 점을 옮긴 만큼 앞·뒤 일정 체류시간이 자동 재분배돼요.');
+  }
+
+  function v77RowEl(id) {
+    var list = $('v49ItinList'); if (!list) return null;
+    var rows = list.querySelectorAll(':scope > .v49-sit');
+    for (var i = 0; i < rows.length; i++) if (rows[i].getAttribute('data-v49-itin') === id) return rows[i];
+    return null;
+  }
+  function v77SyncDom(m, dragInfo) {
+    if (!m) return;
+    m.active.forEach(function (a, k) {
+      var row = v77RowEl(a.id); if (!row) return;
+      var inp = row.querySelector('input.v49-sit-time');
+      if (inp && document.activeElement !== inp) { var v = v77FmtHM(a.t); if (inp.value !== v) inp.value = v; }
+      var durEl = row.querySelector('[data-v77-dur]'); if (durEl) durEl.textContent = '체류 ' + Math.max(0, Math.round(a.dur)) + '분';
+      var deltaEl = row.querySelector('[data-v77-delta]');
+      if (deltaEl) {
+        var dv = 0;
+        if (dragInfo && dragInfo.mode === 'fixed' && dragInfo.snapDur && dragInfo.snapDur[a.id] != null) dv = Math.round(a.dur - dragInfo.snapDur[a.id]);
+        else if (TLD.flash && TLD.flash.day === m.day && TLD.flash.d && TLD.flash.d[a.id] != null) dv = Math.round(TLD.flash.d[a.id]);
+        deltaEl.textContent = dv ? ((dv > 0 ? '+' : '−') + Math.abs(dv) + '분') : '';
+        deltaEl.hidden = !dv;
+        deltaEl.className = 'pt70-delta v49-tl-delta ' + (dv > 0 ? 'plus' : 'minus');
+      }
+      var gapEl = row.querySelector('[data-v77-gap]');
+      if (gapEl) {
+        if (m.mode === 'free') {
+          var prev = m.active[k - 1], next = m.active[k + 1], ov = false, txt = '';
+          var ovPrev = prev ? ((prev.t + prev.dur) - a.t) : -999;
+          var gapNext = next ? (next.t - (a.t + a.dur)) : null;
+          if (ovPrev > 0) ov = true;
+          if (gapNext !== null && gapNext < TL.OVERLAP_MIN) ov = true;
+          if (gapNext === null) txt = (ovPrev > 0) ? ('⚠️ 이전 일정과 ' + Math.round(ovPrev) + '분 겹침!') : '마지막 일정';
+          else if (gapNext < 0) txt = '⚠️ 다음 일정과 ' + Math.round(-gapNext) + '분 겹침!';
+          else if (gapNext < TL.OVERLAP_MIN) txt = '⚠️ 다음 일정과 여유 ' + Math.round(gapNext) + '분';
+          else if (ovPrev > 0) txt = '⚠️ 이전 일정과 ' + Math.round(ovPrev) + '분 겹침!';
+          else txt = '다음까지 여유 +' + Math.round(gapNext) + '분';
+          gapEl.textContent = txt; gapEl.hidden = false;
+          gapEl.className = 'pt70-gap v49-tl-gap' + (ov ? ' warn' : '');
+          row.classList.toggle('pt70-overlap', ov);
+        } else {
+          gapEl.textContent = ''; gapEl.hidden = true; row.classList.remove('pt70-overlap');
+        }
+      }
+      var dot = row.querySelector('.v49-tl-dot');
+      if (dot) {
+        var locked = (m.mode === 'fixed') && k === 0;
+        dot.classList.toggle('locked', locked);
+        dot.setAttribute('aria-disabled', locked ? 'true' : 'false');
+        dot.title = locked ? '고정된 시작 시각 (자유 이동 모드에서 조절 가능)' : '위·아래로 드래그해서 시각·체류시간 조절 (10분 단위 · ↑↓ 키)';
+        dot.setAttribute('aria-valuenow', String(Math.round(a.t)));
+        dot.setAttribute('aria-valuetext', v77FmtHM(a.t));
+      }
+    });
+    var bar = $('v77TlBar');
+    if (bar) {
+      var undoBtn = $('v77TlUndo');
+      if (undoBtn) {
+        var bm = v77TlBaseMap(false), b = bm ? bm[m.day] : null;
+        var can = !!(b && b.sig === m.sig);
+        undoBtn.disabled = !can;
+        undoBtn.title = can ? '○ 점으로 바꾼 시각·체류시간을 원래대로 되돌립니다' : '되돌릴 변경이 없습니다';
+      }
+      var mb = $('v77TlMode');
+      if (mb) {
+        var fx = m.mode === 'fixed';
+        mb.classList.toggle('on', fx);
+        mb.setAttribute('aria-pressed', fx ? 'true' : 'false');
+        mb.innerHTML = fx ? '🔒 하루 시간 고정 <small>ON</small>' : '🔓 자유 이동 모드 <small>OFF</small>';
+      }
+      var h = $('v77TlHint');
+      if (h) h.textContent = (m.mode === 'fixed')
+        ? '○ 점을 위·아래로 드래그 → 앞·뒤 일정 체류시간 자동 재분배 (10분 · 최소 20분 · 이동시간 보존) · 카드를 길게 누르면 순서 변경'
+        : '○ 점을 위·아래로 드래그 → 시각을 자유롭게 이동 (10분 단위 · 간격 15분 미만이면 겹침 경고) · 카드를 길게 누르면 순서 변경';
+    }
+  }
+  function v77AfterRender() {
+    var list = $('v49ItinList'); if (!list || !ov77()) return;
+    var day = v49Int(V49.itinDay || 1, 1, v49DayCount());
+    var m = v77BuildModel(day);
+    var bm = v77TlBaseMap(false);
+    if (bm && bm[day] && bm[day].sig !== m.sig) { delete bm[day]; try { v49Persist(); } catch (e) { } }
+    var bar = $('v77TlBar'); if (bar) bar.hidden = m.active.length < 2;
+    v77SyncDom(m);
+  }
+
+  function v77EnsureBubble() {
+    if (!TLD.bubble) {
+      var b = document.createElement('div');
+      b.id = 'v77TlBubble'; b.className = 'pt70-bubble v77-tl-bubble'; b.hidden = true;
+      b.setAttribute('aria-hidden', 'true');
+      document.body.appendChild(b); TLD.bubble = b;
+    }
+    return TLD.bubble;
+  }
+  function v77PositionBubble(d, dx, dy) {
+    var b = v77EnsureBubble();
+    var bw = b.offsetWidth || 220, bh = b.offsetHeight || 90;
+    var vw = window.innerWidth, vh = window.innerHeight;
+    var px = d.cx + dx, py = d.cy + dy;
+    b.classList.remove('side-right', 'above');
+    if (vw >= 640) {
+      b.classList.add('side-right');
+      b.style.transform = 'translateY(-50%)';
+      b.style.left = Math.max(8, vw - bw - 16) + 'px';
+      b.style.top = Math.max(8 + bh / 2, Math.min(vh - 8 - bh / 2, py)) + 'px';
+    } else {
+      var bx = Math.max(8, Math.min(vw - bw - 8, d.cx + 22));
+      var top = Math.max(8, Math.min(vh - bh - 8, py - 22 - bh));
+      b.classList.add('above'); b.style.transform = 'none';
+      b.style.left = bx + 'px'; b.style.top = top + 'px';
+      b.style.setProperty('--ax', Math.max(16, Math.min(bw - 16, d.cx - bx)) + 'px');
+    }
+  }
+  function v77ShowLocked(info) {
+    var d = TLD.drag || { cx: info.cx || 0, cy: info.cy || 0 };
+    if (!info.cx && info.dot) { var r = info.dot.getBoundingClientRect(); d.cx = r.left + r.width / 2; d.cy = r.top + r.height / 2; }
+    var b = v77EnsureBubble();
+    b.innerHTML = '<div class="bb-cap">🔒 고정된 시작 시각</div><div class="bb-time">' + v77FmtHM(info.t0 || (info.model.active[info.k] ? info.model.active[info.k].t : 0)) + '</div><div class="bb-sub">하루 시작 시각(첫 일정)은 고정이에요. 자유 이동 모드에서는 옮길 수 있어요.</div>';
+    b.classList.remove('is-overlap'); b.hidden = false;
+    v77PositionBubble(d, 0, 0);
+    clearTimeout(TLD.lockTimer);
+    TLD.lockTimer = setTimeout(function () { if (!TLD.drag) b.hidden = true; }, 2200);
+  }
+  function v77DotInfo(dot) {
+    if (!dot || !dot.closest) return null;
+    var row = dot.closest('#v49ItinList > .v49-sit'); if (!row) return null;
+    var id = row.getAttribute('data-v49-itin');
+    var day = v49Int(V49.itinDay || 1, 1, v49DayCount());
+    var m = v77BuildModel(day);
+    var k = -1; m.active.forEach(function (a, i) { if (a.id === id) k = i; });
+    if (k < 0) return null;
+    return { day: day, model: m, k: k, row: row, dot: dot, id: id, t0: m.active[k].t };
+  }
+  function v77UpdateBubble(d, res) {
+    var b = v77EnsureBubble();
+    var m = d.model, a = m.active[d.k], html = '';
+    if (d.mode === 'fixed') {
+      html += '<div class="bb-cap">⏱ 체류시간 조절 · 하루 고정 모드</div><div class="bb-time">' + v77FmtHM(a.t) + '</div>';
+      var dd = Math.round(a.t - d.t0);
+      if (dd !== 0) html += '<div class="bb-sub">시작 ' + v77FmtHM(d.t0) + ' · ' + (dd > 0 ? '+' : '−') + Math.abs(dd) + '분</div>';
+      var prev = d.k > 0 ? m.active[d.k - 1] : null, next = d.k < m.active.length - 1 ? m.active[d.k + 1] : null;
+      if (prev) {
+        var dv1 = Math.round(prev.dur - (d.snapDur[prev.id] != null ? d.snapDur[prev.id] : prev.dur));
+        html += '<div class="bb-row"><span class="bb-k">' + escv(prev.name) + '</span><span class="bb-v">' + Math.round(prev.dur) + '분' + (dv1 ? ' <em class="bb-d ' + (dv1 > 0 ? 'up' : 'down') + '">' + (dv1 > 0 ? '+' : '−') + Math.abs(dv1) + '분</em>' : '') + '</span></div>';
+      } else html += '<div class="bb-row"><span class="bb-k">첫 일정</span><span class="bb-v">—</span></div>';
+      var dv2 = Math.round(a.dur - (d.snapDur[a.id] != null ? d.snapDur[a.id] : a.dur));
+      html += '<div class="bb-row"><span class="bb-k">내 체류</span><span class="bb-v">' + Math.round(a.dur) + '분' + (dv2 ? ' <em class="bb-d ' + (dv2 > 0 ? 'up' : 'down') + '">' + (dv2 > 0 ? '+' : '−') + Math.abs(dv2) + '분</em>' : '') + '</span></div>';
+      if (next) html += '<div class="bb-row"><span class="bb-k">다음 시작</span><span class="bb-v">' + v77FmtHM(next.t) + '</span></div>';
+      html += '<div class="bb-row"><span class="bb-k">🚌 여유·이동 ' + a.travel + '분 보존</span><span class="bb-v">고정</span></div>';
+      if (res && res.limitHit) html += '<div class="bb-row warn"><span class="bb-k">⚠️ 최소 체류 한계</span><span class="bb-v">' + TL.MIN_DUR + '분</span></div>';
+      b.innerHTML = html;
+      b.classList.toggle('is-overlap', !!(res && res.limitHit));
+    } else {
+      html += '<div class="bb-cap">⏱ 시각 조정 · 자유 이동 모드</div><div class="bb-time">' + v77FmtHM(a.t) + '</div>';
+      var dv0 = Math.round(a.t - d.t0);
+      if (dv0 !== 0) html += '<div class="bb-sub">원래 ' + v77FmtHM(d.t0) + ' · ' + (dv0 > 0 ? '+' : '−') + Math.abs(dv0) + '분</div>';
+      var pv = m.active[d.k - 1], nx = m.active[d.k + 1], anyOv = false;
+      if (pv) { var gapP = a.t - (pv.t + pv.dur); if (gapP < TL.OVERLAP_MIN) { anyOv = true; html += '<div class="bb-row warn"><span class="bb-k">이전 ' + v77FmtHM(pv.t) + '~' + v77FmtHM(pv.t + pv.dur) + '</span><span class="bb-v">⚠️ ' + (gapP < 0 ? ('겹침 ' + Math.round(-gapP) + '분') : ('여유 ' + Math.round(gapP) + '분')) + '</span></div>'; } else html += '<div class="bb-row"><span class="bb-k">이전 ' + v77FmtHM(pv.t) + '~' + v77FmtHM(pv.t + pv.dur) + '</span><span class="bb-v">여유 ' + Math.round(gapP) + '분</span></div>'; }
+      else html += '<div class="bb-row"><span class="bb-k">첫 일정</span><span class="bb-v">—</span></div>';
+      if (nx) { var gapN = nx.t - (a.t + a.dur); if (gapN < TL.OVERLAP_MIN) { anyOv = true; html += '<div class="bb-row warn"><span class="bb-k">다음 ' + v77FmtHM(nx.t) + '</span><span class="bb-v">⚠️ ' + (gapN < 0 ? ('겹침 ' + Math.round(-gapN) + '분') : ('여유 ' + Math.round(gapN) + '분')) + '</span></div>'; } else html += '<div class="bb-row"><span class="bb-k">다음 ' + v77FmtHM(nx.t) + '</span><span class="bb-v">여유 ' + Math.round(gapN) + '분</span></div>'; }
+      else html += '<div class="bb-row"><span class="bb-k">마지막 일정</span><span class="bb-v">—</span></div>';
+      b.innerHTML = html;
+      b.classList.toggle('is-overlap', anyOv);
+    }
+  }
+  function v77CommitModel(m, mode) {
+    m.active.forEach(function (a) {
+      a.it.time = v77FmtHM(a.t);
+      if (mode === 'fixed') a.it.dwell = Math.max(0, Math.round(a.dur));
+    });
+    try { v49Persist(); } catch (e) { }
+  }
+
+  function v77DotDown(e) {
+    if (e.pointerType === 'mouse' && e.button !== 0) return;
+    var dot = e.target && e.target.closest ? e.target.closest('[data-v49-tl-dot]') : null;
+    if (!dot) return;
+    var info = v77DotInfo(dot); if (!info) return;
+    var m = info.model, a = m.active[info.k];
+    if (m.mode === 'fixed' && info.k === 0) {
+      e.preventDefault();
+      v77ShowLocked(info);
+      return;
+    }
+    e.preventDefault();
+    TLD.flash = null; clearTimeout(TLD.flashTimer); clearTimeout(TLD.lockTimer);
+    var r = dot.getBoundingClientRect();
+    var d = {
+      day: info.day, model: m, k: info.k, id: a.id, row: info.row, dot: dot, pid: e.pointerId,
+      y0: e.clientY, x0: e.clientX, t0: a.t, mode: m.mode,
+      cx: r.left + r.width / 2, cy: r.top + r.height / 2, snapDur: {}, snapT: {}
+    };
+    m.active.forEach(function (x) { d.snapDur[x.id] = x.dur; d.snapT[x.id] = x.t; });
+    v77BaseFor(m, true);
+    TLD.drag = d;
+    info.row.classList.add('v77-tl-dragging'); dot.classList.add('dragging');
+    document.body.classList.add('pt70-is-dragging');
+    try { dot.focus({ preventScroll: true }); } catch (err) { }
+    try { dot.setPointerCapture(e.pointerId); } catch (err2) { }
+    v77UpdateBubble(d, null);
+    v77PositionBubble(d, 0, 0);
+    v77EnsureBubble().hidden = false;
+  }
+  function v77DotMove(e) {
+    var d = TLD.drag;
+    if (!d || e.pointerId !== d.pid) return;
+    if (e.cancelable) { try { e.preventDefault(); } catch (er) { } }
+    var dy = e.clientY - d.y0, dx = e.clientX - d.x0;
+    var dReq = Math.round((dy / TL.PX_PER_MIN) / TL.STEP) * TL.STEP;
+    var m = d.model, a = m.active[d.k], res = null;
+    if (d.mode === 'fixed') {
+      res = v77ApplyFixedMove(m, d.k, dReq, d.snapDur);
+      TLD.limit = !!(res && res.limitHit);
+    } else {
+      a.t = Math.max(TL.MIN_T, Math.min(TL.MAX_T, d.t0 + dReq));
+    }
+    v77SyncDom(m, { mode: d.mode, snapDur: d.snapDur });
+    v77UpdateBubble(d, res);
+    d.dot.style.transform = 'translate3d(0,' + dy + 'px,0) scale(1.18)';
+    v77PositionBubble(d, dx, dy);
+  }
+  function v77EndDrag(e) {
+    var d = TLD.drag; if (!d) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== d.pid) return;
+    TLD.drag = null;
+    try { d.row.classList.remove('v77-tl-dragging'); } catch (e1) { }
+    try { d.dot.classList.remove('dragging'); d.dot.style.transform = ''; } catch (e2) { }
+    document.body.classList.remove('pt70-is-dragging');
+    try { d.dot.releasePointerCapture(d.pid); } catch (e3) { }
+    var b = TLD.bubble; if (b) b.hidden = true;
+    var m = d.model, any = false, diffs = {};
+    if (d.mode === 'fixed') {
+      m.active.forEach(function (x) { var dv = Math.round(x.dur - d.snapDur[x.id]); if (dv) { diffs[x.id] = dv; any = true; } });
+    }
+    v77CommitModel(m, d.mode);
+    if (any) {
+      TLD.flash = { day: d.day, d: diffs };
+      clearTimeout(TLD.flashTimer);
+      TLD.flashTimer = setTimeout(function () { TLD.flash = null; var mm = v77BuildModel(d.day); v77SyncDom(mm); }, 2800);
+    }
+    v77SyncDom(m);
+    if (TLD.limit) { try { showToast('⚠️ 최소 체류 ' + TL.MIN_DUR + '분 한계 — 더 이상 줄일 수 없어요.', true); } catch (e4) { } TLD.limit = false; }
+  }
+  function v77DotKey(e) {
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    var dot = e.target && e.target.closest ? e.target.closest('[data-v49-tl-dot]') : null;
+    if (!dot) return;
+    var info = v77DotInfo(dot); if (!info) return;
+    e.preventDefault();
+    var m = info.model, a = m.active[info.k];
+    var delta = (e.key === 'ArrowUp') ? -TL.STEP : TL.STEP;
+    if (m.mode === 'fixed' && info.k === 0) {
+      var r = dot.getBoundingClientRect();
+      v77ShowLocked({ model: m, k: 0, dot: dot, cx: r.left + r.width / 2, cy: r.top + r.height / 2, t0: a.t });
+      return;
+    }
+    var snap = {}; m.active.forEach(function (x) { snap[x.id] = x.dur; });
+    v77BaseFor(m, true);
+    var res = null;
+    if (m.mode === 'fixed') res = v77ApplyFixedMove(m, info.k, delta, snap);
+    else a.t = Math.max(TL.MIN_T, Math.min(TL.MAX_T, a.t + delta));
+    v77CommitModel(m, m.mode);
+    var diffs = {}, any = false;
+    if (m.mode === 'fixed') m.active.forEach(function (x) { var dv = Math.round(x.dur - snap[x.id]); if (dv) { diffs[x.id] = dv; any = true; } });
+    if (any) {
+      TLD.flash = { day: m.day, d: diffs };
+      clearTimeout(TLD.flashTimer);
+      TLD.flashTimer = setTimeout(function () { TLD.flash = null; var mm = v77BuildModel(m.day); v77SyncDom(mm); }, 2800);
+    }
+    v77SyncDom(m, (m.mode === 'fixed') ? { mode: 'fixed', snapDur: snap } : null);
+    if (res && res.limitHit) { try { showToast('⚠️ 최소 체류 ' + TL.MIN_DUR + '분 한계 — 더 이상 줄일 수 없어요.', true); } catch (e2) { } }
+    try { var nd = document.querySelector('#v49ItinList [data-v49-tl-dot="' + a.id + '"]'); if (nd) nd.focus({ preventScroll: true }); } catch (e3) { }
+  }
+
+  /* v49Step5HTML(앞선 스크립트)에서 호출하므로 전역 노출 */
+  window.v77ParseHM = v77ParseHM; window.v77FmtHM = v77FmtHM; window.v77DefDwell = v77DefDwell;
+
+  document.addEventListener('pointerdown', v77DotDown, true);
+  document.addEventListener('pointermove', v77DotMove, true);
+  document.addEventListener('pointerup', v77EndDrag, true);
+  document.addEventListener('pointercancel', v77EndDrag, true);
+  document.addEventListener('lostpointercapture', function (e) { if (TLD.drag && e.pointerId === TLD.drag.pid) v77EndDrag(e); }, true);
+  document.addEventListener('keydown', v77DotKey);
+  window.addEventListener('blur', function () { if (TLD.drag) v77EndDrag(); });
+
+  /* =========================================================
+     ② 국내 9 경비 — 해외 스타일 5 KPI + 카테고리별 예산 대비 리포트
+     ========================================================= */
+  var DOM_ACT_KEY = 'perfect_travel_v77_dom_actual_v1';
+  var DACT = (function () {
+    try { var o = JSON.parse(localStorage.getItem(DOM_ACT_KEY) || '{}'); return (o && typeof o === 'object') ? o : {}; } catch (e) { return {}; }
+  })();
+  var DOM_ACT_KEYS = ['transport', 'stay', 'food', 'admission', 'local'];
+  var DOM_CATS = [
+    { k: 'transport', l: '교통', g: ['transport'] },
+    { k: 'stay', l: '숙박', g: ['stay'] },
+    { k: 'food', l: '식비', g: ['food'] },
+    { k: 'admission', l: '입장료·액티비티', g: ['admission'] },
+    { k: 'local', l: '현지 이동·기타', g: ['local', 'misc'] }
+  ];
+  function v77DactClean(o) {
+    o = o || {}; var out = {};
+    DOM_ACT_KEYS.forEach(function (k) { out[k] = Math.max(0, Math.round(Number(o[k]) || 0)); });
+    return out;
+  }
+  function v77DactGet(cid) { return v77DactClean(DACT[cid]); }
+  function v77DactHas(cid) { var a = v77DactGet(cid); return DOM_ACT_KEYS.some(function (k) { return a[k] > 0; }); }
+  function v77DactTotal(cid) { var a = v77DactGet(cid); return DOM_ACT_KEYS.reduce(function (s, k) { return s + a[k]; }, 0); }
+  function v77DactPersist() { try { localStorage.setItem(DOM_ACT_KEY, JSON.stringify(DACT)); } catch (e) { } }
+  function v77DactSnapshot(cid) { if (!cid) return null; var a = v77DactGet(cid); return v77DactHas(cid) ? a : null; }
+  function v77DactRestore(cid, data) {
+    if (!cid) return;
+    if (data && typeof data === 'object') DACT[cid] = v77DactClean(data); else delete DACT[cid];
+    v77DactPersist();
+  }
+  function v77DactSet(cid, key, val) {
+    if (!cid) return;
+    var cur = v77DactGet(cid);
+    cur[key] = Math.max(0, Math.round(Number(val) || 0));
+    DACT[cid] = cur; v77DactPersist();
+  }
+
+  function v77DomActualHTML(cid) {
+    var a = v77DactGet(cid);
+    var labels = { transport: '교통', stay: '숙박', food: '식비', admission: '입장료·액티비티', local: '현지 이동·기타' };
+    var fields = DOM_ACT_KEYS.map(function (k) {
+      return '<div class="v49-field"><label for="v77act_' + k + '">' + labels[k] + '</label>' +
+        '<span class="v49-wonwrap"><input id="v77act_' + k + '" class="v49-in v49-money" data-v77-act="' + k + '" type="text" inputmode="numeric" placeholder="0" value="' + (a[k] ? escv(a[k].toLocaleString('ko-KR')) : '') + '" autocomplete="off" spellcheck="false"><span class="v49-won">원</span></span></div>';
+    }).join('');
+    var tot = v77DactTotal(cid);
+    return '<div class="v49-subh">🧾 실제 지출 입력 <span class="v49-mini-note">여행 중·후 실제로 쓴 금액을 카테고리별로 적어 주세요 — 직접 입력 · 1원 단위</span></div>' +
+      '<div class="v49-grid">' + fields + '</div>' +
+      '<div class="v77-act-row"><span class="v49-note" id="v77DomActSum">실제 지출 합계 <b>' + won77(tot) + '</b>' + (tot > 0 ? ' · 1인당 ' + won77(Math.round(tot / Math.max(1, (window.__cost && window.__cost.n) || 1))) + ' (예상 인원 기준)' : '') + ' — 입력하면 위 5개 KPI·리포트에 즉시 반영됩니다.</span></div>';
+  }
+
+  function v77DomBudgetRender(rep) {
+    var kpis = $('budgetKpis'), cats = $('budgetCats');
+    if (!kpis || !cats) return;
+    if (typeof multiBudgetRep === 'function') { try { var mb = multiBudgetRep(rep); if (mb) rep = mb; } catch (e) { } }
+    var c = city77();
+    if (!c) { kpis.innerHTML = ''; cats.innerHTML = ''; var box0 = $('v77DomActualBox'); if (box0) box0.innerHTML = ''; return; }
+    var cid = c.id;
+    var budget = (typeof budgetOf === 'function') ? Math.max(0, Math.round(Number(budgetOf()) || 0)) : 0;
+    var total = rep ? Math.max(0, Math.round(Number(rep.total) || 0)) : 0;
+    var n = Math.max(1, Math.round(Number(rep && rep.n) || 1));
+    var groups = (rep && rep.groups) || {};
+    var a = v77DactGet(cid), actTot = v77DactTotal(cid), actOn = actTot > 0;
+    var perEst = Math.round(total / n), perAct = Math.round(actTot / n);
+    var leftEst = budget - total, leftAct = budget - actTot;
+    var badgeEst = !budget ? '' : (leftEst >= 0 ? '<span class="v49-cbadge pos">여유 ' + won77(leftEst) + '</span>' : '<span class="v49-cbadge neg">예산 초과 ' + won77(-leftEst) + '</span>');
+    var badgeAct = (actOn && budget) ? (leftAct >= 0 ? '<span class="v49-cbadge pos">실제 여유 ' + won77(leftAct) + '</span>' : '<span class="v49-cbadge neg">실제 예산 초과 ' + won77(-leftAct) + '</span>') : '';
+    kpis.classList.add('v77-has-dom');
+    kpis.innerHTML = '<div class="v49-budget-grid v77-dom-kpi" id="v77DomKpi">' +
+      '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="v77KpiBudget">' + (budget ? won77(budget) : '미입력') + '</div><div class="s">' + (budget ? '위 🎯 총 여행 예산' : '위 예산 입력칸에 적어 주세요') + '</div></div>' +
+      '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="v77KpiEst">' + won77(total) + '</div><div class="s">1인당 ' + won77(perEst) + ' · ' + n + '명 기준</div></div>' +
+      '<div class="v49-kpi"><div class="k">실제 지출 (여행 중·후 입력)</div><div class="v" id="v77KpiActual">' + (actOn ? won77(actTot) : '미입력') + '</div><div class="s">' + (actOn ? '1인당 ' + won77(perAct) : '아래 🧾 실제 지출 입력칸에 기록') + '</div></div>' +
+      '<div class="v49-kpi"><div class="k">남은 예산 (예상 기준) ' + badgeEst + '</div><div class="v ' + (budget ? (leftEst >= 0 ? 'pos' : 'neg') : '') + '" id="v77KpiLeft">' + (budget ? ((leftEst >= 0 ? '' : '초과 ') + won77(Math.abs(leftEst))) : '—') + '</div><div class="s">총 예산 − 예상 지출</div></div>' +
+      '<div class="v49-kpi"><div class="k">실제 차액 (총 예산 − 실제) ' + badgeAct + '</div><div class="v ' + (budget && actOn ? (leftAct >= 0 ? 'pos' : 'neg') : '') + '" id="v77KpiDiff">' + (budget && actOn ? ((leftAct >= 0 ? '남음 ' : '초과 ') + won77(Math.abs(leftAct))) : '—') + '</div><div class="s">예상 대비 실제 ' + (actOn ? ((actTot - total >= 0 ? '+' : '−') + won77(Math.abs(actTot - total))) : '—') + '</div></div>' +
+      '</div>';
+
+    var bars = DOM_CATS.map(function (cc) {
+      var e = 0; cc.g.forEach(function (g) { e += Math.max(0, Math.round(Number(groups[g]) || 0)); });
+      var pct = Math.round(e / Math.max(1, total) * 1000) / 10;
+      var av = actOn ? Math.round(Number(a[cc.k]) || 0) : 0;
+      return '<div class="v49-catbar v77-catbar" data-k="' + cc.k + '" data-v77-cat="' + cc.k + '" data-pct="' + pct + '">' +
+        '<span class="lbl">' + escv(cc.l) + '</span>' +
+        '<span class="track"><i style="width:' + Math.max(e > 0 ? 2 : 0, pct) + '%"></i></span>' +
+        '<span class="amt"><b>' + escv(won77(e)) + '</b> <small>' + pct + '% · 1인당 ' + escv(won77(Math.round(e / n))) + '</small>' + (actOn ? ' · 실제 ' + escv(won77(av)) : '') + '</span></div>';
+    }).join('');
+    cats.innerHTML = '<div class="v49-costrep v77-dom-costrep" id="v77CostReport">' +
+      '<div class="v49-subh">📊 카테고리별 예산 대비 비용 리포트 <span class="v49-mini-note">총 예산 vs 예상 지출 vs 실제 지출 · 1원 단위</span></div>' +
+      '<div class="v49-catbars" id="v77CostBars">' + bars + '</div>' +
+      '<p class="v49-note" id="v77CostPer">1인당 — 예상 <b>' + escv(won77(perEst)) + '</b>' + (actOn ? ' · 실제 <b>' + escv(won77(perAct)) + '</b>' : '') + ' (' + n + '명 기준) · 남은 예산(예상) ' + (budget ? (leftEst >= 0 ? escv(won77(leftEst)) : '초과 ' + escv(won77(-leftEst))) : '—') + (actOn && budget ? ' · 실제 차액 ' + (leftAct >= 0 ? '남음 ' + escv(won77(leftAct)) : '초과 ' + escv(won77(-leftAct))) : '') + '</p>' +
+      '</div>';
+
+    var box = $('v77DomActualBox');
+    if (box) {
+      if (!box.__built || box.getAttribute('data-city') !== cid) {
+        box.setAttribute('data-city', cid); box.__built = 1;
+        box.innerHTML = v77DomActualHTML(cid);
+      } else {
+        var sum = $('v77DomActSum');
+        if (sum) sum.innerHTML = '실제 지출 합계 <b>' + won77(actTot) + '</b>' + (actTot > 0 ? ' · 1인당 ' + won77(perAct) + ' (' + n + '명 기준)' : '') + ' — 입력하면 위 5개 KPI·리포트에 즉시 반영됩니다.';
+      }
+      box.hidden = !!(typeof isOverseasMode === 'function' && isOverseasMode());
+    }
+  }
+  function v77OnActInput(t, isChange) {
+    var c = city77(); if (!c) return;
+    var key = t.dataset.v77Act; if (DOM_ACT_KEYS.indexOf(key) < 0) return;
+    var v = (typeof moneyNum === 'function') ? Math.max(0, Math.round(moneyNum(t.value))) : Math.max(0, Math.round(Number(String(t.value).replace(/[^\d]/g, '')) || 0));
+    v77DactSet(c.id, key, v);
+    if (isChange) { try { t.value = v ? v.toLocaleString('ko-KR') : ''; } catch (e) { } }
+    v77DomBudgetRender(window.__cost || null);
+  }
+  document.addEventListener('input', function (e) {
+    var t = e.target;
+    if (t && t.dataset && t.dataset.v77Act) v77OnActInput(t, false);
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target;
+    if (t && t.dataset && t.dataset.v77Act) v77OnActInput(t, true);
+    if (t && t.dataset && t.dataset.v77Day) {
+      window.__v77DaySel = window.__v77DaySel || {};
+      window.__v77DaySel[t.dataset.v77Day] = v49Int(t.value, 1, 99);
+    }
+  });
+
+  /* =========================================================
+     ③ 해외 3·4·5·6 — 국내 스타일 사진 카드 + 일정에 추가
+     ========================================================= */
+  window.v77ImgError = function (img) {
+    try {
+      img.style.display = 'none';
+      img.setAttribute('data-v77-broken', '1');
+      var p = img.parentNode;
+      if (p) {
+        p.classList.add('v77-img-broken');
+        var ph = p.querySelector('.ph'); if (ph) ph.hidden = false;
+        var cap = p.querySelector('.cap'); if (cap) cap.style.display = 'none';
+      }
+    } catch (e) { }
+  };
+  var V77_CARD_META = {
+    spot: { emoji: '🏛️', badge: '대표 명소' },
+    act: { emoji: '🎢', badge: '액티비티·투어' },
+    food: { emoji: '🍜', badge: '먹거리·맛집' },
+    photo: { emoji: '📸', badge: '포토 스팟' }
+  };
+  function v77CardTip(kind, cityName) {
+    if (kind === 'spot') return cityName + ' 대표 명소 — 지도에서 위치·운영시간을 확인하고 DAY를 골라 일정에 담으세요.';
+    if (kind === 'act') return '액티비티·투어 — 예약·요금은 카드의 공식 링크에서 확인하세요.';
+    if (kind === 'food') return '먹거리·맛집 — 사진은 요리 사진(예시)이며 실제 매장 사진이 아닙니다.';
+    return '포토 스팟 — 사진으로 미리 보고 DAY를 골라 일정에 담아 보세요.';
+  }
+  function v77CardRec(map, kind, name) {
+    if (!map) return null;
+    if (kind === 'photo') return (map.spot && map.spot[name]) || (map.act && map.act[name]) || null;
+    return (map[kind] && map[kind][name]) || null;
+  }
+  function v77OvCardsHTML(kind, label, names) {
+    var m = v49DestMeta(); if (!m) return '';
+    names = names || [];
+    if (!names.length) return '';
+    var city = m.id, D = v49DayCount(), curDay = v49Int(V49.itinDay || 1, 1, D);
+    var map = (window.V77_OV_IMG && window.V77_OV_IMG[city]) || {};
+    var meta = V77_CARD_META[kind] || V77_CARD_META.spot;
+    var html = names.map(function (name) {
+      var rec = v77CardRec(map, kind, name);
+      var key = kind + '|' + name;
+      var pick = null;
+      (V49.picks || []).forEach(function (p) { if (p.name === name && (!pick || p.kind === kind)) pick = p; });
+      var added = null;
+      (V49.itin || []).forEach(function (x) { if (added == null && x.place === name) added = v49Int(x.day, 1, 15); });
+      var selDay = (window.__v77DaySel && window.__v77DaySel[key]) ? v49Int(window.__v77DaySel[key], 1, D) : curDay;
+      var dayOpts = '';
+      for (var d = 1; d <= D; d++) dayOpts += '<option value="' + d + '"' + (d === selDay ? ' selected' : '') + '>DAY ' + d + '</option>';
+      var img = rec ? '<img src="' + escv(rec.u) + '" alt="' + escv(name) + ' 사진" loading="lazy" onerror="v77ImgError(this)">' : '';
+      var ph = '<div class="ph"' + (rec ? ' hidden' : '') + '>' + meta.emoji + ' ' + escv(name) + '<br><span>사진 미확인 · 위키미디어 공용 등록 사진 없음</span></div>';
+      var cap = rec ? '<a class="cap" href="' + escv(rec.p) + '" target="_blank" rel="noopener noreferrer" title="사진 출처 · ' + escv(rec.a) + ' · ' + escv(rec.l) + '">사진: ' + escv(rec.a) + ' · ' + escv(rec.l) + '</a>' : '';
+      var addBtn = (added != null)
+        ? '<button type="button" class="btn v77-added" disabled data-v77-added="' + added + '" title="DAY ' + added + ' 일정에 담김">✓ 일정에 담김</button>'
+        : '<button type="button" class="btn primary" data-v77-additin="' + escv(key) + '">＋ 일정에 추가</button>';
+      var gm = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.name + ' ' + name);
+      var yt = ytSearchUrl([m.name, name]);
+      return '<article class="place v77-ov-card" data-v77-card="' + escv(key) + '">' +
+        '<div class="pimg tall">' + img + ph + cap + '</div>' +
+        '<div class="top"><div class="emoji" aria-hidden="true">' + meta.emoji + '</div><div style="min-width:0"><h4>' + escv(name) + '</h4>' +
+        '<div class="meta" style="margin-top:4px"><span class="badge type">' + escv(meta.badge) + '</span>' + (kind === 'food' ? '<span class="badge est">요리 사진(예시)</span>' : '') + (pick ? '<span class="badge rep">✓ 내 목록</span>' : '') + '</div></div></div>' +
+        '<div class="tip">💡 ' + escv(v77CardTip(kind, m.name)) + '</div>' +
+        '<div class="v77-cardrow"><label class="v77-daylbl">DAY <select class="v49-in v77-daysel" data-v77-day="' + escv(key) + '" aria-label="' + escv(name) + ' 추가할 DAY">' + dayOpts + '</select></label>' +
+        '<span class="v77-costwrap"><input class="v49-in v49-money" data-v77-cost="' + escv(key) + '" type="text" inputmode="numeric" placeholder="예상 비용(원)" value="' + (pick && pick.cost ? escv(moneyStr(pick.cost)) : '') + '" aria-label="' + escv(name) + ' 예상 비용"><span class="v49-won">원</span></span></div>' +
+        '<div class="actions">' + addBtn +
+        '<button type="button" class="btn" data-v49-addpick="' + escv(key) + '">＋ 내 목록</button>' +
+        '<a class="btn" href="' + escv(gm) + '" target="_blank" rel="noopener noreferrer">🗺️ 지도</a>' +
+        '<a class="btn yt" href="' + escv(yt) + '" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>' +
+        '</div></article>';
+    }).join('');
+    return '<div class="v77-ov-cards" data-v77-cards="' + escv(kind) + '">' + html + '</div>';
+  }
+  window.v77OvCardsHTML = v77OvCardsHTML;
+
+  /* 숙소 카드(국내 스타일 · 사진 0장 · 이니셜/아이콘 플레이스홀더) */
+  window.v49StayListHTML = function v49StayListHTML77() {
+    var arr = V49.stays || [];
+    if (!arr.length) return '<p class="v49-note" style="margin:0">아직 추가한 숙소가 없습니다. 위 공식 검색 카드에서 찾은 숙소를 아래 <b>➕ 숙소 직접 추가</b>로 등록해 보세요.</p>';
+    var D = v49DayCount(), curDay = v49Int(V49.itinDay || 1, 1, D);
+    return '<div class="v77-ov-cards v77-stay-cards">' + arr.map(function (s) {
+      var total = Math.max(0, v49Num(s.perNight)) * Math.max(0, v49Int(s.nights, 0, 30)) + Math.max(0, v49Num(s.cleaning));
+      var krw = v49StayKrw(s), cur = ovNormCode(s.cur || 'KRW');
+      var orig = cur === 'KRW' ? '' : (' · ' + escv(ovFmtNum(total) + ' ' + cur + (ovRate(cur) ? ' ≈ ' + v49Won(krw) : ' · 환율 미입력')));
+      var initial = String(s.name || '?').trim().charAt(0) || '🏨';
+      var added = null;
+      (V49.itin || []).forEach(function (x) { if (added == null && x.place === s.name) added = v49Int(x.day, 1, 15); });
+      var addBtn = (added != null)
+        ? '<button type="button" class="btn v77-added" disabled data-v77-added="' + added + '" title="DAY ' + added + ' 일정에 담김">✓ 일정에 담김</button>'
+        : '<button type="button" class="btn primary" data-v77-addstay="' + escv(s.id) + '">＋ 일정에 추가</button>';
+      var opts = '';
+      for (var d = 1; d <= D; d++) opts += '<option value="' + d + '"' + (d === curDay ? ' selected' : '') + '>DAY ' + d + '</option>';
+      return '<article class="place v77-ov-card v77-stay-card" data-v49-stay="' + escv(s.id) + '">' +
+        '<div class="pimg tall v77-stayph"><span class="v77-initial" aria-hidden="true">' + escv(initial) + '</span><span class="v77-stayph-t"><b>🏨 ' + escv(s.name) + '</b><small>' + escv(s.type || '일반') + ' · 숙소 사진 없음(저작권 보호)</small></span></div>' +
+        '<div class="top"><div class="emoji" aria-hidden="true">🏨</div><div style="min-width:0"><h4>' + escv(s.name) + '</h4>' +
+        '<div class="meta" style="margin-top:4px"><span class="badge type">' + escv(s.type || '일반') + '</span><span class="badge paid">' + escv(v49Won(krw)) + '</span>' + (s.area ? '<span class="badge">📍 ' + escv(s.area) + '</span>' : '') + '</div></div></div>' +
+        '<div class="tip">💡 ' + escv(ovFmtNum(s.perNight)) + ' × ' + v49Int(s.nights, 0, 30) + '박' + (v49Num(s.cleaning) > 0 ? ' + 청소비·수수료 ' + escv(ovFmtNum(s.cleaning)) : '') + orig + ' — 9 경비 숙박비에 반영됩니다.</div>' +
+        '<div class="v77-cardrow"><label class="v77-daylbl">DAY <select class="v49-in v77-daysel" data-v77-stayday="' + escv(s.id) + '" aria-label="' + escv(s.name) + ' 추가할 DAY">' + opts + '</select></label></div>' +
+        '<div class="actions">' + addBtn + (s.link ? '<a class="btn" href="' + escv(s.link) + '" target="_blank" rel="noopener noreferrer">🔗 예약 링크</a>' : '') +
+        '<button type="button" class="btn del" data-v49-stay-del="' + escv(s.id) + '" aria-label="' + escv(s.name) + ' 삭제">🗑️ 삭제</button></div></article>';
+    }).join('') + '</div>';
+  };
+
+  function v77NextTime(day, dwell) {
+    var items = (V49.itin || []).filter(function (x) { return v49Int(x.day, 1, 15) === day; });
+    var last = null;
+    items.forEach(function (x) {
+      var t = v77ParseHM(x.time); if (t == null) return;
+      var end = t + v77DefDwell(x);
+      if (last == null || end > last) last = end;
+    });
+    var cs = (typeof v49CourseObj === 'function') ? v49CourseObj() : null;
+    var start = v77ParseHM(cs && cs.start); if (start == null) start = 9 * 60;
+    var t = (last != null) ? last : start;
+    if (t > 23 * 60 + 30) t = start;
+    return v77FmtHM(t);
+  }
+  function v77AddToItin(kind, name, day, cost) {
+    var m = v49DestMeta(); if (!m) return false;
+    var D = v49DayCount(); day = v49Int(day, 1, D);
+    name = String(name || '').trim(); if (!name) return false;
+    var cleanCost = Math.max(0, Math.round(Number(cost) || 0));
+    var pick = null;
+    (V49.picks || []).forEach(function (p) {
+      if (p.name === name && (!pick || (kind === 'photo' ? (p.kind === 'photo') : (p.kind === kind)))) pick = p;
+    });
+    if (!pick) (V49.picks || []).forEach(function (p) { if (p.name === name && !pick) pick = p; });
+    if (pick) { if (cleanCost > 0) pick.cost = cleanCost; }
+    else {
+      V49.picks = V49.picks || [];
+      V49.picks.push({ id: 'pk_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1000), kind: kind, name: name, cost: cleanCost, memo: '' });
+    }
+    var dup = (V49.itin || []).find(function (x) { return x.place === name; });
+    if (dup) {
+      try { v49Persist(); } catch (e) { }
+      showToast('이미 일정에 담긴 항목입니다 — DAY ' + v49Int(dup.day, 1, D) + ' 타임라인을 확인하세요.', true);
+      return false;
+    }
+    var itKind = (kind === 'food') ? 'meal' : (kind === 'photo' ? 'photo' : 'visit');
+    var dwell = (kind === 'food') ? 60 : 90;
+    var time = v77NextTime(day, dwell);
+    var ok = v49AddItin({ day: day, time: time, kind: itKind, place: name, dwell: dwell, memo: '' });
+    if (!ok) return false;
+    try { v49Persist(); } catch (e2) { }
+    if (typeof v49RenderStep === 'function') v49RenderStep();
+    try { if (typeof v49AfterStateChange === 'function') v49AfterStateChange(); } catch (e3) { }
+    showToast('📅 DAY ' + day + '에 「' + name + '」을(를) 추가했습니다' + (cleanCost > 0 ? ' · 예상 비용 ' + v49Won(cleanCost) + '를 9 경비에 반영' : '') + ' — 8 일정·코스 타임라인에 바로 들어갑니다.');
+    return true;
+  }
+  function v77AddStayToItin(id, day) {
+    var s = (V49.stays || []).find(function (x) { return x.id === id; }); if (!s) return false;
+    var D = v49DayCount(); day = v49Int(day, 1, D);
+    var dup = (V49.itin || []).find(function (x) { return x.place === s.name; });
+    if (dup) { showToast('이미 일정에 담긴 숙소입니다 — DAY ' + v49Int(dup.day, 1, D) + ' 타임라인을 확인하세요.', true); return false; }
+    var time = v77NextTime(day, 60);
+    var beforeIds = {}; (V49.itin || []).forEach(function (x) { beforeIds[x.id] = 1; });
+    var ok = v49AddItin({ day: day, time: time, kind: 'visit', place: s.name, dwell: 60, memo: (s.area || '') });
+    if (!ok) return false;
+    /* v49AddItin 은 visit/meal/rest/move 만 허용하므로 숙소는 kind='stay' 로 표시 */
+    var fresh = (V49.itin || []).find(function (x) { return !beforeIds[x.id]; });
+    if (fresh) fresh.kind = 'stay';
+    try { v49Persist(); } catch (e) { }
+    if (typeof v49RenderStep === 'function') v49RenderStep();
+    try { if (typeof v49AfterStateChange === 'function') v49AfterStateChange(); } catch (e2) { }
+    showToast('🏨 DAY ' + day + '에 「' + s.name + '」 숙소를 8 일정·코스 타임라인에 추가했습니다.');
+    return true;
+  }
+
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('#v77TlUndo')) { e.preventDefault(); v77UndoDay(); return; }
+    if (t.closest('#v77TlMode')) { e.preventDefault(); v77ToggleMode(); return; }
+    var add = t.closest('[data-v77-additin]');
+    if (add) {
+      e.preventDefault();
+      var key = add.getAttribute('data-v77-additin') || '';
+      var i = key.indexOf('|'); if (i < 0) return;
+      var kind = key.slice(0, i), name = key.slice(i + 1);
+      var card = add.closest('[data-v77-card]') || add.closest('.v77-ov-card');
+      var sel = card ? card.querySelector('[data-v77-day]') : null;
+      var cin = card ? card.querySelector('[data-v77-cost]') : null;
+      var day = sel ? v49Int(sel.value, 1, v49DayCount()) : v49Int(V49.itinDay || 1, 1, v49DayCount());
+      var cost = 0; try { cost = cin ? Math.max(0, Math.round(moneyNum(cin.value))) : 0; } catch (e4) { }
+      window.__v77DaySel = window.__v77DaySel || {};
+      window.__v77DaySel[key] = day;
+      v77AddToItin(kind, name, day, cost);
+      return;
+    }
+    var addS = t.closest('[data-v77-addstay]');
+    if (addS) {
+      e.preventDefault();
+      var sid = addS.getAttribute('data-v77-addstay');
+      var cardS = addS.closest('[data-v49-stay]');
+      var selS = cardS ? cardS.querySelector('[data-v77-stayday]') : null;
+      var dayS = selS ? v49Int(selS.value, 1, v49DayCount()) : v49Int(V49.itinDay || 1, 1, v49DayCount());
+      v77AddStayToItin(sid, dayS);
+      return;
+    }
+  });
+
+  /* =========================================================
+     기존 함수 훅(래퍼) — 국내 9 경비·해외 8 렌더·저장/복원
+     ========================================================= */
+  (function installHooks() {
+    try {
+      if (typeof window.v49RenderStep === 'function') {
+        var ors = window.v49RenderStep;
+        window.v49RenderStep = function () {
+          var r = ors.apply(this, arguments);
+          try { v77AfterRender(); } catch (e) { try { console.warn('[v77 tl]', e); } catch (e2) { } }
+          return r;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.updateBudget === 'function') {
+        var oub = window.updateBudget;
+        window.updateBudget = function (rep) {
+          var r = oub.apply(this, arguments);
+          try { v77DomBudgetRender(rep != null ? rep : (window.__cost || null)); } catch (e) { try { console.warn('[v77 dom]', e); } catch (e2) { } }
+          return r;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.tripSnapshot === 'function') {
+        var ots = window.tripSnapshot;
+        window.tripSnapshot = function () {
+          var s = ots.apply(this, arguments);
+          try {
+            if (s && typeof CITY !== 'undefined' && CITY && !(typeof isOverseasMode === 'function' && isOverseasMode())) {
+              var a = v77DactSnapshot(CITY.id); if (a) s.domActual = a;
+            }
+          } catch (e) { }
+          return s;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.segSnapshotFor === 'function') {
+        var oss = window.segSnapshotFor;
+        window.segSnapshotFor = function (cityId) {
+          var s = oss.apply(this, arguments);
+          try { var a = v77DactSnapshot(cityId); if (s && a) s.domActual = a; } catch (e) { }
+          return s;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.restoreSegStores === 'function') {
+        var ors2 = window.restoreSegStores;
+        window.restoreSegStores = function (t) {
+          var r = ors2.apply(this, arguments);
+          try { if (typeof CITY !== 'undefined' && CITY) v77DactRestore(CITY.id, t && t.domActual); } catch (e) { }
+          return r;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.resetTripStateCore === 'function') {
+        var orc = window.resetTripStateCore;
+        window.resetTripStateCore = function () {
+          var r = orc.apply(this, arguments);
+          try { Object.keys(DACT).forEach(function (k) { delete DACT[k]; }); v77DactPersist(); } catch (e) { }
+          return r;
+        };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.loadTrip === 'function') {
+        var olt = window.loadTrip;
+        window.loadTrip = function (id) {
+          var p = olt.apply(this, arguments);
+          try {
+            var finish = function () {
+              try {
+                if (typeof CITY !== 'undefined' && CITY) {
+                  var arr = (typeof tripStoreRead === 'function') ? tripStoreRead() : [];
+                  var t = arr.find(function (x) { return x.id === (id || currentTripId); });
+                  if (t && !(Array.isArray(t.segments) && t.segments.length > 1)) {
+                    v77DactRestore(CITY.id, t.domActual);
+                    var box = $('v77DomActualBox'); if (box) box.__built = 0;
+                    v77DomBudgetRender(window.__cost || null);
+                  }
+                }
+              } catch (e) { }
+            };
+            if (p && typeof p.then === 'function') p.then(finish, function () { }); else finish();
+          } catch (e) { }
+          return p;
+        };
+      }
+    } catch (e) { }
+  })();
+
+  window.__pt77 = {
+    version: 'v77',
+    tl: {
+      model: v77BuildModel, applyFixedMove: v77ApplyFixedMove, recompute: v77RecomputeFixed,
+      undo: v77UndoDay, toggleMode: v77ToggleMode,
+      state: function () {
+        var day = v49Int((typeof V49 !== 'undefined' && V49.itinDay) || 1, 1, (typeof v49DayCount === 'function' ? v49DayCount() : 9));
+        var m = v77BuildModel(day);
+        return {
+          day: day, mode: m.mode, sig: m.sig,
+          active: m.active.map(function (a) { return { id: a.id, name: a.name, t: a.t, dur: a.dur, baseT: a.baseT, baseDur: a.baseDur, travel: a.travel }; }),
+          dragging: TLD.drag ? { id: TLD.drag.id, k: TLD.drag.k } : null, flash: TLD.flash
+        };
+      }
+    },
+    cards: { addToItin: v77AddToItin, addStay: v77AddStayToItin, nextTime: v77NextTime, html: v77OvCardsHTML },
+    dom: { render: v77DomBudgetRender, actual: v77DactGet, total: v77DactTotal, has: v77DactHas },
+    imgs: window.V77_OV_IMG || {}
+  };
+})();
+
+</script>
 </body>
 </html>
