@@ -3419,7 +3419,7 @@ body.overseas-mode .v76-direct{display:none!important;}
           <span class="v75-ov-tilde" aria-hidden="true">~</span>
           <span class="v75-ov-part"><span class="ic" aria-hidden="true">🌍</span><label class="sr-only" for="v75OvCity">해외 여행지 선택</label><select id="v75OvCity" aria-label="해외 여행지 선택 (36개 도시)"></select></span>
         </h1>
-        <p class="v75-ov-note">🌍 해외 36개 도시 — 여행지를 고르면 <b>1~9단계</b>(기본정보·날씨·관광명소·맛집·숙박·사진명소·교통·일정·경비)가 그 도시로 바로 이어집니다. 조건으로 찾으려면 위 <b>✨ 조건으로 추천받기</b>를 펼쳐 보세요.</p>
+        <p class="v75-ov-note">🌍 해외 36개 도시 — 여행지를 고르면 <b>1~9단계</b>(기본정보·날씨·관광명소·맛집·숙박·사진명소·교통·일정·경비)가 그 도시로 바로 이어집니다. 조건으로 찾으려면 아래 <b>1 기본정보</b>의 도시 목록에서 <b>계절·권역·검색</b>으로 좁혀 보세요.</p>
       </div>
       <p class="v67-reco-direct">추천이 마음에 들지 않거나 가고 싶은 곳이 이미 있다면 아래에서 직접 고르세요.</p>
       <h1 class="rb-title" id="rbTitle">
@@ -22449,14 +22449,31 @@ function v75OvCityPickerHTML(open) {
   const list = v49FilteredDest().filter(function (d) { return d.type === 'ov'; });
   const chips = '<button type="button" class="v49-chip' + ((f.region || 'all') === 'all' ? ' on' : '') + '" data-v49-fregion="all">전체</button>' +
     V49_OV_REGIONS.map(function (r) { return '<button type="button" class="v49-chip' + (f.region === r ? ' on' : '') + '" data-v49-fregion="' + esc(r) + '">' + esc(r) + '</button>'; }).join('');
-  const cards = (list.length ? list.map(function (d) { return v49DestCardHTML(d, fs); }).join('') : '<div class="v49-empty">조건에 맞는 해외 도시가 없어요 — 검색어·권역을 넓혀 보세요.</div>') + ((typeof v76RecoCtaHTML === 'function') ? v76RecoCtaHTML(f.q, list.length) : '');
+  /* v83 — 위쪽 ✨ 조건으로 추천받기(계절 필터·현재 컨셉 기준·컨셉 수정)를 이 단일 목록 안으로 통합 */
+  const curSeason = (f.season === 'auto' && !fs.month) ? 'all' : (f.season || 'auto');
+  let seasonChips = '';
+  if (fs.month) seasonChips += '<button type="button" class="v49-chip' + (curSeason === 'auto' ? ' on' : '') + '" data-v49-fseason="auto">✨ 출발일 자동 (' + fs.month + '월)</button>';
+  seasonChips += '<button type="button" class="v49-chip' + (curSeason === 'all' ? ' on' : '') + '" data-v49-fseason="all">전체</button>' +
+    V49_SEASONS.map(function (s) { return '<button type="button" class="v49-chip' + (curSeason === s.v ? ' on' : '') + '" data-v49-fseason="' + s.v + '">' + s.l + '</button>'; }).join('');
+  const cParts = (typeof v67RecoConceptParts === 'function') ? v67RecoConceptParts() : [];
+  const cPartsTx = cParts.length ? ('현재 컨셉 기준: ' + esc(cParts.join(' · '))) : '위 🎨 여행 컨셉에서 동행·어떤 여행?·예산을 고르면 이 목록이 바로 맞춰집니다';
+  const cards = (list.length ? list.map(function (d) { return v49DestCardHTML(d, fs); }).join('') : '<div class="v49-empty">조건에 맞는 해외 도시가 없어요 — 검색어·권역·계절을 넓혀 보세요.</div>') + ((typeof v76RecoCtaHTML === 'function') ? v76RecoCtaHTML(f.q, list.length) : '');
   const hasOv = !!(V49.dest && V49.dest.indexOf('ov:') === 0);
+  const basis = [];
+  if (curSeason === 'auto' && fs.month) basis.push(fs.month + '월 출발일 기준');
+  else if (curSeason !== 'all') basis.push((V49_SEASON_LABEL[curSeason] || curSeason) + ' 추천');
+  if (f.region && f.region !== 'all') basis.push(f.region);
+  if (String(f.q || '').trim()) basis.push('검색 「' + String(f.q).trim() + '」');
+  if (V49.concept.styles.length) basis.push('컨셉 ' + v49StyleNorm(V49.concept.styles).map(v49StyleLabel).join('·'));
+  const basisTx = basis.length ? ('적용: ' + basis.join(' · ') + ' — 해외 36개 도시 중 조건에 맞는 곳만') : '해외 36개 도시 중 조건에 맞는 곳만';
   return '<details class="v75-citypick" id="v75CityPick"' + (open ? ' open' : '') + '>' +
     '<summary>' + (hasOv ? '🔄 다른 해외 도시 고르기 (해외 36개 도시)' : '🌍 해외 36개 도시 고르기 — 카드의 「이 여행지로 확정!」을 누르면 1~9단계가 그 도시로 이어집니다') + '</summary>' +
     '<div class="v75-citypick-body">' +
+    '<div class="v67-reco-now v83-cpick-now" id="v83ConceptNowRow"><span class="v67-reco-nowtx" id="v83ConceptNow">' + cPartsTx + '</span><button type="button" class="v67-reco-edit" data-v75-goto="1" id="v83ConceptEdit">✏️ 컨셉 수정</button></div>' +
     '<div class="v49-filter-row"><input id="v49Search" class="v49-in v49-money" type="text" style="flex:1 1 190px;max-width:340px" placeholder="🔎 도시·명소·먹거리 검색 (예: 온천, 야시장)" aria-label="해외 도시 검색" autocomplete="off" value="' + esc(f.q || '') + '"><button type="button" class="v49-btn sm" data-v49-freset="1" id="v49FilterReset">↺ 조건 초기화</button></div>' +
+    '<div class="v49-filter-row" id="v83SeasonRow"><span class="v49-flabel">🍂 계절</span><div class="v49-chips" id="v83SeasonChips">' + seasonChips + '</div></div>' +
     '<div class="v49-filter-row"><span class="v49-flabel">권역</span><div class="v49-chips">' + chips + '</div></div>' +
-    '<div class="v49-resultbar"><span id="v49ResultCount">해외 <b>' + list.length + '곳</b></span><span class="v49-note" style="margin:0">해외 36개 도시 중 조건에 맞는 곳만 — 쾌적도·컨셉 일치 순</span></div>' +
+    '<div class="v49-resultbar"><span id="v49ResultCount">해외 <b>' + list.length + '곳</b></span><span class="v49-note" id="v83BasisNote" style="margin:0">' + esc(basisTx) + ' · 쾌적도·컨셉 일치 순</span></div>' +
     '<div class="v49-cards" id="v49Cards">' + cards + '</div>' +
     '</div></details>';
 }
@@ -22501,7 +22518,7 @@ function v75OvStep1HTML() {
       '<p class="v49-note">💱 환율은 9 경비의 빠른 환율 계산기에서 직접 입력하면 외화 항목이 1원 단위로 환산됩니다. 비자·입국 규정은 바뀔 수 있어요 — 출발 전 <a href="https://www.0404.go.kr" target="_blank" rel="noopener noreferrer">외교부 해외안전여행(0404.go.kr)</a>에서 최신 정보를 꼭 확인하세요.</p>' +
       '</div>';
   } else {
-    inner += '<div class="v75-cityguide">🌍 위 <b>✨ 조건으로 추천받기</b>에서 마음에 드는 도시를 고르거나, 아래 36개 도시 카드에서 <b>「이 여행지로 확정!」</b>을 눌러 주세요. 확정하면 2~9단계가 그 도시로 자동으로 이어집니다.</div>';
+    inner += '<div class="v75-cityguide">🌍 아래 <b>해외 36개 도시</b> 목록에서 검색어·계절·권역으로 좁혀 마음에 드는 도시의 <b>「이 여행지로 확정!」</b>을 눌러 주세요. 확정하면 2~9단계가 그 도시로 자동으로 이어집니다.</div>';
   }
   const pickOpen = (V49._v75PickOpen != null) ? !!V49._v75PickOpen : !(m && m.type === 'ov');
   inner += v75OvCityPickerHTML(pickOpen);
@@ -23610,7 +23627,7 @@ function v49OnChange(e) {
     v49Persist(); v49UpdateDock(); return;
   }
   if (t.id === 'v49Budget') { V49.concept.budget = moneyNum(t.value); V49.concept.budgetQuick = v49QuickBudgetMatch(V49.concept.budget); v49Persist(); v49RenderStep(); v49AfterStateChange(); return; }
-  if (t.id === 'v49Search') { V49.filters.q = String(t.value || ''); v49RenderStep(); return; }
+  if (t.id === 'v49Search') { const v83q = String(t.value || ''); if (V49.filters.q !== v83q) { V49.filters.q = v83q; v49RenderStep(); } return; } /* v83 — 입력 이벤트에서 이미 같은 값으로 그렸으면 blur 때 재렌더하지 않는다 → 목록 안 「직접 등록」 버튼 클릭이 사라지지 않게 */
   if (d.v49PickCost) { const p = (V49.picks || []).find(function (x) { return x.id === d.v49PickCost; }); if (p) { p.cost = moneyNum(t.value); v49Persist(); v49UpdatePickCount(); v49AfterStateChange(); } return; }
   if (d.v49PickMemo) { const p = (V49.picks || []).find(function (x) { return x.id === d.v49PickMemo; }); if (p) { p.memo = String(t.value || '').slice(0, 80); v49Persist(); } return; }
   if (d.v49RateCurSel) { }
@@ -23666,7 +23683,7 @@ function v49OnInput(e) {
   if (t.id === 'v49RevGood') { V49.rev.good = String(t.value || '').slice(0, 600); return; }
   if (t.id === 'v49RevBad') { V49.rev.bad = String(t.value || '').slice(0, 600); return; }
   if (t.id === 'v49RevTip') { V49.rev.tip = String(t.value || '').slice(0, 600); return; }
-  if (t.id === 'v49Search') { V49.filters.q = String(t.value || ''); clearTimeout(V49._sqT); V49._sqT = setTimeout(function () { if (V49.step === 2) { const val = V49.filters.q; v49RenderStep(); const s = v49El('v49Search'); if (s) { s.focus(); try { s.setSelectionRange(s.value.length, s.value.length); } catch (er) { } } } }, 160); return; }
+  if (t.id === 'v49Search') { V49.filters.q = String(t.value || ''); clearTimeout(V49._sqT); V49._sqT = setTimeout(function () { if (V49.step === 2 || V49.step === 1) { const val = V49.filters.q; v49RenderStep(); const s = v49El('v49Search'); if (s) { s.focus(); try { s.setSelectionRange(s.value.length, s.value.length); } catch (er) { } } } }, 160); return; } /* v83 — 1 기본정보 해외 도시 목록(#v75CityPick)에서도 입력 즉시 실시간 필터 */
   if (t.id === 'v49Budget') {
     V49.concept.budget = moneyNum(t.value);
     V49.concept.budgetQuick = v49QuickBudgetMatch(V49.concept.budget);
@@ -33732,6 +33749,16 @@ html[data-skin="dark"] .pt70-dot::before{filter:brightness(1.55) saturate(1.25);
 html[data-skin="dark"] .v82-dndnote{background:#12233a;border-color:#2b4660;border-left-color:#60a5fa;color:#93c5fd;}
 </style>
 
+<style id="pt83Style">
+/* ===== v83 — 해외 1 기본정보: 위쪽 ✨ 다른 여행지 조건으로 찾기(#v67RecoBox) 중복 제거 → 아래 #v75CityPick 단일 목록 ===== */
+body.overseas-mode .routebar > .v67-reco-wrap{display:none!important;}
+body.overseas-mode.v49-full .routebar > .v67-reco-wrap{display:none!important;}
+.v83-cpick-now{margin:0 0 4px;}
+.v75-citypick .v49-filter-row{margin-top:6px;}
+.v75-citypick .v49-resultbar{margin-top:8px;}
+.v83-pick-note{margin:2px 2px 0;font-size:11.5px;font-weight:700;color:var(--ink-3);line-height:1.45;}
+</style>
+
 <script id="v82Script">
 /* =========================================================
    완벽한 여행 v82 — 해외 3 관광명소 · 4 맛집 · 6 사진명소 카드 일차 선택 통일
@@ -34003,6 +34030,29 @@ window.__pt82 = { version: 'v82' };
     render: afterRender,
     banner: function () { var b = document.getElementById('v82LockBanner'); return b ? { hidden: !!b.hidden, text: String(b.innerText || '').replace(/\s+/g, ' ').trim() } : null; },
     sync: function () { try { syncCardSelects(); syncV79DaySelects(); } catch (e) { } }
+  };
+})();
+</script>
+
+<script id="v83Script">
+/* =========================================================
+   완벽한 여행 v83 — 해외 1 기본정보 중복 추천 목록 통합
+   · 위쪽 ✨ 다른 여행지 조건으로 찾기(#v67RecoBox) 카드 목록 → 해외 모드에서 숨김(중복 제거)
+   · 아래 #v75CityPick 단일 목록에 계절 필터(전체·봄·여름·가을·겨울 + 출발일 자동)·현재 컨셉 기준·✏️ 컨셉 수정 통합
+   · 상단 🎨 여행 컨셉 변경 → v49RenderStep 재렌더로 이 목록이 실시간 반영·정렬·건수 갱신
+   · 검색창: 1 기본정보에서도 입력 즉시 실시간 필터(160ms) · blur 재렌더 생략으로 직접 등록 CTA 클릭 유지
+   ========================================================= */
+window.__pt83 = { version: 'v83' };
+(function () {
+  'use strict';
+  if (window.__pt83Loaded) return;
+  window.__pt83Loaded = true;
+  window.__pt83.api = {
+    picker: function () { return document.getElementById('v75CityPick'); },
+    seasonChips: function () { return Array.prototype.map.call(document.querySelectorAll('#v83SeasonChips [data-v49-fseason]'), function (b) { return { v: b.getAttribute('data-v49-fseason'), l: b.textContent, on: b.classList.contains('on') }; }); },
+    cards: function () { return document.querySelectorAll('#v49Cards .v49-card').length; },
+    basis: function () { var e = document.getElementById('v83BasisNote'); return e ? e.textContent : ''; },
+    conceptNow: function () { var e = document.getElementById('v83ConceptNow'); return e ? e.textContent : ''; }
   };
 })();
 </script>
