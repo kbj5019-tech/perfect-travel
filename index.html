@@ -22846,14 +22846,12 @@ function v75OvStep5HTML() {
   try { if (cx && window.__pt72 && window.__pt72.urls) L = window.__pt72.urls.ovStayLinks('', cx); } catch (e) { }
   const stTxt = (cx && cx.start && cx.end) ? (cx.start + ' ~ ' + cx.end) : '날짜 미정 (내 여행에서 출발일을 고르면 반영)';
   const peopleTxt = (cx && cx.people) ? cx.people : ((links && links.adults) || 1);
+  /* v89 — 해외 5 숙박 1탭 예약 직행 카드: 트립닷컴 · 호텔스닷컴 · 에어비앤비 · 구글 호텔 (딱 4개) */
   const platforms = [
-    { id: 'v75StayAgoda', name: '아고다', ic: '🏨', initial: 'A', href: (L && L.agoda) || (links && links.agoda) || 'https://www.agoda.com/ko-kr/', desc: '호텔·리조트 최저가 검색 — 도시·날짜·인원이 그대로 들어갑니다' },
-    { id: 'v75StayBooking', name: '부킹닷컴', ic: '🛏️', initial: 'B', href: (L && L.booking) || (links && links.booking) || 'https://www.booking.com/', desc: '무료 취소 상품이 많은 글로벌 예약 검색' },
+    { id: 'v49StayTrip', name: '트립닷컴', ic: '🧳', initial: 'T', href: (L && L.trip) || (links && links.trip) || 'https://kr.trip.com/hotels/', desc: '호텔·항공 특가 검색 — 도시·날짜·인원이 그대로 들어갑니다' },
     { id: 'v75StayHotels', name: '호텔스닷컴', ic: '🏩', initial: 'H', href: (L && L.hotels) || (links && links.hotels) || 'https://kr.hotels.com/', desc: '호텔·리조트 공식 검색 결과 바로 열기' },
-    { id: 'v75StayGhotel', name: '구글 호텔', ic: '🔎', initial: 'G', href: (L && L.ghotel) || 'https://www.google.com/travel/', desc: '여러 예약처의 가격을 한눈에 비교' },
-    { id: 'v49StayAir', name: '에어비앤비', ic: '🏡', initial: 'Air', href: (links && links.airbnb) || 'https://www.airbnb.co.kr/', desc: '아파트·게스트하우스·원룸 검색' },
-    { id: 'v49StayTrip', name: '트립닷컴', ic: '🧳', initial: 'T', href: (links && links.trip) || 'https://kr.trip.com/hotels/', desc: '호텔·항공 특가 검색' },
-    { id: 'v49StayYanolja', name: '야놀자', ic: '🛎️', initial: 'Y', href: (links && links.yanolja) || 'https://www.yanolja.com/', desc: '국내 앱 기반 숙소 검색 (해외 일부)' }
+    { id: 'v49StayAir', name: '에어비앤비', ic: '🏡', initial: 'Air', href: (L && L.airbnb) || (links && links.airbnb) || 'https://www.airbnb.co.kr/', desc: '아파트·게스트하우스·원룸 검색' },
+    { id: 'v75StayGhotel', name: '구글 호텔', ic: '🔎', initial: 'G', href: (L && L.ghotel) || 'https://www.google.com/travel/hotels/', desc: '여러 예약처의 가격을 한눈에 비교' }
   ];
   const platCards = '<div class="v77-ov-cards v77-stay-cards" id="v75StayOneTab">' + platforms.map(function (p) {
     return '<article class="place v77-ov-card v77-book-card" data-v77-book="' + esc(p.id) + '">' +
@@ -22863,7 +22861,7 @@ function v75OvStep5HTML() {
       '<div class="actions"><a class="btn primary" id="' + p.id + '" href="' + esc(p.href) + '" target="_blank" rel="noopener noreferrer">🎫 1탭 예약 직행</a></div></article>';
   }).join('') + '</div>';
   const hint = links ? '<p class="v49-note" id="v49StaySearchHint">📅 ' + (links.checkin ? esc(links.checkin + ' ~ ' + links.checkout) + ' · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14)) : '날짜 미정 (내 여행에서 출발일을 고르면 반영)') + ' · 👥 ' + links.adults + '명 — 확정한 여행지 「' + esc(links.city) + '」 기준 공식 검색 링크(새 탭)입니다. 요금·사진은 각 사이트에서 직접 확인합니다.</p>' : '';
-  const inner = ((m.custom) ? '<div class="v76-custom-note">📍 <b>' + esc(m.name) + '</b>은(는) 직접 등록한 해외 여행지라 기본 숙소 목록이 없습니다 — 아래 <b>공식 예약 검색</b> 카드의 링크(아고다·부킹닷컴·호텔스닷컴·구글호텔·에어비앤비)는 입력한 이름 「' + esc(m.name) + '」으로 만들어집니다. 아래에서 숙소를 직접 추가하세요.</div>' : '') +
+  const inner = ((m.custom) ? '<div class="v76-custom-note">📍 <b>' + esc(m.name) + '</b>은(는) 직접 등록한 해외 여행지라 기본 숙소 목록이 없습니다 — 아래 <b>공식 예약 검색</b> 카드의 링크(트립닷컴·호텔스닷컴·에어비앤비·구글 호텔)는 입력한 이름 「' + esc(m.name) + '」으로 만들어집니다. 아래에서 숙소를 직접 추가하세요.</div>' : '') +
     '<div class="v49-subh">🎫 1탭 예약 직행 <span class="v49-mini-note">' + esc(m.flag + ' ' + m.name) + ' · ' + esc(stTxt) + ' · ' + peopleTxt + '명 — 공식 검색 결과가 새 탭으로 열립니다 · 상업 숙소 사진은 저작권 보호를 위해 넣지 않습니다</span></div>' + platCards + hint +
     v75OvStayPrefHTML(links) +
     '<div class="v49-subh">➕ 숙소 직접 추가 <span class="v49-mini-note">1박 금액 × 박수 + 청소비·수수료 = 1원 단위 합산</span></div>' + v75OvStayAddFormHTML() +
@@ -29086,9 +29084,9 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
 <script>
 /* ================= 완벽한 여행 v72 — 숙소·항공·기차·고속버스 1탭 예약 직행 버튼 =================
    · 기존 코드·데이터·v70·v71 기능은 그대로 두고, 예약 직행 버튼 UI만 추가하는 가벼운 브리지입니다.
-   · 국내 5. 숙박: 각 숙소 카드(수기 숙소 포함) 하단에 [네이버 예약] [야놀자] [여기어때] [아고다] 1탭 줄.
+   · 국내 5. 숙박: 각 숙소 카드(수기 숙소 포함) 하단에 [놀(NOL)] [트립닷컴] [여기어때] 1탭 줄 (v89).
    · 국내 7. 교통(#s8): [KTX·코레일] [SRT] [고속버스] [시외버스] [항공권(네이버 항공)] + 구간 안내 칩·복사 버튼.
-   · 해외 ③ 교통·숙소: [네이버 항공권] [스카이스캐너] [구글 항공편] + [아고다] [부킹닷컴] [호텔스닷컴] [구글 호텔].
+   · 해외 ③ 교통·숙소: [네이버 항공권] [스카이스캐너] [구글 항공편] + [트립닷컴] [호텔스닷컴] [에어비앤비] [구글 호텔] (v89).
    · 모든 링크는 각 사이트의 공식 공개 검색/예약 페이지만 새 탭(target=_blank rel=noopener noreferrer)으로 엽니다.
    · 제휴·추적 파라미터 없음. 날짜·인원이 없으면 깨진 값(NaN/undefined) 없이 이름·도시만으로 검색합니다. */
 (function () {
@@ -29224,37 +29222,51 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
   }
 
   /* ---------- 링크 만들기 (공식 공개 페이지만 · 제휴/추적 파라미터 없음) ---------- */
+  /* v89 — 국내 5 숙박 1탭 예약 직행: 놀(NOL) · 트립닷컴 · 여기어때 (공식 공개 검색 페이지 · 제휴 코드 0) */
   function domStayLinks(name, cx) {
     var qq = withCity(name, cx.cityName) || '숙소';
     var ci = cx.checkin || '', co = cx.checkout || '';
     var nt = nightsBetween(ci, co) || cx.nights || 0;
+    var co2 = co || (ci && nt > 0 ? addDays(ci, nt) : '');
     var ad = cx.people || 0;
     return {
-      naver: 'https://map.naver.com/p/search/' + enc(qq),
-      yanolja: 'https://www.yanolja.com/search/' + enc(qq),
-      yeogi: 'https://www.yeogi.com/domestic-accommodations?keyword=' + enc(qq),
-      agoda: 'https://www.agoda.com/ko-kr/search?q=' + enc(qq)
-        + (ci ? '&checkIn=' + enc(ci) + (nt > 0 ? '&los=' + nt : '') : '')
-        + (ad ? '&adults=' + ad + '&rooms=1' : '')
+      nol: 'https://nol.yanolja.com/search/' + enc(qq),
+      trip: 'https://kr.trip.com/hotels/list?searchWord=' + enc(qq)
+        + (ci ? '&checkin=' + enc(ci) + (co2 ? '&checkout=' + enc(co2) : '') : '')
+        + (ad ? '&adult=' + ad : '') + '&children=0&crn=1',
+      yeogi: 'https://www.yeogi.com/domestic-accommodations?keyword=' + enc(qq)
     };
   }
+  /* v89 — 구글 호텔 검색어(q)에 사람이 쓰는 말 그대로 넣을 한국어 날짜 (예: 2026년 12월 26일) */
+  function koYmd(iso) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(iso || ''));
+    return m ? (Number(m[1]) + '년 ' + Number(m[2]) + '월 ' + Number(m[3]) + '일') : '';
+  }
+  /* v89 — 해외 5 숙박 1탭 예약 직행: 트립닷컴 · 호텔스닷컴 · 에어비앤비 · 구글 호텔 (공식 공개 검색 페이지 · 제휴 코드 0) */
   function ovStayLinks(name, cx) {
-    var qq = withCity(name, cx.cityName) || '호텔';
+    var nm = clean(name), city = clean(cx.cityName) || '호텔';
+    var qq = withCity(nm, city) || '호텔';
     var ci = cx.start || '', co = cx.end || '';
     var nt = cx.nights || nightsBetween(ci, co) || 0;
+    if (ci && !co && nt > 0) co = addDays(ci, nt);
     var ad = cx.people || 1;
-    var gq = qq + ' 호텔' + (ci && co ? ' ' + ci + ' ~ ' + co : '');
+    /* 구글 호텔은 q 안에 날짜를 자연어로 넣는다 — 예: 「오사카 호텔 2026년 12월 26일 ~ 12월 29일」 */
+    var gq = city + ' 호텔' + (ci && co ? ' ' + koYmd(ci) + ' ~ ' + (ci.slice(0, 4) === co.slice(0, 4) ? koYmd(co).replace(/^\d{4}년 /, '') : koYmd(co)) : '');
+    var aq = [];
+    if (nm) aq.push('query=' + enc(nm));
+    if (ci) aq.push('checkin=' + enc(ci));
+    if (co) aq.push('checkout=' + enc(co));
+    aq.push('adults=' + ad);
+    var air = 'https://www.airbnb.co.kr/s/' + enc(city) + '/homes?' + aq.join('&');
     return {
-      agoda: 'https://www.agoda.com/ko-kr/search?q=' + enc(qq)
-        + (ci ? '&checkIn=' + enc(ci) + (nt > 0 ? '&los=' + nt : '') : '')
-        + '&adults=' + ad + '&rooms=1',
-      booking: 'https://www.booking.com/searchresults.ko.html?ss=' + enc(qq)
-        + (ci && co ? '&checkin=' + enc(ci) + '&checkout=' + enc(co) : '')
-        + '&group_adults=' + ad + '&no_rooms=1&group_children=0&selected_currency=KRW',
+      trip: 'https://kr.trip.com/hotels/list?searchWord=' + enc(qq)
+        + (ci ? '&checkin=' + enc(ci) + (co ? '&checkout=' + enc(co) : '') : '')
+        + '&adult=' + ad + '&children=0&crn=1',
       hotels: 'https://kr.hotels.com/Hotel-Search?destination=' + enc(qq)
         + (ci && co ? '&startDate=' + enc(ci) + '&endDate=' + enc(co) : '')
         + '&adults=' + ad,
-      ghotel: 'https://www.google.com/travel/search?q=' + enc(gq) + '&hl=ko&gl=kr'
+      airbnb: air,
+      ghotel: 'https://www.google.com/travel/hotels/' + enc(city) + '?q=' + enc(gq) + '&hl=ko&gl=kr'
     };
   }
   function domFlightUrl(cx) {
@@ -29307,16 +29319,15 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     var html = '<div class="pt72-book-h">🎫 1탭 예약 직행</div>';
     if (isOv) {
       var L = ovStayLinks(name, cx);
-      html += pill('agoda', '🏨 아고다', L.agoda, name + ' 아고다 공식 검색 (새 탭)')
-        + pill('booking', '🛏️ 부킹닷컴', L.booking, name + ' 부킹닷컴 공식 검색 (새 탭)')
+      html += pill('trip', '🧳 트립닷컴', L.trip, name + ' 트립닷컴 공식 검색 (새 탭)')
         + pill('hotels', '🏩 호텔스닷컴', L.hotels, name + ' 호텔스닷컴 공식 검색 (새 탭)')
+        + pill('airbnb', '🏡 에어비앤비', L.airbnb, name + ' 에어비앤비 공식 검색 (새 탭)')
         + pill('ghotel', '🔎 구글 호텔', L.ghotel, name + ' 구글 호텔 검색 (새 탭)');
     } else {
       var D = domStayLinks(name, cx);
-      html += pill('naver', '🟢 네이버 예약', D.naver, name + ' 네이버 지도 검색 (새 탭)')
-        + pill('yanolja', '🛎️ 야놀자', D.yanolja, name + ' 야놀자 공식 검색 (새 탭)')
-        + pill('yeogi', '🏠 여기어때', D.yeogi, name + ' 여기어때 공식 검색 (새 탭)')
-        + pill('agoda', '🏨 아고다', D.agoda, name + ' 아고다 공식 검색 (새 탭)');
+      html += pill('nol', '🛎️ 놀(NOL)', D.nol, name + ' 놀(NOL) 공식 검색 (새 탭)')
+        + pill('trip', '🧳 트립닷컴', D.trip, name + ' 트립닷컴 공식 검색 (새 탭)')
+        + pill('yeogi', '🏠 여기어때', D.yeogi, name + ' 여기어때 공식 검색 (새 탭)');
     }
     var dl = dateCtxLine(cx, isOv);
     html += '<div class="pt72-note">' + esc(NOTE) + (dl ? ' <span class="pt72-ctx">· ' + esc(dl) + '</span>' : '') + '</div>';
@@ -29367,9 +29378,9 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
       + pill('gflight', '구글 항공편', F.google, '구글 항공편 공식 검색 (새 탭)')
       + '</div>'
       + '<div class="pt72-grp"><span class="pt72-glabel">🏨 숙소</span>'
-      + pill('agoda', '아고다', L.agoda, '아고다 공식 검색 (새 탭)')
-      + pill('booking', '부킹닷컴', L.booking, '부킹닷컴 공식 검색 (새 탭)')
+      + pill('trip', '트립닷컴', L.trip, '트립닷컴 공식 검색 (새 탭)')
       + pill('hotels', '호텔스닷컴', L.hotels, '호텔스닷컴 공식 검색 (새 탭)')
+      + pill('airbnb', '에어비앤비', L.airbnb, '에어비앤비 공식 검색 (새 탭)')
       + pill('ghotel', '구글 호텔', L.ghotel, '구글 호텔 검색 (새 탭)')
       + '</div>'
       + '<div class="pt72-note">' + esc(NOTE) + '</div>';
@@ -35466,11 +35477,10 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
       if (!P || !P.urls || typeof P.urls.domStayLinks !== 'function') return '';
       var cx = (typeof P.ctx === 'function') ? P.ctx() : {};
       var L = P.urls.domStayLinks(title, cx) || {};
-      var out = '';
-      if (L.naver) out += '<a class="v88-staypill" href="' + esc(L.naver) + '" target="_blank" rel="noopener noreferrer">🟢 네이버 예약</a>';
-      if (L.yanolja) out += '<a class="v88-staypill" href="' + esc(L.yanolja) + '" target="_blank" rel="noopener noreferrer">🛎️ 야놀자</a>';
-      if (L.yeogi) out += '<a class="v88-staypill" href="' + esc(L.yeogi) + '" target="_blank" rel="noopener noreferrer">🏠 여기어때</a>';
-      if (L.agoda) out += '<a class="v88-staypill" href="' + esc(L.agoda) + '" target="_blank" rel="noopener noreferrer">🏨 아고다</a>';
+      var out = '<span class="v88-stayh">🎫 1탭 예약 직행</span>';
+      if (L.nol) out += '<a class="v88-staypill" data-v89-stay="nol" href="' + esc(L.nol) + '" target="_blank" rel="noopener noreferrer">🛎️ 놀(NOL)</a>';
+      if (L.trip) out += '<a class="v88-staypill" data-v89-stay="trip" href="' + esc(L.trip) + '" target="_blank" rel="noopener noreferrer">🧳 트립닷컴</a>';
+      if (L.yeogi) out += '<a class="v88-staypill" data-v89-stay="yeogi" href="' + esc(L.yeogi) + '" target="_blank" rel="noopener noreferrer">🏠 여기어때</a>';
       return out;
     } catch (e) { return ''; }
   }
@@ -35660,5 +35670,12 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
 })();
 
 </script>
+
+<!-- v89 marker: 5 숙박 1탭 예약 직행 버튼 정리 (국내 놀(NOL)·트립닷컴·여기어때 / 해외 트립닷컴·호텔스닷컴·에어비앤비·구글 호텔) -->
+<style id="v89Style">
+.v88-stayh{flex:1 1 100%;font-size:11px;font-weight:900;color:#1c5f9e;line-height:1.35;margin-top:1px;}
+html[data-skin="dark"] .v88-stayh{color:#9BDDFB;}
+</style>
+<script>window.__pt89 = { version: 'v89' };</script>
 </body>
 </html>
