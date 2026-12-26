@@ -3885,6 +3885,26 @@ body.overseas-mode .v76-direct{display:none!important;}
         <button type="button" class="btn primary sm" data-maadd="attr">+ 등록</button>
         <span class="cs-status" id="maAttrStatus" aria-live="polite"></span>
       </div>
+      <!-- v79 — 구글 지도 링크 붙여넣기 + 실시간 장소 검색 -->
+      <div class="v79-panel" data-v79-panel="dom" data-v79-kind="attr">
+        <div class="v79-sub">
+          <div class="v79-lbl">🔗 구글 지도 링크 붙여넣기 <span>구글 지도에서 「공유 → 링크 복사」한 긴 주소를 붙여넣으면 장소명·위도·경도를 자동으로 채웁니다. (단축 링크 maps.app.goo.gl 은 안내 후 실시간 장소 검색으로 이어집니다)</span></div>
+          <div class="v79-inrow">
+            <input id="v79Link_dom_attr" class="v79-in" data-v79-link="dom:attr" type="text" maxlength="1200" inputmode="url" placeholder="예: https://www.google.com/maps/place/…/@35.6586,139.7454,17z" autocomplete="off" spellcheck="false" aria-label="구글 지도 링크 붙여넣기">
+            <button type="button" class="btn sm" data-v79-linkgo="dom:attr">링크에서 채우기</button>
+          </div>
+          <div class="v79-msg" data-v79-linkmsg="dom:attr" aria-live="polite"></div>
+        </div>
+        <div class="v79-sub">
+          <div class="v79-lbl">🔎 실시간 장소 검색해서 담기 <span>OpenStreetMap 위치·좌표 + 위키백과 요약·위키미디어 자유이용 사진(있을 때만)</span></div>
+          <div class="v79-inrow">
+            <input id="v79Q_dom_attr" class="v79-in" data-v79-q="dom:attr" type="search" maxlength="80" placeholder="예: 울진 왕피천, 도쿄 타워" autocomplete="off" spellcheck="false" aria-label="실시간 장소 검색어">
+            <button type="button" class="btn sm primary" data-v79-searchgo="dom:attr">🔎 검색</button>
+          </div>
+          <div class="v79-results" data-v79-results="dom:attr" aria-live="polite"></div>
+          <div class="v79-credit">위치·좌표 © OpenStreetMap contributors (Nominatim) · 사진: Wikimedia Commons 자유이용(CC0·CC BY·CC BY-SA·PD)만 · 검색은 버튼을 누를 때 1회만 요청합니다</div>
+        </div>
+      </div>
       <div class="ma-list" id="maAttrList" aria-live="polite"></div>
     </div>
     <div class="filters">
@@ -3923,6 +3943,26 @@ body.overseas-mode .v76-direct{display:none!important;}
       <div class="cs-actions">
         <button type="button" class="btn primary sm" data-maadd="food">+ 등록</button>
         <span class="cs-status" id="maFoodStatus" aria-live="polite"></span>
+      </div>
+      <!-- v79 — 구글 지도 링크 붙여넣기 + 실시간 장소 검색 -->
+      <div class="v79-panel" data-v79-panel="dom" data-v79-kind="food">
+        <div class="v79-sub">
+          <div class="v79-lbl">🔗 구글 지도 링크 붙여넣기 <span>구글 지도에서 「공유 → 링크 복사」한 긴 주소를 붙여넣으면 장소명·위도·경도를 자동으로 채웁니다. (단축 링크 maps.app.goo.gl 은 안내 후 실시간 장소 검색으로 이어집니다)</span></div>
+          <div class="v79-inrow">
+            <input id="v79Link_dom_food" class="v79-in" data-v79-link="dom:food" type="text" maxlength="1200" inputmode="url" placeholder="예: https://www.google.com/maps/place/…/@35.6586,139.7454,17z" autocomplete="off" spellcheck="false" aria-label="구글 지도 링크 붙여넣기">
+            <button type="button" class="btn sm" data-v79-linkgo="dom:food">링크에서 채우기</button>
+          </div>
+          <div class="v79-msg" data-v79-linkmsg="dom:food" aria-live="polite"></div>
+        </div>
+        <div class="v79-sub">
+          <div class="v79-lbl">🔎 실시간 장소 검색해서 담기 <span>OpenStreetMap 위치·좌표 + 위키백과 요약·위키미디어 자유이용 사진(있을 때만)</span></div>
+          <div class="v79-inrow">
+            <input id="v79Q_dom_food" class="v79-in" data-v79-q="dom:food" type="search" maxlength="80" placeholder="예: 울진 대게 식당, 오사카 타코야키" autocomplete="off" spellcheck="false" aria-label="실시간 장소 검색어">
+            <button type="button" class="btn sm primary" data-v79-searchgo="dom:food">🔎 검색</button>
+          </div>
+          <div class="v79-results" data-v79-results="dom:food" aria-live="polite"></div>
+          <div class="v79-credit">위치·좌표 © OpenStreetMap contributors (Nominatim) · 사진: Wikimedia Commons 자유이용(CC0·CC BY·CC BY-SA·PD)만 · 검색은 버튼을 누를 때 1회만 요청합니다</div>
+        </div>
       </div>
       <div class="ma-list" id="maFoodList" aria-live="polite"></div>
     </div>
@@ -4036,6 +4076,26 @@ body.overseas-mode .v76-direct{display:none!important;}
       <div class="cs-actions">
         <button type="button" class="btn primary sm" data-maadd="photo">+ 등록</button>
         <span class="cs-status" id="maPhotoStatus" aria-live="polite"></span>
+      </div>
+      <!-- v79 — 구글 지도 링크 붙여넣기 + 실시간 장소 검색 -->
+      <div class="v79-panel" data-v79-panel="dom" data-v79-kind="photo">
+        <div class="v79-sub">
+          <div class="v79-lbl">🔗 구글 지도 링크 붙여넣기 <span>구글 지도에서 「공유 → 링크 복사」한 긴 주소를 붙여넣으면 장소명·위도·경도를 자동으로 채웁니다. (단축 링크 maps.app.goo.gl 은 안내 후 실시간 장소 검색으로 이어집니다)</span></div>
+          <div class="v79-inrow">
+            <input id="v79Link_dom_photo" class="v79-in" data-v79-link="dom:photo" type="text" maxlength="1200" inputmode="url" placeholder="예: https://www.google.com/maps/place/…/@35.6586,139.7454,17z" autocomplete="off" spellcheck="false" aria-label="구글 지도 링크 붙여넣기">
+            <button type="button" class="btn sm" data-v79-linkgo="dom:photo">링크에서 채우기</button>
+          </div>
+          <div class="v79-msg" data-v79-linkmsg="dom:photo" aria-live="polite"></div>
+        </div>
+        <div class="v79-sub">
+          <div class="v79-lbl">🔎 실시간 장소 검색해서 담기 <span>OpenStreetMap 위치·좌표 + 위키백과 요약·위키미디어 자유이용 사진(있을 때만)</span></div>
+          <div class="v79-inrow">
+            <input id="v79Q_dom_photo" class="v79-in" data-v79-q="dom:photo" type="search" maxlength="80" placeholder="예: 울진 해안 출사 포인트, 오사카성 해자 앞" autocomplete="off" spellcheck="false" aria-label="실시간 장소 검색어">
+            <button type="button" class="btn sm primary" data-v79-searchgo="dom:photo">🔎 검색</button>
+          </div>
+          <div class="v79-results" data-v79-results="dom:photo" aria-live="polite"></div>
+          <div class="v79-credit">위치·좌표 © OpenStreetMap contributors (Nominatim) · 사진: Wikimedia Commons 자유이용(CC0·CC BY·CC BY-SA·PD)만 · 검색은 버튼을 누를 때 1회만 요청합니다</div>
+        </div>
       </div>
       <div class="ma-list" id="maPhotoList" aria-live="polite"></div>
     </div>
@@ -31524,6 +31584,1358 @@ window.V78_OV_GEO = V78_OV_GEO;
   });
   window.__pt78 = V78;
   window.__pt78.version = 'v78';
+})();
+
+</script>
+
+<style id="v79Style">
+/* ===== 완벽한 여행 v79 =====
+   ① 직접 등록 여행지 실시간 정보 카드 (위키백과 · 위키미디어 공용 · Open-Meteo)
+   ② 구글 지도 링크 붙여넣기 → 자동 채우기
+   ③ 🔎 실시간 장소 검색(Nominatim + 자유이용 썸네일) → + 내 목록 / + 일정에 추가 */
+
+/* ---------- 공통 패널 (직접 추가 영역 안) ---------- */
+.v79-panel{margin-top:10px;padding:10px 11px;border:1px dashed var(--pt50-bd-9fc9ee,#9fc9ee);border-radius:12px;background:var(--pt50-bg-f7fbff,#f7fbff);display:grid;gap:10px;min-width:0;box-sizing:border-box;}
+.v79-panel.v79-ov{margin:10px 0 4px;border-style:solid;border-color:var(--pt50-bd-cfe3f5,#cfe3f5);}
+.v79-sub{display:grid;gap:5px;min-width:0;}
+.v79-lbl{font-size:12.5px;font-weight:900;color:var(--pt50-fg-1c5f9e,#1c5f9e);line-height:1.45;overflow-wrap:anywhere;}
+.v79-lbl span{display:block;font-weight:700;font-size:11px;color:var(--ink-3,#6b8299);line-height:1.4;}
+.v79-inrow{display:flex;gap:6px;align-items:stretch;min-width:0;}
+.v79-in{flex:1 1 auto;min-width:0;min-height:36px;padding:6px 9px;border:1px solid var(--pt50-bd-cfe0f0,#cfe0f0);border-radius:9px;font-size:12.5px;font-weight:700;background:var(--pt50-bg-ffffff,#fff);color:var(--pt50-fg-123a5a,#123a5a);box-sizing:border-box;}
+.v79-in::placeholder{color:#93a7ba;font-weight:600;}
+.v79-in:focus{outline:2px solid #8cc4ec;outline-offset:1px;}
+.v79-inrow .btn{flex:0 0 auto;white-space:nowrap;min-height:36px;padding:6px 10px;font-size:12px;border-radius:9px;}
+.v79-msg{font-size:11.5px;font-weight:700;line-height:1.5;color:var(--ink-3,#5b7188);overflow-wrap:anywhere;}
+.v79-msg:empty{display:none;}
+.v79-msg.ok{color:#0d6b45;}
+.v79-msg.warn{color:#b3261e;}
+.v79-ovopts{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;}
+.v79-ovopts label{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:900;color:#4a6076;white-space:nowrap;}
+.v79-sel{min-height:32px;padding:3px 7px;border:1px solid var(--pt50-bd-cfe0f0,#cfe0f0);border-radius:8px;font-size:12px;font-weight:800;background:#fff;color:#123a5a;}
+.v79-credit{font-size:10.5px;line-height:1.45;color:var(--ink-3,#7b8fa3);font-weight:700;overflow-wrap:anywhere;}
+
+/* ---------- 검색 결과 카드 ---------- */
+.v79-results{display:grid;gap:8px;min-width:0;}
+.v79-results:empty{display:none;}
+.v79-res-head{font-size:11.5px;font-weight:800;color:#4a6076;line-height:1.4;}
+.v79-res-msg{font-size:12px;font-weight:700;color:#5b7188;padding:4px 0;line-height:1.45;}
+.v79-res-msg.warn{color:#b3261e;}
+.v79-card{display:flex;gap:9px;align-items:flex-start;border:1px solid var(--pt50-bd-d6e7f5,#d6e7f5);border-radius:11px;background:var(--pt50-bg-ffffff,#fff);padding:8px;min-width:0;box-sizing:border-box;}
+.v79-card.added{border-color:#9fd9bb;background:#f4fcf8;}
+.v79-cthumb{position:relative;flex:0 0 84px;width:84px;height:84px;border-radius:9px;overflow:hidden;background:linear-gradient(135deg,#eaf6ff,#d9eeff);display:grid;place-items:center;}
+.v79-cthumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.v79-cthumb .v79-cthumb-ph{font-size:22px;line-height:1;}
+.v79-cthumb .v79-cthumb-ph[hidden]{display:none!important;}
+.v79-cthumb.v79-noimg span{font-size:22px;opacity:.55;}
+.v79-cbody{flex:1 1 auto;min-width:0;display:grid;gap:3px;}
+.v79-ctop{display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;min-width:0;}
+.v79-cname{font-size:13.5px;line-height:1.35;overflow-wrap:anywhere;color:#123a5a;}
+.v79-ckind{display:inline-block;padding:1px 6px;border-radius:7px;background:#eef5fb;color:#2b73b8;font-size:10.5px;font-weight:800;white-space:nowrap;}
+.v79-cdesc{font-size:11.5px;line-height:1.45;color:#31465b;overflow-wrap:anywhere;}
+.v79-caddr{font-size:11px;line-height:1.4;color:#6b8299;overflow-wrap:anywhere;}
+.v79-ccoord{font-size:11px;font-weight:700;color:#2b73b8;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.v79-ccoord a, .v79-ccap{color:#1c5f9e;text-decoration:underline;font-weight:700;}
+.v79-ccap{font-size:10px;display:inline-block;overflow-wrap:anywhere;}
+.v79-cact{display:flex;flex-wrap:wrap;gap:5px;align-items:center;margin-top:3px;}
+.v79-btn{min-height:30px;padding:5px 9px;border-radius:8px;border:1px solid #bcd9f2;background:#eef5fb;color:#1c5f9e;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;}
+.v79-btn.primary{background:#2b73b8;border-color:#2b73b8;color:#fff;}
+.v79-btn:active{transform:translateY(1px);}
+.v79-added{font-size:11.5px;font-weight:900;color:#1f7a50;white-space:nowrap;}
+.v79-actnote{font-size:10.5px;color:#6b8299;font-weight:700;}
+
+/* ---------- 실시간 정보 카드 (직접 등록 여행지) ---------- */
+.v79-live-mount{grid-column:1 / -1;min-width:0;}
+#v49Body .v79-live-mount{margin:8px 0 2px;}
+.v79-live-card{border:1px solid var(--pt50-bd-cfe3f5,#cfe3f5);border-radius:14px;background:linear-gradient(180deg,#f8fbff,#eef6fd);padding:11px 12px;display:grid;gap:8px;min-width:0;box-shadow:0 2px 10px rgba(35,105,160,.08);box-sizing:border-box;color:#123a5a;}
+.v79-lc-head{display:flex;align-items:center;flex-wrap:wrap;gap:5px 8px;min-width:0;}
+.v79-lc-head b{font-size:13.5px;color:#145a86;}
+.v79-lc-sub{font-size:10.5px;font-weight:700;color:#6b8299;}
+.v79-lc-refresh{margin-left:auto;min-height:30px;padding:4px 9px;border:1px solid #bcd9f2;border-radius:8px;background:#fff;color:#1c5f9e;font-size:11.5px;font-weight:900;cursor:pointer;white-space:nowrap;}
+.v79-lc-refresh:active{transform:translateY(1px);}
+.v79-lc-loading{display:flex;flex-direction:column;gap:4px;align-items:center;text-align:center;padding:14px 8px;font-size:13px;font-weight:800;color:#2b73b8;line-height:1.5;}
+.v79-lc-loading small{font-size:10.5px;color:#6b8299;font-weight:700;}
+.v79-lc-empty{padding:14px 10px;text-align:center;font-size:13px;font-weight:800;color:#4a6076;line-height:1.55;}
+.v79-lc-empty small{display:block;margin-top:4px;font-size:11px;font-weight:700;color:#7b8fa3;line-height:1.45;}
+.v79-lc-body{display:flex;gap:11px;align-items:flex-start;min-width:0;}
+.v79-lc-photo{position:relative;flex:0 0 190px;width:190px;aspect-ratio:4/3;border-radius:11px;overflow:hidden;background:linear-gradient(135deg,#eaf6ff,#d9eeff);}
+.v79-lc-photo img{width:100%;height:100%;object-fit:cover;display:block;}
+.v79-lc-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;text-align:center;padding:8px;color:#145a86;box-sizing:border-box;}
+.v79-lc-ph[hidden]{display:none!important;}
+.v79-lc-ph .v79-ph-ico{font-size:22px;line-height:1;}
+.v79-lc-ph b{font-size:12px;}
+.v79-lc-ph small{font-size:10px;font-weight:700;color:#6b8299;line-height:1.35;}
+.v79-lc-cap{position:absolute;left:0;right:0;bottom:0;display:block;padding:14px 6px 4px;background:linear-gradient(0deg,rgba(6,26,44,.78),rgba(6,26,44,0));color:#fff!important;font-size:9.5px;font-weight:700;line-height:1.3;text-decoration:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.v79-lc-cap:hover{text-decoration:underline;}
+.v79-lc-main{flex:1 1 auto;min-width:0;display:grid;gap:5px;}
+.v79-lc-title{margin:0;font-size:15px;line-height:1.35;color:#123a5a;overflow-wrap:anywhere;}
+.v79-lc-title a{font-size:11px;font-weight:800;color:#1c5f9e;text-decoration:underline;margin-left:5px;white-space:nowrap;}
+.v79-lc-desc{margin:0;font-size:12.5px;line-height:1.55;color:#274156;overflow-wrap:anywhere;}
+.v79-lc-desc.none{color:#7b8fa3;font-weight:700;}
+.v79-lc-coord{font-size:11.5px;font-weight:800;color:#2b73b8;font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere;}
+.v79-lc-coordnote{font-weight:700;color:#7b5a1c;}
+.v79-lc-wx{display:grid;gap:5px;padding:7px 9px;border:1px solid #cfe3f5;border-radius:10px;background:#fff;min-width:0;}
+.v79-lc-wx.v79-none{font-size:11.5px;font-weight:700;color:#7b8fa3;line-height:1.45;}
+.v79-wx-now{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;font-weight:700;color:#274156;}
+.v79-wx-now b{font-size:16px;color:#145a86;}
+.v79-wx-ico{font-size:18px;line-height:1;}
+.v79-wx-days{display:flex;flex-wrap:wrap;gap:5px;}
+.v79-wd{display:inline-flex;align-items:center;gap:3px;padding:3px 6px;border:1px solid #dcebf8;border-radius:8px;background:#f7fbff;font-size:11px;font-weight:800;color:#274156;white-space:nowrap;}
+.v79-wd i{font-style:normal;color:#6b8299;}
+.v79-wd em{font-style:normal;}
+.v79-wd small{color:#6b8299;font-weight:700;}
+.v79-wd u{text-decoration:none;color:#2b73b8;font-weight:800;}
+.v79-wx-src{font-size:10px;font-weight:700;color:#7b8fa3;}
+.v79-lc-foot{font-size:10.5px;line-height:1.45;color:#7b8fa3;font-weight:700;overflow-wrap:anywhere;}
+.v79-warn{color:#b3261e;}
+
+/* ---------- 412px 모바일 ---------- */
+@media (max-width:600px){
+  .v79-panel{padding:9px 9px;}
+  .v79-inrow{flex-wrap:wrap;}
+  .v79-inrow .v79-in{flex:1 1 100%;}
+  .v79-inrow .btn{flex:1 1 auto;}
+  .v79-card{flex-direction:column;}
+  .v79-cthumb{width:100%;height:120px;flex:0 0 auto;}
+  .v79-lc-body{flex-direction:column;}
+  .v79-lc-photo{flex:0 0 auto;width:100%;max-width:100%;aspect-ratio:16/9;}
+  .v79-lc-refresh{margin-left:0;}
+}
+
+</style>
+<script id="v79Script">
+/* =========================================================
+   완벽한 여행 v79 — 실시간 조회 · 구글 지도 링크 자동 등록 · 실시간 장소 검색
+   ① 직접 등록 여행지(국내 울진 · 해외 미얀마 등) 실시간 요약·자유이용 사진·좌표·날씨
+      (위키백과 REST/API · 위키미디어 공용 API · Open-Meteo Geocoding/Forecast · Nominatim 보조)
+   ② 구글 지도 공유 링크 붙여넣기 → 장소명·위도·경도 자동 추출 → 입력칸 채움 → 등록 시 지도 핀·거리·일정 반영
+   ③ 🔎 실시간 장소 검색(Nominatim + 위키백과/위키미디어 자유이용 썸네일) → + 내 목록 / + 일정에 추가
+   ========================================================= */
+(function () {
+  'use strict';
+  if (window.__pt79Loaded) return;
+  window.__pt79Loaded = true;
+
+  var LS_LIVE = 'perfect_travel_v79_live_v1';
+  var LS_GEO = 'perfect_travel_v79_geo_v1';
+  var LS_META = 'perfect_travel_v79_meta_v1';
+  var LIVE_FRESH_MS = 20 * 60 * 1000;
+
+  var V79 = {
+    version: 'v79',
+    live: {}, loading: {},
+    pendingDom: {}, pendingOv: {}, pendingOvName: '',
+    domState: {}, ovPanel: {}, added: {},
+    geo: {}, meta: {}
+  };
+
+  /* ---------- 작은 도우미 ---------- */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function nrm(s) { return String(s || '').replace(/[\s·•,.()\[\]\/\-–—_]+/g, '').toLowerCase(); }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function lsGet(k) { try { var o = JSON.parse(localStorage.getItem(k) || 'null'); return (o && typeof o === 'object') ? o : null; } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } }
+  function stripTags(s) {
+    return String(s == null ? '' : s).replace(/<[^>]*>/g, '').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#0?39;|&apos;/g, "'").replace(/\s+/g, ' ').trim();
+  }
+  function trimExtract(s, max) {
+    s = stripTags(s);
+    if (!s) return '';
+    if (s.length <= max) return s;
+    var cut = s.slice(0, max);
+    var m = cut.match(/^[\s\S]*[.!?。！？다요음임함됨]\s?/);
+    if (m && m[0].length >= max * 0.5) cut = m[0];
+    return cut.trim().replace(/[.,]$/, '') + '…';
+  }
+  function validCoord(lat, lon) { return lat != null && lon != null && isFinite(Number(lat)) && isFinite(Number(lon)) && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lon)) <= 180 && !(Number(lat) === 0 && Number(lon) === 0); }
+  function nlat(v) { return Math.round(Number(v) * 1e6) / 1e6; }
+  function nlon(v) { return Math.round(Number(v) * 1e6) / 1e6; }
+  function agoTxt(ts) {
+    var d = Math.max(0, Date.now() - ts);
+    if (d < 60000) return '방금';
+    if (d < 3600000) return Math.round(d / 60000) + '분 전';
+    if (d < 86400000) return Math.round(d / 3600000) + '시간 전';
+    return Math.round(d / 86400000) + '일 전';
+  }
+  function haversineKm(a, b) {
+    if (!a || !b) return null;
+    var R = 6371.0088, toR = Math.PI / 180;
+    var dLa = (b.lat - a.lat) * toR, dLo = (b.lon - a.lon) * toR;
+    var s = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+
+  /* ---------- 공통 fetch (타임아웃 · 실패 시 throw) ---------- */
+  function fjson(url, ms) {
+    var ctl = new AbortController();
+    var t = setTimeout(function () { try { ctl.abort(); } catch (e) { } }, ms || 9000);
+    return fetch(url, { signal: ctl.signal, headers: { 'Accept': 'application/json' }, credentials: 'omit' }).then(function (r) {
+      clearTimeout(t);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }, function (e) { clearTimeout(t); throw e; });
+  }
+  /* 위키미디어 요청 간 최소 간격(과도한 연속 요청 방지) */
+  var wikiLast = 0;
+  function wikiWait() {
+    var d = Date.now() - wikiLast;
+    if (d < 260) return sleep(260 - d).then(function () { wikiLast = Date.now(); });
+    wikiLast = Date.now(); return Promise.resolve();
+  }
+
+  /* ---------- 날씨 코드 ---------- */
+  function wxInfo(code) {
+    try { if (typeof wxOf === 'function') return wxOf(code); } catch (e) { }
+    return ['🌡️', '날씨'];
+  }
+  function wdName(iso) {
+    var d = new Date(String(iso || '') + 'T00:00:00');
+    if (isNaN(d.getTime())) return '';
+    return ['일', '월', '화', '수', '목', '금', '토'][d.getDay()];
+  }
+
+  /* =========================================================
+     저장소 · V78 해외 좌표(GEO)에 동적 좌표 주입
+     ========================================================= */
+  function initStores() {
+    ['live', 'geo', 'meta'].forEach(function (k) {
+      var ls = lsGet(k === 'live' ? LS_LIVE : (k === 'geo' ? LS_GEO : LS_META));
+      if (ls) { try { Object.keys(ls).forEach(function (kk) { if (ls[kk] && typeof ls[kk] === 'object') V79[k][kk] = ls[kk]; }); } catch (e) { } }
+    });
+    /* 해외 동적 좌표 → v78 지도·거리 함수가 읽는 window.V78_OV_GEO 에 즉시 반영 */
+    try {
+      var G = window.V78_OV_GEO || (window.V78_OV_GEO = {});
+      Object.keys(V79.geo).forEach(function (k) {
+        var i = k.indexOf('|'); if (i < 0) return;
+        var cid = k.slice(0, i), nm = k.slice(i + 1), v = V79.geo[k];
+        if (!cid || !nm || !v || !validCoord(v.lat, v.lon)) return;
+        if (!G[cid] || typeof G[cid] !== 'object') G[cid] = {};
+        if (!G[cid][nm]) G[cid][nm] = { lat: Number(v.lat), lon: Number(v.lon) };
+      });
+    } catch (e) { }
+  }
+  function saveGeo() { lsSet(LS_GEO, V79.geo); }
+  function saveLive() {
+    /* 기존 캐시 + 이번에 조회한 항목만 저장(너무 커지지 않게 최근 40개 유지) */
+    var keys = Object.keys(V79.live);
+    if (keys.length > 40) {
+      keys.sort(function (a, b) { return (V79.live[b].at || 0) - (V79.live[a].at || 0); });
+      var out = {}; keys.slice(0, 40).forEach(function (k) { out[k] = V79.live[k]; });
+      V79.live = out;
+    }
+    lsSet(LS_LIVE, V79.live);
+  }
+  function savePlaceMeta(scopeKey, d) { V79.meta[scopeKey] = Object.assign({ at: Date.now() }, d); lsSet(LS_META, V79.meta); }
+
+  /* =========================================================
+     ① 직접 등록 여행지 — 실시간 정보 (위키백과 · 위키미디어 공용 · Open-Meteo)
+     ========================================================= */
+  function curDest(scope) {
+    if (scope === 'ov') {
+      var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
+      if (!m || m.type !== 'ov') return null;
+      return { scope: 'ov', cid: m.id, name: m.name, custom: !!m.custom };
+    }
+    try { if (typeof CITY !== 'undefined' && CITY) return { scope: 'dom', cid: CITY.id, name: CITY.name, custom: !!CITY.custom }; } catch (e) { }
+    return null;
+  }
+  function destKey(scope, cid, name) { return scope + ':' + cid + '|' + name; }
+
+  async function fetchOmGeo(name) {
+    var u = 'https://geocoding-api.open-meteo.com/v1/search?name=' + encodeURIComponent(name) + '&count=5&language=ko&format=json';
+    var d = await fjson(u, 8000);
+    var arr = (d && d.results) || [];
+    if (!arr.length) return null;
+    var r = arr[0];
+    if (!validCoord(r.latitude, r.longitude)) return null;
+    return {
+      lat: Number(r.latitude), lon: Number(r.longitude), name: r.name || '', country: r.country || '',
+      admin: [r.admin1, r.admin2].filter(Boolean).join(' '), pop: r.population || 0, feature: r.feature_code || '',
+      label: [r.name || name, r.admin1, r.country].filter(Boolean).join(', ')
+    };
+  }
+  async function fetchNominatimCoords(name, baseName) {
+    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&limit=3&accept-language=ko&q=' + encodeURIComponent(name);
+    var arr = await fjson(u, 9000);
+    if (!Array.isArray(arr) || !arr.length) return null;
+    baseName = baseName || name;
+    var pick = null;
+    for (var i = 0; i < arr.length; i++) {
+      var x = arr[i];
+      var typ = String((x.category || x.class || '') + ' ' + (x.type || ''));
+      if (/boundary|administrative|city|town|village|county|state|country|municipality|district|province|region/i.test(typ) && String(x.display_name || '').indexOf(baseName) === 0) { pick = x; break; }
+    }
+    if (!pick) {
+      for (var j = 0; j < arr.length; j++) { if (String(arr[j].display_name || '').indexOf(baseName) === 0) { pick = arr[j]; break; } }
+    }
+    if (!pick) pick = arr[0];
+    if (!validCoord(pick.lat, pick.lon)) return null;
+    var cat = String(pick.category || pick.class || ''), tp = String(pick.type || '');
+    return { lat: Number(pick.lat), lon: Number(pick.lon), label: pick.display_name || name, type: tp, cat: cat, isAdmin: /boundary|administrative/i.test(cat + ' ' + tp) };
+  }
+
+  /* 위키백과 검색(REST → 실패 시 action API) */
+  async function wikiSearch(lang, q) {
+    try {
+      await wikiWait();
+      var d = await fjson('https://' + lang + '.wikipedia.org/w/rest.php/v1/search/page?q=' + encodeURIComponent(q) + '&limit=5', 8000);
+      var pages = (d && d.pages) || [];
+      if (pages.length) return pages.map(function (p) { return { lang: lang, title: p.title, key: p.key || p.title, description: p.description || '', excerpt: stripTags(p.excerpt || '') }; });
+    } catch (e) { }
+    try {
+      await wikiWait();
+      var d2 = await fjson('https://' + lang + '.wikipedia.org/w/api.php?action=query&list=search&srsearch=' + encodeURIComponent(q) + '&srlimit=5&format=json&origin=*', 8000);
+      return ((d2.query && d2.query.search) || []).map(function (x) { return { lang: lang, title: x.title, key: x.title, description: '', excerpt: stripTags(x.snippet || '') }; });
+    } catch (e2) { return []; }
+  }
+  function fileFromWikiUrl(u) {
+    if (!u) return '';
+    try {
+      var s = decodeURIComponent(String(u));
+      var m = s.match(/\/[0-9a-f]\/[0-9a-f]{2}\/([^\/?#]+)/i);
+      return m ? m[1] : '';
+    } catch (e) { return ''; }
+  }
+  async function wikiSummaryRest(lang, title) {
+    try {
+      await wikiWait();
+      var d = await fjson('https://' + lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title), 9000);
+      if (!d || !d.extract) return null;
+      if (d.type && /not_found|no-extract/i.test(String(d.type))) return null;
+      var ex = String(d.extract || '');
+      var dis = d.type === 'disambiguation' || /동음이의|다음과 같은 뜻이|may refer to/i.test(ex);
+      var thumb = (d.thumbnail && d.thumbnail.source) || '';
+      var orig = (d.originalimage && d.originalimage.source) || '';
+      return {
+        lang: lang, title: d.title || title, extract: trimExtract(ex, 260), rawExtract: ex, disambig: dis,
+        lat: (d.coordinates && d.coordinates.lat != null) ? Number(d.coordinates.lat) : null,
+        lon: (d.coordinates && d.coordinates.lon != null) ? Number(d.coordinates.lon) : null,
+        pageimage: fileFromWikiUrl(orig || thumb), thumb: thumb,
+        url: (d.content_urls && d.content_urls.desktop && d.content_urls.desktop.page) || ('https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(d.title || title)),
+        enTitle: ''
+      };
+    } catch (e) { return null; }
+  }
+  async function wikiPage(lang, title) {
+    try {
+      await wikiWait();
+      var u = 'https://' + lang + '.wikipedia.org/w/api.php?action=query&titles=' + encodeURIComponent(title) +
+        '&prop=pageimages|extracts|coordinates|info|langlinks|pageprops&exintro=1&explaintext=1&exsentences=3&piprop=thumbnail|name&pithumbsize=480&redirects=1&inprop=url&lllang=en&format=json&origin=*';
+      var d = await fjson(u, 9000);
+      var pages = (d && d.query && d.query.pages) || {};
+      var p = null; Object.keys(pages).forEach(function (k) { if (!p) p = pages[k]; });
+      if (!p || p.missing !== undefined || p.pageid == null) return null;
+      var ex = String(p.extract || '');
+      var dis = (p.pageprops && p.pageprops.disambiguation !== undefined) || /동음이의|다음과 같은 뜻이|may refer to/i.test(ex + ' ' + (p.title || ''));
+      var co = (p.coordinates && p.coordinates[0]) || null;
+      var ll = (p.langlinks && p.langlinks[0]) || null;
+      return {
+        lang: lang, title: p.title || title, extract: trimExtract(ex, 260), rawExtract: ex, disambig: !!dis,
+        lat: co ? Number(co.lat) : null, lon: co ? Number(co.lon) : null,
+        pageimage: p.pageimage || '', thumb: (p.thumbnail && p.thumbnail.source) || '',
+        url: p.fullurl || ('https://' + lang + '.wikipedia.org/wiki/' + encodeURIComponent(p.title || title)),
+        enTitle: ll ? (ll['*'] || ll.title || '') : ''
+      };
+    } catch (e) { return wikiSummaryRest(lang, title); }
+  }
+  async function wikiFind(name) {
+    var q = String(name || '').trim(); if (!q) return null;
+    var langs = /[가-힣]/.test(q) ? ['ko'] : ['ko', 'en'];
+    for (var li = 0; li < langs.length; li++) {
+      var lang = langs[li];
+      var pages = await wikiSearch(lang, q);
+      if (!pages.length) continue;
+      var good = pages.filter(function (p) { return !/동음이의|disambig/i.test(p.description || ''); });
+      if (!good.length) good = pages;
+      good = good.slice().sort(function (a, b) { var ea = nrm(a.title) === nrm(q) ? 0 : 1, eb = nrm(b.title) === nrm(q) ? 0 : 1; return ea - eb; });
+      for (var i = 0; i < Math.min(good.length, 2); i++) {
+        var pg = await wikiPage(lang, good[i].key || good[i].title);
+        if (!pg || pg.disambig) continue;
+        if (!pg.extract || pg.extract.length < 12) continue;
+        return pg;
+      }
+    }
+    return null;
+  }
+
+  /* ---------- 위키미디어 공용 — 자유이용 라이선스만 허용 ---------- */
+  function metaVal(em, k) { return (em && em[k] && em[k].value != null) ? String(em[k].value) : ''; }
+  function licenseAllowed(em) {
+    var sn = stripTags(metaVal(em, 'LicenseShortName'));
+    var code = String(metaVal(em, 'License') || metaVal(em, 'LicenseCode')).toLowerCase();
+    var s = (sn + ' ' + code).toLowerCase().replace(/\s+/g, ' ').trim();
+    if (!s) return false;
+    if (/fal|fair use|non-?free|copyrighted|all rights reserved/.test(s)) return false;
+    if (/(^|[^a-z])(nc|nd)([^a-z]|$)/.test(s)) return false;
+    if (s.indexOf('cc0') >= 0 || s.indexOf('public domain') >= 0 || /(^|[^a-z])pd([^a-z]|$)/.test(s)) return true;
+    if (/cc[ -]?by/.test(s)) return true;
+    return false;
+  }
+  function badFile(fn) {
+    var s = String(fn || '').toLowerCase();
+    if (!s) return true;
+    if (/\.(svg|pdf|webm|ogv|ogg|mp3|wav|djvu)$/.test(s)) return true;
+    var base = s.replace(/\.(png|jpe?g|gif|webp|tiff?)$/, '').replace(/[_\-.]+/g, ' ');
+    if (/(^|\s)(flag|flags|coat|logo|seal|emblem|map|maps|locator|blank|icon|icons|diagram|chart|symbol|banner|shield|roundel|stamp|coin|banknote|signature|commons|arrow|disambig|confusion|question|padlock|lock|edit|route\s*map|location)(\s|$)/.test(base)) return true;
+    if (/(지도|국기|문장|로고|휘장|아이콘|화살표|방향)/.test(fn)) return true;
+    return false;
+  }
+  function cleanArtist(a) {
+    a = stripTags(a).replace(/\s+/g, ' ').trim();
+    var L = a.length;
+    if (L >= 6 && L % 2 === 0 && a.slice(0, L / 2) === a.slice(L / 2)) a = a.slice(0, L / 2);
+    if (a.length > 60) a = a.slice(0, 58) + '…';
+    return a || '위키미디어 공용 기여자';
+  }
+  function mapCommonsPage(p, ii) {
+    var em = ii.extmetadata || {};
+    var t = String(p.title || '').replace(/^(File|파일|Image):/i, '');
+    var artist = cleanArtist(metaVal(em, 'Artist'));
+    return {
+      file: t, u: ii.thumburl || ii.url || '', full: ii.url || '', w: ii.width || 0, h: ii.height || 0,
+      a: artist, l: stripTags(metaVal(em, 'LicenseShortName')) || '자유이용',
+      licenseOk: licenseAllowed(em), p: ii.descriptionurl || ('https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(t))
+    };
+  }
+  async function commonsInfo(fileTitle) {
+    try {
+      await wikiWait();
+      var t = String(fileTitle).replace(/^(File|파일|Image):/i, '').trim();
+      var u = 'https://commons.wikimedia.org/w/api.php?action=query&titles=' + encodeURIComponent('File:' + t) + '&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=640&format=json&origin=*';
+      var d = await fjson(u, 9000);
+      var pages = (d && d.query && d.query.pages) || {};
+      var p = null; Object.keys(pages).forEach(function (k) { if (!p) p = pages[k]; });
+      var ii = p && p.imageinfo && p.imageinfo[0]; if (!ii) return null;
+      return mapCommonsPage(p, ii);
+    } catch (e) { return null; }
+  }
+  async function commonsSearch(q) {
+    try {
+      await wikiWait();
+      var u = 'https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch=' + encodeURIComponent(q) + '&gsrnamespace=6&gsrlimit=12&prop=imageinfo&iiprop=url|extmetadata|size&iiurlwidth=640&format=json&origin=*';
+      var d = await fjson(u, 9000);
+      var pages = (d && d.query && d.query.pages) || {};
+      var arr = Object.keys(pages).map(function (k) { return pages[k]; });
+      arr.sort(function (a, b) { return (a.index || 0) - (b.index || 0); });
+      return arr.map(function (p) { var ii = p.imageinfo && p.imageinfo[0]; return ii ? mapCommonsPage(p, ii) : null; }).filter(Boolean);
+    } catch (e) { return []; }
+  }
+  async function photoFor(wiki, name) {
+    if (wiki && wiki.pageimage && !badFile(wiki.pageimage)) {
+      var inf = await commonsInfo(wiki.pageimage);
+      if (inf && inf.licenseOk && inf.u) return inf;
+    }
+    var qs = [];
+    if (wiki && wiki.enTitle) {
+      qs.push(wiki.enTitle);
+      var base = String(wiki.enTitle).replace(/\s+(County|City|Province|State|Prefecture|District|Region|Town|Village|Island)$/i, '').trim();
+      if (base && base !== wiki.enTitle) qs.push(base);
+      qs.push(base + '-eup'); qs.push(base + ' ' + 'tourist attraction');
+    }
+    if (wiki && wiki.title && !/[가-힣]/.test(wiki.title)) qs.push(wiki.title);
+    qs.push(name);
+    var seen = {};
+    for (var i = 0; i < qs.length; i++) {
+      var q = qs[i]; if (!q || seen[q]) continue; seen[q] = 1;
+      var list = await commonsSearch(q);
+      for (var j = 0; j < list.length; j++) {
+        var r = list[j];
+        if (!r.licenseOk || !r.u) continue;
+        if (badFile(r.file)) continue;
+        if (r.w < 800 || !r.h) continue;
+        var ar = r.w / r.h; if (ar < 1.05 || ar > 2.6) continue;
+        return r;
+      }
+    }
+    return null;
+  }
+
+  async function fetchForecast(lat, lon) {
+    var u = 'https://api.open-meteo.com/v1/forecast?latitude=' + lat + '&longitude=' + lon +
+      '&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,wind_speed_10m' +
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset' +
+      '&timezone=auto&forecast_days=5';
+    var d = await fjson(u, 9000);
+    var c = d.current || {}, dl = d.daily || {};
+    if (c.temperature_2m == null) throw new Error('no current weather');
+    return {
+      cur: { t: c.temperature_2m, feel: c.apparent_temperature, hum: c.relative_humidity_2m, wind: c.wind_speed_10m, prec: c.precipitation, code: c.weather_code },
+      days: (dl.time || []).map(function (iso, i) { return { d: iso, code: dl.weather_code[i], max: dl.temperature_2m_max[i], min: dl.temperature_2m_min[i], prob: dl.precipitation_probability_max ? dl.precipitation_probability_max[i] : null }; }),
+      rise: dl.sunrise && dl.sunrise[0], set: dl.sunset && dl.sunset[0], tz: d.timezone || ''
+    };
+  }
+
+  function coordLabel(st) {
+    var s = st && st.coord ? st.coord.src : '';
+    if (s === 'wiki') return '위키백과 문서 좌표';
+    if (s === 'open-meteo') return 'Open-Meteo Geocoding';
+    if (s === 'osm') return 'OpenStreetMap(Nominatim)';
+    return '';
+  }
+  function coordNoteHTML(st) {
+    if (!st || !st.coord) return '';
+    var note = '';
+    if (st.coord.src === 'wiki' && st.omGeo) {
+      var km = haversineKm(st.coord, st.omGeo);
+      if (km != null && km > 40) note = 'Open-Meteo Geocoding은 「' + st.omGeo.label + '」(' + st.omGeo.lat.toFixed(2) + ', ' + st.omGeo.lon.toFixed(2) + ')을 먼저 반환해 이름이 같은 다른 지역일 수 있어, 위키백과 문서 좌표를 기준으로 사용했습니다.';
+      else if (km != null) note = 'Open-Meteo Geocoding 결과와 같은 지역으로 확인됨(' + Math.round(km) + 'km 이내)';
+    } else if (st.coord.src === 'open-meteo' && st.omGeo) {
+      note = 'Open-Meteo Geocoding 「' + st.omGeo.label + '」 기준';
+      if (st.nomGeo && haversineKm(st.coord, st.nomGeo) > 120) note += ' · OpenStreetMap(Nominatim)은 다른 지점(' + Number(st.nomGeo.lat).toFixed(2) + ', ' + Number(st.nomGeo.lon).toFixed(2) + ')을 반환 — 국가·지역 단위는 대표 좌표가 출처마다 다를 수 있습니다';
+    } else if (st.coord.src === 'osm') {
+      var lbl = st.nomGeo && st.nomGeo.label ? String(st.nomGeo.label).slice(0, 70) : '';
+      if (st.omGeo && haversineKm(st.coord, st.omGeo) > 40) note = 'Open-Meteo Geocoding은 「' + st.omGeo.label + '」(' + st.omGeo.lat.toFixed(2) + ', ' + st.omGeo.lon.toFixed(2) + ')을 먼저 반환해 이름이 같은 다른 지역일 수 있어, OpenStreetMap(Nominatim)의 「' + lbl + '」 기준 좌표를 사용했습니다.';
+      else if (lbl) note = 'OpenStreetMap(Nominatim) 「' + lbl + '」 기준';
+    }
+    return note ? esc(note) : '';
+  }
+
+  async function runLoad(scope, cid, name) {
+    var out = {
+      key: destKey(scope, cid, name), scope: scope, cid: cid, name: name, at: Date.now(), status: 'ok',
+      title: '', extract: '', wikiUrl: '', lang: 'ko', photo: null, coord: null, omGeo: null, nomGeo: null, weather: null, notes: []
+    };
+    var omP = fetchOmGeo(name).catch(function () { return null; });
+    var nomP = fetchNominatimCoords(name, name).then(function (n) {
+      if (scope === 'dom' && n && !n.isAdmin && !/[군시읍면도]$/.test(name)) {
+        return fetchNominatimCoords(name + '군', name + '군').catch(function () { return null; }).then(function (n2) { return (n2 && n2.isAdmin) ? n2 : n; });
+      }
+      return n;
+    }).catch(function () { return null; });
+    var wiki = await wikiFind(name).catch(function () { return null; });
+    var om = await omP, nom = await nomP;
+    out.omGeo = om; out.nomGeo = nom;
+    if (wiki) {
+      out.title = wiki.title; out.extract = wiki.extract || ''; out.wikiUrl = wiki.url || ''; out.lang = wiki.lang || 'ko';
+      out.wikiPageImage = wiki.pageimage || '';
+    }
+    var coord = null;
+    if (wiki && validCoord(wiki.lat, wiki.lon)) coord = { lat: Number(wiki.lat), lon: Number(wiki.lon), src: 'wiki' };
+    else if (scope === 'dom' && nom && validCoord(nom.lat, nom.lon)) coord = { lat: nom.lat, lon: nom.lon, src: 'osm' };
+    else if (om && validCoord(om.lat, om.lon)) coord = { lat: om.lat, lon: om.lon, src: 'open-meteo' };
+    else if (nom && validCoord(nom.lat, nom.lon)) coord = { lat: nom.lat, lon: nom.lon, src: 'osm' };
+    out.coord = coord;
+    var jobs = [];
+    jobs.push(photoFor(wiki, name).catch(function () { return null; }).then(function (p) { out.photo = p && p.licenseOk && p.u ? p : null; }));
+    if (coord) jobs.push(fetchForecast(coord.lat, coord.lon).catch(function () { return null; }).then(function (w) { out.weather = w; }));
+    await Promise.all(jobs);
+    out.at = Date.now(); out.weatherAt = Date.now();
+    var has = !!(out.title || out.extract || out.photo || out.weather || out.coord);
+    out.status = has ? 'ok' : 'error';
+    return out;
+  }
+
+  function ensureLive(scope, cid, name, force) {
+    var key = destKey(scope, cid, name);
+    var st = V79.live[key] || null;
+    if (!force && st && st.status === 'ok' && st.at && (Date.now() - st.at < LIVE_FRESH_MS)) {
+      try { if (st.coord) applyCityLiveCoord(scope, cid, st.coord); } catch (e0) { }
+      return Promise.resolve(st);
+    }
+    if (V79.loading[key]) return V79.loading[key];
+    var prev = (st && (st.title || st.extract || st.photo || st.weather || st.coord)) ? st : null;
+    try { if (prev && prev.coord) applyCityLiveCoord(scope, cid, prev.coord); } catch (e1) { }
+    V79.live[key] = Object.assign({ key: key, scope: scope, cid: cid, name: name, status: 'loading', at: (st && st.at) || 0 }, prev || {});
+    renderLiveMounts();
+    var p = runLoad(scope, cid, name).then(function (res) {
+      delete V79.loading[key];
+      if (prev && res.status === 'error') { res = Object.assign({}, prev, { key: key, scope: scope, cid: cid, name: name, status: 'ok', stale: true, failAt: Date.now() }); }
+      V79.live[key] = res; saveLive();
+      try { if (res && res.coord) applyCityLiveCoord(scope, cid, res.coord); } catch (e1) { }
+      renderLiveMounts();
+      try { domWeatherAfterLive(key); } catch (e) { }
+      return res;
+    }, function () {
+      delete V79.loading[key];
+      var fail = prev ? Object.assign({}, prev, { key: key, scope: scope, cid: cid, name: name, status: 'ok', stale: true, failAt: Date.now() }) : { key: key, scope: scope, cid: cid, name: name, status: 'error', at: Date.now() };
+      V79.live[key] = fail; renderLiveMounts();
+      try { domWeatherAfterLive(key); } catch (e) { }
+      return fail;
+    });
+    V79.loading[key] = p;
+    return p;
+  }
+
+  /* ---------- 실시간 카드 렌더 ---------- */
+  window.v79ImgFail = function (img) {
+    try {
+      img.style.display = 'none';
+      var w = img.parentNode; if (!w) return;
+      var ph = w.querySelector('.v79-lc-ph'); if (ph) ph.hidden = false;
+      var cap = w.querySelector('.v79-lc-cap'); if (cap) cap.style.display = 'none';
+    } catch (e) { }
+  };
+  window.v79ThumbFail = function (img) {
+    try { img.style.display = 'none'; var w = img.parentNode; var ph = w && w.querySelector('.v79-cthumb-ph'); if (ph) ph.hidden = false; } catch (e) { }
+  };
+  function photoHTML(p, name) {
+    if (!p || !p.u) {
+      return '<div class="v79-lc-photo"><div class="v79-lc-ph"><span class="v79-ph-ico" aria-hidden="true">🖼️</span><b>자유이용 사진 없음</b><small>위치와 어울리는 자유이용 사진을 찾지 못했어요 — 깨진 사진 없이 기본 안내로 대신합니다.</small></div></div>';
+    }
+    return '<div class="v79-lc-photo"><img src="' + esc(p.u) + '" alt="' + esc(name || '') + ' 자유이용 사진" loading="lazy" referrerpolicy="no-referrer" onerror="try{v79ImgFail(this)}catch(e){}">' +
+      '<div class="v79-lc-ph" hidden><span class="v79-ph-ico" aria-hidden="true">🖼️</span><b>사진을 표시하지 못했어요</b><small>이미지 주소가 만료되었거나 오프라인 상태입니다.</small></div>' +
+      '<a class="v79-lc-cap" href="' + esc(p.p || '#') + '" target="_blank" rel="noopener noreferrer" title="사진 출처 · ' + esc(p.a) + ' · ' + esc(p.l) + '">사진: ' + esc(p.a) + ' · ' + esc(p.l) + '</a></div>';
+  }
+  function wxHTMLLive(w, cl) {
+    if (!w || !w.cur || !w.days || !w.days.length) return '<div class="v79-lc-wx v79-none">🌤️ 실시간 날씨를 불러오지 못했어요 — 인터넷 연결을 확인한 뒤 ↻ 새로고침해 주세요.</div>';
+    var c = w.cur, ic = wxInfo(c.code);
+    var days = w.days.map(function (d, i) {
+      var di = wxInfo(d.code);
+      return '<span class="v79-wd"><i>' + (i === 0 ? '오늘' : wdName(d.d)) + '</i><em aria-hidden="true">' + di[0] + '</em><b>' + Math.round(d.max) + '°</b><small>' + Math.round(d.min) + '°</small>' + (d.prob != null ? '<u>' + Math.round(d.prob) + '%</u>' : '') + '</span>';
+    }).join('');
+    return '<div class="v79-lc-wx"><div class="v79-wx-now"><span class="v79-wx-ico" aria-hidden="true">' + ic[0] + '</span><b>' + Math.round(c.t) + '°C</b><span>' + esc(ic[1]) + ' · 체감 ' + Math.round(c.feel) + '°C</span><span>💧 습도 ' + Math.round(c.hum) + '%</span><span>🌬️ 바람 ' + Math.round(c.wind) + 'km/h</span><span>🌧️ 강수 ' + (c.prec != null ? c.prec : 0) + 'mm</span></div>' +
+      '<div class="v79-wx-days">' + days + '</div>' +
+      '<div class="v79-wx-src">🌡️ Open-Meteo Forecast' + (cl ? ' · ' + esc(cl) + ' 좌표' : '') + ' 기준 · 방금 조회</div></div>';
+  }
+  function liveMountHTML(scope, st, cid, name) {
+    var head = '<div class="v79-lc-head"><b>🌐 실시간 정보</b><span class="v79-lc-sub">위키백과 · 위키미디어 공용 · Open-Meteo' + (scope === 'ov' ? ' · OpenStreetMap' : '') + '</span><button type="button" class="v79-lc-refresh" data-v79-live-refresh="' + scope + '">↻ 새로고침</button></div>';
+    var foot = '<div class="v79-lc-foot">ⓘ 무료 공개 API를 브라우저에서 바로 불러옵니다(서버·API 키 없음). 사진은 자유이용 라이선스(CC0·CC BY·CC BY-SA·PD)만 표시하며 NC·ND·FAL은 제외합니다.' + (st && st.at ? ' · 마지막 조회 ' + agoTxt(st.at) : '') + (st && st.stale ? ' · <b class="v79-warn">새로고침 실패 — 이전에 받은 정보를 보여 줍니다</b>' : '') + '</div>';
+    if (!st || (st.status === 'loading' && !(st.title || st.photo || st.weather || st.coord))) {
+      return '<div class="v79-live-card loading" data-v79-live-card="' + scope + '">' + head + '<div class="v79-lc-loading"><span aria-hidden="true">⏳</span> 「' + esc(name || '') + '」의 실시간 요약·자유이용 사진·좌표·날씨를 불러오는 중…<small>위키백과 · 위키미디어 공용 · Open-Meteo</small></div>' + foot + '</div>';
+    }
+    var has = !!(st.title || st.extract || st.photo || st.weather || st.coord);
+    if (!has) {
+      return '<div class="v79-live-card empty" data-v79-live-card="' + scope + '">' + head + '<div class="v79-lc-empty">📡 「' + esc(name || '') + '」의 실시간 정보를 불러오지 못했어요 — 인터넷 연결을 확인한 뒤 <b>↻ 새로고침</b>을 눌러 주세요.<small>오프라인·요청 실패·검색 결과 없음일 때는 깨진 사진 없이 이 안내로 대신합니다.</small></div>' + foot + '</div>';
+    }
+    var cl = coordLabel(st), note = coordNoteHTML(st);
+    var main = '<div class="v79-lc-main">' +
+      (st.title ? '<h4 class="v79-lc-title">📖 ' + esc(st.title) + ' <a href="' + esc(st.wikiUrl || '#') + '" target="_blank" rel="noopener noreferrer">위키백과에서 보기 →</a></h4>' : '<h4 class="v79-lc-title">📖 ' + esc(name || '') + '</h4>') +
+      (st.extract ? '<p class="v79-lc-desc">' + esc(st.extract) + '</p>' : '<p class="v79-lc-desc none">위키백과 문서를 찾지 못해 요약 설명은 표시하지 않습니다.</p>') +
+      (st.coord ? '<div class="v79-lc-coord">📍 <b>' + Number(st.coord.lat).toFixed(4) + ', ' + Number(st.coord.lon).toFixed(4) + '</b> · ' + esc(cl) + (note ? ' <span class="v79-lc-coordnote">' + note + '</span>' : '') + '</div>' : '') +
+      wxHTMLLive(st.weather, cl) + '</div>';
+    return '<div class="v79-live-card' + (st.stale ? ' stale' : '') + '" data-v79-live-card="' + scope + '">' + head + '<div class="v79-lc-body">' + photoHTML(st.photo, name) + main + '</div>' + foot + '</div>';
+  }
+  function renderLiveMounts() {
+    var ms = document.querySelectorAll('[data-v79-live-mount]');
+    for (var i = 0; i < ms.length; i++) {
+      var mnt = ms[i];
+      var scope = mnt.getAttribute('data-v79-live-mount') || 'dom';
+      var cid = mnt.getAttribute('data-v79-cid') || '', name = mnt.getAttribute('data-v79-name') || '';
+      var st = V79.live[destKey(scope, cid, name)] || null;
+      mnt.innerHTML = liveMountHTML(scope, st, cid, name);
+    }
+  }
+
+  /* ---------- 직접 등록 국내 여행지의 기준 좌표(시 중심)를 실시간 좌표로 채움 ----------
+     · v76 직접 등록 도시는 CITY.coords 가 비어 있어, 좌표 있는 수기 장소가 생기면
+       도착 지점→첫 장소 거리 계산이 0,0 기준으로 튀는 문제를 막는다. */
+  function customStartCoord() {
+    try {
+      if (typeof CITY === 'undefined' || !CITY || !CITY.custom) return null;
+      if (CITY.coords && CITY.coords.lat != null && CITY.coords.lon != null) return { lat: Number(CITY.coords.lat), lon: Number(CITY.coords.lon) };
+      var st = V79.live[destKey('dom', CITY.id, CITY.name)];
+      if (st && st.coord && validCoord(st.coord.lat, st.coord.lon)) return { lat: Number(st.coord.lat), lon: Number(st.coord.lon) };
+    } catch (e) { }
+    return null;
+  }
+  function applyCityLiveCoord(scope, cid, coord) {
+    try {
+      if (scope !== 'dom' || !coord || !validCoord(coord.lat, coord.lon)) return;
+      if (typeof CITY === 'undefined' || !CITY || !CITY.custom || CITY.id !== cid) return;
+      var changed = false;
+      if (!CITY.coords || CITY.coords.lat == null) { CITY.coords = { lat: Number(coord.lat), lon: Number(coord.lon) }; CITY.lat = Number(coord.lat); CITY.lon = Number(coord.lon); changed = true; }
+      try { if (typeof CITIES !== 'undefined' && CITIES[cid] && (!CITIES[cid].coords || CITIES[cid].coords.lat == null)) { CITIES[cid].coords = { lat: Number(coord.lat), lon: Number(coord.lon) }; CITIES[cid].lat = Number(coord.lat); CITIES[cid].lon = Number(coord.lon); } } catch (e0) { }
+      if (changed && typeof planHasAny === 'function' && planHasAny() && typeof buildCourse === 'function') { try { buildCourse(); } catch (e1) { } }
+    } catch (e) { }
+  }
+  function wrapDayStartPoint() {
+    if (typeof window.dayStartPoint !== 'function' || window.__v79DspWrapped) return;
+    window.__v79DspWrapped = true;
+    var orig = window.dayStartPoint;
+    window.dayStartPoint = function () {
+      var r = orig.apply(this, arguments);
+      try {
+        if (r && (r.lat == null || r.lon == null) && typeof CITY !== 'undefined' && CITY && CITY.custom) {
+          var c = customStartCoord();
+          if (c) return Object.assign({}, r, { lat: c.lat, lon: c.lon, liveCoord: true });
+          /* 좌표를 아직/영영 모를 때: null 을 그대로 두면 haversine 이 0,0 으로 계산해 가짜 22107분이 나온다.
+             undefined 로 두면 거리가 NaN 이 되고, 아래 legLine 래퍼가 『이동 정보 없음』으로 솔직히 바꾼다. */
+          return Object.assign({}, r, { lat: undefined, lon: undefined });
+        }
+      } catch (e) { }
+      return r;
+    };
+    /* 좌표가 없어 거리가 NaN 이 되는 구간은 22107분 같은 가짜 값 대신 『이동 정보 없음』으로 솔직히 표시 */
+    if (typeof window.legLine === 'function' && !window.__v79LegLineWrapped) {
+      window.__v79LegLineWrapped = true;
+      var oleg = window.legLine;
+      window.legLine = function (km) {
+        if (km != null && !isFinite(Number(km))) return { min: 30, txt: '📍 이동 정보 없음 — 출발지 좌표가 없습니다' };
+        return oleg.apply(this, arguments);
+      };
+      try { if (window.__pt32 && typeof window.__pt32.legLine === 'function') { /* 참고용 */ } } catch (e3) { }
+    }
+  }
+
+  /* ---------- 국내 1 기본정보 · 2 날씨 마운트 ---------- */
+  function afterDomIntro() {
+    try {
+      if (typeof CITY === 'undefined' || !CITY || !CITY.custom) return;
+      var hv = document.getElementById('introFacts'); if (!hv) return;
+      var mnt = document.getElementById('v79LiveMountDom');
+      if (!mnt || !hv.contains(mnt)) {
+        mnt = document.createElement('div'); mnt.id = 'v79LiveMountDom'; mnt.className = 'v79-live-mount'; mnt.setAttribute('data-v79-live-mount', 'dom');
+        hv.insertBefore(mnt, hv.firstChild);
+      }
+      mnt.setAttribute('data-v79-cid', CITY.id); mnt.setAttribute('data-v79-name', CITY.name);
+      renderLiveMounts();
+      ensureLive('dom', CITY.id, CITY.name);
+    } catch (e) { try { console.warn('[v79 dom intro]', e); } catch (e2) { } }
+  }
+  function setDomWxLoading(name) {
+    var w = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    w('wxIcon', '⏳'); w('wxTemp', '날씨 불러오는 중…'); w('wxDesc', name + '의 실시간 날씨를 Open-Meteo에서 불러옵니다.');
+    var m = $('wxMeta'); if (m) m.innerHTML = '';
+    var f = $('wxForecast'); if (f) f.innerHTML = '';
+    w('wxStatus', '실시간 날씨 조회 중…'); w('wxBadge', '실시간 · 조회 중');
+    w('s6NowTitle', '지금 ' + name + ' 날씨 (실시간 조회)');
+    var sd = $('s6desc'); if (sd) sd.textContent = '직접 등록한 여행지 — 위키백과·위키미디어 공용·Open-Meteo에서 실시간 정보를 불러옵니다. 월별 평균 기온·강수량 자료는 없습니다.';
+  }
+  function renderDomWx(st, city) {
+    var w = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+    var icon = $('wxIcon'), temp = $('wxTemp'), desc = $('wxDesc'), meta = $('wxMeta'), fc = $('wxForecast'), status = $('wxStatus'), badge = $('wxBadge');
+    if (st && st.weather && st.weather.cur) {
+      var wx = st.weather, c = wx.cur, ic = wxInfo(c.code);
+      if (icon) icon.textContent = ic[0];
+      if (temp) temp.textContent = Math.round(c.t) + '°C';
+      if (desc) desc.textContent = ic[1] + ' · 체감 ' + Math.round(c.feel) + '°C';
+      if (meta) meta.innerHTML = '<span>💧 습도 ' + Math.round(c.hum) + '%</span> <span>🌬️ 바람 ' + Math.round(c.wind) + 'km/h</span> <span>🌧️ 강수 ' + (c.prec != null ? c.prec : 0) + 'mm</span>';
+      var t = new Date().toLocaleString('ko-KR', { hour12: false });
+      if (status) status.textContent = '실시간 갱신 ' + t + ' · Open-Meteo Forecast (' + city.name + ' ' + Number(st.coord.lat).toFixed(4) + ', ' + Number(st.coord.lon).toFixed(4) + ' · ' + coordLabel(st) + ')';
+      if (badge) badge.textContent = '실시간 · 연결됨';
+      if (fc) fc.innerHTML = wx.days.map(function (d, i) {
+        var di = wxInfo(d.code);
+        return '<div class="fc"><div class="d">' + (i === 0 ? '오늘' : wdName(d.d)) + '</div><div class="i" aria-hidden="true">' + di[0] + '</div><div class="t">' + Math.round(d.max) + '° <span>' + Math.round(d.min) + '°</span></div><div class="p">' + (d.prob != null ? Math.round(d.prob) : 0) + '%</div><div class="sr-only">' + esc(di[1]) + '</div></div>';
+      }).join('');
+      try { if (typeof renderSun === 'function') renderSun(wx.rise, wx.set); } catch (e0) { }
+      var cs = $('climateSrc'); if (cs) cs.textContent = '실시간 날씨는 ' + coordLabel(st) + ' 좌표(' + Number(st.coord.lat).toFixed(4) + ', ' + Number(st.coord.lon).toFixed(4) + ') 기준 Open-Meteo Forecast입니다. 2005~2024년 20년 평균 월별 자료는 직접 등록한 여행지라 표시하지 않습니다.';
+    } else if (st && st.status === 'loading') {
+      setDomWxLoading(city.name);
+    } else {
+      if (icon) icon.textContent = '📡';
+      if (temp) temp.textContent = '날씨를 불러오지 못했어요';
+      if (desc) desc.textContent = '인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+      if (meta) meta.innerHTML = '<span>Open-Meteo Forecast 호출이 실패했거나 오프라인입니다.</span>';
+      if (fc) fc.innerHTML = '';
+      if (status) status.innerHTML = '<span>실시간 날씨 연결 실패 — 잠시 후 다시 시도하거나 지도 앱의 날씨를 확인하세요.</span> <button type="button" class="btn" id="wxRetry">↻ 다시 시도</button>';
+      if (badge) badge.textContent = '실시간 · 대기';
+      var rb = $('wxRetry'); if (rb) rb.onclick = function () { domCustomWeather(); };
+      try { if (typeof renderSun === 'function') renderSun(null, null); } catch (e1) { }
+    }
+  }
+  function domCustomWeather() {
+    var city = (typeof CITY !== 'undefined' && CITY) ? CITY : null; if (!city) return;
+    setDomWxLoading(city.name);
+    return ensureLive('dom', city.id, city.name).then(function (st) { if (typeof CITY !== 'undefined' && CITY && CITY.id === city.id) renderDomWx(st, city); return st; });
+  }
+  function domWeatherAfterLive(key) {
+    try {
+      if (typeof CITY === 'undefined' || !CITY || !CITY.custom) return;
+      if (key !== destKey('dom', CITY.id, CITY.name)) return;
+      var st = V79.live[key];
+      if (!document.getElementById('wxTemp')) return;
+      if (st && (st.weather || st.status === 'error' || st.stale)) renderDomWx(st, CITY);
+      else if (st && st.status === 'loading') setDomWxLoading(CITY.name);
+    } catch (e) { }
+  }
+
+  /* ---------- 해외 1/2 기본정보·날씨 마운트 + 3/4/6 검색·링크 패널 주입 ---------- */
+  function afterOvRender() {
+    try {
+      var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
+      var body = document.getElementById('v49Body');
+      if (!m || m.type !== 'ov' || !body) return;
+      var step = (typeof V49 !== 'undefined' && V49) ? Number(V49.step || 0) : 0;
+      if ((step === 1 || step === 2) && m.custom) {
+        var panel = body.querySelector('.v49-panel') || body;
+        var mnt = document.getElementById('v79LiveMountOv');
+        if (!mnt || !body.contains(mnt)) {
+          mnt = document.createElement('div'); mnt.id = 'v79LiveMountOv'; mnt.className = 'v79-live-mount'; mnt.setAttribute('data-v79-live-mount', 'ov');
+          var note = panel.querySelector('.v76-custom-note');
+          if (note && note.parentNode) note.parentNode.insertBefore(mnt, note.nextSibling);
+          else panel.insertBefore(mnt, panel.firstChild);
+        }
+        mnt.setAttribute('data-v79-cid', m.id); mnt.setAttribute('data-v79-name', m.name);
+        renderLiveMounts();
+        ensureLive('ov', m.id, m.name);
+      } else if (step === 3 || step === 4 || step === 6) {
+        injectOvPanel(step, m);
+      }
+    } catch (e) { try { console.warn('[v79 ov render]', e); } catch (e2) { } }
+  }
+
+  /* =========================================================
+     ② 구글 지도 링크 파싱
+     ========================================================= */
+  function cleanPlaceName(raw) {
+    var s = String(raw == null ? '' : raw);
+    try { s = decodeURIComponent(s); } catch (e) { }
+    s = s.replace(/\+/g, ' ').replace(/[「」『』"']/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return '';
+    var first = s.split(',')[0].trim();
+    if (first && first.length >= 1) s = first;
+    if (/^-?\d+(\.\d+)?\s*[, ]\s*-?\d+(\.\d+)?$/.test(s)) return '';
+    return s.slice(0, 40);
+  }
+  function parseLatLngPair(v) {
+    var s = String(v == null ? '' : v).trim();
+    var m = s.match(/^(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+    if (!m) return null;
+    var la = Number(m[1]), lo = Number(m[2]);
+    return validCoord(la, lo) ? { lat: la, lon: lo } : null;
+  }
+  function v79ParseGmap(raw) {
+    var s = String(raw == null ? '' : raw).trim();
+    if (!s) return { ok: false, err: '구글 지도 링크를 붙여넣어 주세요.' };
+    var m = s.match(/https?:\/\/[^\s"'<>]+/i);
+    var url = m ? m[0] : s;
+    var host = '';
+    try { host = new URL(url).hostname.toLowerCase(); } catch (e) { host = ''; }
+    if (/(^|\.)(maps\.app\.goo\.gl|goo\.gl|g\.co)$/.test(host) || /^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|g\.co)\b/i.test(url)) {
+      return { ok: false, short: true, err: '단축 링크(maps.app.goo.gl)는 브라우저 보안(CORS) 때문에 좌표를 풀 수 없어요 — 구글 지도에서 장소를 연 뒤 주소창의 긴 주소(@좌표 포함)를 복사해 붙여넣거나, 아래 🔎 실시간 장소 검색을 이용해 주세요.' };
+    }
+    var pair = parseLatLngPair(s);
+    if (pair) return { ok: true, lat: pair.lat, lon: pair.lon, name: '', mapUrl: '', typed: true };
+    if (!host || !/(^|\.)google\.[a-z.]+$/.test(host) && !/google\.[a-z.]+\/maps/i.test(url)) {
+      return { ok: false, err: '구글 지도 주소(…google.com/maps/place/…/@위도,경도…)를 붙여넣어 주세요.' };
+    }
+    var dec = url; try { dec = decodeURIComponent(url); } catch (e) { }
+    var lat = null, lon = null, name = '';
+    var m3 = dec.match(/!3d(-?\d{1,2}(?:\.\d+)?)!4d(-?\d{1,3}(?:\.\d+)?)/);
+    if (m3) { lat = Number(m3[1]); lon = Number(m3[2]); }
+    if (lat == null) { var mAt = dec.match(/@(-?\d{1,2}(?:\.\d+)?),\s*(-?\d{1,3}(?:\.\d+)?)/); if (mAt) { lat = Number(mAt[1]); lon = Number(mAt[2]); } }
+    if (lat == null) { var mHash = dec.match(/#map=\d+(?:\.\d+)?\/(-?\d{1,2}(?:\.\d+)?)\/(-?\d{1,3}(?:\.\d+)?)/); if (mHash) { lat = Number(mHash[1]); lon = Number(mHash[2]); } }
+    var qp = {};
+    try { new URL(url).searchParams.forEach(function (v, k) { qp[k] = v; }); } catch (e2) { }
+    var qKeys = ['q', 'query', 'll', 'center', 'destination', 'daddr', 'sll', 'viewpoint'];
+    for (var qi = 0; qi < qKeys.length && lat == null; qi++) {
+      var k = qKeys[qi]; if (qp[k] == null) continue;
+      var pr = parseLatLngPair(qp[k]);
+      if (pr) { lat = pr.lat; lon = pr.lon; }
+    }
+    var mp = dec.match(/\/maps\/place\/([^\/@?#]+)/);
+    if (mp) name = cleanPlaceName(mp[1]);
+    if (!name) { var ms = dec.match(/\/maps\/search\/([^\/@?#]+)/); if (ms) name = cleanPlaceName(ms[1]); }
+    if (!name) {
+      for (var i2 = 0; i2 < qKeys.length; i2++) {
+        var vq = qp[qKeys[i2]]; if (!vq) continue;
+        if (parseLatLngPair(vq)) continue;
+        var cn = cleanPlaceName(vq);
+        if (cn) { name = cn; break; }
+      }
+    }
+    if (!validCoord(lat, lon)) {
+      return { ok: false, name: name, err: '링크에서 위도·경도 좌표(@lat,lng 또는 !3dLAT!4dLNG)를 찾지 못했습니다 — 구글 지도에서 장소를 연 뒤 주소창의 긴 주소를 복사해 붙여넣거나, 아래 🔎 실시간 장소 검색을 이용해 주세요.' };
+    }
+    return { ok: true, lat: Number(lat), lon: Number(lon), name: name, mapUrl: url };
+  }
+
+  /* =========================================================
+     ③ 실시간 장소 검색 (Nominatim + 위키백과/위키미디어 자유이용 썸네일)
+     ========================================================= */
+  function guessKind(r) {
+    var tp = String(r.type || ''), cat = String(r.category || r.class || '');
+    var all = (tp + ' ' + cat).toLowerCase();
+    if (/restaurant|cafe|fast_food|bar|pub|food_court|ice_cream|bakery|meal_takeaway|meal_delivery/.test(all)) return 'food';
+    if (/viewpoint|artwork|photo/.test(all)) return 'photo';
+    return 'spot';
+  }
+  async function enrichResult(r) {
+    var lang = 'ko', title = '';
+    if (r.wikiTag && r.wikiTag.indexOf(':') > 0) { var p = r.wikiTag.split(':'); lang = p[0] || 'ko'; title = p.slice(1).join(':'); }
+    var tryList = [];
+    if (title && lang !== 'ko') tryList.push({ lang: 'ko', title: r.name });
+    if (title) tryList.push({ lang: lang, title: title });
+    if (!title) tryList.push({ lang: 'ko', title: r.name });
+    for (var i = 0; i < tryList.length; i++) {
+      try {
+        await wikiWait();
+        var d = await fjson('https://' + tryList[i].lang + '.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(tryList[i].title), 7000);
+        if (!d || !d.extract || d.type === 'disambiguation') continue;
+        r.extract = trimExtract(d.extract, 150);
+        var th = (d.thumbnail && d.thumbnail.source) || '';
+        var orig = (d.originalimage && d.originalimage.source) || '';
+        var fn = fileFromWikiUrl(orig || th);
+        if (fn && !badFile(fn)) {
+          var inf = await commonsInfo(fn);
+          if (inf && inf.licenseOk && inf.u) r.thumb = { u: inf.u, a: inf.a, l: inf.l, p: inf.p };
+        }
+        return;
+      } catch (e) { }
+    }
+  }
+  async function doPlaceSearch(q) {
+    var u = 'https://nominatim.openstreetmap.org/search?format=jsonv2&addressdetails=1&extratags=1&namedetails=1&limit=5&accept-language=ko&q=' + encodeURIComponent(q);
+    var arr = await fjson(u, 10000);
+    if (!Array.isArray(arr)) arr = [];
+    var out = [], seenName = {};
+    arr.slice(0, 5).forEach(function (r) {
+      var ad = r.address || {};
+      var nmRaw = r.name || (r.namedetails && (r.namedetails['name:ko'] || r.namedetails.name)) || ad.tourism || ad.attraction || ad.amenity || ad.shop || String(r.display_name || '').split(',')[0];
+      var nm = String(nmRaw || q).split(';')[0].split(' / ')[0].trim().slice(0, 60);
+      var nk = nrm(nm);
+      if (!nk || seenName[nk] || !validCoord(r.lat, r.lon)) return;
+      seenName[nk] = 1;
+      out.push({
+        name: nm, display: String(r.display_name || ''), addr: String(r.display_name || '').slice(0, 140),
+        lat: Number(r.lat), lon: Number(r.lon), kind: guessKind(r), osmType: r.type || '', osmCat: r.category || r.class || '',
+        wikiTag: (r.extratags && r.extratags.wikipedia) || '', thumb: null, extract: ''
+      });
+    });
+    await Promise.all(out.slice(0, 2).map(function (r) { return enrichResult(r).catch(function () { }); }));
+    return out;
+  }
+
+  /* ---------- 검색 상태 ---------- */
+  function getSearchState(key) {
+    if (key.indexOf('dom:') === 0) {
+      var kind = key.slice(4);
+      if (!V79.domState[kind]) V79.domState[kind] = { q: '', results: [], error: '', busy: false, at: 0 };
+      return V79.domState[kind];
+    }
+    var stp = key.slice(3);
+    if (!V79.ovPanel[stp]) V79.ovPanel[stp] = { kind: defaultOvKind(stp), day: curOvDay(), q: '', results: [], error: '', busy: false, at: 0, linkMsg: null, linkRaw: '' };
+    return V79.ovPanel[stp];
+  }
+  function defaultOvKind(step) { step = String(step); return step === '4' ? 'food' : (step === '6' ? 'photo' : 'spot'); }
+  function curOvDay() {
+    try { var D = (typeof v49DayCount === 'function') ? v49DayCount() : 9; return Math.max(1, Math.min(D, Number((typeof V49 !== 'undefined' && V49 && V49.itinDay) || 1) || 1)); } catch (e) { return 1; }
+  }
+  function kindLabel(kind) {
+    return ({ spot: '🏛️ 관광명소', act: '🎢 액티비티', food: '🍜 맛집', photo: '📸 사진명소', attr: '🏛️ 관광지', })[kind] || kind;
+  }
+  function markAdded(key, name) {
+    if (!V79.added[key]) V79.added[key] = {};
+    V79.added[key][nrm(name)] = 1;
+  }
+  function isAddedDom(kind, name) {
+    if (V79.added['dom:' + kind] && V79.added['dom:' + kind][nrm(name)]) return true;
+    try { return manualListOf(kind).some(function (m) { return nrm(m.name) === nrm(name); }); } catch (e) { return false; }
+  }
+  function isAddedOv(stepKey, name) {
+    if (V79.added[stepKey] && V79.added[stepKey][nrm(name)]) return true;
+    try { return (V49.picks || []).some(function (p) { return nrm(p.name) === nrm(name); }) || (V49.itin || []).some(function (x) { return nrm(x.place) === nrm(name); }); } catch (e) { return false; }
+  }
+  function nowOvStepKey() { return 'ov:' + ((typeof V49 !== 'undefined' && V49 && V49.step) || 3); }
+
+  function resultCardHTML(key, r, i, ov) {
+    var st = getSearchState(key);
+    var kind = ov ? (st.kind || 'spot') : key.slice(4);
+    var added = ov ? isAddedOv(key, r.name) : isAddedDom(kind, r.name);
+    var thumb = r.thumb
+      ? '<div class="v79-cthumb"><img src="' + esc(r.thumb.u) + '" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="try{v79ThumbFail(this)}catch(e){}"><span class="v79-cthumb-ph" hidden>🖼️</span></div>'
+      : '<div class="v79-cthumb v79-noimg"><span aria-hidden="true">🖼️</span></div>';
+    var credit = r.thumb ? '<a class="v79-ccap" href="' + esc(r.thumb.p) + '" target="_blank" rel="noopener noreferrer" title="사진 출처 · ' + esc(r.thumb.a) + ' · ' + esc(r.thumb.l) + '">사진: ' + esc(r.thumb.a) + ' · ' + esc(r.thumb.l) + '</a>' : '';
+    var acts;
+    if (ov) {
+      var day = st.day || curOvDay();
+      acts = (added ? '<span class="v79-added">✓ 담김</span>' : '') +
+        '<button type="button" class="v79-btn" data-v79-ovpick="' + key + ':' + i + '">+ 내 목록</button>' +
+        '<button type="button" class="v79-btn primary" data-v79-ovitin="' + key + ':' + i + '">+ 일정에 추가 (DAY ' + day + ')</button>';
+    } else {
+      acts = (added ? '<span class="v79-added">✓ 담김</span>' : '') + '<button type="button" class="v79-btn primary" data-v79-dadd="' + kind + ':' + i + '">+ 일정에 추가</button><span class="v79-actnote">등록 즉시 8 일정·코스·지도에 자동 배치</span>';
+    }
+    var gm = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(r.lat + ',' + r.lon);
+    return '<article class="v79-card' + (added ? ' added' : '') + '" data-v79-card="' + esc(key + ':' + i) + '">' + thumb +
+      '<div class="v79-cbody"><div class="v79-ctop"><b class="v79-cname">' + esc(r.name) + '</b><span class="v79-ckind">' + esc(kindLabel(kind)) + '</span></div>' +
+      (r.extract ? '<div class="v79-cdesc">' + esc(r.extract) + '</div>' : '') +
+      '<div class="v79-caddr">' + esc(r.addr) + '</div>' +
+      '<div class="v79-ccoord">📍 ' + r.lat.toFixed(6) + ', ' + r.lon.toFixed(6) + ' <a href="' + gm + '" target="_blank" rel="noopener noreferrer">구글 지도에서 보기</a></div>' + credit +
+      '<div class="v79-cact">' + acts + '</div></div></article>';
+  }
+  function renderSearchResults(key) {
+    var el = document.querySelector('[data-v79-results="' + key + '"]'); if (!el) return;
+    var st = getSearchState(key);
+    if (key.indexOf('ov:') === 0) {
+      var sel = document.querySelector('[data-v79-kindsel="' + key.slice(3) + '"]'); if (sel && st.kind) sel.value = st.kind;
+      var dsel = document.querySelector('[data-v79-daysel="' + key.slice(3) + '"]'); if (dsel && st.day) dsel.value = String(st.day);
+    }
+    if (st.busy) { el.innerHTML = '<div class="v79-res-msg">⏳ OpenStreetMap에서 장소를 찾는 중…</div>'; return; }
+    if (st.error) { el.innerHTML = '<div class="v79-res-msg warn">⚠️ ' + esc(st.error) + '</div>'; return; }
+    if (!st.results || !st.results.length) { el.innerHTML = ''; return; }
+    var ov = key.indexOf('ov:') === 0;
+    var html = '<div class="v79-res-head">🔎 「' + esc(st.q) + '」 검색 결과 ' + st.results.length + '곳 — 카드의 버튼을 누르면 위도·경도와 함께 담깁니다</div>';
+    st.results.forEach(function (r, i) { html += resultCardHTML(key, r, i, ov); });
+    el.innerHTML = html;
+  }
+
+  /* ---------- 검색 실행 ---------- */
+  function onSearchGo(key) {
+    var inp = document.querySelector('[data-v79-q="' + key + '"]');
+    var q = inp ? String(inp.value || '').trim() : '';
+    var st = getSearchState(key);
+    if (!q) {
+      st.error = '검색어를 입력해 주세요. 예: 도쿄 타워, 오사카성'; st.results = []; st.busy = false;
+      renderSearchResults(key); if (inp) inp.focus(); return;
+    }
+    if (st.busy) return;
+    st.busy = true; st.q = q; st.error = ''; st.results = [];
+    renderSearchResults(key);
+    doPlaceSearch(q).then(function (arr) {
+      st.busy = false; st.results = arr; st.at = Date.now();
+      if (!arr.length) st.error = '검색 결과가 없습니다 — 다른 이름으로 검색해 보세요. (예: 영문 이름·건물 이름)';
+      renderSearchResults(key);
+    }, function () {
+      st.busy = false;
+      st.error = '검색하지 못했습니다 — 인터넷 연결을 확인한 뒤 다시 시도해 주세요.';
+      renderSearchResults(key);
+    });
+  }
+
+  /* ---------- 국내: 결과 담기 ---------- */
+  function domAddPlace(kind, r) {
+    if (typeof CITY === 'undefined' || !CITY) { try { showToast('먼저 여행지를 골라 주세요.', true); } catch (e) { } return false; }
+    var list = manualListOf(kind);
+    if (list.some(function (m) { return nrm(m.name) === nrm(r.name); })) {
+      markAdded('dom:' + kind, r.name);
+      try { showToast('이미 ' + (MANUAL_KIND_LABEL[kind] || kind) + ' 목록에 있는 장소입니다: ' + r.name, true); } catch (e0) { }
+      return false;
+    }
+    var ids = MANUAL_INPUT_IDS[kind]; if (!ids) return false;
+    var nameEl = document.getElementById(ids.name); if (!nameEl) return false;
+    nameEl.value = String(r.name || '').slice(0, 40);
+    var descEl = ids.desc ? document.getElementById(ids.desc) : null;
+    if (descEl) descEl.value = String(r.addr || r.extract || '').slice(0, 80);
+    var amtEl = document.getElementById(ids.amt); if (amtEl) amtEl.value = '';
+    V79.pendingDom[kind] = { lat: r.lat, lon: r.lon, name: r.name, url: '', source: 'nominatim', photo: r.thumb || null, extract: r.extract || '', addr: r.addr || '' };
+    var ok = false;
+    try { ok = addManual(kind); } catch (e1) { ok = false; }
+    if (ok) {
+      markAdded('dom:' + kind, r.name);
+      try { showToast('📍 「' + r.name + '」을(를) ' + (MANUAL_KIND_LABEL[kind] || kind) + '로 담았습니다 — 8 일정·코스 타임라인과 지도 핀·거리 계산에 바로 반영했습니다.'); } catch (e2) { }
+    }
+    return ok;
+  }
+  function onDomAdd(btn) {
+    var p = String(btn.getAttribute('data-v79-dadd') || '').split(':');
+    var kind = p[0], idx = Number(p[1]);
+    var key = 'dom:' + kind; var st = V79.domState[kind];
+    var r = st && st.results && st.results[idx]; if (!r) return;
+    domAddPlace(kind, r);
+    renderSearchResults(key);
+  }
+
+  /* ---------- 해외: 동적 좌표 저장 · 결과 담기 ---------- */
+  function setOvCoord(cid, name, lat, lon, meta) {
+    if (!cid || !name || !validCoord(lat, lon)) return;
+    try {
+      var G = window.V78_OV_GEO || (window.V78_OV_GEO = {});
+      if (!G[cid] || typeof G[cid] !== 'object') G[cid] = {};
+      G[cid][name] = { lat: nlat(lat), lon: nlon(lon) };
+    } catch (e) { }
+    V79.geo[cid + '|' + name] = { lat: nlat(lat), lon: nlon(lon), src: (meta && meta.source) || 'nominatim', at: Date.now() };
+    saveGeo();
+  }
+  function onOvResultAct(btn, mode) {
+    var raw = String(btn.getAttribute(mode === 'pick' ? 'data-v79-ovpick' : 'data-v79-ovitin') || '');
+    var parts = raw.split(':');
+    var step = parts[1], idx = Number(parts[2]);
+    var key = 'ov:' + step;
+    var st = V79.ovPanel[step]; var r = st && st.results && st.results[idx]; if (!r) return;
+    var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null; if (!m) return;
+    var kind = st.kind || defaultOvKind(step), day = st.day || curOvDay();
+    var D = v49DayCount(); day = Math.max(1, Math.min(D, day));
+    setOvCoord(m.id, r.name, r.lat, r.lon, { source: 'nominatim' });
+    savePlaceMeta('ov:' + m.id + '|' + r.name, { lat: nlat(r.lat), lon: nlon(r.lon), url: '', photo: r.thumb || null, extract: r.extract || '', addr: r.addr || '', source: 'nominatim' });
+    markAdded(key, r.name);
+    if (mode === 'pick') {
+      if ((V49.picks || []).some(function (p) { return nrm(p.name) === nrm(r.name); })) {
+        try { showToast('이미 내 목록에 있습니다: ' + r.name, true); } catch (e0) { }
+        if (typeof v49RenderStep === 'function') v49RenderStep();
+      } else {
+        try { window.v49AddPick(kind, r.name, 0, ''); } catch (e1) { }
+      }
+    } else {
+      try {
+        var okAdd = window.__pt77 && window.__pt77.cards && window.__pt77.cards.addToItin ? window.__pt77.cards.addToItin(kind, r.name, day, 0) : false;
+        if (!okAdd && typeof v49RenderStep === 'function') v49RenderStep();
+      } catch (e2) { try { if (typeof v49RenderStep === 'function') v49RenderStep(); } catch (e3) { } }
+    }
+  }
+
+  /* ---------- 링크 붙여넣기 처리 ---------- */
+  function setLinkMsg(key, text, cls, raw) {
+    var ov = key.indexOf('ov:') === 0;
+    if (ov) { var st = V79.ovPanel[key.slice(3)]; if (st) { if (!st) return; st.linkMsg = { text: text, cls: cls || '' }; if (raw !== undefined && cls !== 'warn') st.linkRaw = raw || ''; } }
+    var el = document.querySelector('[data-v79-linkmsg="' + key + '"]');
+    if (el) { el.textContent = text || ''; el.className = 'v79-msg' + (cls ? ' ' + cls : ''); }
+  }
+  function onLinkGo(key) {
+    var inp = document.querySelector('[data-v79-link="' + key + '"]');
+    var raw = inp ? inp.value : '';
+    var res = v79ParseGmap(raw);
+    var parts = key.split(':'), scope = parts[0], kind = parts[1];
+    if (!res.ok) { setLinkMsg(key, '⚠️ ' + (res.err || '링크를 해석하지 못했습니다.'), 'warn'); return; }
+    if (scope === 'dom') {
+      var ids = MANUAL_INPUT_IDS[kind]; if (!ids) return;
+      var nameEl = document.getElementById(ids.name);
+      if (res.name && nameEl) nameEl.value = res.name.slice(0, 40);
+      var nm = res.name || (nameEl ? String(nameEl.value || '').trim() : '');
+      V79.pendingDom[kind] = { lat: res.lat, lon: res.lon, name: res.name || nm, url: res.mapUrl || '', source: 'gmaps' };
+      setLinkMsg(key, '✅ ' + (nm ? '「' + nm + '」 · ' : '') + '📍 ' + res.lat.toFixed(6) + ', ' + res.lon.toFixed(6) + ' 확인 — ' + (kind === 'food' ? '식당명' : kind === 'photo' ? '장소명' : '관광지명') + ' 칸에 채웠어요. [+ 등록]을 누르면 8 일정·코스 타임라인과 지도 핀·거리 계산에 바로 반영됩니다.' + (nm ? '' : ' (링크에 장소명이 없어 이름을 직접 적어 주세요)'), nm ? 'ok' : 'warn', raw);
+      try { if (!nm && nameEl) nameEl.focus(); else { var amt = document.getElementById(ids.amt); if (amt) amt.focus(); } } catch (e) { }
+    } else {
+      var stp = key.slice(3);
+      var st = V79.ovPanel[stp] || (V79.ovPanel[stp] = { kind: defaultOvKind(stp), day: curOvDay(), q: '', results: [], error: '', busy: false, at: 0, linkMsg: null, linkRaw: '' });
+      var pn = document.getElementById('v49PickName'); if (pn && res.name) pn.value = res.name.slice(0, 60);
+      var pk = document.getElementById('v49PickKind');
+      if (pk) { var want = st.kind || defaultOvKind(stp); var hasOpt = false; for (var oi = 0; oi < pk.options.length; oi++) { if (pk.options[oi].value === want) hasOpt = true; } if (hasOpt) pk.value = want; }
+      var nm2 = res.name || '';
+      var pk2 = pk ? pk.value : (st.kind || defaultOvKind(stp));
+      V79.pendingOvName = nm2;
+      V79.pendingOv[nrm(nm2) || '__noname__'] = { lat: res.lat, lon: res.lon, name: nm2, url: res.mapUrl || '', source: 'gmaps', autoItin: true, day: st.day || curOvDay(), kind: pk2 };
+      var dayNow = st.day || curOvDay();
+      setLinkMsg(key, '✅ ' + (nm2 ? '「' + nm2 + '」 · ' : '') + '📍 ' + res.lat.toFixed(6) + ', ' + res.lon.toFixed(6) + ' 확인 — 아래 이름 칸에 채웠어요. [+ 내 목록에 추가]를 누르면 내 목록과 DAY ' + dayNow + ' 일정·8 타임라인·지도 핀·거리 계산에 함께 들어갑니다.' + (nm2 ? '' : ' (링크에 장소명이 없어 이름을 직접 적어 주세요)'), nm2 ? 'ok' : 'warn', raw);
+      try { if (!nm2 && pn) pn.focus(); } catch (e2) { }
+    }
+  }
+
+  /* ---------- 해외 패널 주입 (3·4·6단계) ---------- */
+  function ovPanelHTML(step, st) {
+    var key = 'ov:' + step;
+    var kinds = step === '3' || step === 3 ? [['spot', '🏛️ 관광명소'], ['act', '🎢 액티비티·투어']] : ((step === '4' || step === 4) ? [['food', '🍜 맛집']] : [['photo', '📸 사진명소']]);
+    var D = (typeof v49DayCount === 'function') ? v49DayCount() : 9;
+    var kindOpts = kinds.map(function (k) { return '<option value="' + k[0] + '"' + (k[0] === st.kind ? ' selected' : '') + '>' + esc(k[1]) + '</option>'; }).join('');
+    var dayOpts = ''; for (var d = 1; d <= D; d++) dayOpts += '<option value="' + d + '"' + (d === st.day ? ' selected' : '') + '>DAY ' + d + '</option>';
+    var ph = (step === '4' || step === 4) ? '예: 오사카 타코야키, 도쿄 스시' : ((step === '6' || step === 6) ? '예: 오사카성 해자 앞' : '예: 도쿄 타워, 오사카성');
+    var idk = String(step);
+    return '<div class="v79-panel v79-ov" data-v79-panel="' + key + '" data-v79-kind="' + esc(st.kind) + '">' +
+      '<div class="v79-sub"><div class="v79-lbl">🔗 구글 지도 링크 붙여넣기 <span>구글 지도에서 「공유 → 링크 복사」한 긴 주소를 붙여넣으면 장소명·위도·경도를 아래 이름 칸에 자동으로 채웁니다</span></div>' +
+      '<div class="v79-inrow"><input id="v79Link_' + idk + '" class="v79-in" data-v79-link="' + key + '" type="text" maxlength="1200" inputmode="url" placeholder="예: https://www.google.com/maps/place/…/@35.6586,139.7454,17z" autocomplete="off" spellcheck="false" aria-label="구글 지도 링크 붙여넣기"><button type="button" class="btn sm" data-v79-linkgo="' + key + '">링크에서 채우기</button></div>' +
+      '<div class="v79-msg" data-v79-linkmsg="' + key + '" aria-live="polite"></div></div>' +
+      '<div class="v79-sub"><div class="v79-lbl">🔎 실시간 장소 검색해서 담기 <span>OpenStreetMap 위치·좌표 + 위키백과 요약·위키미디어 자유이용 사진(있을 때만)</span></div>' +
+      '<div class="v79-ovopts"><label>종류 <select class="v79-sel" data-v79-kindsel="' + idk + '" aria-label="담을 종류">' + kindOpts + '</select></label><label>일정 DAY <select class="v79-sel" data-v79-daysel="' + idk + '" aria-label="일정에 추가할 DAY">' + dayOpts + '</select></label></div>' +
+      '<div class="v79-inrow"><input id="v79Q_' + idk + '" class="v79-in" data-v79-q="' + key + '" type="search" maxlength="80" placeholder="' + esc(ph) + '" autocomplete="off" spellcheck="false" aria-label="실시간 장소 검색어"><button type="button" class="btn sm primary" data-v79-searchgo="' + key + '">🔎 검색</button></div>' +
+      '<div class="v79-results" data-v79-results="' + key + '" aria-live="polite"></div>' +
+      '<div class="v79-credit">위치·좌표 © OpenStreetMap contributors (Nominatim) · 사진: Wikimedia Commons 자유이용(CC0·CC BY·CC BY-SA·PD)만 · 검색은 버튼을 누를 때 1회만 요청합니다</div></div></div>';
+  }
+  function injectOvPanel(step, m) {
+    var body = document.getElementById('v49Body'); if (!body) return;
+    var stepKey = 'ov:' + step;
+    if (body.querySelector('[data-v79-panel="' + stepKey + '"]')) { renderSearchResults(stepKey); return; }
+    var st = V79.ovPanel[step];
+    if (!st) st = V79.ovPanel[step] = { kind: defaultOvKind(step), day: curOvDay(), q: '', results: [], error: '', busy: false, at: 0, linkMsg: null, linkRaw: '' };
+    var D = (typeof v49DayCount === 'function') ? v49DayCount() : 9;
+    if (!(st.day >= 1 && st.day <= D)) st.day = curOvDay();
+    if (!st.kind) st.kind = defaultOvKind(step);
+    var anchor = null, subs = body.querySelectorAll('.v49-subh');
+    for (var i = 0; i < subs.length; i++) { if (String(subs[i].textContent || '').indexOf('직접 추가') >= 0) { anchor = subs[i]; break; } }
+    var wrap = document.createElement('div'); wrap.innerHTML = ovPanelHTML(step, st);
+    var node = wrap.firstElementChild;
+    if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(node, anchor);
+    else { var pan = body.querySelector('.v49-panel') || body; pan.appendChild(node); }
+    var inp = node.querySelector('[data-v79-q]'); if (inp && st.q) inp.value = st.q;
+    var lin = node.querySelector('[data-v79-link]'); if (lin && st.linkRaw) lin.value = st.linkRaw;
+    if (st.linkMsg) { var lm = node.querySelector('[data-v79-linkmsg="' + stepKey + '"]'); if (lm) { lm.textContent = st.linkMsg.text; lm.className = 'v79-msg ' + (st.linkMsg.cls || ''); } }
+    renderSearchResults(stepKey);
+  }
+
+  /* =========================================================
+     기존 함수 래퍼 훅 (등록 시 좌표 부착 · 지도 반영 · 화면 마운트)
+     ========================================================= */
+  function findPendingOv(name) {
+    var k = nrm(name);
+    if (V79.pendingOv[k]) return V79.pendingOv[k];
+    var pn = nrm(V79.pendingOvName);
+    if (pn && pn === k) {
+      var keys = Object.keys(V79.pendingOv);
+      for (var i = 0; i < keys.length; i++) { if (keys[i] === '__noname__' || keys[i] === pn) return V79.pendingOv[keys[i]]; }
+    }
+    return null;
+  }
+  function applyDomMeta(kind, m, st) {
+    if (st.lat != null && st.lon != null && validCoord(st.lat, st.lon)) { m.lat = nlat(st.lat); m.lon = nlon(st.lon); m.src = st.source || 'v79'; }
+    if (st.url) m.url = st.url;
+    if (st.addr) m.addr = st.addr;
+    if (st.photo) m.photo = st.photo;
+    if (st.extract) m.extract = st.extract;
+    try { savePlaceMeta('dom:' + CITY.id + '|' + m.name, { lat: m.lat, lon: m.lon, url: st.url || '', addr: st.addr || '', photo: st.photo || null, extract: st.extract || '', source: st.source || 'gmaps' }); } catch (e) { }
+  }
+  function wrapAddManual() {
+    if (typeof window.addManual !== 'function' || window.__v79AddManualWrapped) return;
+    window.__v79AddManualWrapped = true;
+    var orig = window.addManual;
+    window.addManual = function (kind) {
+      var before = 0;
+      try { before = manualListOf(kind).length; } catch (e) { }
+      var ok = orig.apply(this, arguments);
+      if (ok) {
+        try {
+          var st = V79.pendingDom[kind];
+          if (st) {
+            var l2 = manualListOf(kind);
+            var m = l2.length > before ? l2[l2.length - 1] : null;
+            if (m && (!st.name || !nrm(st.name) || nrm(st.name) === nrm(m.name))) {
+              applyDomMeta(kind, m, st);
+              delete V79.pendingDom[kind];
+              if (typeof renderManualItems === 'function') renderManualItems();
+              if (typeof refreshPlanUI === 'function') refreshPlanUI();
+            } else {
+              delete V79.pendingDom[kind];
+            }
+          }
+        } catch (e) { try { console.warn('[v79 dom add]', e); } catch (e2) { } }
+      }
+      return ok;
+    };
+  }
+  function wrapItemSpot() {
+    if (typeof window.itemSpot !== 'function' || window.__v79ItemSpotWrapped) return;
+    window.__v79ItemSpotWrapped = true;
+    var orig = window.itemSpot;
+    window.itemSpot = function (kind, idx) {
+      var sp = orig.apply(this, arguments);
+      try {
+        if (sp && Number(idx) >= MANUAL_BASE && (kind === 'food' || kind === 'photo')) {
+          var m = manualBySlot(kind, idx);
+          if (m && validCoord(m.lat, m.lon)) {
+            sp.lat = Number(m.lat); sp.lon = Number(m.lon); sp.hasCoord = true;
+            try { sp.zone = (typeof nearestZone === 'function') ? nearestZone({ lat: sp.lat, lon: sp.lon }) : sp.zone; } catch (e0) { }
+          }
+        }
+      } catch (e) { }
+      return sp;
+    };
+  }
+  function wrapAddPick() {
+    if (typeof window.v49AddPick !== 'function' || window.__v79AddPickWrapped) return;
+    window.__v79AddPickWrapped = true;
+    var orig = window.v49AddPick;
+    window.v49AddPick = function (kind, name, cost, memo) {
+      var ok = orig.apply(this, arguments);
+      if (ok) {
+        try {
+          var nm = String(name || '').trim().slice(0, 60);
+          var p = findPendingOv(nm);
+          var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
+          if (p && m && m.type === 'ov') {
+            setOvCoord(m.id, nm, p.lat, p.lon, { source: p.source || 'gmaps' });
+            savePlaceMeta('ov:' + m.id + '|' + nm, { lat: nlat(p.lat), lon: nlon(p.lon), url: p.url || '', addr: p.addr || '', photo: p.photo || null, extract: p.extract || '', source: p.source || 'gmaps' });
+            var key = nrm(nm); delete V79.pendingOv[key]; delete V79.pendingOv['__noname__']; V79.pendingOvName = '';
+            if (p.autoItin) {
+              try {
+                var day = p.day || curOvDay();
+                if (window.__pt77 && window.__pt77.cards && window.__pt77.cards.addToItin) window.__pt77.cards.addToItin(kind, nm, day, cost || 0);
+              } catch (e1) { }
+            }
+          }
+        } catch (e) { try { console.warn('[v79 addPick]', e); } catch (e2) { } }
+      }
+      return ok;
+    };
+  }
+  function wrapShowSection() {
+    /* 8 일정·코스 탭이 숨겨진 상태(3 관광명소에서 바로 추가 등)에서 지도가 먼저 그려지면
+       컨테이너 크기가 0이라 fitBounds 가 세계 지도로 맞춰진다. 탭이 보이게 되면 한 번 다시 맞춘다. */
+    if (typeof window.showSection !== 'function' || window.__v79ShowSecWrapped) return;
+    window.__v79ShowSecWrapped = true;
+    var orig = window.showSection;
+    window.showSection = function (id) {
+      var r = orig.apply(this, arguments);
+      try {
+        if (id === 's7') {
+          setTimeout(function () {
+            try { if (typeof cmState !== 'undefined' && cmState.map && typeof renderCourseMapBox === 'function') renderCourseMapBox(); } catch (e0) { }
+          }, 90);
+        }
+      } catch (e) { }
+      return r;
+    };
+  }
+  function wrapRenderers() {
+    try {
+      if (typeof window.renderIntro === 'function' && !window.__v79RenderIntroWrapped) {
+        window.__v79RenderIntroWrapped = true;
+        var ori = window.renderIntro;
+        window.renderIntro = function () { var r = ori.apply(this, arguments); try { afterDomIntro(); } catch (e) { } return r; };
+      }
+    } catch (e) { }
+    try {
+      if (typeof window.loadWeather === 'function' && !window.__v79LoadWeatherWrapped) {
+        window.__v79LoadWeatherWrapped = true;
+        var olw = window.loadWeather;
+        window.loadWeather = function () {
+          try { if (typeof CITY !== 'undefined' && CITY && CITY.custom) return domCustomWeather(); } catch (e) { }
+          return olw.apply(this, arguments);
+        };
+      }
+    } catch (e2) { }
+    try {
+      if (typeof window.v49RenderStep === 'function' && !window.__v79StepWrapped) {
+        window.__v79StepWrapped = true;
+        var ors = window.v49RenderStep;
+        window.v49RenderStep = function () {
+          var r = ors.apply(this, arguments);
+          try { afterOvRender(); } catch (e3) { }
+          return r;
+        };
+      }
+    } catch (e4) { }
+  }
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var lg = t.closest('[data-v79-linkgo]'); if (lg) { e.preventDefault(); onLinkGo(lg.getAttribute('data-v79-linkgo')); return; }
+    var sg = t.closest('[data-v79-searchgo]'); if (sg) { e.preventDefault(); onSearchGo(sg.getAttribute('data-v79-searchgo')); return; }
+    var da = t.closest('[data-v79-dadd]'); if (da) { e.preventDefault(); onDomAdd(da); return; }
+    var op = t.closest('[data-v79-ovpick]'); if (op) { e.preventDefault(); onOvResultAct(op, 'pick'); return; }
+    var oi = t.closest('[data-v79-ovitin]'); if (oi) { e.preventDefault(); onOvResultAct(oi, 'itin'); return; }
+    var rf = t.closest('[data-v79-live-refresh]');
+    if (rf) {
+      e.preventDefault();
+      var scope = rf.getAttribute('data-v79-live-refresh') || 'dom';
+      var d = curDest(scope);
+      if (d) { ensureLive(scope, d.cid, d.name, true); if (scope === 'dom') { var c = $('wxStatus'); if (c) c.textContent = '실시간 정보를 새로 불러오는 중…'; } }
+      return;
+    }
+  }, false);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var t = e.target; if (!t || !t.getAttribute) return;
+    if (t.getAttribute('data-v79-link') != null) { e.preventDefault(); onLinkGo(t.getAttribute('data-v79-link')); }
+    else if (t.getAttribute('data-v79-q') != null) { e.preventDefault(); onSearchGo(t.getAttribute('data-v79-q')); }
+  }, false);
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.getAttribute) return;
+    var ks = t.getAttribute('data-v79-kindsel');
+    if (ks != null) {
+      var st = V79.ovPanel[ks];
+      if (st) { st.kind = t.value || defaultOvKind(ks); renderSearchResults('ov:' + ks); }
+      return;
+    }
+    var ds = t.getAttribute('data-v79-daysel');
+    if (ds != null) {
+      var st2 = V79.ovPanel[ds];
+      if (st2) { st2.day = Math.max(1, Math.min((typeof v49DayCount === 'function' ? v49DayCount() : 9), Number(t.value) || 1)); renderSearchResults('ov:' + ds); }
+      return;
+    }
+  }, false);
+
+  /* ---------- 초기화 ---------- */
+  initStores();
+  wrapRenderers();
+  wrapAddManual();
+  wrapItemSpot();
+  wrapAddPick();
+  wrapDayStartPoint();
+  wrapShowSection();
+  /* DOMContentLoaded 뒤에도 한 번 더 확인(스크립트 실행 순서 차이 대비) */
+  try { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { wrapRenderers(); wrapAddManual(); wrapItemSpot(); wrapAddPick(); wrapDayStartPoint(); wrapShowSection(); }, { once: true }); } catch (e) { }
+
+  /* ---------- 테스트 · 진단용 API ---------- */
+  V79.parseGmap = v79ParseGmap;
+  V79.search = doPlaceSearch;
+  V79.ensureLive = ensureLive;
+  V79.domAdd = domAddPlace;
+  V79.ovAddPick = function (step, idx, day) { var st = V79.ovPanel[step]; if (st) { if (day) st.day = day; } };
+  V79.liveState = function (scope, cid, name) { var d = curDest(scope || 'dom'); if (!cid && d) { cid = d.cid; name = name || d.name; } return V79.live[destKey(scope || 'dom', cid, name)] || null; };
+  V79.geoOf = function (cid, name) { try { var G = window.V78_OV_GEO || {}; return (G[cid] && G[cid][name]) || null; } catch (e) { return null; } };
+  V79.state = function () {
+    var d = curDest('dom'), o = curDest('ov');
+    return { version: 'v79', dom: d, ov: o, liveKeys: Object.keys(V79.live), loading: Object.keys(V79.loading), geo: Object.keys(V79.geo).length, pendingDom: Object.keys(V79.pendingDom), pendingOv: Object.keys(V79.pendingOv) };
+  };
+  window.__pt79 = V79;
 })();
 
 </script>
