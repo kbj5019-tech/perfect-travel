@@ -30630,11 +30630,17 @@ window.V77_OV_IMG = V77_OV_IMG;
       showToast('이미 일정에 담긴 항목입니다 — DAY ' + v49Int(dup.day, 1, D) + ' 타임라인을 확인하세요.', true);
       return false;
     }
-    var itKind = (kind === 'food') ? 'meal' : (kind === 'photo' ? 'photo' : 'visit');
+    var itKind = (kind === 'food') ? 'meal' : 'visit';
     var dwell = (kind === 'food') ? 60 : 90;
     var time = v77NextTime(day, dwell);
+    var beforeIds = {}; (V49.itin || []).forEach(function (x) { beforeIds[x.id] = 1; });
     var ok = v49AddItin({ day: day, time: time, kind: itKind, place: name, dwell: dwell, memo: '' });
     if (!ok) return false;
+    /* v49AddItin 은 visit/meal/rest/move 만 허용하므로 사진명소는 kind='photo' 로 표시 */
+    if (kind === 'photo') {
+      var fresh = (V49.itin || []).find(function (x) { return !beforeIds[x.id]; });
+      if (fresh) fresh.kind = 'photo';
+    }
     try { v49Persist(); } catch (e2) { }
     if (typeof v49RenderStep === 'function') v49RenderStep();
     try { if (typeof v49AfterStateChange === 'function') v49AfterStateChange(); } catch (e3) { }
