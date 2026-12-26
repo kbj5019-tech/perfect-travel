@@ -3381,6 +3381,52 @@ body.overseas-mode .v76-direct{display:none!important;}
         </div>
         <button type="button" class="tb-reset" id="btnResetTripInputs" aria-label="현재 화면에 입력한 내용만 초기화 (저장된 여행 목록은 그대로 유지)" title="현재 화면에 입력한 내용만 초기화합니다 — 저장된 여행 목록은 그대로 안전하게 남아 있어요">입력 초기화</button>
       </div>
+      <!-- v89 (#26803) — 1번(출발지 ~ 여행지 + 직접 입력/등록)을 📅 여행 날짜 위로 이동 (국내·해외 공통) -->
+      <h1 class="rb-title" id="rbTitle">
+        <span class="rb-part from">
+          <span class="ic" aria-hidden="true">🚩</span>
+          <span class="rb-selectwrap">
+            <label class="sr-only" for="originSelect">출발지 선택</label>
+            <select id="originSelect" aria-label="출발지 선택"></select>
+          </span>
+        </span>
+        <span class="rb-tilde" aria-hidden="true">~</span>
+        <span class="rb-part to">
+          <span class="ic" aria-hidden="true" id="cityIcon">🏛️</span>
+          <span class="rb-selectwrap rb-regionwrap">
+            <label class="sr-only" for="regionSelect">권역 선택</label>
+            <select id="regionSelect" class="rb-region-sel" aria-label="권역 선택 (수도권·강원·충청·전라·경상·제주)"></select>
+          </span>
+          <span class="rb-divider" aria-hidden="true">›</span>
+          <span class="rb-selectwrap rb-citywrap">
+            <label class="sr-only" for="citySelect">시·군 선택</label>
+            <select id="citySelect" aria-label="시·군 선택"></select>
+          </span>
+        </span>
+      </h1>
+      <div class="v76-direct" id="v76DirectRow">
+        <label class="sr-only" for="v76DirectName">목록에 없는 국내 여행지 직접 입력</label>
+        <input id="v76DirectName" type="text" maxlength="20" placeholder="목록에 없는 국내 여행지 직접 입력 (예: 울진, 정선)" autocomplete="off" spellcheck="false" aria-describedby="v76DirectNote">
+        <button type="button" id="v76DirectReg">＋ 등록</button>
+      </div>
+      <p class="v76-direct-note" id="v76DirectNote">24개 시·군 목록에 없는 곳도 이름을 등록하면 <b>1~9단계·경비·최종 보고서·저장</b>을 그대로 쓸 수 있어요. (기본 자료가 없는 곳은 직접 추가)</p>
+      <!-- v89 (#26803) — 1번 (해외 출발지 ~ 해외 여행지 선택 줄) -->
+      <div class="v75-ovroute" id="v75OvRoute" aria-label="해외 출발지와 여행지 선택">
+        <h1 class="rb-title v75-ov-title" id="v75OvRouteTitle">
+          <span class="v75-ov-part"><span class="ic" aria-hidden="true">🚩</span><label class="sr-only" for="v75OvOrigin">출발지 선택</label><select id="v75OvOrigin" aria-label="출발지 선택"></select></span>
+          <span class="v75-ov-tilde" aria-hidden="true">~</span>
+          <span class="v75-ov-part"><span class="ic" aria-hidden="true">🌍</span><label class="sr-only" for="v75OvCity">해외 여행지 선택</label><select id="v75OvCity" aria-label="해외 여행지 선택 (36개 도시)"></select></span>
+        </h1>
+        <p class="v75-ov-note">🌍 해외 36개 도시 — 여행지를 고르면 <b>1~9단계</b>(기본정보·날씨·관광명소·맛집·숙박·사진명소·교통·일정·경비)가 그 도시로 바로 이어집니다. 조건으로 찾으려면 아래 <b>1 기본정보</b>의 도시 목록에서 <b>계절·권역·검색</b>으로 좁혀 보세요.</p>
+      </div>
+      <!-- v89 (#26803) — 2번(출발지 빠른 선택 칩 + 직접 입력 [적용])을 📅 여행 날짜 위로 이동 -->
+      <div class="origin-chips" id="originChips" role="group" aria-label="출발지 빠른 선택"></div>
+      <div class="origin-row">
+        <input id="originInput" type="text" placeholder="직접 입력 (예: 인천, 원주, 김해)" aria-label="출발지 직접 입력" autocomplete="off">
+        <button type="button" id="originApply">적용</button>
+      </div>
+      <div class="origin-sum" id="originSummary" aria-live="polite"></div>
+      <div class="origin-note" id="originNote"></div>
       <div class="tb-row">
         <label for="tripStart">📅 여행 날짜</label>
         <input type="date" id="tripStart" aria-label="여행 시작일">
@@ -3427,7 +3473,7 @@ body.overseas-mode .v76-direct{display:none!important;}
     <section class="routebar" aria-labelledby="rbTitle">
       <div class="v67-rb-head">
         <h2 class="v67-rb-title">📍 여행지 고르기</h2>
-        <span class="v67-rb-sub">조건으로 추천받으면 아래 여행지가 자동으로 채워집니다 — 이미 정했으면 아래에서 권역 › 시·군을 고르세요</span>
+        <span class="v67-rb-sub">조건으로 추천받으면 위 🧳 내 여행의 여행지가 자동으로 채워집니다 — 이미 정했으면 위에서 출발지·여행지를 고르세요</span>
       </div>
       <!-- v68 — 위: 접이식 [조건으로 추천받기] → 아래: 출발지 ~ 여행지 최종 선택(순서 교체) -->
       <!-- v67 — 접이식 [조건으로 추천받기]: 동행 · 어떤 여행? · 예산 · 계절로 24개 시·군(해외 모드 36개 도시)을 실시간 추천 -->
@@ -3435,7 +3481,7 @@ body.overseas-mode .v76-direct{display:none!important;}
         <details class="v67-reco" id="v67RecoBox">
           <summary><span id="v67RecoLabel">✨ 조건으로 추천받기</span><span class="v67-reco-count" id="v67RecoCount"></span></summary>
           <div class="v67-reco-body">
-            <p class="v67-reco-hint">조건을 고르면 바로 아래 <b>여행지</b>가 그 도시로 자동 선택되고 이 추천창은 접힙니다. 직접 고르려면 아래 출발지 ~ 여행지에서 권역 › 시·군을 고르세요.</p>
+            <p class="v67-reco-hint">조건을 고르면 바로 위 🧳 내 여행의 <b>여행지</b>가 그 도시로 자동 선택되고 이 추천창은 접힙니다. 직접 고르려면 위 출발지 ~ 여행지에서 권역 › 시·군을 고르세요.</p>
             <label class="sr-only" for="v67RecoQ">추천 여행지 검색</label>
             <input id="v67RecoQ" class="v67-reco-q" type="text" maxlength="40" placeholder="도시·키워드 검색 (예: 바다, 한옥, 야경)" autocomplete="off" spellcheck="false">
             <div class="v67-reco-filters" id="v67RecoFilters"></div>
@@ -3444,43 +3490,7 @@ body.overseas-mode .v76-direct{display:none!important;}
           </div>
         </details>
       </div>
-      <div class="v75-ovroute" id="v75OvRoute" aria-label="해외 출발지와 여행지 선택">
-        <h1 class="rb-title v75-ov-title" id="v75OvRouteTitle">
-          <span class="v75-ov-part"><span class="ic" aria-hidden="true">🚩</span><label class="sr-only" for="v75OvOrigin">출발지 선택</label><select id="v75OvOrigin" aria-label="출발지 선택"></select></span>
-          <span class="v75-ov-tilde" aria-hidden="true">~</span>
-          <span class="v75-ov-part"><span class="ic" aria-hidden="true">🌍</span><label class="sr-only" for="v75OvCity">해외 여행지 선택</label><select id="v75OvCity" aria-label="해외 여행지 선택 (36개 도시)"></select></span>
-        </h1>
-        <p class="v75-ov-note">🌍 해외 36개 도시 — 여행지를 고르면 <b>1~9단계</b>(기본정보·날씨·관광명소·맛집·숙박·사진명소·교통·일정·경비)가 그 도시로 바로 이어집니다. 조건으로 찾으려면 아래 <b>1 기본정보</b>의 도시 목록에서 <b>계절·권역·검색</b>으로 좁혀 보세요.</p>
-      </div>
-      <p class="v67-reco-direct">추천이 마음에 들지 않거나 가고 싶은 곳이 이미 있다면 아래에서 직접 고르세요.</p>
-      <h1 class="rb-title" id="rbTitle">
-        <span class="rb-part from">
-          <span class="ic" aria-hidden="true">🚩</span>
-          <span class="rb-selectwrap">
-            <label class="sr-only" for="originSelect">출발지 선택</label>
-            <select id="originSelect" aria-label="출발지 선택"></select>
-          </span>
-        </span>
-        <span class="rb-tilde" aria-hidden="true">~</span>
-        <span class="rb-part to">
-          <span class="ic" aria-hidden="true" id="cityIcon">🏛️</span>
-          <span class="rb-selectwrap rb-regionwrap">
-            <label class="sr-only" for="regionSelect">권역 선택</label>
-            <select id="regionSelect" class="rb-region-sel" aria-label="권역 선택 (수도권·강원·충청·전라·경상·제주)"></select>
-          </span>
-          <span class="rb-divider" aria-hidden="true">›</span>
-          <span class="rb-selectwrap rb-citywrap">
-            <label class="sr-only" for="citySelect">시·군 선택</label>
-            <select id="citySelect" aria-label="시·군 선택"></select>
-          </span>
-        </span>
-      </h1>
-      <div class="v76-direct" id="v76DirectRow">
-        <label class="sr-only" for="v76DirectName">목록에 없는 국내 여행지 직접 입력</label>
-        <input id="v76DirectName" type="text" maxlength="20" placeholder="목록에 없는 국내 여행지 직접 입력 (예: 울진, 정선)" autocomplete="off" spellcheck="false" aria-describedby="v76DirectNote">
-        <button type="button" id="v76DirectReg">＋ 등록</button>
-      </div>
-      <p class="v76-direct-note" id="v76DirectNote">24개 시·군 목록에 없는 곳도 이름을 등록하면 <b>1~9단계·경비·최종 보고서·저장</b>을 그대로 쓸 수 있어요. (기본 자료가 없는 곳은 직접 추가)</p>
+      <p class="v67-reco-direct">추천이 마음에 들지 않거나 가고 싶은 곳이 이미 있다면 위 🧳 내 여행의 출발지·여행지에서 직접 고르세요.</p>
       <div class="sg-sample" id="sampleBox">
         <button type="button" class="sg-sample-btn" id="sampleTripBtn" aria-label="샘플 여행 바로 보기 — 전주·태안 3박4일">
           <span class="sg-sample-ic" aria-hidden="true">✨</span>
@@ -3546,13 +3556,6 @@ body.overseas-mode .v76-direct{display:none!important;}
         <div class="lm-sum" id="localModeSum" aria-live="polite"></div>
       </div>
 
-      <div class="origin-chips" id="originChips" role="group" aria-label="출발지 빠른 선택"></div>
-      <div class="origin-row">
-        <input id="originInput" type="text" placeholder="직접 입력 (예: 인천, 원주, 김해)" aria-label="출발지 직접 입력" autocomplete="off">
-        <button type="button" id="originApply">적용</button>
-      </div>
-      <div class="origin-sum" id="originSummary" aria-live="polite"></div>
-      <div class="origin-note" id="originNote"></div>
     </section>
 
     <p class="sub" id="heroSub" style="margin-top:14px"><b style="color:var(--ink)">🏛️ 경주 여행</b> — 권역과 시·군을 고르면 그 도시의 여행 정보를 불러옵니다.</p>
@@ -12333,8 +12336,9 @@ function refreshManualRelated() {
   refreshPlanUI();
   if (!planHasAny()) { const o = $('#courseOut'); if (o) o.innerHTML = ''; window.__courseItems = []; }
 }
-function addManual(kind) {
+function addManual(kind, opts) {
   if (typeof CITY === 'undefined' || !CITY) return false;
+  const _keepFocus = !!(opts && opts.noFocus); /* v89 (#26824) — 카드의 ＋ 일정에 추가 경유: 직접 입력칸으로 커서·스크롤 이동 금지 */
   const ids = MANUAL_INPUT_IDS[kind]; if (!ids) return false;
   const nameEl = document.getElementById(ids.name), amtEl = document.getElementById(ids.amt), descEl = ids.desc ? document.getElementById(ids.desc) : null;
   const name = String((nameEl && nameEl.value) || '').trim().slice(0, 40);
@@ -12343,7 +12347,7 @@ function addManual(kind) {
   if (!name) {
     manualStatus(kind, `⚠️ ${MANUAL_KIND_LABEL[kind]} 이름을 적어 주세요.`, 'warn');
     showToast(`${MANUAL_KIND_LABEL[kind]} 이름을 적어 주세요.`, true);
-    if (nameEl) nameEl.focus();
+    if (nameEl && !_keepFocus) nameEl.focus();
     return false;
   }
   const m = { slot: ++_manualSlotSeq, name, amount, desc };
@@ -12351,7 +12355,7 @@ function addManual(kind) {
   if (nameEl) nameEl.value = '';
   if (amtEl) amtEl.value = '';
   if (descEl) descEl.value = '';
-  if (nameEl) nameEl.focus();
+  if (nameEl && !_keepFocus) nameEl.focus();
   refreshManualRelated();
   const list = manualListOf(kind);
   showToast(`✍️ ${MANUAL_KIND_LABEL[kind]} 「${name}」${amount ? ' ' + won(amount) : ''} 등록 — 8. 일정·9. 경비·보고서에 함께 반영했습니다.`);
@@ -33403,7 +33407,7 @@ window.V78_OV_GEO = V78_OV_GEO;
     var amtEl = document.getElementById(ids.amt); if (amtEl) amtEl.value = '';
     V79.pendingDom[kind] = { lat: r.lat, lon: r.lon, name: r.name, url: '', source: 'nominatim', photo: r.thumb || null, extract: r.extract || '', addr: r.addr || '' };
     var ok = false;
-    try { ok = addManual(kind); } catch (e1) { ok = false; }
+    try { ok = addManual(kind, { noFocus: true }); } catch (e1) { ok = false; } /* v89 (#26824) — 그 자리 유지(포커스·스크롤 점프 0) */
     if (ok) {
       markAdded('dom:' + kind, r.name);
       try { showToast('📍 「' + r.name + '」을(를) ' + (MANUAL_KIND_LABEL[kind] || kind) + '로 담았습니다 — 8 일정·코스 타임라인과 지도 핀·거리 계산에 바로 반영했습니다.'); } catch (e2) { }
@@ -35502,8 +35506,11 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
     var coord = validCoord(it.lat, it.lon) ? '<div class="v88-coord">🧭 ' + Number(it.lat).toFixed(5) + ', ' + Number(it.lon).toFixed(5) + '</div>' : '';
     var nq = S.cityName + ' ' + title;
     var addBtn = (added != null)
-      ? '<button type="button" class="v88-btn primary added" disabled data-v88-added="' + key + '">✓ 일정에 담김' + (added >= 1 ? ' (' + added + '일차)' : '') + '</button>'
-      : '<button type="button" class="v88-btn primary" data-v88-add="' + key + '">＋ 일정에 추가</button>';
+      ? (isStay
+          ? '<button type="button" class="v88-btn primary added" disabled data-v88-added="' + key + '">✓ 입력칸에 채움 — 1박 금액을 입력해 주세요</button>'
+            + '<button type="button" class="v88-btn sm" data-v88-gotoamt="' + key + '">금액 입력하러 가기</button>'
+          : '<button type="button" class="v88-btn primary added" disabled data-v88-added="' + key + '">✓ 일정에 담김' + (added >= 1 ? ' (' + added + '일차)' : '') + '</button>')
+      : '<button type="button" class="v88-btn primary" data-v88-add="' + key + '">＋ 일정에 추가</button>'; /* v89 (#26835) — 숙소 카드는 입력칸에 채운 안내 + [금액 입력하러 가기] */
     var daySel = isStay
       ? '<span class="v88-credit">숙소는 ＋ 일정에 추가 → 5 숙박 직접 입력칸에 이름을 채워요(1박 금액은 직접 입력).</span>'
       : '<label class="v88-daylbl">일차 <select class="v88-daysel" data-v88-day="' + key + '" aria-label="' + esc(title) + ' 일정에 추가할 일차 (일차 선택이면 자동 배치)">' + dayOptions(day) + '</select></label>';
@@ -35563,7 +35570,7 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
     var key = step + ':' + i;
     if (st.added[key] != null) return;
     var day = Math.max(0, Math.round(Number(st.day[key]) || 0));
-    if (cfg.kind === 'stay') { fillStayInputs(it); return; }
+    if (cfg.kind === 'stay') { fillStayInputs(it); st.added[key] = 0; render(step); return; } /* v89 (#26835) — 커서·스크롤 점프 0: 카드에 「✓ 입력칸에 채움 — 1박 금액을 입력해 주세요」 + [금액 입력하러 가기] */
     try {
       if (typeof CITY === 'undefined' || !CITY || !CITY.id) { toast('먼저 여행지를 골라 주세요.', true); return; }
       var V = window.__pt79;
@@ -35602,8 +35609,8 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
     if (l) l.value = naverSearch(S.cityName + ' ' + name + ' 예약');
     if (a) a.value = String(it.addr || '').slice(0, 60);
     try { if (typeof csSyncPanels === 'function') csSyncPanels('5'); } catch (e) { }
-    try { var box = document.getElementById('customStay5'); if (box && box.scrollIntoView) box.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e2) { }
-    try { if (amt) { amt.focus({ preventScroll: true }); } } catch (e3) { }
+    /* v89 (#26824/#26835) — 직접 입력칸으로 .focus() · scrollIntoView() 하지 않는다(그 자리 유지 · 커서/스크롤 점프 0).
+       입력칸 이동은 카드의 [금액 입력하러 가기] 버튼을 눌렀을 때만. 1박 금액은 계속 직접 입력(임의 금액 0원). */
     toast('🏨 「' + name + '」 숙소명을 5 숙박 직접 입력칸에 채웠어요 — 1박 금액(원)을 적으면 9 경비·8 일정에 반영됩니다.', false);
   }
 
@@ -35626,6 +35633,15 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
     }
     var gl = t.closest('[data-v88-golist]');
     if (gl) { var s2 = gl.getAttribute('data-v88-golist'); var i2 = document.querySelector('[data-v88-q="' + s2 + '"]'); if (i2) i2.value = ''; loadList(s2); return; }
+    var ga = t.closest('[data-v88-gotoamt]');
+    if (ga) {
+      /* v89 (#26835) — 사용자가 [금액 입력하러 가기]를 눌렀을 때만 직접 입력칸으로 이동 */
+      var box0 = document.getElementById('customStay5');
+      if (box0 && box0.scrollIntoView) { try { box0.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e0) { } }
+      var amt0 = document.getElementById('csTotal5');
+      if (amt0) { try { amt0.focus({ preventScroll: true }); } catch (e1) { try { amt0.focus(); } catch (e2) { } } }
+      return;
+    }
     var ab = t.closest('[data-v88-add]');
     if (ab) { var p1 = String(ab.getAttribute('data-v88-add') || '').split(':'); addCard(p1[0], Number(p1[1])); return; }
     var db = t.closest('[data-v88-detailbtn]');
@@ -35675,7 +35691,168 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
 <style id="v89Style">
 .v88-stayh{flex:1 1 100%;font-size:11px;font-weight:900;color:#1c5f9e;line-height:1.35;margin-top:1px;}
 html[data-skin="dark"] .v88-stayh{color:#9BDDFB;}
+/* v89 (#26803) — 1·2번(출발지 ~ 여행지 · 출발지 빠른 선택)을 🧳 내 여행 카드의 📅 여행 날짜 위로 이동 */
+#tripBar{grid-template-columns:minmax(0,1fr);}
+#tripBar #rbTitle{margin:2px 0 0;min-width:0;}
+#tripBar #v76DirectRow{margin-top:0;}
+#tripBar #v76DirectNote{margin-top:0;}
+#tripBar .v75-ovroute{display:none!important;}
+body.overseas-mode #tripBar .v75-ovroute{display:block!important;margin:2px 0 0;min-width:0;}
+body.overseas-mode #tripBar #rbTitle,
+body.overseas-mode #tripBar #v76DirectRow,
+body.overseas-mode #tripBar #v76DirectNote{display:none!important;}
+body.overseas-mode .routebar{display:none!important;}
+body.overseas-mode #tripBar .origin-sum,
+body.overseas-mode #tripBar .origin-note{display:none!important;}
+#tripBar .origin-chips{margin-top:2px;}
+#tripBar .origin-row{margin-top:0;}
+#tripBar .origin-sum{margin-top:0;}
+#tripBar .origin-note{margin-top:0;}
+#tripBar .origin-sum:empty,#tripBar .origin-note:empty{display:none;}
+body.v49-land #tripBar .origin-chips,
+body.v49-land #tripBar .origin-row,
+body.v49-land #tripBar .origin-sum,
+body.v49-land #tripBar .origin-note{display:none!important;}
+/* v89 (#26835) — TourAPI 숙소 카드: 「✓ 입력칸에 채움 — 1박 금액을 입력해 주세요」 + [금액 입력하러 가기] */
+.v88-btn.primary.added[data-v88-added]{white-space:normal;text-align:left;line-height:1.3;}
+.v88-btn[data-v88-gotoamt]{border-style:dashed;font-weight:900;}
+/* v89 (#26856) — 국내 모드(도시 확정 1~9단계 · 단도시/다도시)에도 맨 아래 고정 바(#v49Dock) 표시 */
+body:not(.overseas-mode):not(.no-city):not(.v49-full) #v49Dock{display:block!important;}
+body:not(.overseas-mode):not(.no-city):not(.v49-full) #v49Dock[hidden]{display:none!important;}
+body:not(.overseas-mode):not(.no-city):not(.v49-full) #main{padding-bottom:calc(72px + var(--v49-dock-h, 0px) + env(safe-area-inset-bottom,0px));}
+body:not(.overseas-mode):not(.no-city):not(.v49-full) .toast{bottom:calc(var(--v49-dock-h, 0px) + 22px + env(safe-area-inset-bottom,0px));}
+body:not(.overseas-mode):not(.no-city):not(.v49-full) .toTop{bottom:calc(var(--v49-dock-h, 0px) + 18px + env(safe-area-inset-bottom,0px));}
+body:not(.overseas-mode):not(.no-city):not(.v49-full) .v86-fab{bottom:calc(var(--v49-dock-h, 0px) + 12px + env(safe-area-inset-bottom,0px));}
+/* 해외(v49-on)도 ↑ 맨 위로 버튼을 고정 바 위로 (고정 바와 겹침 0px) */
+body.overseas-mode.v49-on .toTop{bottom:calc(var(--v49-dock-h, 0px) + 18px + env(safe-area-inset-bottom,0px));}
 </style>
-<script>window.__pt89 = { version: 'v89' };</script>
+<script>window.__pt89 = { version: 'v89' }; /* v89: ① 5 숙박 1탭 예약 버튼 정리 ② 1·2번 날짜 위 이동 ③ 카드 일정 추가 포커스·스크롤 점프 제거 ④ 국내 맨 아래 고정 바 */</script>
+<script id="v89Script">
+/* v89 (#26803) — 출발지 빠른 선택 칩(#originChips)·직접 입력 [적용](#originApply)은 기존 국내 동작을 그대로 두고,
+   해외 모드에서는 같은 출발지를 해외 출발지(#v75OvOrigin · V49.ovOrigin)에도 함께 반영합니다(이벤트 추가만 · 기존 핸들러 무수정). */
+(function () {
+  'use strict';
+  if (window.__pt89RouteSync) return;
+  window.__pt89RouteSync = true;
+  function syncOvOrigin() {
+    try {
+      if (!document.body.classList.contains('overseas-mode')) return;
+      if (typeof origin === 'undefined' || !origin || !origin.name) return;
+      var nm = String(origin.name);
+      try { if (typeof V49 !== 'undefined' && V49) { V49.ovOrigin = nm; if (typeof v49Persist === 'function') v49Persist(); } } catch (e1) { }
+      var sel = document.getElementById('v75OvOrigin');
+      if (sel) {
+        var has = Array.prototype.some.call(sel.options, function (op) { return op.value === nm; });
+        if (!has) { var op = document.createElement('option'); op.value = nm; op.textContent = nm; sel.appendChild(op); }
+        sel.value = nm;
+      }
+    } catch (e) { }
+  }
+  var chips = document.getElementById('originChips');
+  if (chips) chips.addEventListener('click', function (e) {
+    var b = (e.target && e.target.closest) ? e.target.closest('[data-origin]') : null;
+    if (!b || b.getAttribute('data-origin') === '__custom_tag') return;
+    syncOvOrigin();
+  });
+  var ap = document.getElementById('originApply');
+  if (ap) ap.addEventListener('click', function () { syncOvOrigin(); });
+  var inp = document.getElementById('originInput');
+  if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') syncOvOrigin(); });
+})();
+</script>
+<script id="v89DockScript">
+/* v89 (#26856) — 국내 모드(도시 확정 1~9단계 · 단도시/다도시) 맨 아래 고정 바(#v49Dock)
+   · 여행지 · 박수 · 인원 · 예상 금액 + ◀ 이전 / 다음 ▶ (1~9단계 탭 이동) / 💾 저장(navSaveClick) / 📄 최종 보고서(openReport)
+   · 해외 모드(body.overseas-mode · v49-on)는 기존 v49RenderDock·v49Bind 핸들러를 그대로 쓴다 — 여기서는 국내만 다룬다. */
+(function () {
+  'use strict';
+  if (window.__pt89Dock) return;
+  window.__pt89Dock = true;
+  var lastSig = '';
+  function secIds() {
+    try { if (typeof SECTIONS !== 'undefined' && SECTIONS && SECTIONS.length) return SECTIONS.map(function (s) { return s.id; }); } catch (e) { }
+    return ['s1', 's2', 's3', 's4', 's5', 's6', 's8', 's7', 's9'];
+  }
+  function isMulti() {
+    try { return (typeof SEGMENTS !== 'undefined' && SEGMENTS && SEGMENTS.length > 1); } catch (e) { return false; }
+  }
+  function domInfoHTML() {
+    var dest = '', per = '', people = 0, total = 0;
+    if (isMulti()) {
+      var names = [];
+      for (var i = 0; i < SEGMENTS.length; i++) {
+        var c = (typeof CITIES !== 'undefined' && CITIES[SEGMENTS[i].cityId]) ? CITIES[SEGMENTS[i].cityId] : null;
+        names.push(c ? c.name : SEGMENTS[i].cityId);
+      }
+      var ts = window.__tripSummary;
+      var tn = (ts && ts.multi) ? ts.nights : (typeof segTotalNights === 'function' ? segTotalNights() : 0);
+      dest = '🧭 ' + names.join(' · ');
+      per = nightsLabel(tn);
+      people = (ts && ts.multi ? ts.people : 0) || (typeof calcState !== 'undefined' ? calcState.people : 0) || 0;
+      total = (ts && ts.multi) ? ts.total : 0;
+    } else {
+      var ct = (typeof CITY !== 'undefined' && CITY) ? CITY : null; if (!ct) return '';
+      dest = (ct.emoji || '📍') + ' ' + ct.name;
+      var n = (typeof calcState !== 'undefined' && calcState.nights != null) ? calcState.nights : null;
+      per = nightsLabel(n);
+      people = (typeof calcState !== 'undefined' ? calcState.people : 0) || 0;
+      total = (window.__cost && window.__cost.total) ? window.__cost.total : 0;
+    }
+    return '<b>' + esc(dest) + '</b><span>' + esc(per) + '</span><span>👥 ' + people + '명</span>' +
+      '<span class="v49-dock-total" id="v49DockTotal">예상 ' + esc(won(total)) + '</span>';
+  }
+  function stepDom(dir) {
+    if (typeof CITY === 'undefined' || !CITY) return;
+    var ids = secIds();
+    var cur = (typeof activeId !== 'undefined' && ids.indexOf(activeId) >= 0) ? activeId : ids[0];
+    var i = ids.indexOf(cur) + dir;
+    if (i < 0 || i >= ids.length) return;
+    if (typeof showSection === 'function') showSection(ids[i]);
+  }
+  function domSync() {
+    try {
+      var dk = document.getElementById('v49Dock'); if (!dk) return;
+      if (document.body.classList.contains('overseas-mode')) { lastSig = ''; return; }
+      var can = !document.body.classList.contains('no-city') && typeof CITY !== 'undefined' && !!CITY && !document.body.classList.contains('v49-full');
+      if (!can) {
+        if (!dk.hidden) dk.hidden = true;
+        lastSig = '';
+        try { if (typeof v49SyncDockH === 'function') v49SyncDockH(); } catch (e0) { }
+        return;
+      }
+      var html = domInfoHTML(); if (!html) return;
+      var ids = secIds();
+      var cur = (typeof activeId !== 'undefined' && ids.indexOf(activeId) >= 0) ? activeId : ids[0];
+      var idx = ids.indexOf(cur);
+      var sig = html + '|' + idx + '|' + ids.length;
+      if (dk.hidden) dk.hidden = false;
+      if (sig !== lastSig) {
+        lastSig = sig;
+        var info = document.getElementById('v49DockInfo'); if (info) info.innerHTML = html;
+        var pv = document.getElementById('v49Prev'); if (pv) pv.disabled = (idx <= 0);
+        var nx = document.getElementById('v49Next2'); if (nx) nx.disabled = (idx >= ids.length - 1);
+        var sv = document.getElementById('v49DockSave'); if (sv) sv.disabled = false;
+        var rp = document.getElementById('v49DockReport'); if (rp) rp.disabled = false;
+        try { if (typeof v49SyncDockH === 'function') v49SyncDockH(); } catch (e1) { }
+      }
+    } catch (e) { }
+  }
+  /* 국내에서만 가로채기 — 해외(v49-on)는 기존 v49Dock 버블 핸들러(v49GoStep/v49SaveTrip/v49OpenReport) 그대로 */
+  document.addEventListener('click', function (e) {
+    try {
+      if (document.body.classList.contains('overseas-mode')) return;
+      var dk = document.getElementById('v49Dock'); if (!dk || dk.hidden) return;
+      var t = (e.target && e.target.closest) ? e.target.closest('#v49Dock button') : null; if (!t || t.disabled) return;
+      e.preventDefault(); e.stopPropagation();
+      if (t.id === 'v49Prev') { stepDom(-1); domSync(); return; }
+      if (t.id === 'v49Next2') { stepDom(1); domSync(); return; }
+      if (t.id === 'v49DockSave') { if (typeof navSaveClick === 'function') navSaveClick(); else if (typeof saveTrip === 'function') saveTrip(); return; }
+      if (t.id === 'v49DockReport') { if (typeof openReport === 'function') openReport(); return; }
+    } catch (err) { }
+  }, true);
+  setInterval(domSync, 400);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', domSync); else domSync();
+})();
+</script>
 </body>
 </html>
