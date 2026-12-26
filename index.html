@@ -4804,7 +4804,7 @@ function renderAttractions() {
         ${(typeof ferryInfoRowHTML === 'function') ? ferryInfoRowHTML(a) : ''}
       </div>
       <div class="tip">💡 ${esc(a.tip)}</div>
-      ${planChk('attr', ai)}
+      ${v80PlanChkRow('attr', ai)}
       ${(typeof ferryCardCtlHTML === 'function') ? ferryCardCtlHTML(ai) : ''}
       <div class="actions">
         <a class="btn primary" href="${mapUrl(a.q)}" target="_blank" rel="noopener">🗺️ 네이버 지도</a>
@@ -4940,7 +4940,7 @@ function renderFoods() {
       </div>
       ${f.warn ? `<div class="tip" style="background:var(--pt50-bg-fff4f2);border-color:var(--pt50-bd-efbdb4);color:var(--pt50-fg-8f3524)">⚠️ ${esc(f.warn)}</div>` : ''}
       <div class="tip">💡 ${esc(f.note)}</div>
-      ${f.closedDown ? closedFoodChk(f.closedDownLabel) : planChk('food', idx)}
+      ${f.closedDown ? closedFoodChk(f.closedDownLabel) : v80PlanChkRow('food', idx)}
       <div class="actions">
         <button type="button" class="btn primary" data-open="${idx}">🍽️ 상세 보기</button>
         <a class="btn" href="${mapUrl(f.q)}" target="_blank" rel="noopener">🗺️ 네이버 지도</a>
@@ -5127,7 +5127,7 @@ function renderPhotos() {
         </div>
       </div>
       <p class="small" style="margin:0;color:var(--ink-2)">${esc(p.why)}</p>
-      ${planChk('photo', idx)}
+      ${v80PlanChkRow('photo', idx)}
       <div class="actions">
         <a class="btn primary" href="${mapUrl(p.q)}" target="_blank" rel="noopener">🗺️ 네이버 지도</a>
         ${n > 1 ? `<button type="button" class="btn" data-gal="photo:${idx}">🖼️ 사진 ${n}장 보기 (‹ ›)</button>` : ''}
@@ -8531,6 +8531,125 @@ function v32OptimizeCourse(opts) {
       foodInfo.push({ day: d, meal: f.meal, idx: f.spot.idx, name: f.spot.name, distKm: Math.round(f.dist * 10) / 10, lunchGap: isLunch ? lunchGap[d] : null, lunchArrive: arrive != null ? fmtHM(arrive) : null, lunchDetourKm: detour != null ? Math.round(detour * 10) / 10 : null, lunchOptions });
     });
   });
+  /* v80 — 국내 카드에서 고른 'N일차' 고정 반영: 지정된 항목만 해당 일차로 옮기고 나머지는 자동 배정 그대로 */
+  try {
+    const dayLocks = (opts.dayLocks && typeof opts.dayLocks === 'object') ? opts.dayLocks : null;
+    if (dayLocks) {
+      const lockKeys = Object.keys(dayLocks).filter(k => Number(dayLocks[k]) >= 0 && Number(dayLocks[k]) < days);
+      const keyOf = sp => (sp && (sp.kind === 'photo' ? 'p' : (sp.kind === 'food' ? 'f' : 'a'))) + sp.idx;
+      const affected = {};
+      const hasInDaySeq = lk => { for (let d = 0; d < days; d++) if ((daySeq[d] || []).some(x => x && x.sp && keyOf(x.sp) === lk)) return true; return false; };
+      /* 1) 관광지·낮 사진(daySeq) */
+      lockKeys.forEach(lk => {
+        const tgt = Number(dayLocks[lk]);
+        for (let d = 0; d < days; d++) {
+          const arr = daySeq[d] || []; let hit = -1;
+          for (let i = 0; i < arr.length; i++) { const sp = arr[i] && arr[i].sp; if (sp && keyOf(sp) === lk) { hit = i; break; } }
+          if (hit < 0) continue;
+          if (d !== tgt) { const mv = arr.splice(hit, 1)[0]; daySeq[tgt].push(mv); affected[d] = 1; affected[tgt] = 1; }
+          break;
+        }
+      });
+      /* 2) 야경 관광지(nightByDay) */
+      lockKeys.forEach(lk => {
+        const tgt = Number(dayLocks[lk]);
+        for (let d = 0; d < days; d++) {
+          const arr = nightAttrsByDay[d] || []; const hit = arr.findIndex(sp => sp && keyOf(sp) === lk);
+          if (hit < 0) continue;
+          if (d !== tgt) { const mv = arr.splice(hit, 1)[0]; (nightAttrsByDay[tgt] = nightAttrsByDay[tgt] || []).push(mv); affected[d] = 1; affected[tgt] = 1; }
+          break;
+        }
+      });
+      /* 3) 야경 사진(photosByDay) */
+      lockKeys.forEach(lk => {
+        if (lk[0] !== 'p') return;
+        const pi = Number(lk.slice(1)), tgt = Number(dayLocks[lk]);
+        Object.keys(photosByDay).forEach(dk => {
+          const d = Number(dk), arr = photosByDay[dk]; if (!arr) return;
+          const hit = arr.findIndex(x => Number(x.idx) === pi);
+          if (hit < 0) return;
+          if (d !== tgt) { const mv = arr.splice(hit, 1)[0]; (photosByDay[tgt] = photosByDay[tgt] || []).push(mv); affected[d] = 1; affected[tgt] = 1; }
+        });
+      });
+      /* 4) 맛집(dayPlans[d].foods → foodAssign 재구성) */
+      let foodMoved = false;
+      lockKeys.forEach(lk => {
+        if (lk[0] !== 'f') return;
+        const fi = Number(lk.slice(1)), tgt = Number(dayLocks[lk]);
+        for (let d = 0; d < days; d++) {
+          const arr = dayPlans[d].foods || []; const hit = arr.findIndex(f => f && f.spot && f.spot.idx === fi);
+          if (hit < 0) continue;
+          if (d !== tgt) {
+            const mv = arr.splice(hit, 1)[0]; const tArr = dayPlans[tgt].foods = dayPlans[tgt].foods || [];
+            const taken = m => tArr.some(x => x.meal === m);
+            if (mv.meal === '점심') { if (taken('점심')) mv.meal = taken('저녁') ? '점심' : '저녁'; }
+            else if (mv.meal === '저녁') { if (taken('저녁')) mv.meal = taken('점심') ? '저녁' : '점심'; }
+            tArr.push(mv); foodMoved = true; affected[d] = 1; affected[tgt] = 1;
+          }
+          break;
+        }
+      });
+      if (foodMoved) {
+        Object.keys(foodAssign).forEach(k => delete foodAssign[k]);
+        dayPlans.forEach((p, d) => (p.foods || []).forEach(f => { if (f.meal === '점심') foodAssign[d + '|lunch'] = f.ref; else if (f.meal === '저녁') foodAssign[d + '|dinner'] = f.ref; }));
+      }
+      /* 5) 배정 밖(overflow)에 밀린 항목도 고정했으면 해당 일차에 넣는다 */
+      lockKeys.forEach(lk => {
+        if (hasInDaySeq(lk)) return;
+        const tgt = Number(dayLocks[lk]);
+        if (lk[0] === 'f') {
+          if (Object.keys(foodAssign).some(k => foodAssign[k] && Number(foodAssign[k].idx) === Number(lk.slice(1)))) return;
+          const spF = foodSpots.find(sp => Number(sp.idx) === Number(lk.slice(1)));
+          if (spF && spF.__ref) {
+            const fArr = dayPlans[tgt].foods = dayPlans[tgt].foods || [];
+            const taken = m => fArr.some(x => x.meal === m);
+            const meal = !taken('점심') ? '점심' : (!taken('저녁') ? '저녁' : '저녁');
+            fArr.push({ spot: spF, meal: meal, dist: 0, ref: spF.__ref });
+            foodAssign[tgt + '|' + (meal === '점심' ? 'lunch' : 'dinner')] = spF.__ref; affected[tgt] = 1;
+          }
+          return;
+        }
+        if (lk[0] === 'p') {
+          const spP = photoSpots.find(sp => Number(sp.idx) === Number(lk.slice(1)));
+          if (!spP) return;
+          if (spP.__ref && nightPhotoSpots.some(sp => Number(sp.idx) === spP.idx)) { (photosByDay[tgt] = photosByDay[tgt] || []).push({ idx: spP.idx, p: spP.__ref.p, slot: 'pm' }); affected[tgt] = 1; }
+          else { daySeq[tgt].push({ sp: spP, kind: 'photo' }); affected[tgt] = 1; }
+          return;
+        }
+        const spA = atts.find(sp => Number(sp.idx) === Number(lk.slice(1)));
+        if (spA) { daySeq[tgt].push({ sp: spA, kind: spA.kind || 'attr' }); affected[tgt] = 1; }
+      });
+      /* 6) 옮긴 일차는 순서·점심 gap·거리 다시 계산 */
+      Object.keys(affected).map(Number).forEach(d => {
+        const c = coordsForDay(d);
+        const seq0 = daySeq[d].map(x => x.sp);
+        const bounds = boundsAt(d, seq0);
+        const lunchF = (dayPlans[d].foods || []).find(x => x.meal === '점심');
+        const lunchSpot = lunchF ? lunchF.spot : null;
+        let seq = seq0;
+        try {
+          const rr = v32OrderForDay(seq0, d, c.start, c.end, bounds, lunchSpot, {});
+          if (rr && Array.isArray(rr.order) && rr.order.length === seq0.length) seq = rr.order;
+        } catch (eOrder) { }
+        daySeq[d] = seq.map(sp => ({ sp, kind: sp.kind }));
+        const lSpot = (lunchSpot && lunchSpot.hasCoord && lunchSpot.lat != null) ? lunchSpot : null;
+        try { lunchGap[d] = lSpot ? v32PickLunchGap(seq, d, c.start, c.end, bounds, lSpot) : v32AutoLunchGap(seq, d, c.start, bounds); } catch (eGap) { }
+        perDaySpots[d] = seq;
+        dayPlans[d].spots = seq.slice();
+        if (perDayInfo[d]) { perDayInfo[d].km = v32PathKm(seq, c.start, c.end); perDayInfo[d].n = seq.length; perDayInfo[d].lunchGap = lunchGap[d]; }
+      });
+      /* 7) 옮긴 일차의 야경 순서 */
+      Object.keys(affected).map(Number).forEach(d => {
+        const arr = nightAttrsByDay[d] || []; if (arr.length <= 1) return;
+        try {
+          const c = coordsForDay(d); const daySpotsSeq = daySeq[d].map(x => x.sp);
+          const lastSp = daySpotsSeq.length ? daySpotsSeq[daySpotsSeq.length - 1] : null;
+          const startC = (lastSp && lastSp.hasCoord && lastSp.lat != null) ? lastSp : c.end;
+          nightAttrsByDay[d] = v32BestOrder(arr, startC, c.end, {});
+        } catch (eNight) { }
+      });
+    }
+  } catch (e80lock) { try { console.warn('[v80 dayLocks]', e80lock); } catch (e80x) { } }
   const extraFood = Math.max(0, foodsLeftoverCount(foodRefs, assignedFoods));
   const info = {
     days, perDay: perDayInfo,
@@ -9264,7 +9383,7 @@ function buildCourse() {
 
   /* v32 — 2026-12-21 최단동선 최적화 엔진: 권역 클러스터링·권역 순서·날짜 간 교환·
      가까운 곳 우선 이월·Held-Karp(≤12곳)/2-opt(≥13곳)·권역 중심 맛집 매칭·우회 최소 점심 gap */
-  const v32 = v32OptimizeCourse({ atts, photos, foods, days, nightsN, stayAlloc });
+  const v32 = v32OptimizeCourse({ atts, photos, foods, days, nightsN, stayAlloc, dayLocks: (typeof v80DayLocksForCourse === 'function') ? v80DayLocksForCourse() : null });
   const perDay = v32.perDaySpots;
   const nightLists = v32.nightByDay;
   const photosByDay = v32.photosByDay;
@@ -9708,6 +9827,7 @@ let _tripLoading = false;   // 저장된 여행 불러오기로 도시를 바꾸
 /* v19 — 도시를 새로 고르거나 「여행지 선택」으로 되돌릴 때: 모든 입력·선택·체크를 처음 상태로 되돌린다 */
 function resetTripStateCore() {
   try { Object.keys(PLAN_BY_CITY).forEach(k => delete PLAN_BY_CITY[k]); } catch (e) {}
+  try { Object.keys(PLAN_DAY_BY_CITY).forEach(k => delete PLAN_DAY_BY_CITY[k]); v80PlanDayPersist(); } catch (e) {}
   try { Object.keys(EXCL).forEach(k => delete EXCL[k]); } catch (e) {}
   try { Object.keys(MISC).forEach(k => delete MISC[k]); } catch (e) {}
   try { Object.keys(DIRECT_MISC).forEach(k => delete DIRECT_MISC[k]); } catch (e) {}
@@ -10000,6 +10120,47 @@ function planChk(kind, idx) {
 function closedFoodChk(label) {
   const t = label || '영업 종료/폐점 안내로 일정 추가 불가';
   return `<label class="planchk disabled" title="${esc(t)}"><input type="checkbox" disabled aria-disabled="true" aria-label="${esc(t)}"><span class="box" aria-hidden="true"></span><span>☑ ${esc(t)}</span></label>`;
+}
+/* v80 — 국내 3·4·6 카드 일차 선택 드롭다운: '일차 선택'이면 기존 자동 배정, 'N일차'를 고르면 그 일차 타임라인에 고정 배치 */
+const V80_PLAND_KEY = 'perfect_travel_v80_planday_v1';
+const PLAN_DAY_BY_CITY = (function () {
+  try { const o = JSON.parse(localStorage.getItem(V80_PLAND_KEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; }
+})();
+function v80PlanDayPersist() { try { localStorage.setItem(V80_PLAND_KEY, JSON.stringify(PLAN_DAY_BY_CITY)); } catch (e) { } }
+function v80PlanDayMap(cid) { cid = cid || (typeof CITY !== 'undefined' && CITY && CITY.id) || ''; if (!cid) return {}; if (!PLAN_DAY_BY_CITY[cid] || typeof PLAN_DAY_BY_CITY[cid] !== 'object') PLAN_DAY_BY_CITY[cid] = {}; return PLAN_DAY_BY_CITY[cid]; }
+function v80PlanDayKey(kind, idx) { return ({ attr: 'a', food: 'f', photo: 'p' }[kind] || kind) + Number(idx); }
+function v80PlanDayGet(kind, idx, cid) { const m = PLAN_DAY_BY_CITY[cid || (typeof CITY !== 'undefined' && CITY && CITY.id)]; if (!m) return 0; const v = Math.round(Number(m[v80PlanDayKey(kind, idx)]) || 0); return v >= 1 ? v : 0; }
+function v80PlanDaySet(kind, idx, day, cid) {
+  cid = cid || (CITY && CITY.id); const m = v80PlanDayMap(cid); const k = v80PlanDayKey(kind, idx);
+  const d = Math.round(Number(day) || 0);
+  if (d >= 1) m[k] = d; else delete m[k];
+  v80PlanDayPersist();
+}
+function v80PlanDaySnapshot(cid) { const m = PLAN_DAY_BY_CITY[cid || (CITY && CITY.id)]; return m ? Object.assign({}, m) : {}; }
+function v80PlanDayRestore(cid, obj) {
+  if (!cid) return;
+  if (obj && typeof obj === 'object') { const out = {}; Object.keys(obj).forEach(k => { const d = Math.round(Number(obj[k]) || 0); if (/^[afp]\d+$/.test(k) && d >= 1) out[k] = d; }); PLAN_DAY_BY_CITY[cid] = out; } else delete PLAN_DAY_BY_CITY[cid];
+  v80PlanDayPersist();
+}
+function v80DomDays() { try { return Math.max(1, (typeof keyToNights === 'function' ? keyToNights(courseDaysKey) : 0) + 1); } catch (e) { return 1; } }
+function v80PlanDayOptsHtml(on, N) {
+  let o = '<option value="0"' + (!on ? ' selected' : '') + '>일차 선택</option>';
+  for (let d = 1; d <= N; d++) o += '<option value="' + d + '"' + (on === d ? ' selected' : '') + '>' + d + '일차</option>';
+  return o;
+}
+function v80PlanDaySel(kind, idx) {
+  const cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+  const on = v80PlanDayGet(kind, idx, cid);
+  const N = Math.max(v80DomDays(), on || 0);
+  return '<select class="v80-daysel" data-v80-planday="' + esc(kind + ':' + idx) + '" data-v80-kind="' + esc(kind) + '" data-v80-idx="' + Number(idx) + '" aria-label="' + (kind === 'attr' ? '관광명소' : (kind === 'food' ? '맛집' : '사진명소')) + ' 일차 선택 (일차 선택이면 자동 배정)">' + v80PlanDayOptsHtml(on, N) + '</select>';
+}
+function v80PlanChkRow(kind, idx) { return '<div class="v80-planrow">' + planChk(kind, idx) + v80PlanDaySel(kind, idx) + '</div>'; }
+function v80DayLocksForCourse() {
+  const cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+  const m = PLAN_DAY_BY_CITY[cid]; if (!m) return null;
+  const D = v80DomDays(); const out = {}; let any = false;
+  Object.keys(m).forEach(k => { const d = Math.round(Number(m[k]) || 0); if (/^[afp]\d+$/.test(k) && d >= 1 && d <= D) { out[k] = d - 1; any = true; } });
+  return any ? out : null;
 }
 /* ---------------------------------------------------------
    1-2) 관광명소 ↔ 사진 촬영명소 중복 장소 1개로 통합
@@ -12435,6 +12596,7 @@ function tripSnapshot() {
     memoList: (typeof memoStore === 'function') ? memoStore(CITY.id).map(x => x.t) : [],
     /* v21 — 코스 지도: ▲▼ 순서 · 코스 삭제한 숙소 · 실제 기록(GPX·타임라인) 비교·반영 메타 */
     courseOrder: (typeof COURSE_ORDER !== 'undefined' && Array.isArray(COURSE_ORDER[CITY.id])) ? COURSE_ORDER[CITY.id].slice() : [],
+    planDay: (typeof v80PlanDaySnapshot === 'function') ? v80PlanDaySnapshot(CITY.id) : {},
     stayRemoved: (typeof STAY_REMOVED !== 'undefined' && STAY_REMOVED[CITY.id]) ? Array.from(STAY_REMOVED[CITY.id]) : [],
     stayRemovedDay: (typeof STAY_REMOVED_DAY !== 'undefined' && STAY_REMOVED_DAY[CITY.id]) ? Object.assign({}, STAY_REMOVED_DAY[CITY.id]) : {},
     dayTimes: (typeof dayTimesSnapshot === 'function') ? dayTimesSnapshot(CITY.id) : {},
@@ -13280,6 +13442,7 @@ function courseRestoreTripExtras(t) {
     const ord = t.courseOrder.map(String).filter(k => /^[afps]\d+$/.test(k));
     if (ord.length) COURSE_ORDER[cid] = ord;
   }
+  if (typeof v80PlanDayRestore === 'function') v80PlanDayRestore(cid, t && t.planDay);
   delete STAY_REMOVED[cid];
   const rs = stayRemovedStore(cid);
   delete STAY_REMOVED_DAY[cid];
@@ -14418,6 +14581,7 @@ function segFillAddCities(regionId) {
 function clearCityStores(cityId) {
   if (!cityId) return;
   try { delete PLAN_BY_CITY[cityId]; } catch (e) {}
+  try { delete PLAN_DAY_BY_CITY[cityId]; v80PlanDayPersist(); } catch (e) {}
   try { delete EXCL[cityId]; } catch (e) {}
   try { delete MISC[cityId]; } catch (e) {}
   try { delete DIRECT_MISC[cityId]; } catch (e) {}
@@ -14786,6 +14950,7 @@ function segSnapshotFor(cityId, nights) {
     budget: (typeof segBudgetOf === 'function') ? segBudgetOf(cityId) : 0, /* v36 — 구간 예산 */
     ferryCustom: (typeof ferrySnapshotFor === 'function') ? ferrySnapshotFor(cityId) : null, /* v43 — 섬 배값 직접 입력 */
     courseOrder: (Array.isArray(COURSE_ORDER[cityId])) ? COURSE_ORDER[cityId].slice() : [],
+    planDay: (typeof v80PlanDaySnapshot === 'function') ? v80PlanDaySnapshot(cityId) : {},
     stayRemoved: STAY_REMOVED[cityId] ? Array.from(STAY_REMOVED[cityId]) : [],
     stayRemovedDay: STAY_REMOVED_DAY[cityId] ? Object.assign({}, STAY_REMOVED_DAY[cityId]) : {},
     dayTimes: dayTimesSnapshot(cityId),
@@ -14839,6 +15004,7 @@ function restoreSegStores(t) {
     draft: { t: String((dm.draft && dm.draft.t) || '').slice(0, 40), a: Math.max(0, Math.round(Number((dm.draft || {}).a) || 0)) }
   };
   if (t.localMode) LOCAL_MODE_BY_CITY[cid] = t.localMode; else delete LOCAL_MODE_BY_CITY[cid];
+  if (typeof v80PlanDayRestore === 'function') v80PlanDayRestore(cid, t && t.planDay);
   if (typeof courseRestoreTripExtras === 'function') courseRestoreTripExtras(t);
 }
 async function loadTripMulti(t) {
@@ -20599,7 +20765,7 @@ const V49_CHECK_CATS = [
 
 function v49Defaults() {
   return {
-    started: false, step: 1, itinDay: 1, p4tab: 'attr', _guess: '',
+    started: false, step: 1, itinDay: 1, itinAll: false, p4tab: 'attr', _guess: '',
     /* v75 — 국내 1~9단계 통합 UI · 해외 출발지 */
     v75ui: 1, ovOrigin: '서울',
     /* v74 — 해외 여행 이름(상단 #tripTitle 입력칸에 적은 사용자 제목). 비어 있으면 여행지·박수 자동 제목 사용 */
@@ -21883,17 +22049,20 @@ function v49DayOver(day) { return v49DayStops(day) > v49PaceMax(); }
 function v49Step5HTML() {
   const m = v49DestMeta(); if (!m) return v49PanelNoDest(5);
   const D = v49DayCount(), d = v49Dates(), cur = v49Int(V49.itinDay || 1, 1, D);
+  const allView = !!V49.itinAll;
   const pace = v49PaceObj();
   const tabs = '';
   let tabsHtml = '';
   for (let i = 1; i <= D; i++) {
     const stops = v49DayStops(i), over = v49DayOver(i);
     const dateTxt = d.start ? ' ' + addDaysISO(d.start, i - 1).slice(5).replace('-', '/') : '';
-    tabsHtml += '<button type="button" class="v49-daytab' + (cur === i ? ' on' : '') + (over ? ' warn' : '') + '" data-v49-itinday="' + i + '" aria-selected="' + (cur === i) + '">DAY ' + i + dateTxt + ' <small>(' + stops + ')</small>' + (over ? ' ⚠️' : '') + '</button>';
+    tabsHtml += '<button type="button" class="v49-daytab' + (cur === i && !allView ? ' on' : '') + (over ? ' warn' : '') + '" data-v49-itinday="' + i + '" aria-selected="' + (cur === i && !allView) + '">DAY ' + i + dateTxt + ' <small>(' + stops + ')</small>' + (over ? ' ⚠️' : '') + '</button>';
   }
+  /* v80 — DAY 버튼 줄 바로 오른쪽에 [전체 일정 보기] (모든 일차 타임라인을 세로로 펼쳐 보기) */
+  tabsHtml += '<button type="button" class="v49-daytab v80-dayall' + (allView ? ' on' : '') + '" data-v80-itindayall="1" aria-pressed="' + allView + '" title="DAY 1~' + D + ' 모든 일차의 타임라인을 한 화면에 세로로 펼쳐 봅니다 (지도는 전체 동선으로 연동)">전체 일정 보기</button>';
   const items = v49ItinOfDay(cur);
   const kindLabel = { visit: '방문', meal: '식사', rest: '휴식', move: '이동', stay: '숙소', photo: '사진' };
-  const listHtml = items.length ? items.map(function (it) {
+  const rowHtml = function (it) {
     const place = it.place;
     const gm = m.type === 'ov' ? ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(m.name + ' ' + place)) : mapUrl(place);
     const yt = ytSearchUrl([m.name, place]);
@@ -21903,11 +22072,11 @@ function v49Step5HTML() {
     const dot = timed
       ? '<div class="pt70-dot v49-tl-dot" role="slider" tabindex="0" data-v49-tl-dot="' + esc(it.id) + '" aria-label="' + esc(place) + ' 시각·체류시간 조절 (위·아래로 드래그, 또는 ↑↓ 키)" aria-valuemin="0" aria-valuemax="1440" aria-valuenow="' + tmin + '" aria-valuetext="' + esc(it.time) + '"></div>'
       : '<span class="v49-tl-nodot" aria-hidden="true"></span>';
-    return '<li class="v49-sit v49-tl-row' + (timed ? '' : ' v49-tl-untimed') + '" data-v49-itin="' + esc(it.id) + '">' +
+    return '<li class="v49-sit v49-tl-row' + (timed ? '' : ' v49-tl-untimed') + '" data-v49-itin="' + esc(it.id) + '" data-v49-day="' + v49Int(it.day, 1, 15) + '">' +
       dot +
       '<div class="tm v49-tl-tm">' +
         (timed
-          ? '<input type="time" class="v49-in v49-sit-time v49-tl-time" data-v49-itin-time="' + esc(it.id) + '" value="' + esc(v77FmtHM(tmin)) + '" aria-label="일정 시간"><span class="pt70-dur v49-tl-dur" data-v77-dur="' + esc(it.id) + '">체류 ' + dwellMin + '분</span><span class="pt70-delta v49-tl-delta" data-v77-delta="' + esc(it.id) + '" hidden></span><span class="pt70-gap v49-tl-gap" data-v77-gap="' + esc(it.id) + '" hidden></span>'
+          ? '<input type="time" class="v49-in v49-sit-time v49-tl-time" data-v49-itin-time="' + esc(it.id) + '" value="' + esc(v77FmtHM(tmin)) + '" aria-label="일정 시간"><span class="pt70-dur v49-tl-dur" data-v77-dur="' + esc(it.id) + '">체류 ' + dwellMin + '분</span><span class="v80-stepbtns"><button type="button" class="v80-stepbtn" data-v80-ovstep="-10" data-v80-step-id="' + esc(it.id) + '" aria-label="' + esc(place) + ' 체류 10분 줄이기">−10</button><button type="button" class="v80-stepbtn" data-v80-ovstep="10" data-v80-step-id="' + esc(it.id) + '" aria-label="' + esc(place) + ' 체류 10분 늘리기">+10</button></span><span class="pt70-delta v49-tl-delta" data-v77-delta="' + esc(it.id) + '" hidden></span><span class="pt70-gap v49-tl-gap" data-v77-gap="' + esc(it.id) + '" hidden></span>'
           : '<span class="v49-sit-time">시간 미정</span>') +
       '</div>' +
       '<span class="v49-kindbadge v49-kind-' + esc(it.kind || 'visit') + '">' + esc(kindLabel[it.kind] || '방문') + '</span>' +
@@ -21920,15 +22089,27 @@ function v49Step5HTML() {
       '<button type="button" class="v49-mini del" data-v49-itin-del="' + esc(it.id) + '" aria-label="' + esc(place) + ' 삭제">🗑️</button></span>' +
       '<input class="v49-in v49-sit-memo" data-v49-itin-memo="' + esc(it.id) + '" type="text" maxlength="200" placeholder="📝 메모 (선택)" value="' + esc(it.memo || '') + '" aria-label="일정 메모">' +
       '</li>';
-  }).join('') : '';
+  };
   const tlBar = '<div class="pt70-bar v77-tl-bar" id="v77TlBar" role="group" aria-label="일정 시각 드래그 도구" hidden>' +
     '<div class="pt70-btns">' +
     '<button type="button" class="pt70-btn" id="v77TlUndo" title="되돌릴 변경이 없습니다">↩ 원래대로</button>' +
     '<button type="button" class="pt70-btn on" id="v77TlMode" aria-pressed="true">🔒 하루 시간 고정 <small>ON</small></button>' +
     '</div><span class="pt70-hint" id="v77TlHint"></span></div>';
-  const listTag = items.length
-    ? '<ul class="v49-tl" id="v49ItinList" role="list" aria-label="DAY ' + cur + ' 세로 타임라인">' + listHtml + '</ul>'
-    : '<div class="v49-list" id="v49ItinList"><p class="v49-note" style="margin:0">DAY ' + cur + '에 아직 일정이 없습니다. 아래에서 시간·분류·장소를 정해 하나씩 추가해 보세요.</p></div>';
+  let listTag;
+  if (allView) {
+    let allRows = '';
+    for (let ad = 1; ad <= D; ad++) {
+      const aItems = v49ItinOfDay(ad), aStops = v49DayStops(ad), aOver = v49DayOver(ad), aEnd = v49DayEndOver(ad);
+      const aDate = d.start ? ' · ' + addDaysISO(d.start, ad - 1).slice(5).replace('-', '/') : '';
+      allRows += '<li class="v80-tl-dayhead' + (aOver || aEnd ? ' warn' : '') + '" data-v80-dayhead="' + ad + '"><span class="v80-dh-day">DAY ' + ad + '</span>' + (aDate ? '<span class="v80-dh-date">' + aDate + '</span>' : '') + '<span class="v80-dh-cnt">(' + aStops + ')</span>' + (aOver ? '<span class="v80-dh-warn">⚠️ 과밀</span>' : '') + (aEnd ? '<span class="v80-dh-warn">⏰ 마감 초과</span>' : '') + '</li>';
+      allRows += aItems.length ? aItems.map(rowHtml).join('') : '<li class="v80-tl-empty" data-v80-empty="' + ad + '">DAY ' + ad + '에 아직 일정이 없습니다. 아래에서 장소를 추가해 보세요.</li>';
+    }
+    listTag = '<ul class="v49-tl v80-tl-all" id="v49ItinList" role="list" aria-label="전체 일정 DAY 1~' + D + ' 세로 타임라인">' + allRows + '</ul>';
+  } else {
+    listTag = items.length
+      ? '<ul class="v49-tl" id="v49ItinList" role="list" aria-label="DAY ' + cur + ' 세로 타임라인">' + items.map(rowHtml).join('') + '</ul>'
+      : '<div class="v49-list" id="v49ItinList"><p class="v49-note" style="margin:0">DAY ' + cur + '에 아직 일정이 없습니다. 아래에서 시간·분류·장소를 정해 하나씩 추가해 보세요.</p></div>';
+  }
   const over = v49DayOver(cur);
   const pmax = v49PaceMax(), pmwhy = v49PaceMaxWhy();
   const fit = v49Detail().fitness;
@@ -21937,6 +22118,14 @@ function v49Step5HTML() {
   const endWarn = endOver ? '<div class="v49-warnbadge" id="v49EndOver" role="status">⏰ 마감 시간 초과 — DAY ' + cur + '에 마감(' + esc(v49CourseObj().end || '17:00') + ') 뒤까지 일정이 잡혀 있어요. 시간을 조정하거나 장소를 줄여 보세요.</div>' : '';
   const warnHtml = over ? '<div class="v49-warnbadge" id="v49OverDay" role="status">⚠️ 과밀 경고 — DAY ' + cur + '에 방문 장소 ' + v49DayStops(cur) + '곳 (속도 「' + esc(pace.l) + '」' + (pmwhy ? '·' + esc(pmwhy) : '') + ' 기준 하루 ' + pmax + '곳). 일정을 나누거나 속도를 바꿔 보세요.' + esc(fitNote) + '</div>' :
     '<p class="v49-note" id="v49OverDay" style="margin:0">여행 속도 「' + esc(pace.l) + '」' + (pmwhy ? ' · ' + esc(pmwhy) : '') + ' = 하루 ' + pmax + '곳까지 권장 · DAY ' + cur + ' 현재 ' + v49DayStops(cur) + '곳' + (v49DayStops(cur) === pmax ? ' (한 곳 더 넣으면 과밀 경고)' : '') + ' · 컨셉 추천 속도 「' + esc(((V49_PACES.find(function (x) { return x.v === v49ConceptPaceRec(); }) || pace).l)) + '」' + esc(fitNote) + '</p>';
+  let warnFinal = warnHtml, endFinal = endWarn;
+  if (allView) {
+    const overDays = [], endDays = [];
+    for (let wd = 1; wd <= D; wd++) { if (v49DayOver(wd)) overDays.push(wd); if (v49DayEndOver(wd)) endDays.push(wd); }
+    warnFinal = overDays.length ? '<div class="v49-warnbadge" id="v49OverDay" role="status">⚠️ 과밀 경고 — ' + overDays.map(function (wd) { return 'DAY ' + wd + '(' + v49DayStops(wd) + '곳)'; }).join(', ') + ' · 속도 「' + esc(pace.l) + '」 기준 하루 ' + pmax + '곳. 일정을 나누거나 속도를 바꿔 보세요.' + esc(fitNote) + '</div>' :
+      '<p class="v49-note" id="v49OverDay" style="margin:0">전체 일정 DAY 1~' + D + ' · 총 ' + v49Int((V49.itin || []).length, 0, 999) + '개 항목 · 여행 속도 「' + esc(pace.l) + '」' + (pmwhy ? ' · ' + esc(pmwhy) : '') + ' = 하루 ' + pmax + '곳까지 권장</p>';
+    endFinal = endDays.length ? '<div class="v49-warnbadge" id="v49EndOver" role="status">⏰ 마감 시간 초과 — ' + endDays.map(function (wd) { return 'DAY ' + wd; }).join(', ') + ' (마감 ' + esc(v49CourseObj().end || '17:00') + ' 뒤까지 일정)</div>' : '';
+  }
   return '<div class="v49-panel" id="v75ItinPanel"><div class="v49-ph"><span class="v49-pnum">8</span><h3 class="v49-ptitle">일정·코스 — 일차별 일정 타임라인 (길게 눌러 순서 변경)</h3></div>' +
     '<p class="v49-psub">내 여행의 <b>' + esc(nightsLabel(v49Int(V49.concept.nights, 0, 14))) + '</b>에 맞춰 DAY 1~DAY ' + D + ' 탭이 자동으로 맞춰집니다. 시간은 기기 네이티브 <b>&lt;input type="time"&gt;</b> 선택기로 고릅니다.</p>' +
     (function () {
@@ -21967,7 +22156,7 @@ function v49Step5HTML() {
     '<div class="v49-field" style="justify-content:flex-end"><button type="button" class="v49-btn primary" id="v49ItinAdd" data-v49-itin-add="1">+ DAY ' + cur + '에 추가</button></div></div>' +
     '<p class="v49-msg" id="v49ItinMsg"></p>' +
     tlBar + listTag + v78OvMapBoxHTML() +
-    '<div class="v49-row" style="margin-top:8px">' + warnHtml + endWarn + '</div>' +
+    '<div class="v49-row" style="margin-top:8px">' + warnFinal + endFinal + '</div>' +
     (m.type === 'dom' ? '<div class="v49-row" style="margin-top:8px"><button type="button" class="v49-btn sm" data-v49-classic="s7">🧭 기존 8. 일정·코스 (자동 코스·지도 동선) 열기</button><span class="v49-note" style="margin:0">국내 24개 시·군의 최단동선 자동 코스·코스 지도·GPX와 그대로 이어집니다.</span></div>' : '<p class="v49-note">일정은 여기서 짠 뒤 📄 최종 여행 보고서에 그대로 들어갑니다. 카드를 길게 눌러 순서를 바꾸면 시각이 자동으로 다시 맞춰지고, 왼쪽 ○ 점으로 체류시간을 조절할 수 있어요.</p>') +
     '<div class="v49-row" style="margin-top:10px;justify-content:space-between"><button type="button" class="v49-btn" data-v49-step="7">← 7 교통</button><button type="button" class="v49-btn primary" data-v49-step="9">9 경비 →</button></div></div>';
 }
@@ -22981,7 +23170,7 @@ function v49ConfirmDest(key) {
     V49.dest = key; V49.compare = []; V49.picks = []; V49.itin = []; V49.checks = []; V49.chkDel = []; V49.chkInit = false;
     V49.rev = v49Defaults().rev; V49._revLoadedFor = '';
   }
-  V49.itinDay = 1;
+  V49.itinDay = 1; V49.itinAll = false;
   if (!V49.step || V49.step < 1 || V49.step > 9) V49.step = 1;
   v49ApplyDestNow(m);
 }
@@ -23194,7 +23383,7 @@ function v49NewJourney() {
 
 /* ---------------- 이벤트 ---------------- */
 function v49OnRootClick(e) {
-  const t = e.target && e.target.closest ? e.target.closest('[data-v49-step],[data-v49-edit1],[data-v49-home],[data-v49-scope],[data-v49-comp],[data-v49-people-minus],[data-v49-people-plus],[data-v49-when],[data-v49-budget-mode],[data-v49-budget-quick],[data-v49-detail],[data-v49-course-toggle],[data-v49-course-make],[data-v49-course-clear],[data-v49-final-cost],[data-v49-final-report],[data-v49-final-save],[data-v49-style],[data-v49-pace],[data-v49-next],[data-v49-prev],[data-v49-fscope],[data-v49-fregion],[data-v49-fseason],[data-v49-fstyle],[data-v49-freset],[data-v49-popcity],[data-v49-cmp-add],[data-v49-cmp-rem],[data-v49-cmp-open],[data-v49-cmp-clear],[data-v49-confirm],[data-v49-cmp-confirm],[data-v49-transit-type],[data-v49-dommove],[data-v49-stay-add],[data-v49-stay-del],[data-v49-p4tab],[data-v49-addpick],[data-v49-pick-add],[data-v49-pick-del],[data-v49-pick-day],[data-v49-dayplace],[data-v49-itinday],[data-v49-itin-add],[data-v49-itin-del],[data-v49-itin-up],[data-v49-itin-down],[data-v49-chk-add],[data-v49-chk-del],[data-v49-chk-regen],[data-v49-star],[data-v49-season],[data-v49-rev-save],[data-v49-rev-edit],[data-v49-rev-del],[data-v49-act-fill],[data-v49-budget-apply],[data-v49-rate-fetch],[data-v49-classic],[data-v49-random],[data-v49-sample],[data-v49-dock-report],[data-v75-goto],[data-v75-itin-undo]') : null;
+  const t = e.target && e.target.closest ? e.target.closest('[data-v49-step],[data-v49-edit1],[data-v49-home],[data-v49-scope],[data-v49-comp],[data-v49-people-minus],[data-v49-people-plus],[data-v49-when],[data-v49-budget-mode],[data-v49-budget-quick],[data-v49-detail],[data-v49-course-toggle],[data-v49-course-make],[data-v49-course-clear],[data-v49-final-cost],[data-v49-final-report],[data-v49-final-save],[data-v49-style],[data-v49-pace],[data-v49-next],[data-v49-prev],[data-v49-fscope],[data-v49-fregion],[data-v49-fseason],[data-v49-fstyle],[data-v49-freset],[data-v49-popcity],[data-v49-cmp-add],[data-v49-cmp-rem],[data-v49-cmp-open],[data-v49-cmp-clear],[data-v49-confirm],[data-v49-cmp-confirm],[data-v49-transit-type],[data-v49-dommove],[data-v49-stay-add],[data-v49-stay-del],[data-v49-p4tab],[data-v49-addpick],[data-v49-pick-add],[data-v49-pick-del],[data-v49-pick-day],[data-v49-dayplace],[data-v49-itinday],[data-v80-itindayall],[data-v49-itin-add],[data-v49-itin-del],[data-v49-itin-up],[data-v49-itin-down],[data-v49-chk-add],[data-v49-chk-del],[data-v49-chk-regen],[data-v49-star],[data-v49-season],[data-v49-rev-save],[data-v49-rev-edit],[data-v49-rev-del],[data-v49-act-fill],[data-v49-budget-apply],[data-v49-rate-fetch],[data-v49-classic],[data-v49-random],[data-v49-sample],[data-v49-dock-report],[data-v75-goto],[data-v75-itin-undo]') : null;
   if (!t) return;
   const d = t.dataset;
   if (d.v49Edit1) { e.preventDefault(); v49EditStep1(); return; }
@@ -23319,7 +23508,8 @@ function v49OnRootClick(e) {
     }
     return;
   }
-  if (d.v49Itinday) { V49.itinDay = v49Int(d.v49Itinday, 1, v49DayCount()); v49Persist(); v49RenderStep(); return; }
+  if (d.v49Itinday) { V49.itinDay = v49Int(d.v49Itinday, 1, v49DayCount()); V49.itinAll = false; v49Persist(); v49RenderStep(); return; }
+  if (d.v80Itindayall) { V49.itinAll = true; try { if (window.__pt78) window.__pt78.mapDay = 'all'; } catch (e80) { } v49Persist(); v49RenderStep(); return; }
   if (d.v49ItinAdd) {
     const time = (v49El('v49ItinTime') || {}).value || '';
     const kind = (v49El('v49ItinKind') || {}).value || 'visit';
@@ -23336,10 +23526,12 @@ function v49OnRootClick(e) {
     showToast('📅 DAY ' + v49Int(V49.itinDay, 1, v49DayCount()) + '에 「' + String(place).trim() + '」을(를) 추가했습니다.' + (over ? ' ⚠️ 과밀' : ''));
     return;
   }
-  if (d.v49ItinDel) { V49.itin = (V49.itin || []).filter(function (x) { return x.id !== d.v49ItinDel; }); v49Persist(); v49RenderStep(); v49AfterStateChange(); return; }
+  if (d.v49ItinDel) { const delIt = (V49.itin || []).find(function (x) { return x.id === d.v49ItinDel; }); if (delIt) V49.itinDay = v49Int(delIt.day, 1, v49DayCount()); V49.itin = (V49.itin || []).filter(function (x) { return x.id !== d.v49ItinDel; }); v49Persist(); v49RenderStep(); v49AfterStateChange(); return; }
   if (d.v49ItinUp || d.v49ItinDown) {
     const id = d.v49ItinUp || d.v49ItinDown, dir = d.v49ItinUp ? -1 : 1;
-    const day = v49Int(V49.itinDay, 1, v49DayCount());
+    const tgtIt = (V49.itin || []).find(function (x) { return x.id === id; });
+    const day = v49Int(tgtIt ? tgtIt.day : V49.itinDay, 1, v49DayCount());
+    V49.itinDay = day;
     const slots = (V49.itin || []).map(function (x, i) { return v49Int(x.day, 1, 15) === day ? i : -1; }).filter(function (i) { return i >= 0; });
     const pos = slots.findIndex(function (i) { return V49.itin[i].id === id; });
     const npos = pos + dir;
@@ -27772,6 +27964,13 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
           li.insertBefore(dot, li.firstChild);
         }
         pt70RenderRow(m, a);
+        if (visitKind(a.kind) && !li.querySelector('.v80-domstep')) {
+          var tmEl80 = null, ch80 = li.firstElementChild;
+          while (ch80) { if (ch80.classList && ch80.classList.contains('tm')) { tmEl80 = ch80; break; } ch80 = ch80.nextElementSibling; }
+          var sb80 = document.createElement('span'); sb80.className = 'v80-domstep';
+          sb80.innerHTML = '<button type="button" class="v80-stepbtn" data-v80-domstep="-10" aria-label="' + esc70(a.name) + ' 체류 10분 줄이기">−10</button><button type="button" class="v80-stepbtn" data-v80-domstep="10" aria-label="' + esc70(a.name) + ' 체류 10분 늘리기">+10</button>';
+          if (tmEl80 && tmEl80.nextSibling) li.insertBefore(sb80, tmEl80.nextSibling); else if (tmEl80) li.appendChild(sb80);
+        }
       });
     });
     pt70EnsureBar(hasBar);
@@ -28061,6 +28260,49 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     pt70RenderDay(m);
     pt70UpdateWarn(m.cityId);
   }
+
+  /* ---------- v80 — 행의 −10/+10 버튼: 이 일정의 체류시간을 10분 늘리거나 줄인다 (고정: 앞·뒤 일정에서 자동 재분배) ---------- */
+  function pt70StepDwell(cityId, day, key, delta) {
+    var m = pt70Model(cityId, day); if (!m) return false;
+    var k = -1; m.active.forEach(function (a, i) { if (a.key === key) k = i; });
+    if (k < 0) return false;
+    var act = m.active, last = act.length - 1, a = act[k];
+    clearTimeout(PT70.timers.limit); clearTimeout(PT70.timers.flash); clearTimeout(PT70.timers.lock);
+    PT70.flash = null; PT70.limitActive = false;
+    if (m.mode === 'free') {
+      a.t = clamp(a.t - delta, MIN_T, MAX_T);
+      pt70SaveDay(m); pt70RenderDay(m); pt70UpdateWarn(cityId);
+      try { if (typeof showToast === 'function') showToast((delta > 0 ? '➕' : '➖') + ' 「' + a.name + '」 시작 시각을 ' + Math.abs(delta) + '분 ' + (delta > 0 ? '앞당겼습니다 (체류 여유 +' + delta + '분)' : '늦췄습니다') + '.'); } catch (e0) { }
+      return true;
+    }
+    var snap = {}; act.forEach(function (x) { snap[x.key] = x.dur; });
+    function spareOf(x, idx) { if (idx >= last) return 0; return Math.max(0, x.dur - pt70MinKeep(x)); }
+    var limitHit = false;
+    if (delta > 0) {
+      var cap = 0, q;
+      for (q = k + 1; q <= last; q++) cap += spareOf(act[q], q);
+      for (q = k - 1; q >= 0; q--) cap += spareOf(act[q], q);
+      var take = Math.min(delta, cap); if (take < delta) limitHit = true;
+      var g = take;
+      for (q = k + 1; q <= last && g > 0; q++) { var sp = spareOf(act[q], q), t = Math.min(g, sp); act[q].dur -= t; g -= t; }
+      for (q = k - 1; q >= 0 && g > 0; q--) { var sp2 = spareOf(act[q], q), t2 = Math.min(g, sp2); act[q].dur -= t2; g -= t2; }
+      a.dur += take;
+    } else {
+      var sp3 = spareOf(a, k), cut = Math.min(-delta, sp3); if (cut < -delta) limitHit = true;
+      if (cut > 0) { a.dur -= cut; if (k < last) act[k + 1].dur += cut; else if (k > 0) act[k - 1].dur += cut; }
+    }
+    pt70RecomputeFixed(m);
+    pt70SaveDay(m);
+    var diffs = {}, any = false;
+    act.forEach(function (x) { var dv = x.dur - snap[x.key]; if (dv) { diffs[x.key] = dv; any = true; } });
+    if (any) { PT70.flash = { cityId: cityId, day: day, d: diffs }; PT70.timers.flash = setTimeout(function () { PT70.flash = null; pt70RenderDay(m); }, 2800); }
+    if (limitHit) { PT70.limitActive = true; PT70.timers.limit = setTimeout(function () { PT70.limitActive = false; pt70UpdateWarn(cityId); pt70RenderDay(m); }, 1800); }
+    pt70RenderDay(m);
+    pt70UpdateWarn(cityId);
+    try { if (typeof showToast === 'function') showToast(limitHit ? ('⚠️ 최소 체류 ' + MIN_DUR + '분 한계 — 더 이상 조절할 수 없어요.') : ((delta > 0 ? '➕' : '➖') + ' 「' + a.name + '」 체류 ' + (delta > 0 ? '+10분' : '−10분') + ' — 하루 시간 고정으로 앞·뒤 일정에서 자동 재분배')); } catch (e1) { }
+    return true;
+  }
+  PT70.step = pt70StepDwell;
 
   /* ---------- 원래대로 · 모드 전환 ---------- */
   function pt70ResetAll() {
@@ -29165,7 +29407,7 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
     if (!t || !cs2(t)) return null;
     var sit = t.closest('#v49ItinList .v49-sit[data-v49-itin]');
     if (sit && ovActive()) {
-      return { kind: 'ov', row: sit, list: sit.parentNode, key: sit.getAttribute('data-v49-itin') };
+      return { kind: 'ov', row: sit, list: sit.parentNode, key: sit.getAttribute('data-v49-itin'), day: sit.getAttribute('data-v49-day') || '' };
     }
     var li = t.closest('#itinDaysBox ul.pt70-timeline > li.pt70-row');
     if (li) {
@@ -29177,7 +29419,7 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
   }
   function isReorderableRow(k, info) {
     if (!k || k === info.row || !k.classList) return false;
-    if (info.kind === 'ov') return k.classList.contains('v49-sit') && k.hasAttribute('data-v49-itin');
+    if (info.kind === 'ov') return k.classList.contains('v49-sit') && k.hasAttribute('data-v49-itin') && k.getAttribute('data-v49-day') === info.row.getAttribute('data-v49-day');
     return k.classList.contains('pt70-row') && /^[afp]\d+$/.test(k.getAttribute('data-pt70-key') || '');
   }
   function siblings(info) {
@@ -29432,7 +29674,9 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
   function applyOverseas(info, nwRows) {
     if (typeof V49 === 'undefined' || !V49) return;
     var ids = nwRows.map(function (r) { return r.getAttribute('data-v49-itin'); });
-    var day = v49Int(V49.itinDay, 1, v49DayCount());
+    var day = v49Int(info.day || 0, 1, v49DayCount());
+    if (!info.day) { var fi = (V49.itin || []).find(function (x) { return x.id === info.key; }); day = v49Int(fi ? fi.day : V49.itinDay, 1, v49DayCount()); }
+    V49.itinDay = day;
     var slots = [];
     (V49.itin || []).forEach(function (x, i) { if (v49Int(x.day, 1, 15) === day) slots.push(i); });
     var items = slots.map(function (i) { return V49.itin[i]; });
@@ -30217,12 +30461,23 @@ window.V77_OV_IMG = V77_OV_IMG;
     }
     return b;
   }
+  function v77UndoTargetDay() {
+    if (!ov77()) return 0;
+    var D = v49DayCount(), bm = v77TlBaseMap(false); if (!bm) return 0;
+    if (!V49.itinAll) { var d1 = v49Int(V49.itinDay || 1, 1, D), b1 = bm[d1]; return (b1 && b1.sig === v77BuildModel(d1).sig) ? d1 : 0; }
+    var order = []; if (TLD.lastDay) order.push(v49Int(TLD.lastDay, 1, D));
+    for (var i = 1; i <= D; i++) if (order.indexOf(i) < 0) order.push(i);
+    for (var j = 0; j < order.length; j++) { var dd = order[j], bb = bm[dd]; if (bb && bb.sig === v77BuildModel(dd).sig) return dd; }
+    return 0;
+  }
   function v77UndoDay() {
     if (!ov77()) return false;
-    var day = v49Int(V49.itinDay || 1, 1, v49DayCount());
+    var day = v77UndoTargetDay();
+    if (!day) { showToast('↩ 원래대로 되돌릴 변경이 없습니다.', true); return false; }
     var m = v77BuildModel(day);
     var bm = v77TlBaseMap(false), b = bm ? bm[day] : null;
     if (!b || b.sig !== m.sig) { showToast('↩ 원래대로 되돌릴 변경이 없습니다.', true); return false; }
+    V49.itinDay = day;
     var map = {}; (b.items || []).forEach(function (x) { map[x.id] = x; });
     (V49.itin || []).forEach(function (it) {
       var r = map[it.id]; if (!r) return;
@@ -30304,8 +30559,7 @@ window.V77_OV_IMG = V77_OV_IMG;
     if (bar) {
       var undoBtn = $('v77TlUndo');
       if (undoBtn) {
-        var bm = v77TlBaseMap(false), b = bm ? bm[m.day] : null;
-        var can = !!(b && b.sig === m.sig);
+        var can = !!v77UndoTargetDay();
         undoBtn.disabled = !can;
         undoBtn.title = can ? '○ 점으로 바꾼 시각·체류시간을 원래대로 되돌립니다' : '되돌릴 변경이 없습니다';
       }
@@ -30324,12 +30578,18 @@ window.V77_OV_IMG = V77_OV_IMG;
   }
   function v77AfterRender() {
     var list = $('v49ItinList'); if (!list || !ov77()) return;
-    var day = v49Int(V49.itinDay || 1, 1, v49DayCount());
-    var m = v77BuildModel(day);
-    var bm = v77TlBaseMap(false);
-    if (bm && bm[day] && bm[day].sig !== m.sig) { delete bm[day]; try { v49Persist(); } catch (e) { } }
-    var bar = $('v77TlBar'); if (bar) bar.hidden = m.active.length < 2;
-    v77SyncDom(m);
+    var D = v49DayCount(), all = !!V49.itinAll;
+    if (TLD.lastDay && TLD.lastDay > D) TLD.lastDay = 0;
+    var bm = v77TlBaseMap(false), totalActive = 0, days = [];
+    if (all) { for (var d0 = 1; d0 <= D; d0++) days.push(d0); }
+    else days.push(v49Int(V49.itinDay || 1, 1, D));
+    days.forEach(function (day) {
+      var m = v77BuildModel(day);
+      if (bm && bm[day] && bm[day].sig !== m.sig) { delete bm[day]; try { v49Persist(); } catch (e) { } }
+      totalActive += m.active.length;
+      v77SyncDom(m);
+    });
+    var bar = $('v77TlBar'); if (bar) bar.hidden = totalActive < 2;
   }
 
   function v77EnsureBubble() {
@@ -30375,6 +30635,7 @@ window.V77_OV_IMG = V77_OV_IMG;
     var row = dot.closest('#v49ItinList > .v49-sit'); if (!row) return null;
     var id = row.getAttribute('data-v49-itin');
     var day = v49Int(V49.itinDay || 1, 1, v49DayCount());
+    (V49.itin || []).forEach(function (x) { if (x.id === id) day = v49Int(x.day, 1, v49DayCount()); });
     var m = v77BuildModel(day);
     var k = -1; m.active.forEach(function (a, i) { if (a.id === id) k = i; });
     if (k < 0) return null;
@@ -30425,6 +30686,7 @@ window.V77_OV_IMG = V77_OV_IMG;
     var dot = e.target && e.target.closest ? e.target.closest('[data-v49-tl-dot]') : null;
     if (!dot) return;
     var info = v77DotInfo(dot); if (!info) return;
+    TLD.lastDay = info.day;
     var m = info.model, a = m.active[info.k];
     if (m.mode === 'fixed' && info.k === 0) {
       e.preventDefault();
@@ -30477,6 +30739,7 @@ window.V77_OV_IMG = V77_OV_IMG;
     document.body.classList.remove('pt70-is-dragging');
     try { d.dot.releasePointerCapture(d.pid); } catch (e3) { }
     var b = TLD.bubble; if (b) b.hidden = true;
+    TLD.lastDay = d.day;
     var m = d.model, any = false, diffs = {};
     if (d.mode === 'fixed') {
       m.active.forEach(function (x) { var dv = Math.round(x.dur - d.snapDur[x.id]); if (dv) { diffs[x.id] = dv; any = true; } });
@@ -30496,6 +30759,7 @@ window.V77_OV_IMG = V77_OV_IMG;
     if (!dot) return;
     var info = v77DotInfo(dot); if (!info) return;
     e.preventDefault();
+    TLD.lastDay = info.day;
     var m = info.model, a = m.active[info.k];
     var delta = (e.key === 'ArrowUp') ? -TL.STEP : TL.STEP;
     if (m.mode === 'fixed' && info.k === 0) {
@@ -30521,8 +30785,62 @@ window.V77_OV_IMG = V77_OV_IMG;
     try { var nd = document.querySelector('#v49ItinList [data-v49-tl-dot="' + a.id + '"]'); if (nd) nd.focus({ preventScroll: true }); } catch (e3) { }
   }
 
+  /* v80 — 일정 행의 −10/+10 버튼: 이 일정의 체류시간을 10분 늘리거나 줄인다 (하루 고정: 앞·뒤 일정에서 자동 재분배) */
+  function v77StepDwell(id, delta) {
+    if (!ov77()) return false;
+    var it0 = null; (V49.itin || []).forEach(function (x) { if (x.id === id) it0 = x; });
+    if (!it0) return false;
+    var day = v49Int(it0.day, 1, v49DayCount());
+    var m = v77BuildModel(day);
+    var k = -1; m.active.forEach(function (a, i) { if (a.id === id) k = i; });
+    if (k < 0) { showToast('시간이 정해진 일정만 체류시간을 조절할 수 있어요.', true); return false; }
+    TLD.flash = null; clearTimeout(TLD.flashTimer);
+    TLD.lastDay = day;
+    var act = m.active, last = act.length - 1, a = act[k];
+    var snap = {}; act.forEach(function (x) { snap[x.id] = x.dur; });
+    var limitHit = false;
+    if (m.mode === 'free') {
+      if (delta > 0) a.t = Math.max(TL.MIN_T, a.t - delta);
+      else if (delta < 0) a.t = Math.min(TL.MAX_T, a.t + delta);
+      v77CommitModel(m, 'free');
+      v77SyncDom(m);
+      try { if (typeof v49AfterStateChange === 'function') v49AfterStateChange(); } catch (e80) { }
+      showToast((delta > 0 ? '➕' : '➖') + ' 「' + a.name + '」 시작 시각을 ' + Math.abs(delta) + '분 ' + (delta > 0 ? '앞당겼습니다 (체류 여유 +' + delta + '분)' : '늦췄습니다') + '.');
+      return true;
+    }
+    v77BaseFor(m, true);
+    function spareOf(x) { return Math.max(0, x.dur - Math.min(TL.MIN_DUR, x.baseDur)); }
+    if (delta > 0) {
+      var cap = 0, q;
+      for (q = k + 1; q <= last; q++) cap += spareOf(act[q]);
+      for (q = k - 1; q >= 0; q--) cap += spareOf(act[q]);
+      var take = Math.min(delta, cap); if (take < delta) limitHit = true;
+      var g = take;
+      for (q = k + 1; q <= last && g > 0; q++) { var sp = spareOf(act[q]), t = Math.min(g, sp); act[q].dur -= t; g -= t; }
+      for (q = k - 1; q >= 0 && g > 0; q--) { var sp2 = spareOf(act[q]), t2 = Math.min(g, sp2); act[q].dur -= t2; g -= t2; }
+      a.dur += take;
+    } else {
+      var sp3 = spareOf(a), cut = Math.min(-delta, sp3); if (cut < -delta) limitHit = true;
+      if (cut > 0) {
+        a.dur -= cut;
+        if (k < last) act[k + 1].dur += cut; else if (k > 0) act[k - 1].dur += cut;
+      }
+    }
+    v77RecomputeFixed(m);
+    v77CommitModel(m, 'fixed');
+    var diffs = {}, any = false;
+    act.forEach(function (x) { var dv = Math.round(x.dur - snap[x.id]); if (dv) { diffs[x.id] = dv; any = true; } });
+    if (any) { TLD.flash = { day: day, d: diffs }; clearTimeout(TLD.flashTimer); TLD.flashTimer = setTimeout(function () { TLD.flash = null; if (V49.itinAll) v77AfterRender(); else v77SyncDom(v77BuildModel(day)); }, 2800); }
+    v77SyncDom(m, { mode: 'fixed', snapDur: snap });
+    try { if (typeof v49AfterStateChange === 'function') v49AfterStateChange(); } catch (e81) { }
+    if (limitHit) showToast('⚠️ 최소 체류 ' + TL.MIN_DUR + '분 한계 — 더 이상 조절할 수 없어요.', true);
+    else showToast((delta > 0 ? '➕' : '➖') + ' 「' + a.name + '」 체류 ' + (delta > 0 ? '+10분' : '−10분') + ' — 하루 시간 고정으로 앞·뒤 일정에서 자동 재분배');
+    return true;
+  }
+
   /* v49Step5HTML(앞선 스크립트)에서 호출하므로 전역 노출 */
   window.v77ParseHM = v77ParseHM; window.v77FmtHM = v77FmtHM; window.v77DefDwell = v77DefDwell;
+  window.v77StepDwell = v77StepDwell;
 
   document.addEventListener('pointerdown', v77DotDown, true);
   document.addEventListener('pointermove', v77DotMove, true);
@@ -32938,6 +33256,250 @@ window.V78_OV_GEO = V78_OV_GEO;
   window.__pt79 = V79;
 })();
 
+</script>
+
+<style id="v80Style">
+/* ===== 완벽한 여행 v80 =====
+   ① 해외 8 일정·코스 [전체 일정 보기] — DAY 1~N 타임라인 세로 펼침 · 지도 전체 필터 연동
+   ② 국내·해외 8 일정·코스 시간 늘리기/줄이기(−10/+10 버튼 + ○ 점 드래그) · 길게 눌러 순서 변경 통일
+   ③ 국내 3·4·6 카드 일차 선택(일차 선택 / 1일차 / 2일차 …) → 8 일정·코스 타임라인 반영 */
+.v49-daytab.v80-dayall{border-style:dashed;border-color:var(--pt50-bd-8cc4ec,#8cc4ec);background:var(--pt50-bg-eaf5ff,#eaf5ff);color:var(--pt50-fg-1c5f9e,#1c5f9e);}
+.v49-daytab.v80-dayall.on{border-style:solid;background:linear-gradient(135deg,var(--sky-500,var(--pt50-bg-3b8ed6)),var(--sky-600,var(--pt50-bg-2b73b8)));border-color:var(--sky-600,var(--pt50-bd-2b73b8));color:#fff;}
+#v49ItinList.v80-tl-all{min-width:0;}
+#v49ItinList.v80-tl-all > .v80-tl-dayhead{list-style:none;display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;margin:8px 0 -2px;padding:7px 11px;border-radius:10px;background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));color:#fff;font-size:13px;font-weight:900;min-width:0;box-sizing:border-box;box-shadow:0 2px 8px rgba(35,105,160,.18);}
+#v49ItinList.v80-tl-all > .v80-tl-dayhead:first-child{margin-top:0;}
+#v49ItinList.v80-tl-all > .v80-tl-dayhead .v80-dh-date,#v49ItinList.v80-tl-all > .v80-tl-dayhead .v80-dh-cnt{font-weight:800;opacity:.95;}
+#v49ItinList.v80-tl-all > .v80-tl-dayhead .v80-dh-warn{background:rgba(255,255,255,.24);border-radius:999px;padding:1px 8px;font-size:11px;}
+#v49ItinList.v80-tl-all > .v80-tl-dayhead.warn{background:linear-gradient(135deg,#c27a12,#8a5a15);}
+#v49ItinList.v80-tl-all > .v80-tl-empty{list-style:none;margin:0;padding:8px 11px;border:1px dashed var(--pt50-bd-cfe0f0,#cfe0f0);border-radius:10px;color:var(--ink-3,#6b8299);font-size:12px;font-weight:700;background:var(--pt50-bg-f7fbff,#f7fbff);min-width:0;box-sizing:border-box;}
+.v80-stepbtns,.v80-domstep{display:inline-flex;align-items:center;gap:3px;vertical-align:middle;}
+.timeline li > .v80-domstep{display:flex;margin:3px 0 2px;}
+.v80-stepbtn{appearance:none;border:1px solid #cfe0f0;background:#fff;color:#1c5f9e;border-radius:8px;min-width:34px;min-height:28px;padding:2px 6px;font:inherit;font-size:11.5px;font-weight:900;line-height:1.1;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;touch-action:manipulation;}
+.v80-stepbtn:hover{background:#eaf5ff;border-color:#9ccdf0;}
+.v80-stepbtn:active{transform:translateY(1px);background:#dcefff;}
+.v80-daysel{min-height:32px;border:1px solid #cfe0f0;border-radius:9px;background:#eef5fb;color:#1c5f9e;font:inherit;font-size:12.5px;font-weight:900;padding:3px 8px;max-width:100%;box-sizing:border-box;}
+.v80-planrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;min-width:0;}
+.v80-planrow .planchk{margin:0;}
+.v80-lockbanner{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0 8px;padding:9px 11px;border:1px solid #f0c36a;border-left:5px solid #e09a1a;border-radius:11px;background:#fff7e6;color:#6b4a05;font-size:12.5px;font-weight:800;line-height:1.55;min-width:0;box-sizing:border-box;}
+.v80-lockbanner[hidden]{display:none!important;}
+.v80-lb-body{display:grid;gap:4px;min-width:0;flex:1 1 260px;}
+.v80-lb-line{overflow-wrap:anywhere;}
+.v80-lb-line.warn{color:#a33a12;font-weight:900;}
+.v80-lb-sub{display:block;font-weight:700;font-size:11.5px;color:#7a5a16;}
+.v80-lb-btn{appearance:none;flex:0 0 auto;border:1px solid #d8a23c;background:#fff;color:#6b4a05;border-radius:9px;padding:7px 10px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;min-height:34px;white-space:nowrap;}
+.v80-lb-btn:hover{background:#fff0cc;}
+.v80-lb-btn.warnbtn{background:#ffe6cf;border-color:#e0895a;color:#8f3210;}
+html[data-skin="dark"] .v80-lockbanner{background:#2a2212;color:#ffe2a8;border-color:#7a5f2a;}
+html[data-skin="dark"] .v80-lb-btn{background:#3a2f18;color:#ffe2a8;border-color:#7a5f2a;}
+html[data-skin="dark"] .v80-daysel{background:#13202c;color:#d8ecff;border-color:#2b4660;}
+html[data-skin="dark"] .v80-stepbtn{background:#13202c;color:#d8ecff;border-color:#2b4660;}
+@media (max-width:559px){ .v80-planrow{gap:5px 6px;} .v80-stepbtn{min-height:30px;min-width:36px;} }
+</style>
+<script id="v80Script">
+/* =========================================================
+   완벽한 여행 v80 — ① 해외 8 일정·코스 [전체 일정 보기]
+   ② 국내·해외 일정 행 −10/+10 체류시간 버튼  ③ 국내 3·4·6 카드 일차 선택 드롭다운
+   ========================================================= */
+window.__pt80 = { version: 'v80' };
+(function () {
+  'use strict';
+  if (window.__pt80Loaded) return;
+  window.__pt80Loaded = true;
+
+  function domCardName(kind, idx) {
+    try {
+      if (kind === 'attr' && CITY.attractions[idx]) return CITY.attractions[idx].name;
+      if (kind === 'food' && CITY.foods[idx]) return CITY.foods[idx].name;
+      if (kind === 'photo' && CITY.photos[idx]) return CITY.photos[idx].name;
+    } catch (e) { }
+    return '';
+  }
+
+  /* 국내 3·4·6 카드 일차 드롭다운: 옵션을 현재 기간(1일차~N일차)에 맞춰 갱신 */
+  function v80SyncDaySelOptions() {
+    var N = (typeof v80DomDays === 'function') ? v80DomDays() : 1;
+    var sels = document.querySelectorAll('select.v80-daysel[data-v80-kind]');
+    Array.prototype.forEach.call(sels, function (sel) {
+      var kind = sel.getAttribute('data-v80-kind'), idx = Number(sel.getAttribute('data-v80-idx')) || 0;
+      var on = (typeof v80PlanDayGet === 'function') ? v80PlanDayGet(kind, idx) : 0;
+      var mx = Math.max(N, on || 0);
+      var cur = Number(sel.value) || 0;
+      if (cur > mx) { mx = cur; }
+      var html = '<option value="0"' + (!cur ? ' selected' : '') + '>일차 선택</option>';
+      for (var d = 1; d <= mx; d++) html += '<option value="' + d + '"' + (cur === d ? ' selected' : '') + '>' + d + '일차</option>';
+      if (sel.getAttribute('data-v80-optn') !== String(mx) || sel.options.length !== mx + 1) {
+        sel.innerHTML = html; sel.setAttribute('data-v80-optn', String(mx));
+      }
+    });
+  }
+
+  /* 일차 선택 변경(캡처 단계: 체크 해제 시 setPlan/buildCourse 보다 먼저 고정 해제) */
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.matches) return;
+    if (t.matches('select.v80-daysel[data-v80-planday]')) {
+      var kind = t.getAttribute('data-v80-kind'), idx = Number(t.getAttribute('data-v80-idx')) || 0;
+      var day = Math.max(0, Math.round(Number(t.value) || 0));
+      if (typeof v80PlanDaySet === 'function') v80PlanDaySet(kind, idx, day);
+      var cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+      var nm = domCardName(kind, idx) || '장소';
+      var st = (typeof planStore === 'function') ? planStore(cid) : null;
+      var checked = !!(st && st[kind] && st[kind].has(idx));
+      if (checked && typeof buildCourse === 'function') {
+        try { buildCourse(); } catch (e1) { }
+        try { if (typeof v49AfterStateChange === 'function') { } } catch (e2) { }
+      }
+      if (day >= 1) { try { showToast('🗓️ 「' + nm + '」 ' + day + '일차로 지정 — 8 일정·코스 ' + day + '일차 타임라인에 반영합니다' + (checked ? '' : ' (☑ 일정 추가를 누르면 들어갑니다)')); } catch (e3) { } }
+      else { try { showToast('🗓️ 「' + nm + '」 일차 선택 해제 — 기존 자동 배정을 따릅니다'); } catch (e4) { } }
+      return;
+    }
+    if (t.matches('input[data-plan]')) {
+      if (!t.checked && typeof v80PlanDaySet === 'function') {
+        var k2 = t.getAttribute('data-plan'), i2 = Number(t.getAttribute('data-idx'));
+        if (k2 === 'attr' || k2 === 'food' || k2 === 'photo') {
+          v80PlanDaySet(k2, i2, 0);
+          var sel2 = document.querySelector('select.v80-daysel[data-v80-planday="' + k2 + ':' + i2 + '"]');
+          if (sel2) sel2.value = '0';
+        }
+      }
+    }
+  }, true);
+
+  /* 기간(당일/1박2일/…) 변경 시 드롭다운 옵션 갱신 */
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('#courseDays [data-cdays]') : null;
+    if (b) setTimeout(function () { try { v80SyncDaySelOptions(); } catch (er) { } }, 80);
+  }, false);
+
+  /* 일정 행 −10/+10 버튼 (해외 v77 · 국내 PT70) */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target.closest('.v80-stepbtn') : null;
+    if (!t) return;
+    e.preventDefault();
+    var ovd = t.getAttribute('data-v80-ovstep');
+    if (ovd != null) {
+      var id = t.getAttribute('data-v80-step-id');
+      if (typeof window.v77StepDwell === 'function') window.v77StepDwell(id, Number(ovd) || 0);
+      return;
+    }
+    var dmd = t.getAttribute('data-v80-domstep');
+    if (dmd != null) {
+      var li = t.closest('li.pt70-row[data-pt70-key]'), ul = t.closest('ul.pt70-timeline');
+      if (!li || !ul) return;
+      var cityId = ul.getAttribute('data-pt70-city'), day = parseInt(ul.getAttribute('data-pt70-day'), 10);
+      var key = li.getAttribute('data-pt70-key');
+      try { if (window.__pt70 && typeof window.__pt70.step === 'function') window.__pt70.step(cityId, day, key, Number(dmd) || 0); } catch (er) { try { console.warn('[v80 step]', er); } catch (er2) { } }
+      return;
+    }
+  }, false);
+
+  /* ---------- #25905 — 직접 지정 일차 경고 배너 · 꽉 찬 일차 알림 · [전체 다시 자동 배분] ---------- */
+  function v80LockSummary() {
+    var cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+    var map = (typeof PLAN_DAY_BY_CITY !== 'undefined' && PLAN_DAY_BY_CITY) ? (PLAN_DAY_BY_CITY[cid] || {}) : {};
+    var D = (typeof v80DomDays === 'function') ? v80DomDays() : 1;
+    var byDay = {}, total = 0;
+    Object.keys(map).forEach(function (k) {
+      var d = Math.round(Number(map[k]) || 0);
+      if (/^[afp]\d+$/.test(k) && d >= 1 && d <= D) { byDay[d] = (byDay[d] || 0) + 1; total++; }
+    });
+    return { total: total, byDay: byDay, D: D };
+  }
+  function v80FullDays() {
+    var out = [];
+    try {
+      var info = window.__v32Info, per = (info && info.perDay) || [];
+      var items = (window.__courseItems || []);
+      var cap = 0; try { cap = (typeof v69DayCapNow === 'function') ? Number(v69DayCapNow()) || 0 : 0; } catch (e0) { }
+      per.forEach(function (p) {
+        if (!p) return;
+        var d = Number(p.day);
+        var full = false;
+        if (p.fit === false) full = true;
+        if (p.bounds && p.endMin != null && Number(p.endMin) > Number(p.bounds.end) + 1) full = true;
+        var stops = items.filter(function (x) { return x && Number(x.day) === d && /^[ap]\d+$/.test(String(x.exKey || '')) && !x.ex; }).length;
+        if (cap > 0 && stops >= cap) full = true;
+        if (full) out.push(d + 1);
+      });
+    } catch (e1) { }
+    return out;
+  }
+  function v80FullMsgHtml(fullDays) {
+    return fullDays.map(function (n) {
+      return '<div class="v80-lb-line warn">⛰️ ' + n + '일차가 꽉 찼습니다. ' + n + '일차로 직접 선택한 장소에 한해서 가까운 거리순으로 일정이 잡힙니다(다른 날로 옮기려면 일차를 바꾸거나 \'전체 다시 자동 배분\'을 눌러 주세요).</div>';
+    }).join('');
+  }
+  function v80RenderLockBanner() {
+    try {
+      var out = document.getElementById('courseOut'); if (!out) return;
+      var sum = v80LockSummary(), full = v80FullDays();
+      var box = document.getElementById('v80LockBanner');
+      if (!box) {
+        box = document.createElement('div'); box.id = 'v80LockBanner'; box.className = 'v80-lockbanner'; box.setAttribute('role', 'status');
+        box.setAttribute('aria-live', 'polite');
+        if (out.parentNode) out.parentNode.insertBefore(box, out);
+      }
+      box.hidden = (sum.total <= 0 && full.length === 0);
+      window.__v80LastBuild = { locks: sum.total, lockByDay: sum.byDay, fullDays: full.slice(), at: Date.now() };
+      if (box.hidden) { box.innerHTML = ''; return; }
+      var sub = Object.keys(sum.byDay).sort(function (a, b) { return a - b; }).map(function (d) { return d + '일차 ' + sum.byDay[d] + '곳'; }).join(' · ');
+      var html = '<div class="v80-lb-body">' +
+        (sum.total > 0 ? '<div class="v80-lb-line">⚠️ 직접 지정한 일차는 고정되며, 자동 배분 시 일차 간 거리는 무시됩니다.' + (sub ? '<span class="v80-lb-sub">고정된 일차: ' + sub + ' · 나머지는 자동 배분</span>' : '') + '</div>' : '') +
+        v80FullMsgHtml(full) + '</div>' +
+        (sum.total > 0 ? '<button type="button" class="v80-lb-btn warnbtn" id="v80RedistBtn" data-v80-redist="1">🔄 전체 다시 자동 배분</button>' : '');
+      box.innerHTML = html;
+    } catch (e2) { }
+  }
+  function v80RedistAll() {
+    var sum = v80LockSummary();
+    var msg = '모든 일차 지정(' + sum.total + '곳)을 풀고 전체 거리 기준으로 다시 자동 배분할까요?';
+    var ok = true;
+    try { ok = window.confirm(msg); } catch (e) { ok = true; }
+    if (!ok) return;
+    var cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+    try { delete PLAN_DAY_BY_CITY[cid]; if (typeof v80PlanDayPersist === 'function') v80PlanDayPersist(); } catch (e1) { }
+    try { document.querySelectorAll('select.v80-daysel[data-v80-planday]').forEach(function (s) { s.value = '0'; }); } catch (e2) { }
+    try { if (typeof buildCourse === 'function') buildCourse(); } catch (e3) { }
+    try { showToast('🔄 전체 다시 자동 배분 — 일차 지정을 모두 풀고 거리 기준으로 다시 짰습니다.'); } catch (e4) { }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-v80-redist]') : null;
+    if (b) { e.preventDefault(); v80RedistAll(); return; }
+    var mk = e.target && e.target.closest ? e.target.closest('#buildCourse') : null;
+    if (mk) {
+      setTimeout(function () {
+        try {
+          var sum = v80LockSummary(), full = v80FullDays();
+          if (full.length) showToast('⛰️ ' + full[0] + '일차가 꽉 찼습니다. ' + full[0] + '일차로 직접 선택한 장소에 한해서 가까운 거리순으로 일정이 잡힙니다(다른 날로 옮기려면 일차를 바꾸거나 \'전체 다시 자동 배분\'을 눌러 주세요).');
+          else if (sum.total > 0) showToast('⚠️ 직접 지정한 일차는 고정되며, 자동 배분 시 일차 간 거리는 무시됩니다.');
+        } catch (et) { }
+      }, 60);
+    }
+  }, false);
+
+  /* buildCourse 후: 일차 드롭다운 옵션 동기화 + 경고 배너 갱신 */
+  try {
+    if (typeof window.buildCourse === 'function') {
+      var ob = window.buildCourse;
+      window.buildCourse = function () {
+        var r = ob.apply(this, arguments);
+        try { v80SyncDaySelOptions(); } catch (e) { }
+        try { v80RenderLockBanner(); } catch (e2) { }
+        return r;
+      };
+    }
+  } catch (e) { }
+
+  /* 테스트 · 진단용 API */
+  window.__pt80.api = {
+    syncDaySelOptions: v80SyncDaySelOptions,
+    fullDays: v80FullDays,
+    lockSummary: v80LockSummary,
+    redistAll: v80RedistAll,
+    planDayGet: function (kind, idx) { return (typeof v80PlanDayGet === 'function') ? v80PlanDayGet(kind, idx) : 0; },
+    planDaySet: function (kind, idx, d) { if (typeof v80PlanDaySet === 'function') v80PlanDaySet(kind, idx, d); },
+    locks: function () { return (typeof v80DayLocksForCourse === 'function') ? v80DayLocksForCourse() : null; }
+  };
+})();
 </script>
 </body>
 </html>
