@@ -21893,7 +21893,7 @@ function v49Step5HTML() {
         '<button type="button" class="v49-btn primary" id="v49CourseMake" data-v49-course-make="1">🧭 자동 코스 만들기</button>' +
         '<button type="button" class="v49-btn sm" id="v49CourseClear" data-v49-course-clear="1">일정 비우기</button>' +
         '<span class="v49-msg" id="v49CourseMsg"></span></div>' +
-        '<p class="v49-note" id="v49CourseNote">포함 ' + inc.length + '/' + pool.length + '곳 · 속도 「' + esc(pace.l) + '」' + (pmwhy ? '·' + esc(pmwhy) : '') + ' 기준 하루 ' + pmax + '곳까지 · 시작 ' + esc(cs.start || '09:00') + ' ~ 마감 ' + esc(cs.end || '17:00') + ' · 만들면 DAY 1~' + D + '에 시간 간격으로 균등 배분되고 이후 시간·메모·순서를 직접 수정할 수 있습니다.</p></div>';
+        '<p class="v49-note" id="v49CourseNote">포함 ' + inc.length + '/' + pool.length + '곳 · 속도 「' + esc(pace.l) + '」' + (pmwhy ? '·' + esc(pmwhy) : '') + ' 기준 하루 ' + pmax + '곳까지 · 시작 ' + esc(cs.start || '09:00') + ' ~ 마감 ' + esc(cs.end || '17:00') + ' · 만들면 DAY 1~' + D + '에 가까운 곳끼리 묶어 최단 동선(가까운 순서)으로 배분되고(부족하면 도시 대표 명소·맛집 추천 채움), 이후 시간·메모·순서를 직접 수정할 수 있습니다.</p></div>';
     })() +
     '<p class="v75-dndhint" id="v75DndHint">✋ <b>코스 카드를 길게 누르면</b>(약 0.4초) 들려서 위·아래로 끌어 <b>원하는 순서로 바꿀 수 있어요</b> — 바꾸면 출발·도착 시각과 이동시간·점심 슬롯이 자동으로 다시 계산됩니다. 왼쪽 <b>○ 점</b>은 체류시간 조절, 짧은 좌우 밀기는 단계 이동이에요.</p>' +
     '<div class="v49-daytabs" id="v49DayTabs" role="tablist" aria-label="일차 탭">' + tabsHtml + '</div>' +
@@ -21906,7 +21906,7 @@ function v49Step5HTML() {
     '<div class="v49-field" style="grid-column:span 2"><label for="v49ItinMemo">메모 (선택)</label><input id="v49ItinMemo" class="v49-in" type="text" placeholder="예: 공원 산책 후 근처 점심" autocomplete="off"></div>' +
     '<div class="v49-field" style="justify-content:flex-end"><button type="button" class="v49-btn primary" id="v49ItinAdd" data-v49-itin-add="1">+ DAY ' + cur + '에 추가</button></div></div>' +
     '<p class="v49-msg" id="v49ItinMsg"></p>' +
-    tlBar + listTag +
+    tlBar + listTag + v78OvMapBoxHTML() +
     '<div class="v49-row" style="margin-top:8px">' + warnHtml + endWarn + '</div>' +
     (m.type === 'dom' ? '<div class="v49-row" style="margin-top:8px"><button type="button" class="v49-btn sm" data-v49-classic="s7">🧭 기존 8. 일정·코스 (자동 코스·지도 동선) 열기</button><span class="v49-note" style="margin:0">국내 24개 시·군의 최단동선 자동 코스·코스 지도·GPX와 그대로 이어집니다.</span></div>' : '<p class="v49-note">일정은 여기서 짠 뒤 📄 최종 여행 보고서에 그대로 들어갑니다. 카드를 길게 눌러 순서를 바꾸면 시각이 자동으로 다시 맞춰지고, 왼쪽 ○ 점으로 체류시간을 조절할 수 있어요.</p>') +
     '<div class="v49-row" style="margin-top:10px;justify-content:space-between"><button type="button" class="v49-btn" data-v49-step="7">← 7 교통</button><button type="button" class="v49-btn primary" data-v49-step="9">9 경비 →</button></div></div>';
@@ -21937,7 +21937,7 @@ function v49Step6HTML() {
     '<input id="v49ChkNew" class="v49-in" type="text" style="flex:1 1 180px" placeholder="예: 우산 · 예약 확인서 출력" autocomplete="off" maxlength="60">' +
     '<button type="button" class="v49-btn primary" id="v49ChkAdd" data-v49-chk-add="1">+ 추가</button></div>' +
     '<div class="v49-row" style="margin-top:8px"><button type="button" class="v49-btn sm" data-v49-chk-regen="1">🔄 조건에 맞게 다시 만들기</button><span class="v49-note" style="margin:0">지운 자동 항목은 다시 만들지 않으며, 직접 추가한 항목과 체크 상태는 유지됩니다.</span></div>' +
-    '<div class="v49-row" style="margin-top:10px;justify-content:flex-end"><button type="button" class="v49-btn primary" data-v49-step="9">9 경비 →</button></div></div>';
+    '<div class="v49-row" style="margin-top:10px;justify-content:flex-end;align-items:center;gap:8px"><button type="button" class="v49-btn v78-nav-save" data-v78-save="ov" aria-label="현재 여행 저장">💾 저장</button><button type="button" class="v49-btn primary" data-v49-step="9">9 경비 →</button></div></div>';
   return html;
 }
 
@@ -22022,7 +22022,7 @@ function v49Step7HTML() {
     '</div>' + rateBlock +
     '<div class="v49-panel" id="v49FinalPanel">' + v49CostReportHTML('v49') +
     '<div class="v49-row" style="margin-top:8px"><button type="button" class="v49-btn primary" data-v49-final-report="1" id="v49FinalReport7">📄 최종 여행 보고서</button><button type="button" class="v49-btn" data-v49-final-save="1" id="v49FinalSave7">💾 저장</button><span class="v49-msg" id="v49FinalMsg7"></span></div></div>' +
-    '<div class="v49-panel"><div class="v49-row" style="justify-content:space-between"><button type="button" class="v49-btn" data-v49-step="8">← 8 일정·코스</button><span class="v49-note" style="margin:0">아래 ⭐ 여행 후 별점 · 한줄 평가에서 기록을 남기세요</span></div></div>';
+    '<div class="v49-panel"><div class="v49-row" style="justify-content:space-between;align-items:center"><button type="button" class="v49-btn" data-v49-step="8">← 8 일정·코스</button><span class="v78-nav-right"><span class="v49-note" style="margin:0">아래 ⭐ 여행 후 별점 · 한줄 평가에서 기록을 남기세요</span><button type="button" class="v49-btn v78-nav-save" data-v78-save="ov" aria-label="현재 여행 저장">💾 저장</button></span></div></div>';
 }
 
 /* ---------------- ⑧ 여행 후 기록·평가 ---------------- */
@@ -22098,7 +22098,9 @@ function v75OvStepPanel(n, title, sub, inner, foot) {
 function v75StepNav(prev, next) {
   const p = prev ? '<button type="button" class="v49-btn" data-v49-step="' + prev + '">← ' + prev + ' ' + V75_OV_STEP_NAMES[prev - 1] + '</button>' : '<span></span>';
   const n = next ? '<button type="button" class="v49-btn primary" data-v49-step="' + next + '">' + next + ' ' + V75_OV_STEP_NAMES[next - 1] + ' →</button>' : '<span></span>';
-  return p + n;
+  /* v78 — 해외 각 단계 맨 아래 이동 줄에 💾 저장 버튼 (다음 버튼 바로 왼쪽) */
+  const sv = '<button type="button" class="v49-btn v78-nav-save" data-v78-save="ov" aria-label="현재 여행 저장">💾 저장</button>';
+  return p + '<span class="v78-nav-right">' + sv + n + '</span>';
 }
 function v75SyncNav() {
   if (!v75OvActive()) return;
@@ -23844,6 +23846,8 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     var html = '';
     if (prev) html += '<button type="button" class="pt57-btn prev" data-pt57-go="' + prev.id + '"><span class="pt57-main">← 이전 단계</span><span class="pt57-sub">' + lab(prev) + '</span></button>';
     else html += '<span class="pt57-spacer" aria-hidden="true"></span>';
+    /* v78 — 각 단계 맨 아래 💾 저장 버튼 (이동 줄 오른쪽·다음 버튼 바로 왼쪽) */
+    html += '<button type="button" class="pt57-btn save v78-nav-save" data-v78-save="dom" aria-label="현재 여행 저장"><span class="pt57-main">💾 저장</span><span class="pt57-sub">현재 여행</span></button>';
     if (next) html += '<button type="button" class="pt57-btn next" data-pt57-go="' + next.id + '"><span class="pt57-main">다음 단계로 →</span><span class="pt57-sub">' + lab(next) + '</span></button>';
     else html += '<button type="button" class="pt57-btn next" data-pt57-report="1"><span class="pt57-main">📄 최종 여행 보고서 보기</span></button>';
     bar.innerHTML = html;
@@ -29146,6 +29150,94 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
     D.pending = { pid: e.pointerId, x: e.clientX, y: e.clientY, info: info, timer: setTimeout(function () { activate(); }, HOLD_MS) };
     setTimeout(function () { if (D.pending && D.pending.info === info) armPending(); }, 180);
   }
+  /* ---------- v78 — 손가락/커서를 따라다니는 플로팅 미리보기(고스트) 카드 ---------- */
+  function esc78(s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]; }); }
+  function ghostText(row, sel) { var e = row.querySelector(sel); return e ? String(e.textContent || '').trim() : ''; }
+  function ghostPlace(info) {
+    var row = info.row;
+    if (info.kind === 'ov') return ghostText(row, '.v49-sit-place');
+    var tt = row.querySelector('.tt'); if (!tt) return '';
+    var tx = '';
+    for (var i = 0; i < tt.childNodes.length; i++) { var n = tt.childNodes[i]; if (n.nodeType === 3) tx += n.textContent; }
+    return String(tx || tt.textContent || '').trim();
+  }
+  function ghostKind(info) {
+    var row = info.row;
+    if (info.kind === 'ov') {
+      var kb = row.querySelector('.v49-kindbadge');
+      var txt = kb ? String(kb.textContent || '').trim() : '방문';
+      var cls = kb ? String(kb.className || '') : '';
+      var em = /meal/.test(cls) ? '🍜' : /photo/.test(cls) ? '📸' : /stay/.test(cls) ? '🏨' : /rest/.test(cls) ? '☕' : /move/.test(cls) ? '🚶' : '🏛️';
+      return { label: txt, emoji: em, imgKind: /meal/.test(cls) ? 'food' : (/stay/.test(cls) || /move/.test(cls) || /rest/.test(cls) ? '' : 'spot') };
+    }
+    var k = info.key || row.getAttribute('data-pt70-key') || '';
+    var p = k.charAt(0);
+    if (p === 'f') return { label: '맛집', emoji: '🍜', imgKind: '' };
+    if (p === 'p') return { label: '사진명소', emoji: '📸', imgKind: '' };
+    return { label: '관광지', emoji: '🏛️', imgKind: '' };
+  }
+  function ghostThumb(info, place, imgKind) {
+    try {
+      if (info.kind !== 'ov' || !imgKind || !window.V77_OV_IMG) return '';
+      var dest = (typeof V49 !== 'undefined' && V49 && V49.dest) ? String(V49.dest) : '';
+      var cid = dest.indexOf('ov:') === 0 ? dest.slice(3) : dest;
+      var c = V77_OV_IMG[cid]; if (!c) return '';
+      var tries = imgKind === 'food' ? ['food'] : ['spot', 'act', 'food'];
+      for (var i = 0; i < tries.length; i++) {
+        var m = c[tries[i]] && c[tries[i]][place];
+        if (m && m.u) return m.u;
+      }
+    } catch (e) { }
+    return '';
+  }
+  function buildGhost(info) {
+    var row = info.row, kind = ghostKind(info), place = ghostPlace(info);
+    var timeTxt = '', durTxt = '';
+    if (info.kind === 'ov') {
+      var ti = row.querySelector('.v49-tl-time');
+      timeTxt = ti ? String(ti.value || '') : ghostText(row, '.v49-sit-time');
+      durTxt = ghostText(row, '.v49-tl-dur');
+    } else {
+      timeTxt = ghostText(row, '.pt70-tmv') || ghostText(row, '.tm');
+      durTxt = ghostText(row, '.pt70-dur');
+    }
+    if (timeTxt === '시간 미정') timeTxt = '';
+    var g = document.createElement('div');
+    g.id = 'v75DndGhost'; g.className = 'v75-dnd-ghost'; g.setAttribute('aria-hidden', 'true');
+    g.setAttribute('data-v78-ghost', info.kind);
+    g.setAttribute('data-ghost-place', place);
+    var urlimg = ghostThumb(info, place, kind.imgKind);
+    var thumb = urlimg
+      ? '<span class="v75-ghost-thumb"><img src="' + urlimg.replace(/"/g, '&quot;') + '" alt="" onerror="this.style.display=\'none\'"><i>' + kind.emoji + '</i></span>'
+      : '<span class="v75-ghost-thumb emoji"><i>' + kind.emoji + '</i></span>';
+    g.innerHTML = '<div class="v75-ghost-card">' +
+      '<span class="v75-ghost-badge" aria-hidden="true">1</span>' +
+      thumb +
+      '<span class="v75-ghost-body">' +
+        '<span class="v75-ghost-top">' + (timeTxt ? '<b class="v75-ghost-time">' + esc78(timeTxt) + '</b>' : '') + (durTxt ? '<span class="v75-ghost-dur">' + esc78(durTxt) + '</span>' : '') + '</span>' +
+        '<span class="v75-ghost-place">' + esc78(place || '일정') + '</span>' +
+        '<span class="v75-ghost-kind">' + kind.emoji + ' ' + esc78(kind.label) + '</span>' +
+      '</span></div>';
+    document.body.appendChild(g);
+    return g;
+  }
+  function positionGhost(g, x, y) {
+    if (!g) return;
+    var w = g.offsetWidth || 220, h = g.offsetHeight || 70;
+    var vw = window.innerWidth || 360, vh = window.innerHeight || 640;
+    var left = x - w / 2;
+    if (left < 8) left = 8;
+    if (left + w > vw - 8) left = Math.max(8, vw - 8 - w);
+    var top = y - h - 18;
+    if (top < 8) top = Math.min(vh - h - 8, y + 22);
+    g.style.transform = 'translate3d(' + Math.round(left) + 'px,' + Math.round(top) + 'px,0)';
+  }
+  function removeGhost(a) {
+    try { if (a && a.ghost && a.ghost.parentNode) a.ghost.parentNode.removeChild(a.ghost); } catch (e) { }
+    try { var g2 = document.getElementById('v75DndGhost'); if (g2 && g2.parentNode) g2.parentNode.removeChild(g2); } catch (e) { }
+    if (a) a.ghost = null;
+  }
+
   function activate() {
     var p = D.pending; if (!p) return;
     D.pending = null;
@@ -29160,6 +29252,8 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
     haptic();
     say('✋ 들었어요 — 위·아래로 끌어 원하는 자리에 놓으세요');
     try { info.list.insertBefore(ph, info.row.nextSibling); } catch (e) { }
+    /* v78 — 잡힌 일정 이미지가 사라지지 않고 손가락을 따라다니는 플로팅 미리보기 카드 */
+    try { a.ghost = buildGhost(info); positionGhost(a.ghost, p.x, p.y); } catch (eg) { try { console.warn('[v78 ghost]', eg); } catch (e2) { } }
   }
 
   function updatePlaceholder() {
@@ -29185,6 +29279,7 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
     var a = D.active; if (!a || e.pointerId !== a.pid) return;
     if (e.cancelable) { try { e.preventDefault(); } catch (er) { } }
     a.x = e.clientX; a.y = e.clientY;
+    positionGhost(a.ghost, a.x, a.y);
     var vh = window.innerHeight;
     if (e.clientY < EDGE) window.scrollBy(0, -SCROLL_STEP);
     else if (e.clientY > vh - EDGE) window.scrollBy(0, SCROLL_STEP);
@@ -29199,6 +29294,7 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
   function finishDrag(cancel) {
     var a = D.active; if (!a) return;
     D.active = null;
+    removeGhost(a);
     var info = a.info, ph = a.ph;
     var others = siblings(info);
     /* 실제 삽입 위치 = 자리표시선 앞에 있는 다른 장소 행 수 */
@@ -29309,10 +29405,16 @@ window.__pt73 = { version: 'v73', breakpoint: 601 };
     if (t) { e.preventDefault(); domUndo(); return; }
   });
   window.addEventListener('blur', function () { cancelPending(); if (D.active) finishDrag(true); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    if (D.active) { try { e.preventDefault(); } catch (x) { } finishDrag(true); }
+    else if (D.pending) cancelPending();
+  }, true);
 
   window.__pt75dnd = {
     version: 'v75', HOLD_MS: HOLD_MS,
-    state: function () { return D.active ? { kind: D.active.info.kind, key: D.active.info.key, targetIdx: D.active.targetIdx, origIdx: D.active.origIdx } : null; },
+    state: function () { return D.active ? { kind: D.active.info.kind, key: D.active.info.key, targetIdx: D.active.targetIdx, origIdx: D.active.origIdx, ghost: !!D.active.ghost } : null; },
+    ghostEl: function () { return document.getElementById('v75DndGhost'); },
     pending: function () { return !!D.pending; },
     undoState: function () { return { dom: D.lastUndo.dom ? { cityId: D.lastUndo.dom.cityId, hasPrev: !!D.lastUndo.dom.prev } : null, ov: !!V49._itinUndo }; },
     domUndo: domUndo
@@ -30812,6 +30914,616 @@ window.V77_OV_IMG = V77_OV_IMG;
     dom: { render: v77DomBudgetRender, actual: v77DactGet, total: v77DactTotal, has: v77DactHas },
     imgs: window.V77_OV_IMG || {}
   };
+})();
+
+</script>
+
+<style id="v78Style">
+/* ===== 완벽한 여행 v78 =====
+   ① 국내·해외 1~9단계 하단 이동 줄 💾 저장 버튼
+   ② 해외 8 일정·코스 — 거리 기반 자동 코스(클러스터링·최단 동선·이동 거리/시간) + Leaflet 동선 지도
+   ③ 길게 눌러 순서 변경 드래그 중 플로팅 미리보기(고스트) 카드 */
+
+/* ---------- ① 단계 하단 저장 버튼 ---------- */
+.pt57-btn.save{align-items:center;border:1px solid var(--pt50-bd-8cc4ec,#8cc4ec);background:var(--pt50-bg-eaf5ff,#eaf5ff);color:var(--pt50-fg-1c5f9e,#1c5f9e);}
+.pt57-btn.save .pt57-sub{opacity:.78;}
+.pt57-btn.save:hover{background:var(--pt50-bg-d9edff,#d9edff);border-color:var(--pt50-bd-8cc4ec,#8cc4ec);}
+.pt57-btn.save:active{transform:translateY(1px);}
+.pt57-btn.save.saved{background:#e7f8ee;border-color:#9fd9bb;color:#0d6b45;}
+.pt57-step-nav .pt57-btn.save + .pt57-btn.next{margin-left:0;}
+.v49-btn.v78-nav-save{white-space:nowrap;border:1px solid var(--pt50-bd-8cc4ec,#8cc4ec);background:var(--pt50-bg-eaf5ff,#eaf5ff);color:var(--pt50-fg-1c5f9e,#1c5f9e);font-weight:900;}
+.v49-btn.v78-nav-save:hover{background:var(--pt50-bg-d9edff,#d9edff);}
+.v49-btn.v78-nav-save:active{transform:translateY(1px);}
+.v49-btn.v78-nav-save.saved{background:#e7f8ee;border-color:#9fd9bb;color:#0d6b45;}
+.v78-nav-right{display:inline-flex;align-items:center;justify-content:flex-end;gap:6px 8px;margin-left:auto;flex-wrap:wrap;min-width:0;max-width:100%;}
+@media(max-width:520px){
+  .pt57-step-nav{gap:8px;flex-wrap:wrap;}
+  .pt57-btn.save{padding:10px 11px;}
+  .pt57-btn.save .pt57-sub{display:none;}
+  .pt57-step-nav .pt57-btn.next[data-pt57-report]{padding:10px 11px;font-size:12.5px;flex:1 1 100%;align-items:center;}
+}
+
+/* ---------- ③ 드래그 고스트(플로팅 미리보기) ---------- */
+.v75-dnd-lifted{opacity:.35!important;background:#eef7ff!important;border:1.5px dashed var(--sky-500,#38a1e0)!important;box-shadow:none!important;transform:none!important;transition:none!important;}
+.v75-dnd-ghost{position:fixed;left:0;top:0;z-index:99999;pointer-events:none;will-change:transform;filter:drop-shadow(0 14px 26px rgba(15,23,42,.22));}
+.v75-dnd-ghost *{pointer-events:none;}
+.v75-ghost-card{position:relative;display:flex;align-items:center;gap:10px;min-width:170px;max-width:min(290px,calc(100vw - 24px));padding:10px 14px 10px 10px;border-radius:18px;background:rgba(255,255,255,.84);border:1px solid rgba(191,219,254,.95);-webkit-backdrop-filter:blur(10px) saturate(140%);backdrop-filter:blur(10px) saturate(140%);box-shadow:0 10px 28px rgba(15,40,80,.24);transform:rotate(-1.2deg);}
+.v75-ghost-badge{position:absolute;top:-8px;right:-8px;min-width:22px;height:22px;padding:0 5px;border-radius:999px;background:#5b93f5;color:#fff;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 6px rgba(37,99,235,.4);border:2px solid #fff;line-height:1;}
+.v75-ghost-thumb{position:relative;flex:0 0 44px;width:44px;height:44px;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#e7f1ff,#cfe2fb);display:flex;align-items:center;justify-content:center;}
+.v75-ghost-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+.v75-ghost-thumb i{font-style:normal;font-size:20px;line-height:1;}
+.v75-ghost-body{display:flex;flex-direction:column;gap:1px;min-width:0;}
+.v75-ghost-top{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:900;color:#2b6cb0;line-height:1.3;}
+.v75-ghost-time{font-variant-numeric:tabular-nums;}
+.v75-ghost-dur{font-weight:800;color:#5a7da0;}
+.v75-ghost-place{font-size:14.5px;font-weight:900;color:#12324e;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
+.v75-ghost-kind{font-size:11px;font-weight:800;color:#5a7da0;line-height:1.3;}
+
+/* ---------- ② 해외 8 일정·코스 동선 지도 ---------- */
+.v78-mapbox{margin-top:12px;border:1px solid var(--pt50-bd-d3e2ef,#d3e2ef);border-radius:14px;background:linear-gradient(180deg,var(--pt50-bg-f7fbff,#f7fbff),var(--pt50-bg-ffffff,#fff));padding:10px 12px 9px;min-width:0;}
+.v78-mapbox .v49-subh{margin-top:0;}
+.v78-mapdays{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 8px;}
+.v78-mapday{border:1px solid var(--pt50-bd-bfdcf8,#bfdcf8);background:#fff;color:#1c5f9e;border-radius:999px;padding:5px 11px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;line-height:1.2;white-space:nowrap;}
+.v78-mapday.on{background:linear-gradient(135deg,#3b82f6,#2563eb);color:#fff;border-color:transparent;box-shadow:0 3px 9px rgba(37,99,235,.28);}
+.v78-mapday:focus-visible{outline:2px solid #8cc4ec;outline-offset:2px;}
+.v78-ov-map{height:320px;}
+@media(max-width:520px){ .v78-ov-map{height:250px;} }
+.v78-mapempty{display:flex;align-items:center;justify-content:center;height:100%;min-height:140px;padding:14px;text-align:center;font-size:12.5px;font-weight:800;color:#54718a;line-height:1.5;}
+.v78-mapnote{font-size:11.5px;font-weight:700;color:var(--ink-3,#54718a);margin:6px 2px 0;line-height:1.55;overflow-wrap:anywhere;}
+.v78-mapnote b{color:#17324a;}
+.v78-pinwrap{background:none;border:0;}
+.v78-pin{display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;color:#fff;font-weight:900;font-size:12px;border:2px solid #fff;box-shadow:0 2px 6px rgba(15,23,42,.35);}
+.v78-pop{font-size:12.5px;line-height:1.45;min-width:150px;}
+.v78-pop b{display:block;font-size:13.5px;margin-bottom:2px;color:#17324a;}
+.v78-popm{color:#5b7288;font-weight:700;font-size:11.5px;margin-bottom:6px;}
+.v78-pop a{font-weight:900;color:#1c5f9e;}
+.v78-leg{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin-top:3px;padding-top:5px;border-top:1px dashed var(--pt50-bd-d9e9f5,#d9e9f5);font-size:11.5px;font-weight:800;color:#3b6591;line-height:1.4;min-width:0;}
+.v78-leg-txt{font-variant-numeric:tabular-nums;}
+.v78-approx{display:inline-block;padding:1px 6px;border-radius:999px;background:#fff6e6;border:1px solid #f3ddb5;color:#8a4b00;font-size:10px;font-weight:900;white-space:nowrap;}
+.v78-nogeo{color:#8a4b00;}
+.v78-leg-end{color:#5a7da0;}
+
+</style>
+<script id="v78Script">
+var V78_OV_GEO = {"tokyo":{"센소지":{"lat":35.71475,"lon":139.79676,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 센소지"},"도쿄 스카이트리":{"lat":35.71014,"lon":139.81083,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 도쿄 스카이트리"},"시부야 스크램블 교차로":{"lat":35.6595,"lon":139.7005,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"메이지신궁":{"lat":35.67611,"lon":139.69917,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 메이지 신궁"},"아사쿠사":{"lat":35.71492,"lon":139.79652,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 아사쿠사"},"팀랩 플래닛":{"lat":35.6492,"lon":139.7897,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: TeamLab Planets TOKYO DMM.com"},"스시":{"lat":35.66639,"lon":139.77169,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 쓰키지 장외시장"},"라멘":{"lat":35.66639,"lon":139.76971,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 쓰키지 장외시장"},"규카츠":{"lat":35.66441,"lon":139.76971,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 쓰키지 장외시장"},"몬자야키":{"lat":35.66441,"lon":139.77169,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 쓰키지 장외시장"},"디즈니랜드·디즈니씨":{"lat":35.62667,"lon":139.88806,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Tokyo DisneySea"},"유닛 버스 투어":{"lat":35.6808,"lon":139.7669,"kind":"act","approx":true,"src":"수동 보정(공개 좌표)"}},"osaka":{"오사카성":{"lat":34.68738,"lon":135.52584,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 오사카성"},"도톤보리":{"lat":34.66861,"lon":135.50139,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 도톤보리"},"유니버설 스튜디오 재팬":{"lat":34.6647,"lon":135.433,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 유니버설 스튜디오 재팬"},"신사이바시":{"lat":34.6725,"lon":135.5,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 신사이바시"},"구로몬시장":{"lat":34.66533,"lon":135.50698,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 구로몬 시장"},"아메리카무라":{"lat":34.67209,"lon":135.49796,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 아메리카무라"},"타코야키":{"lat":34.66959,"lon":135.50239,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 도톤보리"},"오코노미야키":{"lat":34.66959,"lon":135.50041,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 도톤보리"},"쿠시카츠":{"lat":34.66761,"lon":135.50041,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 도톤보리"},"우동":{"lat":34.66761,"lon":135.50239,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 도톤보리"},"유니버설 스튜디오 익스프레스 패스":{"lat":34.66472,"lon":135.43306,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Universal Studios Japan"},"오사카 주유패스":{"lat":34.7025,"lon":135.49611,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Ōsaka Station"}},"kyoto":{"기요미즈데라":{"lat":34.99483,"lon":135.785,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 기요미즈데라"},"후시미이나리":{"lat":34.96722,"lon":135.77278,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 후시미 이나리 대사"},"금각사":{"lat":35.0395,"lon":135.7285,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Kinkaku-ji"},"아라시야마 대나무숲":{"lat":35.017,"lon":135.6719,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"기온 거리":{"lat":35.0035,"lon":135.77505,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Gion"},"니조성":{"lat":35.01416,"lon":135.7475,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 니조성"},"말차 디저트":{"lat":35.00449,"lon":135.77609,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 기온·가와라마치"},"유도후":{"lat":35.00449,"lon":135.77411,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 기온·가와라마치"},"오반자이":{"lat":35.00251,"lon":135.77411,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 기온·가와라마치"},"두부 요리":{"lat":35.00251,"lon":135.77609,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 기온·가와라마치"},"기모노 대여":{"lat":35.00361,"lon":135.77861,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Yasaka Shrine"},"아라시야마 토롯코 열차":{"lat":35.018,"lon":135.676,"kind":"act","approx":false,"src":"수동 보정(공개 좌표)"}},"fukuoka":{"오호리 공원":{"lat":33.58586,"lon":130.37625,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 오호리 공원"},"캐널시티":{"lat":33.59111,"lon":130.41056,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 캐널시티 하카타"},"다자이후":{"lat":33.51454,"lon":130.51514,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 다자이후"},"후쿠오카 타워":{"lat":33.59331,"lon":130.3515,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 후쿠오카 타워"},"야나기바시":{"lat":33.5875,"lon":130.4105,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"하카타 라멘":{"lat":33.59459,"lon":130.40629,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 나카스"},"모츠나베":{"lat":33.59459,"lon":130.40431,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 나카스"},"야타이 포장마차":{"lat":33.59261,"lon":130.40431,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 나카스"},"멘타이코":{"lat":33.59261,"lon":130.40629,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 나카스"},"야타이 투어":{"lat":33.59365,"lon":130.40529,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Nakasu"},"온천 체험":{"lat":33.58917,"lon":130.39306,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Chūō-ku, Fukuoka"}},"sapporo":{"오도리 공원":{"lat":43.05972,"lon":141.34639,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 오도리 공원"},"삿포로 시계탑":{"lat":43.0625,"lon":141.354,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"모에레누마 공원":{"lat":43.123,"lon":141.469,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"홋카이도 신궁":{"lat":43.05433,"lon":141.3075,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 홋카이도 신궁"},"스스키노":{"lat":43.0549,"lon":141.35338,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 스스키노"},"삿포로 라멘":{"lat":43.05589,"lon":141.35439,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 스스키노"},"징기스칸":{"lat":43.05589,"lon":141.35241,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 스스키노"},"스프 카레":{"lat":43.05391,"lon":141.35241,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 스스키노"},"해산물 덮밥":{"lat":43.05391,"lon":141.35439,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 스스키노"},"스키·스노보드":{"lat":43.084,"lon":141.205,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Sapporo Teine"},"삿포로 맥주 박물관":{"lat":43.0417,"lon":141.2208,"kind":"act","approx":false,"src":"위키백과·위키데이터: 삿포로 맥주 박물관"}},"okinawa":{"슈리성":{"lat":26.21703,"lon":127.71948,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 슈리성"},"만좌모":{"lat":26.5064,"lon":127.8544,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"추라우미 수족관":{"lat":26.69439,"lon":127.87794,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 오키나와 추라우미 수족관"},"고우리 섬":{"lat":26.7036,"lon":128.0159,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"국제거리":{"lat":26.21597,"lon":127.68728,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 국제 거리"},"오키나와 소바":{"lat":26.21699,"lon":127.68829,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 국제거리"},"타코라이스":{"lat":26.21699,"lon":127.68631,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 국제거리"},"고야참푸루":{"lat":26.21501,"lon":127.68631,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 국제거리"},"블루씰 아이스크림":{"lat":26.21501,"lon":127.68829,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 국제거리"},"스노클링":{"lat":26.505,"lon":127.847,"kind":"act","approx":true,"src":"수동 보정(공개 좌표)"},"돌고래 투어":{"lat":26.21222,"lon":127.67917,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Naha"}},"bangkok":{"왕궁":{"lat":13.7501,"lon":100.492,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 왕궁 (방콕)"},"왓 아룬":{"lat":13.74389,"lon":100.48861,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 왓 아룬"},"짜뚜짝 시장":{"lat":13.80083,"lon":100.55139,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Chatuchak Weekend Market"},"카오산로드":{"lat":13.75889,"lon":100.49722,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Khaosan Road"},"아이콘시암":{"lat":13.72667,"lon":100.51039,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 아이콘시암"},"팟타이":{"lat":13.74079,"lon":100.51059,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 야오와랏 차이나타운"},"똠얌꿍":{"lat":13.74079,"lon":100.50861,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 야오와랏 차이나타운"},"카오팟":{"lat":13.73881,"lon":100.50861,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 야오와랏 차이나타운"},"망고밥":{"lat":13.73881,"lon":100.51059,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 야오와랏 차이나타운"},"짜마야 마사지":{"lat":13.728,"lon":100.534,"kind":"act","approx":true,"src":"수동 보정(공개 좌표)"},"차오프라야 강 유람선":{"lat":13.7304,"lon":100.5133,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: River City Bangkok"}},"chiangmai":{"와트 프라탓 도이수텝":{"lat":18.80498,"lon":98.92156,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Wat Phra That Doi Suthep"},"올드시티":{"lat":18.78778,"lon":98.99333,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Tha Phae Gate"},"님만해민":{"lat":18.8024,"lon":98.9673,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: MAYA Lifestyle Shopping Center"},"치앙마이 야시장":{"lat":18.7859,"lon":99.0007,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Chiang Mai Night Bazaar"},"카오소이":{"lat":18.78689,"lon":99.00169,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 치앙마이 나이트 바자"},"사이우아":{"lat":18.78689,"lon":98.99971,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 치앙마이 나이트 바자"},"로티":{"lat":18.78491,"lon":98.99971,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 치앙마이 나이트 바자"},"생과일주스":{"lat":18.78491,"lon":99.00169,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 치앙마이 나이트 바자"},"타이 쿠킹 클래스":{"lat":18.78778,"lon":98.99333,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Tha Phae Gate"},"코끼리 보호구역 방문":{"lat":19.215,"lon":98.86056,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Elephant Nature Park"}},"phuket":{"빠통 비치":{"lat":7.89306,"lon":98.29833,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Patong"},"카타 비치":{"lat":7.82,"lon":98.299,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"빅 부다":{"lat":7.8276,"lon":98.31285,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Phuket Big Buddha"},"올드타운":{"lat":7.886,"lon":98.387,"kind":"spot","approx":true,"src":"수동 보정(공개 좌표)"},"프롬텝 곶":{"lat":7.7611,"lon":98.305,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"똠얌꿍":{"lat":7.88699,"lon":98.38799,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 푸켓 올드타운"},"팟씨유":{"lat":7.88699,"lon":98.38601,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 푸켓 올드타운"},"해산물 바비큐":{"lat":7.88501,"lon":98.38601,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 푸켓 올드타운"},"망고 스티키라이스":{"lat":7.88501,"lon":98.38799,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 푸켓 올드타운"},"피피섬 투어":{"lat":7.73333,"lon":98.76667,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Phi Phi Islands"},"스노클링":{"lat":7.73333,"lon":98.76667,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Phi Phi Islands"}},"danang":{"미케 비치":{"lat":16.0544,"lon":108.246,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"바나힐":{"lat":15.99556,"lon":107.99417,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 바나힐"},"한시장":{"lat":16.0679,"lon":108.2216,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"용다리":{"lat":16.06111,"lon":108.22667,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Dragon Bridge (Da Nang)"},"대성당":{"lat":16.06668,"lon":108.22315,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 다낭 대성당"},"미꽝":{"lat":16.06889,"lon":108.22259,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 한시장"},"반쎄오":{"lat":16.06889,"lon":108.22061,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 한시장"},"분짜":{"lat":16.06691,"lon":108.22061,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 한시장"},"해산물":{"lat":16.06691,"lon":108.22259,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 한시장"},"바나힐 케이블카":{"lat":15.99556,"lon":107.99417,"kind":"act","approx":true,"src":"위키백과·위키데이터: 바나힐"},"호이안 당일치기":{"lat":15.87972,"lon":108.33194,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Hội An (city)"}},"hochiminh":{"벤탄 시장":{"lat":10.77252,"lon":106.69802,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Bến Thành Market"},"통일궁":{"lat":10.77694,"lon":106.69528,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Independence Palace"},"노트르담 대성당":{"lat":10.77972,"lon":106.69917,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Notre-Dame Cathedral Basilica of Saigon"},"부이비엔 거리":{"lat":10.76742,"lon":106.69398,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 부이비엔 거리"},"쌀국수":{"lat":10.77349,"lon":106.69899,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 벤탄 시장"},"반미":{"lat":10.77349,"lon":106.69701,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 벤탄 시장"},"분보후에":{"lat":10.77151,"lon":106.69701,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 벤탄 시장"},"커피":{"lat":10.77151,"lon":106.69899,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 벤탄 시장"},"메콩 델타 투어":{"lat":10.04,"lon":105.8,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Mekong Delta"},"야시장 투어":{"lat":10.77252,"lon":106.69802,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Bến Thành Market"}},"hanoi":{"호안끼엠 호수":{"lat":21.02889,"lon":105.8525,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 호안끼엠호"},"문묘":{"lat":21.02861,"lon":105.83556,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 문묘 (하노이)"},"호치민 묘소":{"lat":21.03667,"lon":105.83472,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Ho Chi Minh Mausoleum"},"기찻길 마을":{"lat":21.0275,"lon":105.83,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"올드쿼터":{"lat":21.034,"lon":105.85,"kind":"spot","approx":true,"src":"수동 보정(공개 좌표)"},"퍼":{"lat":21.03499,"lon":105.85099,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 하노이 올드쿼터"},"분짜":{"lat":21.03499,"lon":105.84901,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 하노이 올드쿼터"},"에그커피":{"lat":21.03301,"lon":105.84901,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 하노이 올드쿼터"},"반미":{"lat":21.03301,"lon":105.85099,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 하노이 올드쿼터"},"하롱베이 당일 투어":{"lat":20.9,"lon":107.2,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Hạ Long Bay"},"수상인형극":{"lat":21.02889,"lon":105.8525,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Hoàn Kiếm district"}},"singapore":{"마리나베이 샌즈":{"lat":1.28265,"lon":103.85842,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 마리나 베이 샌즈"},"가든스 바이 더 베이":{"lat":1.28472,"lon":103.865,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 가든스 바이 더 베이"},"멀라이언":{"lat":1.28681,"lon":103.8545,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 멀라이언"},"차이나타운":{"lat":1.28361,"lon":103.84417,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 차이나타운 (싱가포르)"},"센토사":{"lat":1.248,"lon":103.83,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 센토사섬"},"치킨라이스":{"lat":1.28119,"lon":103.84569,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 맥스웰 호커센터"},"칠리크랩":{"lat":1.28119,"lon":103.84371,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 맥스웰 호커센터"},"락사":{"lat":1.27921,"lon":103.84371,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 맥스웰 호커센터"},"카야토스트":{"lat":1.27921,"lon":103.84569,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 맥스웰 호커센터"},"유니버설 스튜디오":{"lat":1.255,"lon":103.82167,"kind":"act","approx":true,"src":"위키백과·위키데이터: 유니버설 스튜디오 싱가포르"},"나이트 사파리":{"lat":1.40402,"lon":103.78922,"kind":"act","approx":true,"src":"위키백과·위키데이터: 나이트 사파리 (싱가포르)"}},"bali":{"우붓 몽키포레스트":{"lat":-8.51882,"lon":115.25838,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 우붓 몽키 포레스트"},"따나롯 사원":{"lat":-8.62107,"lon":115.08716,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Tanah Lot"},"스미냑 비치":{"lat":-8.6833,"lon":115.1667,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"우루와투 절벽":{"lat":-8.82889,"lon":115.08528,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Uluwatu Temple"},"나시고렝":{"lat":-8.51781,"lon":115.25939,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 우붓"},"베벡 베투투":{"lat":-8.51781,"lon":115.25741,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 우붓"},"사테":{"lat":-8.51979,"lon":115.25741,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 우붓"},"해산물":{"lat":-8.51979,"lon":115.25939,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 우붓"},"스노클링":{"lat":-8.73333,"lon":115.53333,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Nusa Penida"},"요가 클래스":{"lat":-8.51882,"lon":115.25838,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Ubud Monkey Forest"}},"cebu":{"막탄 비치":{"lat":10.3,"lon":123.96667,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Mactan"},"마젤란 십자가":{"lat":10.29354,"lon":123.90195,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Magellan's Cross Pavilion"},"산토니뇨 성당":{"lat":10.29389,"lon":123.90139,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Basilica del Santo Niño"},"코타 공원":{"lat":10.29222,"lon":123.90583,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Fort San Pedro"},"르촌":{"lat":10.29599,"lon":123.89999,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 카본 마켓"},"시니강":{"lat":10.29599,"lon":123.89801,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 카본 마켓"},"망고":{"lat":10.29401,"lon":123.89801,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 카본 마켓"},"해산물":{"lat":10.29401,"lon":123.89999,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 카본 마켓"},"고래상어 투어":{"lat":9.55,"lon":123.4,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Oslob"},"아일랜드 호핑":{"lat":10.19056,"lon":124.00056,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Nalusuan"}},"taipei":{"타이베이 101":{"lat":25.03361,"lon":121.565,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 타이베이 101"},"시먼딩":{"lat":25.04264,"lon":121.50754,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 시먼딩"},"중정기념당":{"lat":25.03444,"lon":121.52167,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 중정기념당"},"예류 지질공원":{"lat":25.20425,"lon":121.69111,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 예류지질공원"},"스펀":{"lat":25.04939,"lon":121.78774,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 스펀 폭포"},"우육면":{"lat":25.04359,"lon":121.50849,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 시먼딩"},"샤오롱바오":{"lat":25.04359,"lon":121.50651,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 시먼딩"},"버블티":{"lat":25.04161,"lon":121.50651,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 시먼딩"},"야시장 간식":{"lat":25.04161,"lon":121.50849,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 시먼딩"},"스펀 천등":{"lat":25.0437,"lon":121.7753,"kind":"act","approx":true,"src":"수동 보정(공개 좌표)"},"온천 체험":{"lat":25.1167,"lon":121.5,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Beitou District"}},"hongkong":{"빅토리아 피크":{"lat":22.27584,"lon":114.14396,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 빅토리아 피크"},"스타페리":{"lat":22.28722,"lon":114.16111,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Star Ferry Pier, Central"},"몽콕":{"lat":22.3225,"lon":114.17056,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Mong Kok"},"침사추이":{"lat":22.29389,"lon":114.17111,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Tsim Sha Tsui"},"홍콩 디즈니랜드":{"lat":22.31333,"lon":114.04333,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 홍콩 디즈니랜드"},"딤섬":{"lat":22.32349,"lon":114.17159,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 몽콕"},"완탕면":{"lat":22.32349,"lon":114.16961,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 몽콕"},"에그와플":{"lat":22.32151,"lon":114.16961,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 몽콕"},"밀크티":{"lat":22.32151,"lon":114.17159,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 몽콕"},"피크 트램":{"lat":22.27204,"lon":114.15487,"kind":"act","approx":false,"src":"위키백과·위키데이터: 피크 트램"},"하버 크루즈":{"lat":22.29389,"lon":114.17111,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Tsim Sha Tsui"}},"shanghai":{"외탄":{"lat":31.23803,"lon":121.48614,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: The Bund"},"동방명주":{"lat":31.24167,"lon":121.495,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 동방명주탑"},"위위안":{"lat":31.22917,"lon":121.4875,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Yu Garden"},"신천지":{"lat":31.2226,"lon":121.4701,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Xintiandi"},"난징루":{"lat":31.23472,"lon":121.47444,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 난징루"},"샤오롱바오":{"lat":31.23569,"lon":121.47539,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 난징루"},"훠궈":{"lat":31.23569,"lon":121.47341,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 난징루"},"양저우 차오판":{"lat":31.23371,"lon":121.47341,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 난징루"},"찐만두":{"lat":31.23371,"lon":121.47539,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 난징루"},"황푸강 유람선":{"lat":31.238,"lon":121.49,"kind":"act","approx":true,"src":"수동 보정(공개 좌표)"},"디즈니랜드":{"lat":31.144,"lon":121.657,"kind":"act","approx":true,"src":"위키백과·위키데이터: 상하이 디즈니랜드"}},"beijing":{"자금성":{"lat":39.91472,"lon":116.39056,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 자금성"},"만리장성":{"lat":40.43139,"lon":116.56444,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 만리장성"},"천안문":{"lat":39.90733,"lon":116.39108,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 천안문"},"이화원":{"lat":39.9975,"lon":116.2689,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 이화원"},"후하이":{"lat":39.94111,"lon":116.37889,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Houhai"},"북경오리":{"lat":39.91499,"lon":116.41099,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 왕푸징"},"자장면":{"lat":39.91499,"lon":116.40901,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 왕푸징"},"훠궈":{"lat":39.91301,"lon":116.40901,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 왕푸징"},"탕후루":{"lat":39.91301,"lon":116.41099,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 왕푸징"},"만리장성 투어":{"lat":40.35417,"lon":116.00694,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Badaling"},"후통 투어":{"lat":39.9425,"lon":116.39639,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Nanluoguxiang"}},"paris":{"에펠탑":{"lat":48.8583,"lon":2.2945,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 에펠탑"},"루브르 박물관":{"lat":48.86111,"lon":2.33639,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 루브르 박물관"},"노트르담 대성당":{"lat":48.853,"lon":2.3498,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 노트르담 대성당"},"몽마르트르":{"lat":48.88694,"lon":2.34111,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 몽마르트르"},"베르사유 궁전":{"lat":48.8053,"lon":2.135,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 베르사유"},"크루아상":{"lat":48.85759,"lon":2.35319,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 파리 시내"},"프랑스식 아침":{"lat":48.85759,"lon":2.35121,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 파리 시내"},"달팽이 요리":{"lat":48.85561,"lon":2.35121,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 파리 시내"},"마카롱":{"lat":48.85561,"lon":2.35319,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 파리 시내"},"센강 유람선":{"lat":48.8617,"lon":2.2935,"kind":"act","approx":true,"src":"수동 보정(공개 좌표)"},"디즈니랜드 파리":{"lat":48.86872,"lon":2.7818,"kind":"act","approx":false,"src":"위키백과·위키데이터: 디즈니랜드 파리"}},"london":{"빅벤":{"lat":51.50061,"lon":-0.12461,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 빅 벤"},"런던 타워":{"lat":51.50806,"lon":-0.07611,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Tower of London"},"대영박물관":{"lat":51.51946,"lon":-0.12693,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 대영박물관"},"버킹엄 궁전":{"lat":51.501,"lon":-0.142,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 버킹엄궁"},"타워 브리지":{"lat":51.50556,"lon":-0.07556,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 타워 브리지"},"피시앤칩스":{"lat":51.50649,"lon":-0.09001,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 버러 마켓"},"애프터눈 티":{"lat":51.50649,"lon":-0.09199,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 버러 마켓"},"파이":{"lat":51.50451,"lon":-0.09199,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 버러 마켓"},"브런치":{"lat":51.50451,"lon":-0.09001,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 버러 마켓"},"런던 아이":{"lat":51.50333,"lon":-0.11972,"kind":"act","approx":false,"src":"위키백과·위키데이터: 런던 아이"},"웨스트엔드 뮤지컬":{"lat":51.5104,"lon":-0.1301,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Leicester Square"}},"rome":{"콜로세움":{"lat":41.89028,"lon":12.49222,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 콜로세움"},"바티칸 박물관":{"lat":41.90639,"lon":12.45444,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 바티칸 박물관"},"판테온":{"lat":41.89861,"lon":12.47694,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 판테온 (로마)"},"트레비 분수":{"lat":41.90087,"lon":12.48317,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 트레비 분수"},"포로 로마노":{"lat":41.8922,"lon":12.4852,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Roman Forum"},"파스타":{"lat":41.89659,"lon":12.47329,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 캄포 데 피오리"},"피자 알 탈리오":{"lat":41.89659,"lon":12.47131,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 캄포 데 피오리"},"젤라토":{"lat":41.89461,"lon":12.47131,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 캄포 데 피오리"},"티라미수":{"lat":41.89461,"lon":12.47329,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 캄포 데 피오리"},"베스파 투어":{"lat":41.8964,"lon":12.4825,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Piazza Venezia"},"바티칸 가이드 투어":{"lat":41.9064,"lon":12.4544,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Vatican Museums"}},"barcelona":{"사그라다 파밀리아":{"lat":41.40369,"lon":2.17433,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 사그라다 파밀리아"},"구엘 공원":{"lat":41.41361,"lon":2.15278,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Park Güell"},"람블라스 거리":{"lat":41.3809,"lon":2.173,"kind":"spot","approx":true,"src":"수동 보정(공개 좌표)"},"고딕 지구":{"lat":41.38278,"lon":2.17694,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Gothic Quarter, Barcelona"},"바르셀로네타 해변":{"lat":41.37989,"lon":2.18936,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 바르셀로네타 해변"},"타파스":{"lat":41.38289,"lon":2.17289,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 라 보케리아"},"파에야":{"lat":41.38289,"lon":2.17091,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 라 보케리아"},"츄러스":{"lat":41.38091,"lon":2.17091,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 라 보케리아"},"산그리아":{"lat":41.38091,"lon":2.17289,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 라 보케리아"},"가우디 투어":{"lat":41.40369,"lon":2.17433,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Sagrada Família"},"해변 산책":{"lat":41.37989,"lon":2.18936,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: La Barceloneta, Barcelona"}},"prague":{"카를교":{"lat":50.08639,"lon":14.41194,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 카를교"},"프라하 성":{"lat":50.08975,"lon":14.3984,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 프라하성"},"구시가지 광장":{"lat":50.0875,"lon":14.4214,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Old Town Square"},"천문시계":{"lat":50.08699,"lon":14.4207,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 프라하 천문시계"},"굴레시":{"lat":50.08849,"lon":14.42239,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 구시가지 광장"},"트르들로":{"lat":50.08849,"lon":14.42041,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 구시가지 광장"},"맥주":{"lat":50.08651,"lon":14.42041,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 구시가지 광장"},"돼지고기 요리":{"lat":50.08651,"lon":14.42239,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 구시가지 광장"},"블타바 강 유람선":{"lat":50.08639,"lon":14.41194,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Charles Bridge"},"야경 투어":{"lat":50.0875,"lon":14.4214,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Old Town Square"}},"zurich":{"취리히 호수":{"lat":47.36667,"lon":8.55,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 취리히"},"구시가지":{"lat":47.37,"lon":8.542,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Altstadt (Zurich)"},"린트 초콜릿":{"lat":47.3184,"lon":8.551,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Lindt Home of Chocolate"},"우에틀리베르크":{"lat":47.34944,"lon":8.49139,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Uetliberg"},"퐁뒤":{"lat":47.37099,"lon":8.54299,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 취리히 구시가지"},"뢰스티":{"lat":47.37099,"lon":8.54101,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 취리히 구시가지"},"초콜릿":{"lat":47.36901,"lon":8.54101,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 취리히 구시가지"},"소시지":{"lat":47.36901,"lon":8.54299,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 취리히 구시가지"},"알프스 기차 여행":{"lat":47.00972,"lon":8.48306,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Rigi Railways"},"호수 유람선":{"lat":47.2475,"lon":8.6775,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Lake Zurich"}},"istanbul":{"아야소피아":{"lat":41.00861,"lon":28.98,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 아야 소피아"},"블루 모스크":{"lat":41.00528,"lon":28.97694,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Blue Mosque, Istanbul"},"그랜드 바자르":{"lat":41.01058,"lon":28.96793,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Grand Bazaar, Istanbul"},"톱카프 궁전":{"lat":41.013,"lon":28.984,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 톱카프 궁전"},"케밥":{"lat":41.01819,"lon":28.97209,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 에미뇌뉘"},"바클라바":{"lat":41.01819,"lon":28.97011,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 에미뇌뉘"},"터키 커피":{"lat":41.01621,"lon":28.97011,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 에미뇌뉘"},"메제":{"lat":41.01621,"lon":28.97209,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 에미뇌뉘"},"보스포루스 크루즈":{"lat":41.01722,"lon":28.97111,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Eminönü"},"터키 목욕탕":{"lat":41.0106,"lon":28.9756,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Cağaloğlu Hamam"}},"newyork":{"센트럴 파크":{"lat":40.7825,"lon":-73.96611,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 센트럴 파크"},"타임스스퀘어":{"lat":40.75773,"lon":-73.98571,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 타임스 스퀘어"},"자유의 여신상":{"lat":40.68921,"lon":-74.04443,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 자유의 여신상"},"브루클린 브리지":{"lat":40.7057,"lon":-73.9964,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Brooklyn Bridge"},"베이글":{"lat":40.74339,"lon":-74.00501,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 첼시 마켓"},"피자":{"lat":40.74339,"lon":-74.00699,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 첼시 마켓"},"버거":{"lat":40.74141,"lon":-74.00699,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 첼시 마켓"},"치즈케이크":{"lat":40.74141,"lon":-74.00501,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 첼시 마켓"},"브로드웨이 뮤지컬":{"lat":40.759,"lon":-73.9845,"kind":"act","approx":true,"src":"수동 보정(공개 좌표)"},"자유의 여신상 페리":{"lat":40.68917,"lon":-74.04444,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Statue of Liberty"}},"la":{"할리우드 명예의 거리":{"lat":34.10163,"lon":-118.32668,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 할리우드 명예의 거리"},"그리피스 천문대":{"lat":34.11856,"lon":-118.30037,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 그리피스 천문대"},"산타모니카 비치":{"lat":34.00861,"lon":-118.49861,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Santa Monica Pier"},"유니버설 스튜디오":{"lat":34.13652,"lon":-118.35605,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 유니버설 스튜디오 할리우드"},"타코":{"lat":34.05179,"lon":-118.24881,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 그랜드 센트럴 마켓"},"버거":{"lat":34.05179,"lon":-118.25079,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 그랜드 센트럴 마켓"},"아보카도 토스트":{"lat":34.04981,"lon":-118.25079,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 그랜드 센트럴 마켓"},"스테이크":{"lat":34.04981,"lon":-118.24881,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 그랜드 센트럴 마켓"},"할리우드 투어":{"lat":34.10167,"lon":-118.32667,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Hollywood, Los Angeles"}},"sanfrancisco":{"금문교":{"lat":37.81972,"lon":-122.47861,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Golden Gate Bridge"},"피셔맨스 워프":{"lat":37.80831,"lon":-122.41567,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 피셔맨스워프 (샌프란시스코)"},"알카트라즈":{"lat":37.82667,"lon":-122.42278,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Alcatraz Island"},"롬바드 거리":{"lat":37.8021,"lon":-122.4187,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"클램 차우더":{"lat":37.79649,"lon":-122.39271,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 페리 빌딩"},"사워도우 빵":{"lat":37.79649,"lon":-122.39469,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 페리 빌딩"},"커피":{"lat":37.79451,"lon":-122.39469,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 페리 빌딩"},"해산물":{"lat":37.79451,"lon":-122.39271,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 페리 빌딩"},"알카트라즈 투어":{"lat":37.82667,"lon":-122.42278,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Alcatraz Island"},"자전거 투어":{"lat":37.80833,"lon":-122.41556,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Fisherman's Wharf, San Francisco"}},"honolulu":{"와이키키 비치":{"lat":21.2752,"lon":-157.8312,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Waikīkī"},"다이아몬드 헤드":{"lat":21.25972,"lon":-157.81175,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 다이아몬드헤드산"},"하나우마 베이":{"lat":21.27139,"lon":-157.69444,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Hanauma Bay"},"노스쇼어":{"lat":21.6197,"lon":-158.0856,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 노스쇼어 (오아후)"},"포케":{"lat":21.27619,"lon":-157.83021,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 와이키키"},"쉐이브 아이스":{"lat":21.27619,"lon":-157.83219,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 와이키키"},"로코모코":{"lat":21.27421,"lon":-157.83219,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 와이키키"},"갈릭 새우":{"lat":21.27421,"lon":-157.83021,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 와이키키"},"스노클링":{"lat":21.27139,"lon":-157.69444,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Hanauma Bay"},"서핑 레슨":{"lat":21.2752,"lon":-157.8312,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Waikīkī"}},"sydney":{"오페라하우스":{"lat":-33.85867,"lon":151.21403,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 시드니 오페라 하우스"},"하버 브리지":{"lat":-33.85222,"lon":151.21056,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 시드니 하버 브리지"},"본다이 비치":{"lat":-33.89111,"lon":151.27417,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 본다이비치"},"달링 하버":{"lat":-33.87222,"lon":151.19917,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 달링 하버"},"미트파이":{"lat":-33.87851,"lon":151.20649,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 시드니 차이나타운"},"피시앤칩스":{"lat":-33.87851,"lon":151.20451,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 시드니 차이나타운"},"플랫화이트":{"lat":-33.88049,"lon":151.20451,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 시드니 차이나타운"},"커피":{"lat":-33.88049,"lon":151.20649,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 시드니 차이나타운"},"하버 페리":{"lat":-33.861,"lon":151.211,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Circular Quay"},"블루마운틴 투어":{"lat":-33.6,"lon":150.35,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Blue Mountains (New South Wales)"}},"melbourne":{"페더레이션 스퀘어":{"lat":-37.8178,"lon":144.96871,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Federation Square"},"퀸 빅토리아 마켓":{"lat":-37.80697,"lon":144.95669,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 퀸 빅토리아 마켓"},"그레이트 오션 로드":{"lat":-38.73389,"lon":143.68722,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 그레이트 오션 로드"},"세인트 킬다 비치":{"lat":-37.864,"lon":144.982,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: St Kilda, Victoria"},"브런치":{"lat":-37.80601,"lon":144.95769,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 퀸 빅토리아 마켓"},"커피":{"lat":-37.80601,"lon":144.95571,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 퀸 빅토리아 마켓"},"모던 오스트레일리안":{"lat":-37.80799,"lon":144.95571,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 퀸 빅토리아 마켓"},"베이커리":{"lat":-37.80799,"lon":144.95769,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 퀸 빅토리아 마켓"},"그레이트 오션 로드 투어":{"lat":-38.73383,"lon":143.68727,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Great Ocean Road"},"스타디움 투어":{"lat":-37.82,"lon":144.98333,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Melbourne Cricket Ground"}},"guam":{"투몬 비치":{"lat":13.5139,"lon":144.79302,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Tumon Bay"},"러버스 포인트":{"lat":13.53499,"lon":144.80245,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Two Lovers Point"},"투몬 샌드 플라자":{"lat":13.5173,"lon":144.8074,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Tumon, Guam"},"차모로 빌리지":{"lat":13.4757,"lon":144.7544,"kind":"spot","approx":false,"src":"수동 보정(공개 좌표)"},"차모로 바비큐":{"lat":13.51829,"lon":144.80839,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 투몬"},"코코넛":{"lat":13.51829,"lon":144.80641,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 투몬"},"스팸 무스비":{"lat":13.51631,"lon":144.80641,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 투몬"},"레드 라이스":{"lat":13.51631,"lon":144.80839,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 투몬"},"돌고래 투어":{"lat":13.5139,"lon":144.79302,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Tumon Bay"},"스노클링":{"lat":13.5139,"lon":144.79302,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Tumon Bay"}},"auckland":{"스카이 타워":{"lat":-36.84847,"lon":174.76231,"kind":"spot","approx":true,"src":"위키백과·위키데이터: 스카이 타워 (오클랜드)"},"마운트 이든":{"lat":-36.877,"lon":174.764,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Mount Eden"},"와이헤케 섬":{"lat":-36.8,"lon":175.1,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 와이헤케섬"},"호벤 비치":{"lat":-36.8317,"lon":174.7963,"kind":"spot","approx":true,"src":"수동 보정(공개 좌표)"},"양고기":{"lat":-36.84251,"lon":174.76099,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 바이어덕트 하버"},"피시앤칩스":{"lat":-36.84251,"lon":174.75901,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 바이어덕트 하버"},"플랫화이트":{"lat":-36.84449,"lon":174.75901,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 바이어덕트 하버"},"키위":{"lat":-36.84449,"lon":174.76099,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 바이어덕트 하버"},"와이헤케 와이너리 투어":{"lat":-36.80833,"lon":175.08528,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Waiheke Island Aerodrome"},"카약":{"lat":-36.84353,"lon":174.76002,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Viaduct Harbour"}},"dubai":{"부르즈 할리파":{"lat":25.19722,"lon":55.27417,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 부르즈 할리파"},"두바이 몰":{"lat":25.1975,"lon":55.27917,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 두바이 몰"},"두바이 마리나":{"lat":25.08135,"lon":55.14408,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 두바이 마리나"},"사막 투어":{"lat":24.827,"lon":55.641,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Dubai Desert Conservation Reserve"},"샤와르마":{"lat":25.26399,"lon":55.29799,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 부르 두바이"},"만두":{"lat":25.26399,"lon":55.29601,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 부르 두바이"},"아랍 커피":{"lat":25.26201,"lon":55.29601,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 부르 두바이"},"날짜 디저트":{"lat":25.26201,"lon":55.29799,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 부르 두바이"},"사막 사파리":{"lat":24.827,"lon":55.641,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Dubai Desert Conservation Reserve"},"크루즈 디너":{"lat":25.08135,"lon":55.14408,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Dubai Marina"}},"cairo":{"기자 피라미드":{"lat":29.97611,"lon":31.13278,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Giza pyramid complex"},"이집트 박물관":{"lat":30.04778,"lon":31.23333,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 이집트 박물관"},"칸 엘 칼릴리 시장":{"lat":30.0475,"lon":31.26222,"kind":"spot","approx":false,"src":"위키백과(영문)·위키데이터: Khan el-Khalili"},"나일강":{"lat":30.16667,"lon":31.1,"kind":"spot","approx":false,"src":"위키백과·위키데이터: 나일강"},"코샤리":{"lat":30.04849,"lon":31.26319,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 칸 엘 칼릴리"},"팔라펠":{"lat":30.04849,"lon":31.26121,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 칸 엘 칼릴리"},"푸울":{"lat":30.04651,"lon":31.26121,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 칸 엘 칼릴리"},"아랍 커피":{"lat":30.04651,"lon":31.26319,"kind":"food","approx":true,"src":"대표 먹거리 거리 근사: 칸 엘 칼릴리"},"나일강 크루즈":{"lat":30.1725,"lon":31.14,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Nile"},"사막 사파리":{"lat":29.987,"lon":31.2118,"kind":"act","approx":false,"src":"위키백과(영문)·위키데이터: Giza"}}};
+window.V78_OV_GEO = V78_OV_GEO;
+/* =========================================================
+   완벽한 여행 v78 — 사용자 실사용 UX 업그레이드
+   ① 국내·해외 1~9단계 맨 아래 💾 저장 버튼 (navSaveClick / v49SaveTrip 그대로 호출)
+   ② 해외 8 일정·코스 — 여행 박수에 맞춘 '가까운 거리' 자동 코스(거리 클러스터링 + 최단 동선 + 이동 시간/거리)
+      + Leaflet 동선 지도(일차별 번호 핀 · 동선 · 전체/DAY 필터 · 팝업: 장소명·시간·구글 지도 링크)
+   ③ (드래그 고스트는 pt75DndScript 패치 + v78Style CSS)
+   ========================================================= */
+(function () {
+  'use strict';
+  if (window.__pt78Loaded) return;
+  window.__pt78Loaded = true;
+  var V78 = { version: 'v78', mapDay: 'all', map: null, tile: null, layer: null, _city: '', _lastRender: 0 };
+  window.__pt78 = { version: 'v78' };
+  var GEO = window.V78_OV_GEO || {};
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function nrm(s) { return String(s || '').replace(/[\s·•,.()\[\]\/\-–—_]+/g, '').toLowerCase(); }
+  function isOv() { try { return !!(typeof isOverseasMode === 'function' && isOverseasMode()); } catch (e) { return false; } }
+  function curCityId() {
+    try { var d = (typeof V49 !== 'undefined' && V49 && V49.dest) ? String(V49.dest) : ''; return d.indexOf('ov:') === 0 ? d.slice(3) : d; } catch (e) { return ''; }
+  }
+  function pnum(v, d) { var n = Number(v); return isFinite(n) ? n : d; }
+  function pInt(v, a, b) { var n = Math.round(Number(v)); if (!isFinite(n)) n = a; return Math.max(a, Math.min(b, n)); }
+
+  /* ---------- 좌표 · 거리 ---------- */
+  function geoLookup(cityId, name) {
+    var c = GEO[cityId]; if (!c) return null;
+    var nm = String(name || '').trim(); if (!nm) return null;
+    if (c[nm]) return c[nm];
+    var nn = nrm(nm);
+    for (var k in c) { if (nrm(k) === nn) return c[k]; }
+    return null;
+  }
+  function havKm(a, b) {
+    var R = 6371.0088, toR = Math.PI / 180;
+    var dLa = (b.lat - a.lat) * toR, dLo = (b.lon - a.lon) * toR;
+    var s = Math.sin(dLa / 2) * Math.sin(dLa / 2) + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(s)));
+  }
+  function kmTxt(km) { return km < 10 ? (Math.round(km * 10) / 10).toFixed(1) + ' km' : Math.round(km) + ' km'; }
+  function legInfo(a, b) {
+    if (!a || !b) return null;
+    var straight = havKm(a, b), road = straight * 1.3;
+    var mode = road <= 1.6 ? 'walk' : (road <= 35 ? 'transit' : 'express');
+    var min = mode === 'walk' ? Math.max(1, Math.round(road / 4.5 * 60))
+      : (mode === 'transit' ? Math.max(6, Math.round((road / 20 * 60 + 8) / 5) * 5)
+        : Math.round((road / 55 * 60 + 15) / 5) * 5);
+    var ico = mode === 'walk' ? '🚶 도보' : (mode === 'transit' ? '🚇 대중교통' : '🚌 광역 이동');
+    return { km: road, straight: straight, mode: mode, min: min, html: ico + ' 약 ' + min + '분 · ' + kmTxt(road) };
+  }
+
+  /* ---------- ① 하단 저장 버튼 ---------- */
+  function v78DoSave(btn) {
+    if (btn && btn.__v78busy) return null;
+    var ov = isOv();
+    var finish = function (r) {
+      if (btn) {
+        btn.classList.add('saved');
+        var main = btn.querySelector('.pt57-main');
+        var old = main ? main.textContent : '';
+        if (main) main.textContent = '✅ 저장됨';
+        setTimeout(function () { btn.classList.remove('saved'); if (main && main.textContent === '✅ 저장됨') main.textContent = old; }, 1400);
+      }
+      return r;
+    };
+    if (btn) btn.__v78busy = true;
+    var done = function () { if (btn) btn.__v78busy = false; };
+    try {
+      if (ov) {
+        if (typeof v49SaveTrip !== 'function') { done(); return null; }
+        return Promise.resolve(v49SaveTrip()).then(function (r) {
+          done();
+          /* 통합 저장과 같은 상단 토스트도 함께 (있을 때만) */
+          try { if (r && r.title && typeof showNavSaveToast === 'function') showNavSaveToast(r.title); } catch (e0) { }
+          return finish(r);
+        }).catch(function (e) { done(); try { console.warn('[v78 save]', e); } catch (e2) { } return null; });
+      }
+      if (typeof navSaveClick === 'function') {
+        return Promise.resolve(navSaveClick()).then(function (r) { done(); return finish(r); }).catch(function (e) { done(); try { console.warn('[v78 save]', e); } catch (e2) { } return null; });
+      }
+      if (typeof saveTrip === 'function') {
+        return Promise.resolve(saveTrip()).then(function (r) { done(); return finish(r); }).catch(function (e) { done(); return null; });
+      }
+    } catch (e) { try { console.warn('[v78 save]', e); } catch (e2) { } }
+    done();
+    return null;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-v78-save]') : null;
+    if (!b) return;
+    e.preventDefault();
+    v78DoSave(b);
+  }, false);
+
+  /* ---------- ② 해외 자동 코스: 거리 기반 클러스터링 ---------- */
+  function meanOf(list) {
+    var la = 0, lo = 0, n = 0;
+    list.forEach(function (x) { if (x && x.coord) { la += x.coord.lat; lo += x.coord.lon; n++; } });
+    return n ? { lat: la / n, lon: lo / n } : null;
+  }
+  function clusterIntoDays(list, D) {
+    var cap = [], base = Math.floor(list.length / D), rem = list.length % D;
+    for (var d = 0; d < D; d++) cap.push(base + (d < rem ? 1 : 0));
+    var groups = []; for (var g0 = 0; g0 < D; g0++) groups.push([]);
+    if (!list.length) return { groups: groups, cap: cap };
+    var mean = meanOf(list);
+    /* 씨앗: 도심(평균)에서 가장 가까운 곳 → 가장 먼 곳 순(최대 거리 표본) */
+    var seeds = [];
+    var first = list.slice().sort(function (a, b) { return havKm(mean, a.coord) - havKm(mean, b.coord); })[0];
+    seeds.push(first.coord);
+    while (seeds.length < Math.min(D, list.length)) {
+      var best = null, bd = -1;
+      list.forEach(function (x) {
+        var mn = Infinity;
+        for (var s = 0; s < seeds.length; s++) mn = Math.min(mn, havKm(seeds[s], x.coord));
+        if (mn > bd) { bd = mn; best = x; }
+      });
+      if (!best) break;
+      seeds.push(best.coord);
+    }
+    while (seeds.length < D) seeds.push(mean);
+    var assign = [];
+    for (var it = 0; it < 14; it++) {
+      var pairs = [];
+      for (var i = 0; i < list.length; i++) for (var d2 = 0; d2 < D; d2++) pairs.push([havKm(seeds[d2], list[i].coord), i, d2]);
+      pairs.sort(function (a, b) { return a[0] - b[0]; });
+      var load = []; for (var d3 = 0; d3 < D; d3++) load.push(0);
+      assign = new Array(list.length);
+      for (var k = 0; k < assign.length; k++) assign[k] = -1;
+      pairs.forEach(function (p) {
+        var i2 = p[1], dd = p[2];
+        if (assign[i2] >= 0) return;
+        if (load[dd] >= cap[dd]) return;
+        assign[i2] = dd; load[dd]++;
+      });
+      for (var d4 = 0; d4 < D; d4++) {
+        var pts = list.filter(function (_, i3) { return assign[i3] === d4; });
+        if (pts.length) seeds[d4] = meanOf(pts);
+      }
+    }
+    for (var k2 = 0; k2 < list.length; k2++) groups[assign[k2]].push(list[k2]);
+    return { groups: groups, cap: cap };
+  }
+  function nnOrder(arr, startPt) {
+    var withC = arr.filter(function (x) { return x.coord; });
+    var noC = arr.filter(function (x) { return !x.coord; });
+    var rem = withC.slice(), out = [], cur = startPt || null;
+    if (!cur && rem.length) {
+      /* 시작점이 없으면 평균에서 가장 가까운 곳에서 출발 */
+      var mn = meanOf(rem);
+      rem.sort(function (a, b) { return havKm(mn, a.coord) - havKm(mn, b.coord); });
+    }
+    while (rem.length) {
+      var bi = 0, bd = Infinity;
+      for (var i = 0; i < rem.length; i++) {
+        var dk = cur ? havKm(cur, rem[i].coord) : i;
+        if (dk < bd) { bd = dk; bi = i; }
+      }
+      var pick = rem.splice(bi, 1)[0];
+      out.push(pick); cur = pick.coord;
+    }
+    return out.concat(noC);
+  }
+  function orderClusters(groups) {
+    /* 날짜 순서: 도심 평균에서 가까운 클러스터부터 → 인접 클러스터 순(최근접 이웃) */
+    var D = groups.length, cents = groups.map(function (g) { return meanOf(g); });
+    var all = []; groups.forEach(function (g) { g.forEach(function (x) { if (x.coord) all.push(x); }); });
+    var mean = meanOf(all) || { lat: 0, lon: 0 };
+    var nonEmpty = [], emptyDays = [];
+    for (var d = 0; d < D; d++) { if (groups[d].length && cents[d]) nonEmpty.push(d); else emptyDays.push(d); }
+    var order = [];
+    if (nonEmpty.length) {
+      var cur = nonEmpty.slice().sort(function (a, b) { return havKm(mean, cents[a]) - havKm(mean, cents[b]); })[0];
+      var left = nonEmpty.filter(function (x) { return x !== cur; });
+      order.push(cur);
+      while (left.length) {
+        var bi = 0, bd = Infinity;
+        for (var i = 0; i < left.length; i++) { var dd = havKm(cents[cur], cents[left[i]]); if (dd < bd) { bd = dd; bi = i; } }
+        cur = left.splice(bi, 1)[0]; order.push(cur);
+      }
+    }
+    /* 좌표 없는 항목만 있는 날(또는 빈 날)은 비어 있지 않은 날 뒤에, 빈 날은 맨 뒤에 */
+    var rest = nonEmpty.filter(function (x) { return order.indexOf(x) < 0; });
+    return order.concat(rest, emptyDays);
+  }
+  function v78CourseMake() {
+    try {
+      var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
+      var say = function (txt, cls) { var el = (typeof v49El === 'function') ? v49El('v49CourseMsg') : null; if (el) { el.textContent = txt; el.className = 'v49-msg' + (cls ? ' ' + cls : ''); } };
+      if (!m) return { ok: false };
+      if (m.type !== 'ov') return v78LegacyMake(m);
+      var cs = v49CourseObj();
+      var sm = v49ToMin(cs.start || '09:00'), em = v49ToMin(cs.end || '17:00');
+      if (!(em > sm)) { say('⚠️ 마감 시간은 시작 시간보다 늦어야 합니다.', 'warn'); return { ok: false }; }
+      var D = v49DayCount(), cityId = m.id;
+      var poolAll = v49CoursePool();
+      var poolInc = v49CourseIncluded();
+      var incIds = {}; poolInc.forEach(function (p) { incIds[p.id] = 1; });
+      var exclNames = {};
+      poolAll.forEach(function (p) { if (!incIds[p.id]) exclNames[nrm(p.name)] = 1; });
+
+      var seen = {}, items = [];
+      var pushItem = function (name, kind, extra) {
+        var nm = String(name || '').trim(), key = nrm(nm);
+        if (!nm || !key || seen[key] || exclNames[key]) return false;
+        seen[key] = 1;
+        var g = geoLookup(cityId, nm);
+        var o = { name: nm, kind: kind || 'visit', coord: g ? { lat: g.lat, lon: g.lon } : null, approx: !!(g && g.approx), fill: false };
+        for (var k in (extra || {})) o[k] = extra[k];
+        items.push(o); return true;
+      };
+      /* 1) 담긴 항목 — 3·4·6단계에서 [일정에 추가]로 담은 내 목록(제외 칩 제외) + 직접 추가한 일정 장소 */
+      poolInc.forEach(function (p) {
+        var k = p.src === 'food' ? 'meal' : (p.src === 'photo' ? 'photo' : 'visit');
+        pushItem(p.name, k, { srcId: p.id });
+      });
+      (V49.itin || []).forEach(function (it) {
+        if (!it || it.kind === 'move' || it.auto || it.fill) return;
+        pushItem(it.place, it.kind === 'meal' ? 'meal' : (it.kind === 'photo' ? 'photo' : 'visit'), { manual: true });
+      });
+      var userN = items.length;
+
+      /* 2) 부족하면 해당 도시 대표 명소·맛집·액티비티에서 추천 채움 — DAY 1~N 이 골고루 차도록 */
+      var paceMax = Math.max(2, (typeof v49PaceMax === 'function') ? v49PaceMax() : 4);
+      var perDayTarget = Math.max(2, Math.min(3, paceMax));
+      var target = D * perDayTarget;
+      var filled = 0;
+      if (items.length < target) {
+        var reps = [];
+        (m.spots || []).forEach(function (n) { reps.push({ name: n, kind: 'visit' }); });
+        (m.foods || []).forEach(function (n) { reps.push({ name: n, kind: 'meal' }); });
+        (m.acts || []).forEach(function (n) { reps.push({ name: n, kind: 'visit' }); });
+        for (var r = 0; r < reps.length && items.length < target; r++) {
+          if (pushItem(reps[r].name, reps[r].kind, { fill: true })) filled++;
+        }
+      }
+      if (!items.length) { say('3 관광명소·4 맛집·6 사진명소에서 장소를 먼저 고르거나 아래에서 직접 추가하세요.', 'warn'); return { ok: false }; }
+
+      var withC = items.filter(function (x) { return x.coord; });
+      var noC = items.filter(function (x) { return !x.coord; });
+      var cl = clusterIntoDays(withC, D);
+      var groups = cl.groups;
+      /* 좌표 없는 항목(직접 추가 등)은 가장 적게 담긴 날에 고르게 배치 → 타임라인에서는 '좌표 없음'으로 솔직히 표시 */
+      noC.forEach(function (x) {
+        var bi = 0;
+        for (var d = 1; d < D; d++) if (groups[d].length < groups[bi].length) bi = d;
+        groups[bi].push(x);
+      });
+      var dayOrder = orderClusters(groups);
+      var stamp = Date.now().toString(36);
+      var gen = [], idx = 0, tight = false, overDay = '';
+      var overall = meanOf(withC);
+      var prevEnd = null;
+      dayOrder.forEach(function (gi, pos) {
+        var day = pos + 1;
+        var arr = groups[gi]; if (!arr.length) return;
+        var startPt = prevEnd || overall;
+        var ordered = nnOrder(arr, startPt);
+        prevEnd = null;
+        for (var q = ordered.length - 1; q >= 0; q--) { if (ordered[q].coord) { prevEnd = ordered[q].coord; break; } }
+        /* 일차 내 이동 시간/거리 (Greedy 최근접 순서 기준) */
+        var legs = [], totalLeg = 0;
+        for (var i = 0; i < ordered.length; i++) {
+          var a = ordered[i].coord, b = (i < ordered.length - 1) ? ordered[i + 1].coord : null;
+          var lg = (a && b) ? legInfo(a, b) : null;
+          legs.push(lg); if (lg) totalLeg += lg.min;
+        }
+        var cnt = ordered.length, avail = em - sm;
+        var slot = Math.floor(Math.max(0, avail - totalLeg) / cnt);
+        if (slot < 45) tight = true;
+        var dwell = Math.max(30, Math.min(180, Math.round((slot - 15) / 10) * 10));
+        var t = sm;
+        ordered.forEach(function (item, i2) {
+          idx++;
+          var time = v49AddMin(cs.start || '09:00', t - sm);
+          gen.push({ id: 'co_' + stamp + '_' + idx, day: day, time: time, kind: item.kind || 'visit', place: item.name, dwell: dwell, memo: '', auto: true, fill: !!item.fill, srcId: item.srcId || null });
+          t += dwell + (legs[i2] ? legs[i2].min : 0);
+          if (t > em) overDay = 'DAY ' + day;
+        });
+      });
+      V49.itin = gen; V49.itinDay = 1;
+      V49._itinUndo = null;
+      try { V49._v78Auto = { filled: filled, userN: userN, total: items.length, days: D, at: Date.now() }; } catch (e1) { }
+      if (typeof v49AfterStateChange === 'function') v49AfterStateChange();
+      if (typeof v49RenderStep === 'function') v49RenderStep();
+      if (typeof v49UpdateDock === 'function') v49UpdateDock();
+      var pace = (typeof v49PaceObj === 'function') ? v49PaceObj() : { l: '적당히' };
+      var daysUsed = {}; gen.forEach(function (g) { daysUsed[g.day] = 1; });
+      var usedN = Object.keys(daysUsed).length;
+      var msg = '🧭 거리 기반 자동 코스 — ' + items.length + '곳을 가까운 곳끼리 묶어 ' + (usedN >= D ? ('DAY 1~' + D + '에') : ('DAY 1~' + D + ' 중 ' + usedN + '일차에')) + ' 최단 동선으로 배치 (' + (cs.start || '09:00') + '~' + (cs.end || '17:00') + ' · 속도 「' + pace.l + '」)';
+      if (filled) msg += ' · 도시 대표 명소·맛집 ' + filled + '곳 추천 채움';
+      else if (items.length < D) msg += ' · 담긴 장소만 배치(좌표·대표 추천 항목 없음)';
+      if (tight) msg += ' ⚠️ 하루 시간이 빠듯해요 — 마감 시간을 늘리거나 장소를 줄여 보세요.';
+      if (overDay) msg += ' ⏰ ' + overDay + ' 마감 시간(' + (cs.end || '17:00') + ') 초과 — 시간을 늘리거나 장소를 줄이세요.';
+      say(msg, (tight || overDay) ? 'warn' : 'ok');
+      try { showToast('🧭 거리 기반 자동 코스 — ' + items.length + '곳을 ' + D + '일 일정에 가까운 곳끼리 배분했습니다.' + (filled ? ' (추천 ' + filled + '곳 채움)' : '')); } catch (e2) { }
+      return { ok: true, n: items.length, filled: filled, days: D, tight: tight, overDay: overDay };
+    } catch (err) {
+      try { console.warn('[v78 courseMake]', err); } catch (e3) { }
+      try { if (typeof showToast === 'function') showToast('⚠️ 자동 코스를 만들지 못했습니다 — 잠시 후 다시 시도해 주세요.', true); } catch (e4) { }
+      return { ok: false, error: String(err && err.message || err) };
+    }
+  }
+  /* 국내 등 해외가 아닌 경우: 기존 단순 균등 배분 로직 유지 (v77 이전 동작과 동일) */
+  function v78LegacyMake(m) {
+    var say = function (txt, cls) { var el = (typeof v49El === 'function') ? v49El('v49CourseMsg') : null; if (el) { el.textContent = txt; el.className = 'v49-msg' + (cls ? ' ' + cls : ''); } };
+    var cs = v49CourseObj(), pool = v49CourseIncluded();
+    if (!pool.length) { say('3 관광명소·4 맛집·6 사진명소에서 장소를 먼저 고르거나 아래에서 직접 추가하세요.', 'warn'); return { ok: false }; }
+    var sm = v49ToMin(cs.start || '09:00'), em = v49ToMin(cs.end || '17:00');
+    if (!(em > sm)) { say('⚠️ 마감 시간은 시작 시간보다 늦어야 합니다.', 'warn'); return { ok: false }; }
+    var D = v49DayCount(), N = pool.length, avail = em - sm, base = Math.floor(N / D), rem = N % D;
+    var gen = [], idx = 0, tight = false, overDay = '', stamp = Date.now().toString(36);
+    for (var d = 1; d <= D; d++) {
+      var cnt = base + (d <= rem ? 1 : 0); if (!cnt) continue;
+      var slot = Math.floor(avail / cnt), dwell = Math.max(30, Math.min(180, Math.round((slot - 15) / 10) * 10));
+      if (slot < 45) tight = true;
+      for (var i = 0; i < cnt; i++) {
+        var a = pool[idx]; if (!a) break; idx++;
+        var t = v49AddMin(cs.start || '09:00', i * slot);
+        gen.push({ id: 'co_' + stamp + '_' + idx, day: d, time: t, kind: a.kind, place: a.name, dwell: dwell, memo: '', auto: true, srcId: a.id });
+        if (v49ToMin(t) + dwell > em) overDay = 'DAY ' + d;
+      }
+    }
+    V49.itin = gen; V49.itinDay = 1;
+    v49AfterStateChange(); v49RenderStep(); v49UpdateDock();
+    var msg = '🧭 자동 코스 완성 — ' + N + '곳을 DAY 1~' + D + '에 시간 간격으로 균등 배분';
+    if (tight) msg += ' ⚠️ 하루 시간이 빠듯해요.';
+    if (overDay) msg += ' ⏰ ' + overDay + ' 마감 초과.';
+    say(msg, (tight || overDay) ? 'warn' : 'ok');
+    return { ok: true, n: N, tight: tight, overDay: overDay };
+  }
+
+  /* ---------- ② 타임라인 이동 거리/시간 줄 + 지도 ---------- */
+  function v78EnhanceItinDOM() {
+    if (!isOv() || typeof V49 === 'undefined' || !V49 || V49.step !== 8) return;
+    var ul = document.getElementById('v49ItinList');
+    if (!ul || !ul.classList.contains('v49-tl')) { v78UpdateMapNote(v78CollectDays(), V78.mapDay); return; }
+    var rows = ul.querySelectorAll(':scope > li.v49-sit[data-v49-itin]');
+    var cid = curCityId(), byId = {};
+    (V49.itin || []).forEach(function (x) { byId[x.id] = x; });
+    for (var i = 0; i < rows.length; i++) {
+      var row = rows[i];
+      var old = row.querySelector('.v78-leg'); if (old && old.parentNode) old.parentNode.removeChild(old);
+      var it = byId[row.getAttribute('data-v49-itin')]; if (!it) continue;
+      var nextIt = null;
+      for (var j = i + 1; j < rows.length; j++) {
+        var nit = byId[rows[j].getAttribute('data-v49-itin')];
+        if (nit && pInt(nit.day, 1, 15) === pInt(it.day, 1, 15)) { nextIt = nit; break; }
+      }
+      var div = document.createElement('div'); div.className = 'v78-leg';
+      div.setAttribute('data-v78-leg', it.id);
+      var a = geoLookup(cid, it.place);
+      if (!a) {
+        div.innerHTML = '<span class="v78-nogeo">📍 좌표 없음 — 이 장소는 거리 계산·지도에서 제외</span>';
+      } else if (!nextIt) {
+        div.innerHTML = '<span class="v78-leg-end">🏁 DAY ' + pInt(it.day, 1, 15) + ' 마지막 일정</span>' + (a.approx ? ' <span class="v78-approx">근사 좌표</span>' : '');
+      } else {
+        var b = geoLookup(cid, nextIt.place);
+        if (!b) div.innerHTML = '<span class="v78-nogeo">➡ 다음 「' + esc(nextIt.place) + '」 좌표 없음 — 거리 계산 제외</span>';
+        else {
+          var lg = legInfo(a, b);
+          div.innerHTML = '<span class="v78-leg-txt">➡ 다음 「' + esc(nextIt.place) + '」 ' + lg.html + '</span>' + ((a.approx || b.approx) ? ' <span class="v78-approx">근사 좌표 포함</span>' : '');
+        }
+      }
+      row.appendChild(div);
+    }
+    v78UpdateMapNote(v78CollectDays(), V78.mapDay);
+  }
+  function v78CollectDays() {
+    var cid = curCityId(), D = (typeof v49DayCount === 'function') ? v49DayCount() : 1;
+    var days = {}, noGeo = [], total = 0, objCount = 0;
+    (V49.itin || []).forEach(function (it) {
+      if (!it || it.kind === 'move') return;
+      var day = pInt(it.day, 1, 15); if (day < 1 || day > D) return;
+      objCount++;
+      var g = geoLookup(cid, it.place);
+      if (!g) { if (noGeo.indexOf(it.place) < 0) noGeo.push(it.place); return; }
+      (days[day] = days[day] || []).push({ id: it.id, name: it.place, time: it.time || '', kind: it.kind || 'visit', lat: g.lat, lon: g.lon, approx: !!g.approx });
+      total++;
+    });
+    return { days: days, noGeo: noGeo, total: total, D: D, count: objCount };
+  }
+  function v78UpdateMapNote(data, md) {
+    var note = document.getElementById('v78OvMapNote'); if (!note) return;
+    var dayKeys = Object.keys(data.days).map(Number).sort(function (a, b) { return a - b; });
+    var parts = [], totalKm = 0;
+    dayKeys.forEach(function (d) {
+      var pts = data.days[d] || [], km = 0;
+      for (var i = 0; i < pts.length - 1; i++) km += legInfo(pts[i], pts[i + 1]).km;
+      totalKm += km;
+      parts.push('<b>DAY ' + d + '</b> ' + pts.length + '곳 · ' + kmTxt(km));
+    });
+    var h = '📍 <b>거리 기반 동선</b> — 명소·사진명소는 위키백과·위키데이터 공개 좌표, 맛집·액티비티는 도시 대표 먹거리 거리 근사 좌표입니다. ' +
+      (parts.length ? parts.join(' · ') + ' · 전체 이동 약 <b>' + kmTxt(totalKm) + '</b> (직선거리×1.3 추정, 1.6km 이하 도보)' : (data.count ? '좌표가 있는 일정이 없어 거리·동선은 표시하지 않습니다.' : '아직 일정이 없습니다 — 「🧭 자동 코스 만들기」를 눌러 보세요.')) +
+      (data.noGeo.length ? ' · <span class="v78-nogeo">좌표 없음(지도·거리 제외): ' + esc(data.noGeo.join(', ')) + '</span>' : '');
+    note.innerHTML = h;
+  }
+  var V78_DAY_COLORS = ['#2563eb', '#e11d48', '#059669', '#d97706', '#7c3aed', '#0891b2', '#be185d', '#4d7c0f', '#b45309', '#0f766e', '#4338ca', '#9f1239', '#3f6212', '#0369a1', '#a21caf'];
+  function v78DestroyMap() {
+    if (V78.map) { try { V78.map.remove(); } catch (e) { } }
+    V78.map = null; V78.layer = null; V78.tile = null;
+  }
+  function v78RenderOvMap() {
+    try {
+      if (!isOv() || typeof V49 === 'undefined' || !V49 || V49.step !== 8) { v78DestroyMap(); return; }
+      var box = document.getElementById('v78OvMapBox'), el = document.getElementById('v78OvMap');
+      if (!box || !el) { v78DestroyMap(); return; }
+      var cid = curCityId();
+      if (V78._city !== cid) { V78._city = cid; V78.mapDay = 'all'; }
+      var D = (typeof v49DayCount === 'function') ? v49DayCount() : 1;
+      var md = V78.mapDay;
+      if (md !== 'all' && (pInt(md, 0, 99) < 1 || pInt(md, 0, 99) > D)) { md = 'all'; V78.mapDay = 'all'; }
+      var chips = box.querySelectorAll('[data-v78-mapday]');
+      for (var ci = 0; ci < chips.length; ci++) {
+        var on = chips[ci].getAttribute('data-v78-mapday') === String(md);
+        chips[ci].classList.toggle('on', on); chips[ci].setAttribute('aria-pressed', String(on));
+      }
+      var data = v78CollectDays();
+      v78UpdateMapNote(data, md);      if (!data.total) {
+        v78DestroyMap();
+        el.innerHTML = '<div class="v78-mapempty">' + (GEO[cid] ? (data.count ? '📍 좌표가 있는 일정이 없어 지도를 표시할 수 없습니다 — 직접 추가한 장소는 「좌표 없음」으로 표시합니다.' : '📍 표시할 일정이 없습니다 — 「🧭 자동 코스 만들기」를 누르거나 장소를 추가해 보세요.') : '📍 이 여행지는 등록된 공개 좌표가 없어 지도·거리 계산에서 제외했습니다 (직접 추가한 장소는 「좌표 없음」으로 표시).') + '</div>';
+        return;
+      }
+      if (!window.L) { v78DestroyMap(); el.innerHTML = '<div class="v78-mapempty">지도 라이브러리(Leaflet)를 불러오지 못해 지도를 표시할 수 없습니다.</div>'; return; }
+      var L = window.L;
+      if (V78.map && V78.map._container !== el) { try { V78.map.remove(); } catch (e0) { } V78.map = null; V78.layer = null; }
+      if (!V78.map) {
+        if (el.querySelector('.v78-mapempty')) el.innerHTML = '';
+        V78.map = L.map(el, { zoomControl: true, scrollWheelZoom: false, attributionControl: true });
+        var t = (typeof CM_TILE !== 'undefined' && CM_TILE.normalEsri) ? CM_TILE.normalEsri : null;
+        var tu = t ? t.url : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+        var to = t ? Object.assign({}, t.options) : { maxZoom: 19, attribution: 'Tiles &copy; Esri' };
+        V78.tile = L.tileLayer(tu, to).addTo(V78.map);
+        V78.layer = L.layerGroup().addTo(V78.map);
+      }
+      V78.layer.clearLayers();
+      var cityName = ((typeof v49DestMeta === 'function') ? (v49DestMeta() || {}).name : '') || '';
+      var dayKeys = Object.keys(data.days).map(Number).sort(function (a, b) { return a - b; });
+      var showDays = md === 'all' ? dayKeys : dayKeys.filter(function (d) { return d === pInt(md, 1, 99); });
+      var fitPts = [];
+      showDays.forEach(function (day) {
+        var pts = data.days[day] || [];
+        var col = V78_DAY_COLORS[(day - 1) % V78_DAY_COLORS.length];
+        var groups = {}; pts.forEach(function (p, i) { var k = p.lat.toFixed(4) + ',' + p.lon.toFixed(4); (groups[k] = groups[k] || []).push(i); });
+        var offs = {};
+        Object.keys(groups).forEach(function (k) {
+          var g = groups[k]; if (g.length < 2) return;
+          g.forEach(function (ix, j) { var a = Math.PI * 2 * j / g.length; offs[ix] = [Math.round(Math.cos(a) * 9), Math.round(Math.sin(a) * 9)]; });
+        });
+        var linePts = pts.map(function (p) { return [p.lat, p.lon]; });
+        if (linePts.length >= 2) {
+          L.polyline(linePts, { color: col, weight: md === 'all' ? 3.5 : 4.5, opacity: 0.9, dashArray: md === 'all' ? '9 7' : null, lineJoin: 'round', className: 'v78-route-line v78-route-day-' + day }).addTo(V78.layer);
+        }
+        pts.forEach(function (p, i) {
+          var off = offs[i] || [0, 0];
+          var icon = L.divIcon({ className: 'v78-pinwrap', html: '<div class="v78-pin" style="background:' + col + '" data-v78-pin-day="' + day + '" data-v78-pin-n="' + (i + 1) + '" title="' + esc(cityName + ' ' + p.name) + '">' + (i + 1) + '</div>', iconSize: [26, 26], iconAnchor: [13 - off[0], 13 - off[1]], popupAnchor: [off[0], off[1] - 15] });
+          var mk = L.marker([p.lat, p.lon], { icon: icon, title: p.name, keyboard: false, riseOnHover: true });
+          var gurl = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(cityName + ' ' + p.name);
+          mk.bindPopup('<div class="v78-pop"><b>' + esc(p.name) + '</b><div class="v78-popm">DAY ' + day + ' · ' + (i + 1) + '번째' + (p.time ? ' · ' + esc(p.time) : '') + ' · ' + (p.approx ? '근사 좌표' : '실제 좌표') + '</div><a href="' + gurl + '" target="_blank" rel="noopener noreferrer">🗺️ 구글 지도에서 열기</a></div>', { closeButton: true, autoClose: true, maxWidth: 250 });
+          mk.addTo(V78.layer);
+          fitPts.push([p.lat, p.lon]);
+        });
+      });
+      try {
+        if (fitPts.length === 1) V78.map.setView(fitPts[0], 14);
+        else if (fitPts.length > 1) V78.map.fitBounds(L.latLngBounds(fitPts), { padding: [26, 26], maxZoom: 15 });
+      } catch (e1) { }
+      setTimeout(function () { try { if (V78.map) V78.map.invalidateSize(); } catch (e2) { } }, 80);
+    } catch (err) { try { console.warn('[v78 map]', err); } catch (e3) { } }
+  }
+
+  /* ---------- 8 일정·코스 지도 박스 (v49Step5HTML 안에서 호출) ---------- */
+  window.v78OvMapBoxHTML = function () {
+    try {
+      var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
+      if (!m || m.type !== 'ov') return '';
+      var D = (typeof v49DayCount === 'function') ? v49DayCount() : 1;
+      var md = V78.mapDay;
+      if (md !== 'all' && (pInt(md, 0, 99) < 1 || pInt(md, 0, 99) > D)) md = 'all';
+      var chips = '<button type="button" class="v78-mapday' + (md === 'all' ? ' on' : '') + '" data-v78-mapday="all" aria-pressed="' + (md === 'all') + '">전체</button>';
+      for (var d = 1; d <= D; d++) chips += '<button type="button" class="v78-mapday' + (String(md) === String(d) ? ' on' : '') + '" data-v78-mapday="' + d + '" aria-pressed="' + (String(md) === String(d)) + '">DAY ' + d + '</button>';
+      return '<div class="v78-mapbox" id="v78OvMapBox"><div class="v49-subh">🗺️ 해외 코스 동선 지도 <span class="v49-mini-note">Leaflet 1.9.4 · © Esri World Street Map / 대체 © OpenStreetMap contributors © CARTO · 번호 = 그날 방문 순서 · 핀을 누르면 장소명·시간·구글 지도 링크</span></div>' +
+        '<div class="v78-mapdays" id="v78MapDays" role="group" aria-label="일차 필터">' + chips + '</div>' +
+        '<div id="v78OvMap" class="cm-map v78-ov-map" role="application" aria-label="해외 여행 코스 지도"></div>' +
+        '<div class="v78-mapnote" id="v78OvMapNote">일정을 추가·삭제·순서 변경하면 지도 핀과 동선도 바로 갱신됩니다.</div></div>';
+    } catch (e) { return ''; }
+  };
+
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-v78-mapday]') : null;
+    if (!b) return;
+    e.preventDefault();
+    V78.mapDay = b.getAttribute('data-v78-mapday') || 'all';
+    v78RenderOvMap();
+  }, false);
+
+  /* ---------- 렌더 훅: v77 래퍼 뒤에 이어 붙임 ---------- */
+  function v78AfterRender() {
+    if (!isOv()) { v78DestroyMap(); return; }
+    if (typeof V49 === 'undefined' || !V49 || V49.step !== 8) { v78DestroyMap(); return; }
+    try { v78EnhanceItinDOM(); } catch (e) { try { console.warn('[v78 leg]', e); } catch (e2) { } }
+    v78RenderOvMap();
+  }
+  if (typeof window.v49RenderStep === 'function' && !window.__v78StepHooked) {
+    window.__v78StepHooked = true;
+    var ors78 = window.v49RenderStep;
+    window.v49RenderStep = function () {
+      var r = ors78.apply(this, arguments);
+      try { v78AfterRender(); } catch (e) { try { console.warn('[v78 afterRender]', e); } catch (e2) { } }
+      return r;
+    };
+  }
+  if (typeof window.v49AfterStateChange === 'function' && !window.__v78StateHooked) {
+    window.__v78StateHooked = true;
+    var oac78 = window.v49AfterStateChange;
+    window.v49AfterStateChange = function () {
+      var r = oac78.apply(this, arguments);
+      try { if (isOv() && typeof V49 !== 'undefined' && V49.step === 8) { v78EnhanceItinDOM(); v78RenderOvMap(); } } catch (e) { }
+      return r;
+    };
+  }
+  /* 자동 코스 만들기 — v77 이전 단순 균등 배분(v49CourseMake)을 거리 기반(v78)으로 교체 */
+  try {
+    if (typeof window.v49CourseMake === 'function') window.v49CourseMake = v78CourseMake;
+    if (window.__v49) window.__v49.courseMake = v78CourseMake;
+  } catch (e) { }
+
+  /* ---------- 테스트 · 진단용 ---------- */
+  V78 = Object.assign(V78, {
+    geoOf: geoLookup, leg: legInfo, make: v78CourseMake, save: v78DoSave,
+    collect: v78CollectDays, render: v78RenderOvMap, setMapDay: function (v) { V78.mapDay = v; v78RenderOvMap(); return V78.mapDay; },
+    state: function () { return { mapDay: V78.mapDay, map: !!V78.map, city: V78._city }; },
+    geoCount: function () { var n = 0; Object.keys(GEO).forEach(function (c) { n += Object.keys(GEO[c]).length; }); return n; }
+  });
+  window.__pt78 = V78;
+  window.__pt78.version = 'v78';
 })();
 
 </script>
