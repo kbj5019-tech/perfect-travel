@@ -1,10 +1,12 @@
-/* 완벽한 여행 v86 — 서비스워커(오프라인 · 앱 설치 지원)
+/* 완벽한 여행 v87 — 서비스워커(오프라인 · 앱 설치 지원 · 구글 지도 공유 받기 share_target)
    · 첫 화면(index.html)과 핵심 파일(manifest·Leaflet·아이콘·catalog)만 먼저 저장하고 바로 활성화합니다.
    · 앱을 열 때(창 이동)는 저장해 둔 index.html 을 즉시 보여 주고, 새 화면은 뒤에서 조용히 갱신합니다(stale-while-revalidate).
      → 네트워크를 기다리며 시작 화면(스플래시)이 멈추는 일이 없습니다.
    · cities/*.json 도시 자료는 한 번 불러올 때 저장해 두고, 다음에는 저장본을 바로 보여 준 뒤 뒤에서 갱신합니다.
-   · 다른 사이트(지도 타일·위키미디어 사진·Open-Meteo 날씨 등) 요청은 저장하지 않습니다. */
-const VERSION = 'perfect-travel-86-v1';
+   · 다른 사이트(지도 타일·위키미디어 사진·Open-Meteo 날씨 등) 요청은 저장하지 않습니다.
+   · v87 — 구글 지도 공유(share_target)로 index.html?share_title=…&share_text=…&share_url=… 로 들어와도
+     내비게이션 요청은 저장해 둔 index.html 을 그대로 서빙합니다(쿼리 무시 · 오프라인/캐시 충돌 0). */
+const VERSION = 'perfect-travel-87-v1';
 const CORE = [
   './index.html',
   './manifest.json',
@@ -77,13 +79,15 @@ self.addEventListener('fetch', function (event) {
     /* 앱을 새로 열 때 저장해 둔 화면을 '즉시' 보여 줍니다(스플래시가 멈추지 않음).
        새 화면은 뒤에서 조용히 받아 두었다가 다음 실행부터 씁니다(stale-while-revalidate). */
     const cacheP = caches.open(VERSION).catch(function () { return null; });
-    const refreshP = refreshKey(cacheP, ['./index.html', './'], req.url);
+    /* v87 — 공유 쿼리가 붙어 와도 실제 갱신 요청은 index.html 본체만 받아 저장 키('./index.html')와 맞춘다 */
+    const refreshP = refreshKey(cacheP, ['./index.html', './'], new URL('./index.html', self.location.href).href);
     try { event.waitUntil(refreshP.catch(function () {})); } catch (e) {}
     event.respondWith((async function () {
       try {
         const c = await cacheP;
         let hit = null;
-        if (c) { try { hit = (await c.match('./index.html')) || (await c.match('./')); } catch (e) {} }
+        /* v87 — 쿼리(?share_title=…)가 붙은 내비게이션도 저장해 둔 index.html 로 응답(ignoreSearch) */
+        if (c) { try { hit = (await c.match('./index.html', { ignoreSearch: true })) || (await c.match('./', { ignoreSearch: true })); } catch (e) {} }
         if (hit) return hit;              /* 저장본 있음 → 네트워크를 기다리지 않고 바로 첫 화면 */
         const netRes = await refreshP;    /* 첫 방문(저장본 없음) → 새로 받기 */
         if (netRes) return netRes;
@@ -91,7 +95,7 @@ self.addEventListener('fetch', function (event) {
       } catch (e) {
         try {
           const c = await cacheP;
-          const hit = c ? ((await c.match('./index.html')) || (await c.match('./'))) : null;
+          const hit = c ? ((await c.match('./index.html', { ignoreSearch: true })) || (await c.match('./', { ignoreSearch: true }))) : null;
           if (hit) return hit;
         } catch (e2) {}
         return new Response('오프라인 상태이며 저장된 화면이 없습니다. 인터넷을 켜고 한 번 열어 주세요.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

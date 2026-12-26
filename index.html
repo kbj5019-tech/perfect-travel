@@ -3891,6 +3891,11 @@ body.overseas-mode .v76-direct{display:none!important;}
       <h2 class="sec-title" id="s3t"><span class="sec-num">3</span> 주요 관광명소</h2>
       <span class="badge type" id="attrCount">총 0곳</span>
     </div>
+    <!-- v87 — 📋 방금 복사한 링크 등록 (구글 지도 「공유 → 링크 복사」 → 1탭 · 국내 3 관광명소 상단) -->
+    <div class="v87-copybar" id="v87DomCopyBar">
+      <button type="button" class="v87-copybtn" id="v87DomCopyBtn" data-v87-clip="dom:attr" aria-label="방금 복사한 구글 지도 링크를 일정에 등록">📋 방금 복사한 링크 등록</button>
+      <span class="v87-copyhint">구글 지도 앱에서 장소를 연 뒤 「공유 → 링크 복사」 → 이 버튼 한 번이면 장소명·좌표를 읽어 일정에 추가합니다</span>
+    </div>
     <!-- v69 — 현재 컨셉 일치 요약 + [✨ 컨셉순 정렬]/[기본순] 토글 -->
     <div class="v69-bar" id="v69Bar3" aria-live="polite"></div>
     <p class="sec-desc" id="s2desc">대표 명소와 숨은 명소를 역사·문화·자연으로 나눠 봅니다. 사진·입장료·운영시간과 함께 <b>경주문화관광</b> 버튼을 누르면 그 명소 이름으로 경주문화관광 통합검색이 바로 열립니다.</p>
@@ -4684,6 +4689,7 @@ body.overseas-mode .v76-direct{display:none!important;}
         <ul class="v85-g-list">
           <li><b>카드 설명 <span class="v85-g-key">?</span></b> — 카드 오른쪽 위 ? 버튼을 누르면 그 카드에서 무엇을 고르는지 단계별로 알려 줘요.</li>
           <li><b>💸 빠른 지출 기록 · 남은 예산</b> — 화면 왼쪽 아래 <span class="v85-g-key">💸 지출</span> 버튼을 누르면 금액·카테고리(식비·교통·숙소·쇼핑·기타)·메모만으로 지출을 바로 기록하고, 남은 예산·1인당 잔액을 실시간으로 확인합니다. 해외는 현지 통화로 적으면 9 경비의 환율로 원화 환산되어 9 경비·최종 보고서와 1원 단위로 맞춰집니다.</li>
+          <li><b>🗺️ 구글 지도에서 공유·붙여넣기로 일정 추가</b> — 구글 지도 앱에서 장소를 열고 「공유 → 완벽한 여행」을 누르면 확인 창이 열려, 일차를 고르고 「＋ 일정에 추가」만 누르면 8 일정·코스에 바로 들어갑니다(국내·해외 공통). 웹으로만 여는 분·아이폰은 「공유 → 링크 복사」 후 3 관광명소의 <span class="v85-g-key">📋 방금 복사한 링크 등록</span> 버튼 한 번이면 돼요. 안드로이드는 앱 설치 후 공유 목록에서 「완벽한 여행」을 고르며, 업데이트 후에는 홈 화면 앱을 한 번 지우고 다시 설치해야 공유 목록에 나타납니다.</li>
           <li><b>좌우로 밀어 단계 이동</b> — 본문을 왼쪽·오른쪽으로 밀면 이전·다음 단계로 넘어갑니다. 점·입력칸 위에서는 동작하지 않아요.</li>
           <li><b>🎨 스킨</b> — 맨 위 🎨에서 자동(계절)·봄·여름·가을·겨울·다크 벤토로 화면 색을 바꿀 수 있습니다.</li>
           <li><b>📲 앱 설치 · 📄 최종 여행 보고서 · 전체 펼치기</b> — 홈 화면에 앱처럼 설치하고, 최종 보고서를 열고, 전체 펼치기로 모든 단계를 한 번에 볼 수 있어요.</li>
@@ -4736,6 +4742,18 @@ body.overseas-mode .v76-direct{display:none!important;}
         <div class="v86-list" id="v86QmList"></div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- v87 — 구글 지도 공유 받기(share_target) · 📋 방금 복사한 링크 등록 확인 모달 (국내·해외 공통) -->
+<div class="v87-m" id="v87ShareModal" hidden role="dialog" aria-modal="true" aria-labelledby="v87MTitle">
+  <div class="v87-m-bd" data-v87-close="1"></div>
+  <div class="v87-m-card" role="document">
+    <div class="v87-m-head">
+      <h3 class="v87-m-title" id="v87MTitle">🗺️ 구글 지도에서 공유한 장소</h3>
+      <button type="button" class="v87-m-x" id="v87MClose" data-v87-close="1" aria-label="공유 장소 창 닫기">✕</button>
+    </div>
+    <div class="v87-m-body" id="v87MBody"></div>
   </div>
 </div>
 
@@ -33514,9 +33532,11 @@ window.V78_OV_GEO = V78_OV_GEO;
     var ph = (step === '4' || step === 4) ? '예: 오사카 타코야키, 도쿄 스시' : ((step === '6' || step === 6) ? '예: 오사카성 해자 앞' : '예: 도쿄 타워, 오사카성');
     var idk = String(step);
     return '<div class="v79-panel v79-ov" data-v79-panel="' + key + '" data-v79-kind="' + esc(st.kind) + '">' +
-      '<div class="v79-sub"><div class="v79-lbl">🔗 구글 지도 링크 붙여넣기 <span>구글 지도에서 「공유 → 링크 복사」한 긴 주소를 붙여넣으면 장소명·위도·경도를 아래 이름 칸에 자동으로 채웁니다</span></div>' +
+      '<div class="v79-sub"><div class="v79-lbl">🔗 구글 지도 링크 붙여넣기 <span>구글 지도에서 「공유 → 링크 복사」한 긴 주소를 붙여넣으면 장소명·위도·경도를 아래 이름 칸에 자동으로 채웁니다 · 안드로이드 앱은 공유 목록에서 「완벽한 여행」을 고르면 확인 창이 바로 열립니다</span></div>' +
       '<div class="v79-inrow"><input id="v79Link_' + idk + '" class="v79-in" data-v79-link="' + key + '" type="text" maxlength="1200" inputmode="url" placeholder="예: https://www.google.com/maps/place/…/@35.6586,139.7454,17z" autocomplete="off" spellcheck="false" aria-label="구글 지도 링크 붙여넣기"><button type="button" class="btn sm" data-v79-linkgo="' + key + '">링크에서 채우기</button></div>' +
-      '<div class="v79-msg" data-v79-linkmsg="' + key + '" aria-live="polite"></div></div>' +
+      '<div class="v79-msg" data-v79-linkmsg="' + key + '" aria-live="polite"></div>' +
+      /* v87 — 📋 방금 복사한 링크 등록 (1탭 · 클립보드 읽기 → 확인 모달) */
+      '<div class="v87-ovrow"><button type="button" class="v87-copybtn" data-v87-clip="' + key + '" aria-label="방금 복사한 구글 지도 링크를 일정에 등록">📋 방금 복사한 링크 등록</button><span class="v87-copyhint">구글 지도 앱에서 「공유 → 링크 복사」 후 이 버튼 한 번</span></div></div>' +
       '<div class="v79-sub"><div class="v79-lbl">🔎 실시간 장소 검색해서 담기 <span>OpenStreetMap 위치·좌표 + 위키백과 요약·위키미디어 자유이용 사진(있을 때만)</span></div>' +
       '<div class="v79-ovopts"><label>종류 <select class="v79-sel" data-v79-kindsel="' + idk + '" aria-label="담을 종류">' + kindOpts + '</select></label><label class="v82-v79lbl">일차 <select class="v79-sel v82-v79daysel" data-v79-daysel="' + idk + '" aria-label="일정에 추가할 일차 (일차 선택이면 자동 배분)">' + dayOpts + '</select></label></div>' +
       '<div class="v79-inrow"><input id="v79Q_' + idk + '" class="v79-in" data-v79-q="' + key + '" type="search" maxlength="80" placeholder="' + esc(ph) + '" autocomplete="off" spellcheck="false" aria-label="실시간 장소 검색어"><button type="button" class="btn sm primary" data-v79-searchgo="' + key + '">🔎 검색</button></div>' +
@@ -35165,6 +35185,734 @@ window.__pt86 = { version: 'v86' };
   else boot();
   setTimeout(boot, 400);
   setTimeout(boot, 1200);
+})();
+</script>
+
+<style id="v87Style">
+/* ===== 완벽한 여행 v87 — 구글 지도 공유 받기(share_target) · 📋 방금 복사한 링크 등록 (국내·해외 공통) ===== */
+
+/* ---------- 📋 방금 복사한 링크 등록 — 3 관광명소 상단 한 줄 / 해외 v79 패널 안 ---------- */
+.v87-copybar{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin:6px 0 8px;padding:8px 10px;border:1px solid #cfe3f5;border-left:4px solid #2b73b8;border-radius:11px;background:linear-gradient(180deg,#f7fbff,#eaf5ff);min-width:0;box-sizing:border-box;}
+.v87-copybtn{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:38px;padding:7px 13px;border:1px solid #2b73b8;border-radius:999px;background:linear-gradient(135deg,#3b8ed6,#2b73b8);color:#fff;font-size:13px;font-weight:900;line-height:1.25;cursor:pointer;white-space:nowrap;box-shadow:0 3px 10px rgba(43,115,184,.24);box-sizing:border-box;}
+.v87-copybtn:hover{background:linear-gradient(135deg,#2f82cb,#2469ab);}
+.v87-copybtn:active{transform:translateY(1px);}
+.v87-copybtn[disabled]{opacity:.65;cursor:progress;}
+.v87-copyhint{flex:1 1 150px;min-width:0;font-size:11px;font-weight:700;color:#4a6076;line-height:1.45;overflow-wrap:anywhere;}
+.v87-ovrow{display:flex;flex-wrap:wrap;align-items:center;gap:5px 9px;margin-top:6px;min-width:0;}
+.v87-copybar + .v69-bar{margin-top:2px;}
+
+/* ---------- 공유 받기 확인 모달 ---------- */
+.v87-m{position:fixed;inset:0;z-index:121;display:flex;align-items:center;justify-content:center;padding:12px;}
+.v87-m[hidden]{display:none!important;}
+.v87-m-bd{position:absolute;inset:0;background:rgba(7,18,42,.58);}
+.v87-m-card{position:relative;z-index:1;display:flex;flex-direction:column;width:100%;max-width:480px;max-height:92vh;max-height:92dvh;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.35);min-width:0;box-sizing:border-box;}
+.v87-m-head{display:flex;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(135deg,#0f3d5e,#145a86);color:#fff;}
+.v87-m-title{margin:0;flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:900;letter-spacing:-.01em;line-height:1.35;overflow-wrap:anywhere;}
+.v87-m-x{flex:0 0 auto;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;min-height:36px;padding:6px 12px;font-size:13px;font-weight:900;cursor:pointer;}
+.v87-m-body{padding:13px 14px 16px;overflow-y:auto;min-width:0;-webkit-overflow-scrolling:touch;display:grid;gap:10px;color:#17324a;}
+.v87-m-body:empty{display:none;}
+
+.v87-place{display:flex;gap:11px;align-items:flex-start;min-width:0;padding:10px;border:1px solid #d3e6f6;border-radius:14px;background:linear-gradient(180deg,#f7fbff,#eef6ff);box-sizing:border-box;}
+.v87-thumb{position:relative;flex:0 0 96px;width:96px;height:96px;border-radius:11px;overflow:hidden;background:linear-gradient(135deg,#eaf6ff,#d9eeff);display:grid;place-items:center;}
+.v87-thumb img{width:100%;height:100%;object-fit:cover;display:block;}
+.v87-thumb .v87-no{display:none;font-size:26px;line-height:1;opacity:.55;}
+.v87-thumb.noimg img{display:none;}
+.v87-thumb.noimg .v87-no{display:block;}
+.v87-pmain{flex:1 1 auto;min-width:0;display:grid;gap:4px;}
+.v87-pname{margin:0;font-size:16px;font-weight:900;line-height:1.35;overflow-wrap:anywhere;color:#123a5a;}
+.v87-psub{font-size:11.5px;font-weight:700;color:#5b7890;line-height:1.5;overflow-wrap:anywhere;}
+.v87-addr{font-size:12px;font-weight:700;color:#31465b;line-height:1.45;overflow-wrap:anywhere;}
+.v87-coord{font-size:12px;font-weight:800;color:#2b73b8;font-variant-numeric:tabular-nums;line-height:1.45;overflow-wrap:anywhere;}
+.v87-coord a{color:#1c5f9e;text-decoration:underline;font-weight:800;margin-left:5px;white-space:nowrap;}
+.v87-credit{font-size:10px;font-weight:700;color:#7b8fa3;line-height:1.4;overflow-wrap:anywhere;}
+
+.v87-frm{display:grid;gap:8px;min-width:0;}
+.v87-row{display:grid;gap:4px;min-width:0;}
+.v87-lbl{font-size:12px;font-weight:900;color:#27465f;line-height:1.4;}
+.v87-in,.v87-sel{width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid #b7d6ee;border-radius:11px;font-size:14.5px;font-weight:800;color:#17324a;background:#fff;box-sizing:border-box;}
+.v87-sel{appearance:auto;}
+.v87-in:focus,.v87-sel:focus{outline:2px solid #3b8ed6;outline-offset:1px;}
+.v87-note{font-size:12px;font-weight:700;line-height:1.55;color:#4a6076;overflow-wrap:anywhere;margin:0;}
+.v87-note.warn{padding:9px 11px;border:1px solid #f2d39a;border-left:4px solid #e8a33d;border-radius:11px;background:#fffaf0;color:#7b5a1c;font-weight:800;}
+.v87-note.ok{padding:9px 11px;border:1px solid #9fd9bb;border-left:4px solid #1f9d63;border-radius:11px;background:#f2fbf6;color:#0d6b45;font-weight:800;}
+.v87-note.err{padding:9px 11px;border:1px solid #f0c7c2;border-left:4px solid #d9534f;border-radius:11px;background:#fff5f4;color:#b3261e;font-weight:800;}
+.v87-dest{font-size:12.5px;font-weight:800;color:#1c5f9e;line-height:1.5;overflow-wrap:anywhere;}
+.v87-dayhint{font-size:11px;font-weight:700;color:#5b7890;line-height:1.45;overflow-wrap:anywhere;}
+.v87-acts{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0;}
+.v87-btn{min-height:42px;padding:9px 14px;border:1px solid #b7d6ee;border-radius:12px;background:#f2f8ff;color:#1c5f9e;font-size:13.5px;font-weight:900;cursor:pointer;white-space:nowrap;box-sizing:border-box;}
+.v87-btn.primary{flex:1 1 auto;border-color:#2b73b8;background:linear-gradient(135deg,#3b8ed6,#2b73b8);color:#fff;box-shadow:0 4px 12px rgba(43,115,184,.28);}
+.v87-btn:hover{filter:brightness(1.03);}
+.v87-btn:active{transform:translateY(1px);}
+.v87-btn[disabled]{opacity:.55;cursor:not-allowed;}
+.v87-spin{display:flex;align-items:center;gap:8px;padding:14px 4px;font-size:13px;font-weight:800;color:#2b73b8;line-height:1.5;overflow-wrap:anywhere;}
+.v87-searchrow{display:flex;gap:6px;align-items:stretch;min-width:0;}
+.v87-searchrow .v87-in{flex:1 1 auto;}
+.v87-searchrow .v87-btn{flex:0 0 auto;}
+
+@media (max-width:600px){
+  .v87-copybar{padding:7px 8px;}
+  .v87-copybtn{min-height:40px;font-size:13px;padding:8px 12px;}
+}
+@media (max-width:420px){
+  .v87-m{padding:8px;}
+  .v87-m-body{padding:11px 11px 14px;}
+  .v87-place{flex-direction:column;}
+  .v87-thumb{width:100%;height:120px;flex:0 0 auto;}
+  .v87-searchrow{flex-wrap:wrap;}
+  .v87-searchrow .v87-in{flex:1 1 100%;}
+  .v87-searchrow .v87-btn{flex:1 1 auto;}
+}
+
+/* 다크 벤토 */
+html[data-skin="dark"] .v87-m-card{background:#14171F;color:#E6EDF5;}
+html[data-skin="dark"] .v87-m-head{background:linear-gradient(135deg,#17202E,#121A26);}
+html[data-skin="dark"] .v87-place{background:linear-gradient(180deg,#161A23,#14171F);border-color:rgba(255,255,255,.1);}
+html[data-skin="dark"] .v87-copybar{background:linear-gradient(180deg,#161A23,#14171F);border-color:rgba(255,255,255,.1);border-left-color:#60a5fa;}
+html[data-skin="dark"] .v87-pname,html[data-skin="dark"] .v87-lbl{color:#E6EDF5;}
+html[data-skin="dark"] .v87-addr{color:#C5D0DE;}
+html[data-skin="dark"] .v87-in,html[data-skin="dark"] .v87-sel{background:#12161D;color:#F4F5F7;border-color:#2A3444;}
+html[data-skin="dark"] .v87-btn{background:#1b2735;border-color:rgba(125,211,252,.4);color:#9BDDFB;}
+html[data-skin="dark"] .v87-copyhint,html[data-skin="dark"] .v87-psub,html[data-skin="dark"] .v87-dayhint,html[data-skin="dark"] .v87-dest{color:#9DB0C4;}
+html[data-skin="dark"] .v87-note.warn{background:#2a2214;border-color:#6b5320;color:#f0cd8a;}
+html[data-skin="dark"] .v87-note.ok{background:#12261c;border-color:#1f5a40;color:#8fe0b8;}
+html[data-skin="dark"] .v87-note.err{background:#2a1a1c;border-color:#7a3b38;color:#FCA5A5;}
+html[data-skin="dark"] .v87-coord a{color:#9BDDFB;}
+@media print{.v87-m{display:none!important;} .v87-copybar{display:none!important;} .v87-ovrow{display:none!important;}}
+</style>
+
+<script id="v87Script">
+/* =========================================================
+   완벽한 여행 v87 — 🗺️ 구글 지도 공유 받기(share_target) + 📋 방금 복사한 링크 등록 (국내·해외 공통)
+   · 안드로이드 PWA 설치 후 구글 지도 앱 「공유 → 완벽한 여행」 → index.html?share_title=&share_text=&share_url=
+     → v87ParseShare 로 장소명·좌표 추출(긴 구글 지도 URL 우선 → 공유 글의 장소명 → Nominatim 조회)
+     → 확인 모달(장소명 · 좌표 · 주소/썸네일 · 일차 선택 · ＋ 일정에 추가) → 국내(단도시·다도시) 또는 해외 8 일정·코스에 즉시 반영
+   · 웹으로만 여는 분·아이폰: 구글 지도 「공유 → 링크 복사」 → 3 관광명소의 [📋 방금 복사한 링크 등록] 1탭 버튼(클립보드 읽기)
+     · 권한 거부/미지원 → 기존 링크 붙여넣기 칸으로 포커스 + 안내 토스트
+   · 이름 없는 순수 단축 링크(maps.app.goo.gl/…)만 있으면 정직하게 안내 + 검색창 포커스 (임의 추정 금지)
+   · 주소창의 share_* 쿼리는 처리 직후 history.replaceState 로 정리 → 새로고침 시 중복 팝업 0
+   ========================================================= */
+window.__pt87 = { version: 'v87' };
+(function () {
+  'use strict';
+  if (window.__pt87Loaded) return;
+  window.__pt87Loaded = true;
+
+  var SS_KEY = 'perfect_travel_v87_share_v1';
+  var HONEST = '단축 주소만으로는 브라우저에서 장소명을 바로 풀 수 없어요. 구글 지도에서 공유 시 앱 이름까지 복사되거나, 크롬 주소창 긴 링크를 복사하거나, 아래 검색창에 장소 이름을 입력해 주세요.';
+  var RE_URL = /https?:\/\/[^\s"'<>]+/gi;
+
+  /* ST — 확인 모달 상태 / PENDING — 여행지 확정을 기다리는 공유 건(sessionStorage 유지) */
+  var ST = { open: false, state: '', place: null, kind: '', day: 0, qval: '', err: '', added: null, from: '', key: '' };
+  var PENDING = null;
+
+  function $(id) { return document.getElementById(id); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function nrm(s) { return String(s || '').replace(/[\s·•,.()\[\]\/\-–—_]+/g, '').toLowerCase(); }
+  function validCoord(lat, lon) { return lat != null && lon != null && isFinite(Number(lat)) && isFinite(Number(lon)) && Math.abs(Number(lat)) <= 90 && Math.abs(Number(lon)) <= 180 && !(Number(lat) === 0 && Number(lon) === 0); }
+  function toast(msg, warn) { try { showToast(msg, !!warn); } catch (e) { } }
+  function isOvMode() { try { return typeof isOverseasMode === 'function' && isOverseasMode(); } catch (e) { return false; } }
+
+  /* ---------- 지금 확정된 여행지 ---------- */
+  function destNow() {
+    try {
+      if (isOvMode()) {
+        var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
+        if (m && m.type === 'ov') return { scope: 'ov', cid: String(m.id || String(m.key || '').replace(/^ov:/, '')), name: m.name, flag: m.flag || '🌍', days: Math.max(1, (typeof v49DayCount === 'function') ? v49DayCount() : 1) };
+        return null;
+      }
+      if (typeof CITY !== 'undefined' && CITY && CITY.id) {
+        return { scope: 'dom', cid: CITY.id, name: CITY.name, flag: '🇰🇷', days: Math.max(1, (typeof v80DomDays === 'function') ? v80DomDays() : 1) };
+      }
+    } catch (e) { }
+    return null;
+  }
+  function defaultKind() {
+    if (ST.kind) return ST.kind;
+    if (isOvMode()) {
+      try {
+        var step = String((typeof V49 !== 'undefined' && V49 && V49.step) || 3);
+        var V = window.__pt79;
+        var st = V && V.ovPanel && V.ovPanel[step];
+        if (st && st.kind) return st.kind;
+        if (step === '4') return 'food';
+        if (step === '6') return 'photo';
+      } catch (e) { }
+      return 'spot';
+    }
+    return 'attr';
+  }
+
+  /* =========================================================
+     ① 공유 텍스트 · 링크 파서 (v87ParseShare)
+        우선순위 1) 긴 구글 지도 URL(좌표 @lat,lng · !3d!4d · /place/NAME/) → 장소명 + 정확한 좌표
+                 2) 공유 글/제목의 장소명(단축 링크가 붙어 있어도) → Nominatim 조회로 좌표·주소·썸네일
+                 3) 이름 없는 순수 단축 링크 → 정직 안내(needName)
+     ========================================================= */
+  function urlsIn(s) {
+    var out = [], m; RE_URL.lastIndex = 0;
+    while ((m = RE_URL.exec(String(s || '')))) out.push(m[0].replace(/[\]\),.;!?]+$/g, ''));
+    return out;
+  }
+  function hostOf(u) { try { return new URL(u).hostname.toLowerCase(); } catch (e) { return ''; } }
+  function isShortMaps(u) {
+    var h = hostOf(u);
+    return /(^|\.)maps\.app\.goo\.gl$/.test(h) || h === 'goo.gl' || h === 'g.co';
+  }
+  function isGoogleMapsUrl(u) {
+    var h = hostOf(u);
+    if (!h) return false;
+    if (isShortMaps(u)) return true;
+    if (/(^|\.)google\.[a-z.]+$/.test(h) && /\/maps/i.test(u)) return true;
+    if (/(^|\.)maps\.google\.[a-z.]+$/.test(h)) return true;
+    return false;
+  }
+  var JUNK_NAME = /^(google\s*maps|google\s*지도|구글\s*지도|구글\s*maps|maps|지도|공유|공유하기|share|share\s*with|위치\s*공유)$/i;
+  function cleanNameLine(s) {
+    var t = String(s == null ? '' : s).replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!t) return '';
+    t = t.replace(/\s*[-–—|:]\s*google\s*maps\s*$/i, '').replace(/\s*[-–—|:]\s*구글\s*지도\s*$/i, '').trim();
+    if (!t || JUNK_NAME.test(t)) return '';
+    if (/^https?:\/\//i.test(t)) return '';
+    if (/^-?\d{1,3}(\.\d+)?\s*[, ]\s*-?\d{1,3}(\.\d+)?$/.test(t)) return '';
+    return t.slice(0, 60);
+  }
+  function looksLikeAddress(s) {
+    s = String(s || '');
+    if (/〒/.test(s)) return true;
+    if (/^-?\d/.test(s)) return true;
+    if (/^\d/.test(s)) return true;
+    if (/\d/.test(s) && (s.indexOf(',') >= 0 || /(?:로|길|동|가|번길|번지)\s*\d/.test(s) || /\d\s*(?:번지|호|층|丁目|chome|chōme)/i.test(s))) return true;
+    if (s.length > 48) return true;
+    return false;
+  }
+  function nameFromShare(title, text) {
+    var all = [];
+    var t1 = cleanNameLine(String(title || '').replace(RE_URL, ' '));
+    if (t1 && all.indexOf(t1) < 0) all.push(t1);
+    var lines = String(text || '').replace(RE_URL, ' ').split(/[\r\n]+/);
+    for (var i = 0; i < lines.length; i++) {
+      var l = cleanNameLine(lines[i]);
+      if (l && all.indexOf(l) < 0) all.push(l);
+    }
+    for (var j = 0; j < all.length; j++) { if (!looksLikeAddress(all[j])) return all[j]; }
+    return all.length ? all[0] : '';
+  }
+  function parseShare(input) {
+    var title = '', text = '', url = '', raw = '';
+    if (typeof input === 'string') raw = input;
+    else if (input && typeof input === 'object') { title = String(input.title || ''); text = String(input.text || ''); url = String(input.url || ''); raw = [title, text, url].filter(Boolean).join('\n'); }
+    raw = String(raw || '').trim();
+    if (!raw) return { ok: false, err: '클립보드가 비어 있어요 — 구글 지도에서 장소를 연 뒤 「공유 → 링크 복사」를 누르고 다시 시도해 주세요.' };
+
+    var urs = urlsIn(raw), short = false, longRes = null, urlName = '', otherUrl = '';
+    for (var i = 0; i < urs.length; i++) {
+      var u = urs[i];
+      if (!isGoogleMapsUrl(u)) { if (!otherUrl) otherUrl = u; continue; }
+      if (isShortMaps(u)) { short = true; continue; }
+      var r = null;
+      try { r = (window.__pt79 && typeof window.__pt79.parseGmap === 'function') ? window.__pt79.parseGmap(u) : null; } catch (e) { r = null; }
+      if (r && r.ok) { if (!longRes || (r.name && !longRes.name)) { longRes = r; } }
+      else if (r && r.name && !urlName) { urlName = r.name; }
+    }
+    var candName = nameFromShare(title, text || raw) || urlName || '';
+
+    if (longRes) {
+      return { ok: true, need: 'none', lat: longRes.lat, lon: longRes.lon, name: (longRes.name || candName || ''), mapUrl: longRes.mapUrl || '', source: 'gmaps-long', short: short };
+    }
+    /* 좌표만 적힌 텍스트(예: 37.5796, 126.9770) */
+    if (raw.indexOf('http') < 0) {
+      var pr = null;
+      try { pr = (window.__pt79 && typeof window.__pt79.parseGmap === 'function') ? window.__pt79.parseGmap(raw) : null; } catch (e2) { pr = null; }
+      if (pr && pr.ok && validCoord(pr.lat, pr.lon)) return { ok: true, need: 'none', lat: pr.lat, lon: pr.lon, name: candName || '', mapUrl: '', source: 'coord', short: false };
+    }
+    if (candName) return { ok: true, need: 'lookup', name: candName, lat: null, lon: null, mapUrl: '', source: 'text-name', short: short };
+    if (short) return { ok: false, short: true, needName: true, err: HONEST };
+    if (otherUrl) return { ok: false, needName: true, err: '구글 지도 공유 내용에서 장소를 찾지 못했어요 — 구글 지도 앱에서 「공유 → 링크 복사」하거나, 아래에 장소 이름을 적어 주세요.' };
+    return { ok: false, needName: true, err: '장소를 찾지 못했어요 — 아래에 장소 이름이나 긴 구글 지도 링크를 넣어 주세요.' };
+  }
+
+  /* ---------- 장소 이름 → Nominatim 조회 (v79 실시간 장소 검색 재사용) ---------- */
+  function lookupByName(name) {
+    var V = window.__pt79;
+    if (!V || typeof V.search !== 'function') return Promise.reject(new Error('검색 기능을 찾을 수 없어요.'));
+    return V.search(String(name || '').trim()).then(function (arr) {
+      if (!arr || !arr.length) return null;
+      var nk = nrm(name), best = null;
+      for (var i = 0; i < arr.length; i++) {
+        var a = arr[i]; if (!a || !validCoord(a.lat, a.lon)) continue;
+        var ak = nrm(a.name);
+        if (ak === nk) { best = a; break; }
+        if (!best && (ak.indexOf(nk) >= 0 || nk.indexOf(ak) >= 0)) best = a;
+      }
+      return best || arr[0];
+    });
+  }
+
+  /* ---------- 대기 공유 건(sessionStorage) ---------- */
+  function setPending(p) {
+    PENDING = p || null;
+    try { if (p) sessionStorage.setItem(SS_KEY, JSON.stringify(p)); else sessionStorage.removeItem(SS_KEY); } catch (e) { }
+  }
+  function loadPending() { try { var o = JSON.parse(sessionStorage.getItem(SS_KEY) || 'null'); return (o && o.input != null) ? o : null; } catch (e) { return null; } }
+
+  /* =========================================================
+     ② 확인 모달
+     ========================================================= */
+  function openModal() {
+    var m = $('v87ShareModal'); if (!m) return;
+    ST.open = true; m.hidden = false;
+    try { document.body.style.overflow = 'hidden'; } catch (e) { }
+    window.__v87Modal = { open: true, state: ST.state };
+  }
+  function closeModal(dropPending) {
+    var m = $('v87ShareModal');
+    ST.open = false;
+    if (m && !m.hidden) m.hidden = true;
+    if (document.body.style.overflow === 'hidden') { try { document.body.style.overflow = ''; } catch (e) { } }
+    window.__v87Modal = null;
+    if (dropPending) setPending(null);
+  }
+  function focusModalInput(id) {
+    setTimeout(function () { var el = $(id); if (el) { try { el.focus({ preventScroll: true }); } catch (e) { try { el.focus(); } catch (e2) { } } } }, 40);
+  }
+
+  function placeCardHTML(p) {
+    p = p || {};
+    var thumb = '';
+    if (p.thumb && p.thumb.u) {
+      thumb = '<div class="v87-thumb"><img src="' + esc(p.thumb.u) + '" alt="' + esc(p.name || '장소') + ' 사진" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add(\'noimg\');"><span class="v87-no" aria-hidden="true">🖼️</span></div>';
+    }
+    var src = '';
+    if (p.source === 'nominatim') src = '장소 이름으로 OpenStreetMap에서 찾은 위치' + (p.query && nrm(p.query) !== nrm(p.name) ? ' (검색어: ' + p.query + ')' : '');
+    else if (p.source === 'gmaps-long') src = '구글 지도 공유 링크의 좌표 그대로';
+    else if (p.source === 'coord') src = '복사한 좌표 그대로';
+    var coord = validCoord(p.lat, p.lon) ? '<div class="v87-coord">📍 ' + Number(p.lat).toFixed(6) + ', ' + Number(p.lon).toFixed(6) + ' <a href="https://www.google.com/maps/search/?api=1&amp;query=' + encodeURIComponent(Number(p.lat).toFixed(6) + ',' + Number(p.lon).toFixed(6)) + '" target="_blank" rel="noopener noreferrer">구글 지도에서 보기</a></div>' : '';
+    var credit = (p.thumb && p.thumb.u) ? '<div class="v87-credit">사진: ' + esc(p.thumb.a || '위키미디어') + ' · ' + esc(p.thumb.l || '자유이용') + ' (Wikimedia Commons)</div>' : '';
+    return '<div class="v87-place" id="v87Place">' + thumb +
+      '<div class="v87-pmain"><h4 class="v87-pname" id="v87PlaceName">' + esc(p.name || '장소 이름 미확인') + '</h4>' +
+      (p.extract ? '<div class="v87-psub" id="v87PlaceDesc">' + esc(p.extract) + '</div>' : '') +
+      (p.addr ? '<div class="v87-addr" id="v87PlaceAddr">' + esc(p.addr) + '</div>' : '') +
+      coord + (src ? '<div class="v87-psub" id="v87PlaceSrc">' + esc(src) + '</div>' : '') + credit +
+      '</div></div>';
+  }
+
+  function render() {
+    var body = $('v87MBody'); if (!body) return;
+    var s = ST.state, p = ST.place || {}, d = destNow();
+    var html = '';
+    if (s === 'searching') {
+      html = '<div class="v87-spin" id="v87Searching"><span aria-hidden="true">⏳</span><span>「' + esc(p.query || p.name || '') + '」 장소를 OpenStreetMap에서 찾는 중…</span></div>' +
+        '<div class="v87-acts"><button type="button" class="v87-btn" data-v87-close="1">닫기</button></div>';
+    } else if (s === 'needName') {
+      html = (ST.err ? '<div class="v87-note err" id="v87Err">' + esc(ST.err) + '</div>' : '') +
+        '<div class="v87-row"><label class="v87-lbl" for="v87Q">장소 이름으로 찾기</label><div class="v87-searchrow"><input id="v87Q" class="v87-in" type="search" maxlength="80" placeholder="예: 도톤보리, 경복궁" autocomplete="off" spellcheck="false" value="' + esc(ST.qval || (p && p.name) || '') + '"><button type="button" class="v87-btn primary" data-v87-searchname="1">🔎 이름으로 찾기</button></div></div>' +
+        '<div class="v87-row"><label class="v87-lbl" for="v87Link">구글 지도 긴 링크 붙여넣기</label><div class="v87-searchrow"><input id="v87Link" class="v87-in" type="text" inputmode="url" maxlength="1200" placeholder="https://www.google.com/maps/place/…/@35.6586,139.7454,17z" autocomplete="off" spellcheck="false"><button type="button" class="v87-btn" data-v87-pastelink="1">링크로 찾기</button></div></div>' +
+        '<div class="v87-acts"><button type="button" class="v87-btn" data-v87-close="1">닫기</button></div>';
+    } else {
+      html += placeCardHTML(p);
+      if (s === 'needDest') {
+        html += '<div class="v87-note warn" id="v87NeedDest">아직 여행지가 확정되지 않았어요 — 국내 또는 해외 여행지를 먼저 골라 주세요. 여행지를 확정하면 이 창이 다시 열립니다.</div>' +
+          '<div class="v87-acts"><button type="button" class="v87-btn primary" data-v87-pickdest="1">🧭 여행지 고르기</button><button type="button" class="v87-btn" data-v87-close="1">닫기</button></div>';
+      } else if (s === 'ready') {
+        var D = d ? d.days : 1;
+        var sel = Math.max(0, Math.min(D, Math.round(Number(ST.day) || 0)));
+        var opts = '<option value="0"' + (!sel ? ' selected' : '') + '>일차 선택</option>';
+        for (var i = 1; i <= D; i++) opts += '<option value="' + i + '"' + (sel === i ? ' selected' : '') + '>' + i + '일차</option>';
+        html += '<div class="v87-dest" id="v87DestLine">추가할 여행지: ' + esc((d && d.flag) || '') + ' ' + esc(d ? d.name : '') + ' (' + (d && d.scope === 'ov' ? '해외' : '국내') + ' · ' + D + '일)</div>' +
+          '<div class="v87-frm">' +
+          '<div class="v87-row"><label class="v87-lbl" for="v87Name">장소명</label><input id="v87Name" class="v87-in" type="text" maxlength="40" value="' + esc(p.name || '') + '" placeholder="장소 이름을 적어 주세요" autocomplete="off"></div>' +
+          '<div class="v87-row"><label class="v87-lbl" for="v87Day">일차</label><select id="v87Day" class="v87-sel" aria-label="일정에 추가할 일차">' + opts + '</select><div class="v87-dayhint">일차 선택 = 자동 배분(가까운 거리 기준) · N일차 = 그 날에 고정</div></div>' +
+          '</div>' +
+          '<div class="v87-acts"><button type="button" class="v87-btn primary" id="v87AddBtn" data-v87-add="1">＋ 일정에 추가</button><button type="button" class="v87-btn" data-v87-close="1">닫기</button></div>';
+      } else if (s === 'added') {
+        var a = ST.added || {};
+        var dayTxt = (a.day >= 1) ? (a.day + '일차') : '일차 선택(자동 배치)';
+        html += '<div class="v87-note ok" id="v87AddedNote">✅ 「' + esc(a.name || p.name) + '」을(를) ' + esc((d && d.name) || a.destName || '') + ' · ' + dayTxt + '로 8 일정·코스에 추가했습니다.' + (a.dup ? ' (이미 있던 항목에 일차를 다시 반영했어요)' : '') + '</div>' +
+          '<div class="v87-acts"><button type="button" class="v87-btn primary" data-v87-gotoitin="1">📅 8 일정·코스 보기</button><button type="button" class="v87-btn" data-v87-close="1">닫기</button></div>';
+      } else {
+        html += '<div class="v87-acts"><button type="button" class="v87-btn" data-v87-close="1">닫기</button></div>';
+      }
+    }
+    body.innerHTML = html;
+    try { window.__v87Modal = ST.open ? { open: true, state: s } : null; } catch (e) { }
+  }
+
+  /* =========================================================
+     ③ 공유/클립보드 → 확인 모달 흐름
+     ========================================================= */
+  function setPanelMsg(key, text, cls) {
+    try {
+      var el = document.querySelector('[data-v79-linkmsg="' + key + '"]');
+      if (el) { el.textContent = text || ''; el.className = 'v79-msg' + (cls ? ' ' + cls : ''); }
+      if (key.indexOf('ov:') === 0) { var V = window.__pt79; var st = V && V.ovPanel && V.ovPanel[key.slice(3)]; if (st) st.linkMsg = { text: text || '', cls: cls || '' }; }
+    } catch (e) { }
+  }
+  function focusPanel(key, attr) {
+    try {
+      var el = document.querySelector('[' + attr + '="' + key + '"]');
+      if (el) {
+        try { el.scrollIntoView({ block: 'center', behavior: 'auto' }); } catch (e0) { }
+        try { el.focus({ preventScroll: true }); } catch (e1) { try { el.focus(); } catch (e2) { } }
+      }
+      window.__v87Focus = { key: key, attr: attr, found: !!el };
+    } catch (e) { }
+  }
+
+  function lookupAndOpen(res) {
+    ST.place = { name: res.name || '', lat: null, lon: null, addr: '', extract: '', thumb: null, source: 'lookup', mapUrl: '', query: res.name || '' };
+    ST.state = 'searching'; ST.err = '';
+    openModal(); render();
+    var nm = res.name || '';
+    return lookupByName(nm).then(function (r) {
+      if (!ST.open) return;
+      if (!r) {
+        ST.state = 'needName'; ST.err = '「' + nm + '」을(를) 위치로 찾지 못했어요 — 이름을 조금 더 구체적으로 적어 주세요(예: 도시·지역 이름을 함께).';
+        render(); focusModalInput('v87Q'); return;
+      }
+      ST.place = { name: r.name || nm, lat: r.lat, lon: r.lon, addr: r.addr || '', extract: r.extract || '', thumb: r.thumb || null, source: 'nominatim', mapUrl: '', query: nm };
+      ST.state = destNow() ? 'ready' : 'needDest';
+      render();
+    }, function () {
+      if (!ST.open) return;
+      ST.state = 'needName'; ST.err = '위치를 찾지 못했어요 — 인터넷 연결을 확인하고 아래에서 다시 찾아 주세요.';
+      render(); focusModalInput('v87Q');
+    });
+  }
+
+  function startFrom(input, opts) {
+    opts = opts || {};
+    ST.kind = opts.kind || '';
+    ST.from = opts.from || '';
+    ST.key = opts.key || '';
+    ST.day = 0; ST.qval = ''; ST.added = null; ST.err = '';
+    var res = parseShare(input);
+    if (!res.ok) {
+      if (opts.from === 'clipboard' && opts.key) {
+        /* 패널 안 1탭 버튼: 정직하게 패널 메시지로 안내 + (단축 링크면) 검색창 / (해석 불가면) 링크 붙여넣기 칸 포커스 */
+        if (res.short || res.needName) {
+          setPanelMsg(opts.key, '⚠️ ' + (res.err || HONEST), 'warn');
+          focusPanel(opts.key, 'data-v79-q');
+          toast('단축 링크만으로는 장소명을 알 수 없어요 — 장소 이름을 검색창에 입력해 주세요.', true);
+        } else {
+          setPanelMsg(opts.key, '⚠️ ' + (res.err || '링크를 해석하지 못했어요.'), 'warn');
+          focusPanel(opts.key, 'data-v79-link');
+          toast((res.err || '링크를 해석하지 못했어요.'), true);
+        }
+        return Promise.resolve(false);
+      }
+      /* 공유 받기 도착 → 확인 모달의 이름·링크 입력 상태 */
+      ST.state = 'needName'; ST.err = res.err || HONEST; ST.place = { name: '', lat: null, lon: null };
+      setPending({ input: input, kind: ST.kind, from: ST.from, key: ST.key });
+      openModal(); render(); focusModalInput('v87Q');
+      return Promise.resolve(true);
+    }
+    if (res.need === 'lookup') {
+      setPending({ input: input, kind: ST.kind, from: ST.from, key: ST.key });
+      return lookupAndOpen(res);
+    }
+    ST.place = { name: res.name || '', lat: res.lat, lon: res.lon, addr: '', extract: '', thumb: null, source: res.source || 'gmaps', mapUrl: res.mapUrl || '', query: res.name || '' };
+    ST.state = destNow() ? 'ready' : 'needDest';
+    setPending({ input: input, kind: ST.kind, from: ST.from, key: ST.key });
+    openModal(); render();
+    return Promise.resolve(true);
+  }
+
+  /* ---------- 모달 입력 처리 ---------- */
+  function onSearchName() {
+    var q = $('v87Q'); var v = q ? String(q.value || '').trim() : '';
+    if (!v) { toast('장소 이름을 입력해 주세요. 예: 도톤보리, 경복궁', true); if (q) { try { q.focus(); } catch (e) { } } return; }
+    ST.qval = v;
+    if (PENDING) { PENDING.input = v; setPending(PENDING); }
+    lookupAndOpen({ name: v });
+  }
+  function onPasteLink() {
+    var el = $('v87Link'); var raw = el ? String(el.value || '').trim() : '';
+    if (!raw) { toast('구글 지도 긴 링크를 붙여넣어 주세요.', true); if (el) { try { el.focus(); } catch (e) { } } return; }
+    var res = parseShare(raw);
+    if (!res.ok) {
+      ST.state = 'needName'; ST.err = res.short ? HONEST : (res.err || '링크를 해석하지 못했어요.');
+      render(); focusModalInput('v87Link'); return;
+    }
+    if (PENDING) { PENDING.input = raw; setPending(PENDING); }
+    if (res.need === 'lookup') { lookupAndOpen(res); return; }
+    ST.place = { name: res.name || '', lat: res.lat, lon: res.lon, addr: '', extract: '', thumb: null, source: res.source || 'gmaps', mapUrl: res.mapUrl || '', query: res.name || '' };
+    ST.state = destNow() ? 'ready' : 'needDest';
+    render();
+  }
+  function goPickDest() {
+    closeModal(false); /* 대기 유지 → 여행지 확정 시 watcher 가 다시 연다 */
+    ST.state = 'needDest';
+    try {
+      if (isOvMode()) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        try { if (typeof v75ScrollOvTop === 'function') v75ScrollOvTop(); } catch (e0) { }
+      } else {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        var rs = $('regionSelect'); if (rs) { try { rs.focus({ preventScroll: true }); } catch (e1) { try { rs.focus(); } catch (e2) { } } }
+      }
+    } catch (e) { }
+    toast('먼저 여행지를 골라 주세요 — 여행지를 확정하면 공유한 장소 창이 다시 열립니다.');
+  }
+  function gotoItin() {
+    var d = destNow();
+    closeModal(true);
+    try {
+      if (d && d.scope === 'ov') { if (typeof v49GoStep === 'function') v49GoStep(8); }
+      else { if (typeof showSection === 'function') showSection('s7'); }
+    } catch (e) { }
+  }
+
+  /* =========================================================
+     ④ 일정에 추가 — 국내(단도시·다도시) / 해외
+     ========================================================= */
+  function addDomestic(p, day, kind) {
+    try {
+      if (typeof CITY === 'undefined' || !CITY || !CITY.id) return { ok: false, msg: '여행지가 확정되지 않았어요.' };
+      var V = window.__pt79; if (!V || typeof V.domAdd !== 'function') return { ok: false, msg: '장소 등록 기능을 찾을 수 없어요.' };
+      var list = manualListOf(kind);
+      var dup = list.find(function (m) { return nrm(m.name) === nrm(p.name); });
+      var before = list.length;
+      var okAdd = false;
+      try { okAdd = V.domAdd(kind, { name: p.name, lat: p.lat, lon: p.lon, addr: p.addr || '', extract: p.extract || '', thumb: p.thumb || null }); } catch (e1) { okAdd = false; }
+      var list2 = manualListOf(kind);
+      var m = dup || (list2.length > before ? list2[list2.length - 1] : null);
+      if (!m) return { ok: false, msg: '장소를 등록하지 못했어요.' };
+      var idx = manualIdxOf(m);
+      if (day >= 1) {
+        try { v80PlanDaySet(kind, idx, day); } catch (e2) { }
+        try { buildCourse(); } catch (e3) { }
+      }
+      var dayUsed = (day >= 1) ? day : (typeof v80PlanDayGet === 'function' ? v80PlanDayGet(kind, idx) : 0);
+      return { ok: true, dup: !!dup, kind: kind, day: day, dayUsed: dayUsed, name: m.name, scope: 'dom', destName: CITY.name, idx: idx };
+    } catch (e) { return { ok: false, msg: '등록 중 문제가 생겼어요: ' + (e && e.message ? e.message : e) }; }
+  }
+  function saveOvCoordDirect(cid, name, p) {
+    try {
+      var V = window.__pt79; if (!V) return;
+      var lat = Math.round(Number(p.lat) * 1e6) / 1e6, lon = Math.round(Number(p.lon) * 1e6) / 1e6;
+      V.geo = V.geo || {};
+      V.geo[cid + '|' + name] = { lat: lat, lon: lon, src: p.source || 'gmaps', at: Date.now() };
+      try { localStorage.setItem('perfect_travel_v79_geo_v1', JSON.stringify(V.geo)); } catch (e0) { }
+      var G = window.V78_OV_GEO || (window.V78_OV_GEO = {});
+      if (!G[cid] || typeof G[cid] !== 'object') G[cid] = {};
+      G[cid][name] = { lat: lat, lon: lon };
+      V.meta = V.meta || {};
+      V.meta['ov:' + cid + '|' + name] = { at: Date.now(), lat: lat, lon: lon, url: p.mapUrl || '', photo: p.thumb || null, extract: p.extract || '', addr: p.addr || '', source: p.source || 'gmaps' };
+      try { localStorage.setItem('perfect_travel_v79_meta_v1', JSON.stringify(V.meta)); } catch (e1) { }
+    } catch (e) { }
+  }
+  function addOverseas(p, day, kind) {
+    try {
+      var m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null;
+      if (!m || m.type !== 'ov') return { ok: false, msg: '해외 여행지가 확정되지 않았어요.' };
+      var cid = String(m.id || String(m.key || '').replace(/^ov:/, ''));
+      var V = window.__pt79, P77 = window.__pt77;
+      if (!V || !P77 || !P77.cards || typeof P77.cards.addToItin !== 'function') return { ok: false, msg: '일정 추가 기능을 찾을 수 없어요.' };
+      var D = Math.max(1, (typeof v49DayCount === 'function') ? v49DayCount() : 1);
+      var dd = day >= 1 ? Math.max(1, Math.min(D, day)) : 0;
+      var nm = String(p.name || '').trim().slice(0, 60); if (!nm) return { ok: false, msg: '장소 이름을 적어 주세요.' };
+      var hadItin = (V49.itin || []).some(function (x) { return nrm(x.place) === nrm(nm); });
+      /* v79 pendingOv → v49AddPick(래퍼)이 좌표 저장 + autoItin(addToItin) 까지 처리 */
+      V.pendingOv = V.pendingOv || {};
+      V.pendingOv[nrm(nm)] = { lat: Number(p.lat), lon: Number(p.lon), name: nm, url: p.mapUrl || '', source: p.source || 'gmaps', autoItin: true, day: dd, kind: kind };
+      V.pendingOvName = nm;
+      var okPick = false;
+      try { okPick = window.v49AddPick(kind, nm, 0, ''); } catch (e1) { okPick = false; }
+      if (!okPick) {
+        try { delete V.pendingOv[nrm(nm)]; V.pendingOvName = ''; } catch (e2) { }
+        saveOvCoordDirect(cid, nm, p);
+        var okIt = false;
+        try { okIt = P77.cards.addToItin(kind, nm, dd, 0); } catch (e3) { okIt = false; }
+        if (!okIt && !hadItin) {
+          var it0 = (V49.itin || []).find(function (x) { return nrm(x.place) === nrm(nm); });
+          if (!it0) return { ok: false, msg: '일정에 추가하지 못했어요.' };
+        }
+      }
+      var it = (V49.itin || []).find(function (x) { return nrm(x.place) === nrm(nm); });
+      if (!it) return { ok: false, msg: '일정에 추가하지 못했어요.' };
+      var dayUsed = Math.round(Number(it.day) || dd || 1);
+      try { if (typeof v49RenderStep === 'function') v49RenderStep(); } catch (e4) { }
+      return { ok: true, dup: !!hadItin, kind: kind, day: dd, dayUsed: dayUsed, name: nm, scope: 'ov', destName: m.name, cid: cid };
+    } catch (e) { return { ok: false, msg: '추가 중 문제가 생겼어요: ' + (e && e.message ? e.message : e) }; }
+  }
+
+  function doAdd() {
+    var d = destNow();
+    if (!d) { ST.state = 'needDest'; render(); return false; }
+    var p = ST.place || {};
+    if (!validCoord(p.lat, p.lon)) { ST.state = 'needName'; ST.err = '장소 위치를 먼저 찾아 주세요.'; render(); return false; }
+    var nameEl = $('v87Name');
+    var name = (nameEl ? String(nameEl.value || '') : (p.name || '')).replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!name) { toast('장소 이름을 적어 주세요.', true); if (nameEl) { try { nameEl.focus(); } catch (e) { } } return false; }
+    p.name = name;
+    var dayEl = $('v87Day'); if (dayEl) ST.day = Math.max(0, Math.round(Number(dayEl.value) || 0));
+    var day = Math.max(0, Math.min(d.days, Math.round(Number(ST.day) || 0)));
+    var kind = (d.scope === 'dom') ? 'attr' : defaultKind();
+    var res = (d.scope === 'dom') ? addDomestic(p, day, kind) : addOverseas(p, day, kind);
+    if (res && res.ok) {
+      res.destName = d.name; res.flag = d.flag;
+      /* 표시용 일차: 사용자가 고른 일차(0=일차 선택 자동 배치) 그대로 보여 준다 */
+      res.showDay = day; res.day = day;
+      ST.added = res; ST.state = 'added';
+      setPending(null);
+      render();
+      return true;
+    }
+    ST.err = (res && res.msg) || '추가하지 못했어요.';
+    ST.state = 'ready';
+    render();
+    toast(ST.err, true);
+    return false;
+  }
+
+  /* =========================================================
+     ⑤ 📋 방금 복사한 링크 등록 — 클립보드 1탭 버튼
+     ========================================================= */
+  function clipFallback(key) {
+    setPanelMsg(key, '⚠️ 이 브라우저에서는 클립보드 자동 읽기가 안 돼요 — 아래 붙여넣기 칸을 눌러 Ctrl+V(길게 눌러 붙여넣기)로 링크를 넣어 주세요.', 'warn');
+    focusPanel(key, 'data-v79-link');
+    toast('클립보드 권한이 없어요 — 아래 붙여넣기 칸에 링크를 붙여넣어 주세요.', true);
+  }
+  function onClipClick(key) {
+    key = String(key || '');
+    var btns = document.querySelectorAll('[data-v87-clip="' + key + '"]');
+    function setBusy(on) {
+      Array.prototype.forEach.call(btns, function (b) { b.disabled = !!on; b.textContent = on ? '⏳ 복사한 링크 읽는 중…' : '📋 방금 복사한 링크 등록'; });
+    }
+    if (!navigator.clipboard || typeof navigator.clipboard.readText !== 'function') { clipFallback(key); return; }
+    setBusy(true);
+    navigator.clipboard.readText().then(function (txt) {
+      setBusy(false);
+      var s = String(txt == null ? '' : txt).trim();
+      if (!s) {
+        setPanelMsg(key, '⚠️ 클립보드가 비어 있어요 — 구글 지도에서 장소를 연 뒤 「공유 → 링크 복사」를 누르고 다시 눌러 주세요.', 'warn');
+        focusPanel(key, 'data-v79-link');
+        toast('클립보드가 비어 있어요 — 구글 지도에서 「공유 → 링크 복사」를 먼저 눌러 주세요.', true);
+        return;
+      }
+      var kind = '';
+      if (key.indexOf('dom:') === 0) kind = 'attr';
+      else {
+        var step = key.slice(3); var V = window.__pt79; var st = V && V.ovPanel && V.ovPanel[step];
+        kind = (st && st.kind) || (step === '4' ? 'food' : step === '6' ? 'photo' : 'spot');
+      }
+      startFrom(s, { from: 'clipboard', key: key, kind: kind });
+    }, function () { setBusy(false); clipFallback(key); });
+  }
+
+  /* ---------- 여행지 확정 대기 감시 (needDest → 여행지 확정되면 다시 열기) ---------- */
+  var lastWatched = '';
+  function checkPending() {
+    if (!PENDING || ST.open) return;
+    if (ST.state !== 'needDest') return;
+    if (!ST.place || !validCoord(ST.place.lat, ST.place.lon)) return;
+    var d = destNow(); if (!d) return;
+    var sig = d.scope + ':' + d.cid + ':' + d.days;
+    if (sig === lastWatched) return;
+    lastWatched = sig;
+    ST.state = 'ready'; ST.day = 0;
+    openModal(); render();
+  }
+
+  /* ---------- URL 쿼리 정리 · 공유 도착 ---------- */
+  function readShareParams() {
+    try {
+      var q = new URLSearchParams(location.search);
+      var t = q.get('share_title'), x = q.get('share_text'), u = q.get('share_url');
+      if (!t && !x && !u) return null;
+      return { title: t || '', text: x || '', url: u || '' };
+    } catch (e) { return null; }
+  }
+  function cleanShareParamsFromUrl() {
+    try {
+      var u = new URL(location.href);
+      ['share_title', 'share_text', 'share_url'].forEach(function (k) { u.searchParams.delete(k); });
+      var qs = u.searchParams.toString();
+      history.replaceState(null, '', u.pathname + (qs ? '?' + qs : '') + u.hash);
+    } catch (e) { }
+  }
+  function onReady() {
+    var sp = readShareParams();
+    if (sp) {
+      cleanShareParamsFromUrl();
+      window.__v87Arrive = { from: 'share_target', title: sp.title, text: sp.text, url: sp.url, cleanedSearch: location.search };
+      startFrom({ title: sp.title, text: sp.text, url: sp.url }, { from: 'share_target' });
+      return;
+    }
+    var pend = loadPending();
+    if (pend) {
+      ST.kind = pend.kind || '';
+      var res = parseShare(pend.input);
+      if (res.ok && res.need === 'lookup') { PENDING = pend; lookupAndOpen(res); }
+      else if (res.ok) {
+        PENDING = pend;
+        ST.place = { name: res.name || '', lat: res.lat, lon: res.lon, addr: '', extract: '', thumb: null, source: res.source || 'gmaps', mapUrl: res.mapUrl || '', query: res.name || '' };
+        ST.state = destNow() ? 'ready' : 'needDest';
+        openModal(); render();
+      } else setPending(null);
+    }
+  }
+  function boot() {
+    var tries = 0;
+    (function wait() {
+      tries++;
+      if (window.__ready === true && window.__v49Ready === true) { onReady(); return; }
+      if (tries > 400) { onReady(); return; }
+      setTimeout(wait, 50);
+    })();
+  }
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target; if (!t || !t.closest) return;
+    var c = t.closest('[data-v87-clip]');
+    if (c) { e.preventDefault(); onClipClick(c.getAttribute('data-v87-clip') || ''); return; }
+    var cl = t.closest('[data-v87-close]');
+    if (cl) { e.preventDefault(); closeModal(true); return; }
+    var pk = t.closest('[data-v87-pickdest]');
+    if (pk) { e.preventDefault(); goPickDest(); return; }
+    var sn = t.closest('[data-v87-searchname]');
+    if (sn) { e.preventDefault(); onSearchName(); return; }
+    var pl = t.closest('[data-v87-pastelink]');
+    if (pl) { e.preventDefault(); onPasteLink(); return; }
+    var ab = t.closest('[data-v87-add]');
+    if (ab) { e.preventDefault(); doAdd(); return; }
+    var gi = t.closest('[data-v87-gotoitin]');
+    if (gi) { e.preventDefault(); gotoItin(); return; }
+  }, false);
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.getAttribute) return;
+    if (t.id === 'v87Day') { ST.day = Math.max(0, Math.round(Number(t.value) || 0)); return; }
+  }, true);
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.getAttribute) return;
+    if (t.id === 'v87Name' && ST.place) { ST.place.name = String(t.value || '').slice(0, 40); return; }
+    if (t.id === 'v87Q') { ST.qval = String(t.value || ''); return; }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && ST.open) { closeModal(true); return; }
+    if (e.key !== 'Enter') return;
+    var t = e.target; if (!t || !t.getAttribute) return;
+    if (t.id === 'v87Q') { e.preventDefault(); onSearchName(); }
+    else if (t.id === 'v87Link') { e.preventDefault(); onPasteLink(); }
+    else if (t.id === 'v87Name') { e.preventDefault(); doAdd(); }
+  }, false);
+
+  setInterval(checkPending, 450);
+
+  window.__pt87 = {
+    version: 'v87', modalId: 'v87ShareModal',
+    api: {
+      parseShare: parseShare, startFrom: startFrom, onClipClick: onClipClick,
+      state: function () { return { open: ST.open, state: ST.state, place: ST.place, day: ST.day, kind: ST.kind, added: ST.added, err: ST.err, pending: PENDING }; },
+      close: function () { closeModal(true); },
+      dest: destNow, lookup: lookupByName, add: doAdd, focus: function () { return window.__v87Focus || null; }
+    }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+  setTimeout(function () { if (!window.__v87Booted) { window.__v87Booted = true; } }, 0);
 })();
 </script>
 </body>

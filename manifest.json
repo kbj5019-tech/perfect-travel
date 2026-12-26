@@ -9,6 +9,15 @@
   "orientation": "any",
   "theme_color": "#d9eeff",
   "background_color": "#f4fbff",
+  "share_target": {
+    "action": "./index.html",
+    "method": "GET",
+    "params": {
+      "title": "share_title",
+      "text": "share_text",
+      "url": "share_url"
+    }
+  },
   "icons": [
     {
       "src": "icons/icon-192.png",
