@@ -4252,6 +4252,8 @@ body.overseas-mode .v76-direct{display:none!important;}
       <div class="bd-cats" id="budgetCats"></div>
       <!-- v77 — 실제 지출 입력(직접 입력 · 1원 단위) -->
       <div id="v77DomActualBox" hidden></div>
+      <!-- v86 — 💸 빠른 지출 기록 (국내 9 경비 · 실제 지출에 1원 단위 합산) -->
+      <div id="v86DomQuickBox"></div>
     </div>
 
     <div class="calc">
@@ -4681,6 +4683,7 @@ body.overseas-mode .v76-direct{display:none!important;}
         <h4 class="v85-g-h">✨ 더 편리하게 쓰는 팁</h4>
         <ul class="v85-g-list">
           <li><b>카드 설명 <span class="v85-g-key">?</span></b> — 카드 오른쪽 위 ? 버튼을 누르면 그 카드에서 무엇을 고르는지 단계별로 알려 줘요.</li>
+          <li><b>💸 빠른 지출 기록 · 남은 예산</b> — 화면 왼쪽 아래 <span class="v85-g-key">💸 지출</span> 버튼을 누르면 금액·카테고리(식비·교통·숙소·쇼핑·기타)·메모만으로 지출을 바로 기록하고, 남은 예산·1인당 잔액을 실시간으로 확인합니다. 해외는 현지 통화로 적으면 9 경비의 환율로 원화 환산되어 9 경비·최종 보고서와 1원 단위로 맞춰집니다.</li>
           <li><b>좌우로 밀어 단계 이동</b> — 본문을 왼쪽·오른쪽으로 밀면 이전·다음 단계로 넘어갑니다. 점·입력칸 위에서는 동작하지 않아요.</li>
           <li><b>🎨 스킨</b> — 맨 위 🎨에서 자동(계절)·봄·여름·가을·겨울·다크 벤토로 화면 색을 바꿀 수 있습니다.</li>
           <li><b>📲 앱 설치 · 📄 최종 여행 보고서 · 전체 펼치기</b> — 홈 화면에 앱처럼 설치하고, 최종 보고서를 열고, 전체 펼치기로 모든 단계를 한 번에 볼 수 있어요.</li>
@@ -4695,6 +4698,46 @@ body.overseas-mode .v76-direct{display:none!important;}
 
 <div class="toast" id="toast" role="alert" aria-live="assertive" hidden></div>
 <button class="toTop" id="toTop" type="button" aria-label="맨 위로">↑</button>
+<!-- v86 — 💸 빠른 지출 기록 · 실시간 남은 예산 (국내·해외 공통) -->
+<button type="button" class="v86-fab" id="v86Fab" aria-label="빠른 지출 기록 열기 — 남은 예산 보기" title="빠른 지출 기록 · 남은 예산" hidden><span class="v86-fab-ic" aria-hidden="true">💸</span><span>지출</span></button>
+<div class="v86-qm" id="v86QuickModal" hidden role="dialog" aria-modal="true" aria-labelledby="v86QmTitle">
+  <div class="v86-qm-bd" data-v86-close="1"></div>
+  <div class="v86-qm-card" role="document">
+    <div class="v86-qm-head">
+      <h3 class="v86-qm-title" id="v86QmTitle">💸 빠른 지출 기록 · 남은 예산</h3>
+      <button type="button" class="v86-qm-x" id="v86QmClose" aria-label="지출 기록 닫기">✕</button>
+    </div>
+    <div class="v86-qm-body" id="v86QmBody">
+      <div class="v86-sum" id="v86QmSum" aria-live="polite"></div>
+      <div class="v86-form">
+        <div class="v86-row">
+          <label class="v86-lbl" for="v86QmAmt">금액</label>
+          <div class="v86-amtbox">
+            <select id="v86QmCur" class="v86-in v86-cur" aria-label="지출 통화" hidden></select>
+            <input id="v86QmAmt" class="v86-in v86-amt" type="text" inputmode="decimal" placeholder="예: 500" autocomplete="off" spellcheck="false" aria-describedby="v86QmPreview">
+          </div>
+          <div class="v86-preview" id="v86QmPreview" aria-live="polite">금액을 입력하면 원화 환산액이 표시됩니다.</div>
+        </div>
+        <div class="v86-row">
+          <span class="v86-lbl" id="v86QmCatLbl">카테고리</span>
+          <div class="v86-cats" id="v86QmCats" role="group" aria-labelledby="v86QmCatLbl"></div>
+        </div>
+        <div class="v86-row">
+          <label class="v86-lbl" for="v86QmMemo">메모</label>
+          <input id="v86QmMemo" class="v86-in v86-memo" type="text" maxlength="40" placeholder="예: 편의점 커피, 공항 리무진" autocomplete="off">
+        </div>
+        <div class="v86-addrow">
+          <button type="button" class="v86-add" id="v86QmAdd">＋ 기록 추가</button>
+          <span class="v86-msg" id="v86QmMsg" aria-live="polite"></span>
+        </div>
+      </div>
+      <div class="v86-listwrap">
+        <div class="v86-lhead"><b>지출 기록</b><span id="v86QmCount"></span></div>
+        <div class="v86-list" id="v86QmList"></div>
+      </div>
+    </div>
+  </div>
+</div>
 
 <script src="vendor/leaflet/leaflet.js"></script>
 <script>
@@ -12180,6 +12223,7 @@ function renderReport() {
         <dt>1일 평균</dt><dd>${won(Math.round(rep.total / Math.max(1, rep.days)))}</dd>
       </dl>
     </div>
+    ${(typeof window.v86DomQuickReportHTML === 'function') ? window.v86DomQuickReportHTML() : ''}
 
     <div class="rp-sec rp-memo-sec">
       <h4>📝 여행 메모</h4>
@@ -15745,6 +15789,7 @@ function renderReportMulti(rep) {
         <dt>예산 사용률</dt><dd>${pct === null ? '—' : pct + '%'}</dd>
         <dt>1일 평균</dt><dd>${won(Math.round(total / Math.max(1, daysTot)))}</dd>
       </dl>
+      ${(typeof window.v86DomQuickReportHTML === 'function') ? window.v86DomQuickReportHTML({ multi: true }) : ''}
     </div>
 
     <div class="rp-sec rp-memo-sec">
@@ -15765,6 +15810,7 @@ function renderReportMulti(rep) {
     },
     segLefts: SEGMENTS.map(s => { const c = SEG_COST[s.cityId]; return segBudgetOf(s.cityId) ? segBudgetOf(s.cityId) - (c ? c.total : 0) : null; })
   };
+  try { var __v86ri = (typeof window.v86DomReportInfo === 'function') ? window.v86DomReportInfo() : null; if (__v86ri) Object.assign(window.__reportInfo, __v86ri); } catch (e86) { }
 }
 
 
@@ -20876,6 +20922,8 @@ function v49Defaults() {
     stays: [], picks: [], itin: [], checks: [], chkDel: [], chkInit: false,
     ovPlanDay: [], /* v82 — 해외 3·4·6 카드 일차 선택(고정 일차) — 국내 v80 PLAN_DAY_BY_CITY 와 같은 역할 */
     actual: { transport: 0, stay: 0, food: 0, sight: 0, sim: 0, other: 0 }, actualEntered: false,
+    /* v86 — 💸 빠른 지출 기록 (해외 · 입력 초기화·저장/불러오기 스냅샷에 함께 보존) */
+    quickExp: [],
     rateCur: '', rev: { overall: 0, value: 0, transit: 0, food: 0, revisit: 0, season: '', good: '', bad: '', tip: '' },
     course: { start: '09:00', end: '17:00', excl: [] },
     /* v67 — 국내 통합 화면의 맞춤 준비물 체크·여행 후 별점/한줄 평가·추천 필터 상태 (로컬 저장·tripStore 저장본에 함께 보존) */
@@ -21348,10 +21396,17 @@ function v49Estimate() {
 function v49ActualCats() {
   const a = V49.actual || {}, o = {};
   V49_ACT_CATS.forEach(function (c) { o[c.k] = Math.max(0, Math.round(v49Num(a[c.k]))); });
+  /* v86 — 💸 빠른 지출 기록(V49.quickExp)을 실제 지출에 합산 · 9 경비 환율(ovConvert)로 1원 단위 환산 */
+  try {
+    if (typeof window.v86OvQuickCats === 'function') {
+      const q86 = window.v86OvQuickCats();
+      V49_ACT_CATS.forEach(function (c) { o[c.k] += Math.max(0, Math.round(v49Num(q86[c.k]))); });
+    }
+  } catch (e86) { }
   return o;
 }
 function v49ActualTotal() { const a = v49ActualCats(); return V49_ACT_CATS.reduce(function (s, c) { return s + a[c.k]; }, 0); }
-function v49ActualEntered() { return V49_ACT_CATS.some(function (c) { return v49Num(V49.actual[c.k]) > 0; }); }
+function v49ActualEntered() { return V49_ACT_CATS.some(function (c) { return v49Num(V49.actual[c.k]) > 0; }) || ((V49.quickExp || []).length > 0); }
 
 /* ---------------- ⑥ 맞춤 준비물 자동 생성 ---------------- */
 function v49AutoChecks() {
@@ -22296,7 +22351,7 @@ function v49Step7CalcHTML() {
   const perAct = Math.round(actTot / Math.max(1, people));
   const actOn = v49ActualEntered();
   const catRows = V49_ACT_CATS.map(function (c) {
-    return '<tr><td>' + esc(c.l) + '</td><td class="num" data-v49-est="' + c.k + '">' + esc(v49Won(est.cats[c.k])) + '</td><td class="num" data-v49-actshow="' + c.k + '">' + (v49Num(V49.actual[c.k]) > 0 ? esc(v49Won(v49Num(V49.actual[c.k]))) : '—') + '</td></tr>';
+    return '<tr><td>' + esc(c.l) + '</td><td class="num" data-v49-est="' + c.k + '">' + esc(v49Won(est.cats[c.k])) + '</td><td class="num" data-v49-actshow="' + c.k + '">' + (act[c.k] > 0 ? esc(v49Won(act[c.k])) : '—') + '</td></tr>';
   }).join('');
   return '<div class="v49-budget-grid" id="v49Kpis">' +
     '<div class="v49-kpi"><div class="k">총 예산' + (V49.concept.budgetMode === 'perPerson' ? ' (1인 ' + esc(v49Won(V49.concept.budget)) + ' × ' + people + '명)' : '') + '</div><div class="v" id="v49KpiBudget">' + (budget ? esc(v49Won(budget)) : '미입력') + '</div><div class="s">🎨 여행 컨셉에서 입력 · 수정</div></div>' +
@@ -22363,6 +22418,7 @@ function v49Step7HTML() {
     '<div class="v49-subh" style="margin-top:12px">🧾 실제 지출 입력 <span class="v49-mini-note">여행 중·후 실제로 쓴 금액을 카테고리별로 적어 주세요</span></div>' +
     '<div class="v49-grid">' + actInputs + '</div>' +
     '<div class="v49-row" style="margin-top:6px"><button type="button" class="v49-btn sm" data-v49-act-fill="1">📋 예상 지출을 실제 칸에 채우기</button><span class="v49-msg" id="v49ActMsg"></span></div>' +
+    '<div id="v49QuickExpBox">' + (typeof window.v86OvQuickBoxHTML === 'function' ? window.v86OvQuickBoxHTML() : '') + '</div>' +
     '</div>' + rateBlock +
     '<div class="v49-panel" id="v49FinalPanel">' + v49CostReportHTML('v49') +
     '<div class="v49-row" style="margin-top:8px"><button type="button" class="v49-btn primary" data-v49-final-report="1" id="v49FinalReport7">📄 최종 여행 보고서</button><button type="button" class="v49-btn" data-v49-final-save="1" id="v49FinalSave7">💾 저장</button><span class="v49-msg" id="v49FinalMsg7"></span></div></div>' +
@@ -23150,7 +23206,7 @@ function v49ReportHTML() {
   h += '<div class="v49-rp-sec"><h4>⑥ 준비물 체크리스트 — ' + cp.done + ' / ' + cp.total + ' 완료 (' + cp.pct + '%)</h4>' +
     '<div class="v49-prog"><span class="v49-progbar"><i style="width:' + cp.pct + '%"></i></span><span class="v49-progtx">' + cp.pct + '%</span></div>' +
     '<ul class="v49-rp-list">' + catHtml + '</ul></div>';
-  const catRows = V49_ACT_CATS.map(function (cc) { return '<tr><td>' + esc(cc.l) + '</td><td class="num">' + esc(v49Won(est.cats[cc.k])) + '</td><td class="num">' + (v49Num(V49.actual[cc.k]) > 0 ? esc(v49Won(v49ActualCats()[cc.k])) : '—') + '</td></tr>'; }).join('');
+  const catRows = V49_ACT_CATS.map(function (cc) { return '<tr><td>' + esc(cc.l) + '</td><td class="num">' + esc(v49Won(est.cats[cc.k])) + '</td><td class="num">' + (act[cc.k] > 0 ? esc(v49Won(act[cc.k])) : '—') + '</td></tr>'; }).join('');
   const actOn = v49ActualEntered();
   h += '<div class="v49-rp-sec"><h4>⑦ 예산 · 실제 지출 정산 (1원 단위)</h4>' +
     '<div class="v49-budget-grid">' +
@@ -23162,7 +23218,7 @@ function v49ReportHTML() {
     '<div class="v49-kpi"><div class="k">1인당 예상</div><div class="v">' + esc(v49Won(Math.round(est.total / Math.max(1, people)))) + '</div><div class="s">' + people + '명 기준</div></div>' +
     '</div>' +
     '<div style="overflow-x:auto;margin-top:8px"><table class="v49-cat-table"><thead><tr><th>카테고리</th><th class="num">예상</th><th class="num">실제</th></tr></thead><tbody>' + catRows +
-    '<tr class="total"><td>합계</td><td class="num">' + esc(v49Won(est.total)) + '</td><td class="num">' + (actOn ? esc(v49Won(actTot)) : '—') + '</td></tr></tbody></table></div>' + v49CostReportHTML('v49rp') + '</div>';
+    '<tr class="total"><td>합계</td><td class="num">' + esc(v49Won(est.total)) + '</td><td class="num">' + (actOn ? esc(v49Won(actTot)) : '—') + '</td></tr></tbody></table></div>' + (typeof window.v86OvQuickReportHTML === 'function' ? window.v86OvQuickReportHTML('v49rp') : '') + v49CostReportHTML('v49rp') + '</div>';
   h += '<div class="v49-rp-sec"><h4>⭐ 여행 후 기록 · 여행지 평가</h4>' + (rev ?
     '<dl class="v49-kv"><dt>종합 별점</dt><dd>★ ' + Number(rev.overall || 0).toFixed(1) + ' / 5</dd>' +
     '<dt>세부 별점</dt><dd>가성비 ' + (rev.value || 0) + ' · 교통 편의 ' + (rev.transit || 0) + ' · 먹거리 ' + (rev.food || 0) + ' · 재방문 의사 ' + (rev.revisit || 0) + '</dd>' +
@@ -23185,7 +23241,7 @@ function v49OpenReport() {
   modal.hidden = false; document.body.style.overflow = 'hidden';
   const rb = v49El('v49ReportBody'); if (rb) { try { rb.scrollTop = 0; } catch (e) { } }
   const x = v49El('v49ReportClose'); if (x) { try { x.focus(); } catch (e) { } }
-  window.__v49Report = { open: true, title: (typeof v74OvTitleSave === 'function' ? v74OvTitleSave() : v49TripTitle()), est: v49Estimate().total, budget: v49TotalBudget(), actual: v49ActualTotal(), review: v49ReviewOf(V49.dest) ? v49ReviewOf(V49.dest).overall : null };
+  window.__v49Report = { open: true, title: (typeof v74OvTitleSave === 'function' ? v74OvTitleSave() : v49TripTitle()), est: v49Estimate().total, budget: v49TotalBudget(), actual: v49ActualTotal(), actualManual: (typeof window.v86OvQuickTotal === 'function' ? (v49ActualTotal() - window.v86OvQuickTotal()) : v49ActualTotal()), quickCount: ((V49.quickExp || []).length), quickTotal: (typeof window.v86OvQuickTotal === 'function' ? window.v86OvQuickTotal() : 0), review: v49ReviewOf(V49.dest) ? v49ReviewOf(V49.dest).overall : null };
   return window.__v49Report;
 }
 function peopleLabel() { return v49Int(V49.concept.people, 1, 10) + '명 · ' + nightsLabel(v49Int(V49.concept.nights, 0, 14)); }
@@ -31265,7 +31321,7 @@ window.V77_OV_IMG = V77_OV_IMG;
     var tot = v77DactTotal(cid);
     return '<div class="v49-subh">🧾 실제 지출 입력 <span class="v49-mini-note">여행 중·후 실제로 쓴 금액을 카테고리별로 적어 주세요 — 직접 입력 · 1원 단위</span></div>' +
       '<div class="v49-grid">' + fields + '</div>' +
-      '<div class="v77-act-row"><span class="v49-note" id="v77DomActSum">실제 지출 합계 <b>' + won77(tot) + '</b>' + (tot > 0 ? ' · 1인당 ' + won77(Math.round(tot / Math.max(1, (window.__cost && window.__cost.n) || 1))) + ' (예상 인원 기준)' : '') + ' — 입력하면 위 5개 KPI·리포트에 즉시 반영됩니다.</span></div>';
+      '<div class="v77-act-row"><span class="v49-note" id="v77DomActSum">' + ((typeof window.v86DomActSumLine === 'function') ? window.v86DomActSumLine(cid) : ('실제 지출 합계 <b>' + won77(tot) + '</b>' + (tot > 0 ? ' · 1인당 ' + won77(Math.round(tot / Math.max(1, (window.__cost && window.__cost.n) || 1))) + ' (예상 인원 기준)' : '') + ' — 입력하면 위 5개 KPI·리포트에 즉시 반영됩니다.')) + '</span></div>';
   }
 
   function v77DomBudgetRender(rep) {
@@ -31273,13 +31329,16 @@ window.V77_OV_IMG = V77_OV_IMG;
     if (!kpis || !cats) return;
     if (typeof multiBudgetRep === 'function') { try { var mb = multiBudgetRep(rep); if (mb) rep = mb; } catch (e) { } }
     var c = city77();
-    if (!c) { kpis.innerHTML = ''; cats.innerHTML = ''; var box0 = $('v77DomActualBox'); if (box0) box0.innerHTML = ''; return; }
+    if (!c) { kpis.innerHTML = ''; cats.innerHTML = ''; var box0 = $('v77DomActualBox'); if (box0) box0.innerHTML = ''; var qb0 = $('v86DomQuickBox'); if (qb0) { qb0.innerHTML = ''; qb0.hidden = true; } return; }
     var cid = c.id;
     var budget = (typeof budgetOf === 'function') ? Math.max(0, Math.round(Number(budgetOf()) || 0)) : 0;
     var total = rep ? Math.max(0, Math.round(Number(rep.total) || 0)) : 0;
     var n = Math.max(1, Math.round(Number(rep && rep.n) || 1));
     var groups = (rep && rep.groups) || {};
-    var a = v77DactGet(cid), actTot = v77DactTotal(cid), actOn = actTot > 0;
+    /* v86 — 실제 지출 = 직접 입력(v77) + 💸 빠른 지출 기록(v86) · 다도시면 전체 구간 합산 · 1원 단위 */
+    var a = (typeof window.v86DomCombinedCats === 'function') ? window.v86DomCombinedCats(cid) : v77DactGet(cid);
+    var actTot = DOM_ACT_KEYS.reduce(function (s86, k86) { return s86 + Math.max(0, Math.round(Number(a[k86]) || 0)); }, 0);
+    var actOn = actTot > 0;
     var perEst = Math.round(total / n), perAct = Math.round(actTot / n);
     var leftEst = budget - total, leftAct = budget - actTot;
     var badgeEst = !budget ? '' : (leftEst >= 0 ? '<span class="v49-cbadge pos">여유 ' + won77(leftEst) + '</span>' : '<span class="v49-cbadge neg">예산 초과 ' + won77(-leftEst) + '</span>');
@@ -31315,10 +31374,14 @@ window.V77_OV_IMG = V77_OV_IMG;
         box.innerHTML = v77DomActualHTML(cid);
       } else {
         var sum = $('v77DomActSum');
-        if (sum) sum.innerHTML = '실제 지출 합계 <b>' + won77(actTot) + '</b>' + (actTot > 0 ? ' · 1인당 ' + won77(perAct) + ' (' + n + '명 기준)' : '') + ' — 입력하면 위 5개 KPI·리포트에 즉시 반영됩니다.';
+        if (sum) sum.innerHTML = (typeof window.v86DomActSumLine === 'function')
+          ? window.v86DomActSumLine(cid)
+          : ('실제 지출 합계 <b>' + won77(actTot) + '</b>' + (actTot > 0 ? ' · 1인당 ' + won77(perAct) + ' (' + n + '명 기준)' : '') + ' — 입력하면 위 5개 KPI·리포트에 즉시 반영됩니다.');
       }
       box.hidden = !!(typeof isOverseasMode === 'function' && isOverseasMode());
     }
+    /* v86 — 9 경비 아래 💸 실제 지출 기록 (N건) 상자 갱신 */
+    try { if (typeof window.v86DomRenderQuickBox === 'function') window.v86DomRenderQuickBox(); } catch (e86) { }
   }
   function v77OnActInput(t, isChange) {
     var c = city77(); if (!c) return;
@@ -34360,6 +34423,749 @@ window.__pt84 = { version: 'v84' };
 <script id="v85Script">
 /* ===== 완벽한 여행 v85 — 📖 사용법 복구(해외 모드 숨김 CSS 원인 수정·최신 1~9단계 안내) + v78 탭 하단 중복 💾 저장 버튼 제거 ===== */
 window.__pt85 = { version: 'v85' };
+</script>
+
+<style id="v86Style">
+/* ===== 완벽한 여행 v86 — 💸 빠른 지출 기록 · 실시간 남은 예산 ===== */
+.v86-fab{position:fixed;left:14px;bottom:calc(18px + env(safe-area-inset-bottom,0px));z-index:62;display:inline-flex;align-items:center;gap:6px;height:44px;padding:0 14px 0 11px;border:1px solid #8cc4ec;border-radius:999px;background:linear-gradient(135deg,#ffffff,#eaf5ff);color:#1c5f9e;font-size:13.5px;font-weight:900;letter-spacing:-.01em;cursor:pointer;box-shadow:0 8px 22px rgba(23,60,96,.22),0 2px 6px rgba(23,60,96,.12);-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
+.v86-fab[hidden]{display:none!important;}
+.v86-fab .v86-fab-ic{font-size:16px;line-height:1;}
+.v86-fab:hover{background:linear-gradient(135deg,#ffffff,#d9edff);}
+.v86-fab:active{transform:translateY(1px);}
+body.v49-on .v86-fab{bottom:calc(var(--v49-dock-h,96px) + 12px + env(safe-area-inset-bottom,0px));}
+@media(max-width:420px){.v86-fab{left:10px;height:42px;padding:0 12px 0 10px;font-size:13px;}}
+
+.v86-qm{position:fixed;inset:0;z-index:118;display:flex;align-items:center;justify-content:center;padding:12px;}
+.v86-qm[hidden]{display:none!important;}
+.v86-qm-bd{position:absolute;inset:0;background:rgba(7,18,42,.55);}
+.v86-qm-card{position:relative;z-index:1;display:flex;flex-direction:column;width:100%;max-width:520px;max-height:92vh;max-height:92dvh;background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 22px 60px rgba(0,0,0,.35);min-width:0;}
+.v86-qm-head{display:flex;align-items:center;gap:8px;padding:12px 14px;background:linear-gradient(135deg,#0f3d5e,#145a86);color:#fff;}
+.v86-qm-title{margin:0;flex:1 1 auto;min-width:0;font-size:15.5px;font-weight:900;letter-spacing:-.01em;overflow-wrap:anywhere;}
+.v86-qm-x{flex:0 0 auto;border:1px solid rgba(255,255,255,.42);background:rgba(255,255,255,.14);color:#fff;border-radius:10px;min-height:36px;padding:6px 12px;font-size:13px;font-weight:900;cursor:pointer;}
+.v86-qm-body{padding:12px 14px 16px;overflow-y:auto;min-width:0;-webkit-overflow-scrolling:touch;}
+
+.v86-sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;}
+.v86-scell{display:flex;flex-direction:column;gap:2px;min-width:0;padding:9px 10px;border:1px solid #d3e6f6;border-radius:13px;background:linear-gradient(180deg,#f7fbff,#eef6ff);}
+.v86-scell .k{font-size:11px;font-weight:800;color:#5b7890;line-height:1.3;}
+.v86-scell .v{font-size:15.5px;font-weight:900;color:#17324a;line-height:1.25;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;}
+.v86-scell .v.pos{color:#0d6b45;}
+.v86-scell .v.neg{color:#c0392b;}
+.v86-scell small{font-size:10.5px;font-weight:700;color:#6b8299;line-height:1.35;overflow-wrap:anywhere;}
+.v86-scell.is-over{border-color:#f2a19b;background:linear-gradient(180deg,#fff7f6,#ffeceb);}
+.v86-scell.is-over .k,.v86-scell.is-over small{color:#b3261e;}
+@media(max-width:520px){
+  .v86-sum{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .v86-scell .v{font-size:14.5px;}
+}
+
+.v86-form{margin-top:11px;padding:11px 12px;border:1px solid #d3e6f6;border-radius:14px;background:#fbfdff;display:grid;gap:9px;}
+.v86-row{display:grid;gap:5px;min-width:0;}
+.v86-lbl{font-size:12px;font-weight:900;color:#27465f;}
+.v86-amtbox{display:flex;gap:6px;min-width:0;}
+.v86-in{flex:1 1 auto;min-width:0;width:100%;border:1px solid #b7d6ee;border-radius:11px;padding:10px 12px;font-size:15px;font-weight:800;color:#17324a;background:#fff;box-sizing:border-box;}
+.v86-in:focus{outline:2px solid #3b8ed6;outline-offset:1px;}
+.v86-cur{flex:0 0 122px;width:auto;font-size:12.5px;padding:10px 8px;font-weight:800;}
+.v86-amt{font-size:17px;font-variant-numeric:tabular-nums;text-align:right;}
+.v86-preview{font-size:12px;font-weight:800;color:#5b7890;line-height:1.5;min-height:18px;overflow-wrap:anywhere;}
+.v86-preview.ok{color:#0b568f;}
+.v86-preview.ok b{font-size:13.5px;color:#0d6b45;}
+.v86-preview.warn{color:#b3261e;}
+.v86-gorate{display:inline-block;margin-left:4px;border:1px solid #8cc4ec;border-radius:8px;background:#eaf5ff;color:#1c5f9e;font-size:11.5px;font-weight:900;padding:3px 8px;cursor:pointer;}
+.v86-cats{display:flex;flex-wrap:wrap;gap:6px;}
+.v86-chip{border:1px solid #b7d6ee;border-radius:999px;background:#fff;color:#27465f;font-size:12.5px;font-weight:900;padding:8px 12px;cursor:pointer;}
+.v86-chip.on{background:linear-gradient(135deg,#3b8ed6,#2b73b8);border-color:#2b73b8;color:#fff;}
+.v86-addrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.v86-add{border:0;border-radius:12px;background:linear-gradient(135deg,#3b8ed6,#2b73b8);color:#fff;font-size:14px;font-weight:900;padding:11px 18px;cursor:pointer;box-shadow:0 4px 12px rgba(43,115,184,.28);}
+.v86-add:active{transform:translateY(1px);}
+.v86-msg{font-size:12px;font-weight:800;color:#5b7890;line-height:1.45;overflow-wrap:anywhere;}
+.v86-msg.ok{color:#0d6b45;}
+.v86-msg.warn{color:#b3261e;}
+
+.v86-listwrap{margin-top:12px;}
+.v86-lhead{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:900;color:#27465f;padding-bottom:5px;border-bottom:1px dashed #d3e6f6;}
+.v86-lhead span{font-size:11.5px;font-weight:800;color:#5b7890;}
+.v86-list{display:grid;gap:6px;margin-top:8px;}
+.v86-empty{margin:4px 0 0;font-size:12.5px;font-weight:700;color:#5b7890;line-height:1.55;}
+.v86-item{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid #d7e8f5;border-radius:12px;background:#fff;min-width:0;}
+.v86-badge{flex:0 0 auto;display:inline-flex;align-items:center;gap:3px;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:900;line-height:1.3;white-space:nowrap;border:1px solid transparent;}
+.v86-c-food{background:#fff3e0;border-color:#f6d4a8;color:#8a4b0f;}
+.v86-c-transport{background:#e8f3ff;border-color:#b7d6ee;color:#1c5f9e;}
+.v86-c-stay{background:#efeaff;border-color:#cdc0f5;color:#4b3a99;}
+.v86-c-shopping{background:#ffeef3;border-color:#f3bfd0;color:#94305a;}
+.v86-c-other{background:#eef6f0;border-color:#bfdfcb;color:#1f6a45;}
+.v86-item-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:1px;}
+.v86-item-memo{font-size:13px;font-weight:900;color:#17324a;line-height:1.35;overflow-wrap:anywhere;}
+.v86-item-memo.none{font-weight:700;color:#8a9cb0;}
+.v86-item-sub{font-size:11px;font-weight:700;color:#5b7890;line-height:1.35;overflow-wrap:anywhere;}
+.v86-item-sub.warn{color:#b3261e;}
+.v86-item-amt{flex:0 0 auto;font-size:13px;font-weight:900;color:#17324a;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.v86-del{flex:0 0 auto;border:1px solid #f0c7c2;border-radius:9px;background:#fff5f4;color:#b3261e;font-size:12.5px;font-weight:900;min-height:34px;padding:5px 8px;cursor:pointer;}
+
+/* 9 경비 · 최종 보고서 안의 실제 지출 기록 박스 */
+.v86-stepbox{margin-top:10px;padding:10px 11px;border:1px solid #cfe0ee;border-radius:13px;background:#f8fbff;}
+.v86-stephead{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12.5px;font-weight:800;color:#27465f;line-height:1.5;min-width:0;}
+.v86-stephead>b{font-weight:900;color:#17324a;}
+.v86-openbtn{margin-left:auto;flex:0 0 auto;border:1px solid #8cc4ec;border-radius:9px;background:#eaf5ff;color:#1c5f9e;font-size:11.5px;font-weight:900;padding:5px 9px;cursor:pointer;white-space:nowrap;}
+.v86-steplist{display:grid;gap:6px;margin-top:8px;}
+.v86-rp-exp .v86-rp-sum{font-size:12.5px;font-weight:900;color:#1c5f9e;margin-left:4px;}
+.v86-rp-sub{font-size:12px;font-weight:700;color:#5b7890;}
+.v86-rp-list{list-style:none;margin:7px 0 0;padding:0;display:grid;gap:5px;font-size:12.5px;font-weight:700;color:#27465f;line-height:1.5;}
+.v86-rp-list li{overflow-wrap:anywhere;}
+.v86-rp-list small{font-weight:700;color:#5b7890;}
+.v86-rp-empty{margin:6px 0 0;font-size:12.5px;font-weight:700;color:#5b7890;line-height:1.55;}
+.v86-rp-quick{margin-top:9px;padding:9px 10px;border:1px solid #cfe0ee;border-radius:11px;background:#f8fbff;}
+.v86-rp-quick h5{margin:0;font-size:12.8px;font-weight:900;color:#17324a;line-height:1.45;}
+.v86-rp-quick .v86-rp-sub{margin:3px 0 0;}
+
+/* 다크 벤토 */
+html[data-skin="dark"] .v86-fab{background:linear-gradient(135deg,#1b2735,#16202c);border-color:rgba(125,211,252,.4);color:#9BDDFB;box-shadow:0 8px 22px rgba(0,0,0,.55);}
+html[data-skin="dark"] .v86-qm-card{background:#14171F;color:#E6EDF5;}
+html[data-skin="dark"] .v86-qm-head{background:linear-gradient(135deg,#17202E,#121A26);}
+html[data-skin="dark"] .v86-scell{background:linear-gradient(180deg,#161A23,#14171F);border-color:rgba(255,255,255,.1);}
+html[data-skin="dark"] .v86-scell .k,html[data-skin="dark"] .v86-scell small{color:#9DB0C4;}
+html[data-skin="dark"] .v86-scell .v{color:#F4F5F7;}
+html[data-skin="dark"] .v86-scell .v.pos{color:#6EE7B7;}
+html[data-skin="dark"] .v86-scell .v.neg{color:#FCA5A5;}
+html[data-skin="dark"] .v86-scell.is-over{background:linear-gradient(180deg,#2A1A1C,#24171A);border-color:rgba(252,165,165,.4);}
+html[data-skin="dark"] .v86-form,html[data-skin="dark"] .v86-stepbox,html[data-skin="dark"] .v86-rp-quick{background:#161A23;border-color:rgba(255,255,255,.1);}
+html[data-skin="dark"] .v86-lbl,html[data-skin="dark"] .v86-stephead,html[data-skin="dark"] .v86-lhead,html[data-skin="dark"] .v86-item-memo{color:#E6EDF5;}
+html[data-skin="dark"] .v86-in{background:#12161D;color:#F4F5F7;border-color:#2A3444;}
+html[data-skin="dark"] .v86-chip{background:#12161D;color:#C5D0DE;border-color:#2A3444;}
+html[data-skin="dark"] .v86-chip.on{background:linear-gradient(135deg,#1b7fb5,#146896);border-color:#146896;color:#fff;}
+html[data-skin="dark"] .v86-item{background:#14171F;border-color:#243044;}
+html[data-skin="dark"] .v86-item-amt{color:#F4F5F7;}
+html[data-skin="dark"] .v86-del{background:#2A1A1C;border-color:rgba(252,165,165,.35);color:#FCA5A5;}
+html[data-skin="dark"] .v86-preview{color:#9DB0C4;}
+html[data-skin="dark"] .v86-preview.ok b{color:#6EE7B7;}
+html[data-skin="dark"] .v86-empty,html[data-skin="dark"] .v86-rp-empty{color:#9DB0C4;}
+html[data-skin="dark"] .v86-openbtn{background:#1b2735;border-color:rgba(125,211,252,.4);color:#9BDDFB;}
+html[data-skin="dark"] .v86-rp-quick h5{color:#E6EDF5;}
+@media print{.v86-fab,.v86-qm{display:none!important;}}
+</style>
+
+<script id="v86Script">
+/* =========================================================
+   완벽한 여행 v86 — 💸 빠른 지출 기록 · 실시간 남은 예산 (국내·해외 공통)
+   · 화면 왼쪽 아래 [💸 지출] 버튼 → 금액 · 카테고리(식비/교통/숙소/쇼핑/기타) · 메모만 입력
+   · 해외: [원화 KRW | 현지통화] 전환 + 9 경비 환율(ovRate)로 원화 1원 단위 환산 · 환율 없으면 「9 경비에서 환율 입력」 안내
+   · 설정한 예산 / 현재까지 지출(직접 입력 + 빠른 기록) / 남은 예산(초과 시 −N원 빨간 경고) / 1인당 남은 금액 실시간 표시
+   · 9 경비 실제 지출 · 최종 보고서(국내 단일·다도시·해외)에 「실제 지출 기록 (N건)」 합계·내역이 1원 단위로 일치
+   · 저장/불러오기 스냅샷(국내 domQuick · 해외 V49.quickExp) · 입력 초기화 시 함께 정리
+   ========================================================= */
+window.__pt86 = { version: 'v86' };
+(function () {
+  'use strict';
+  if (window.__pt86Loaded) return;
+  window.__pt86Loaded = true;
+
+  var CATS = [
+    { k: 'food', l: '식비', ic: '🍜' },
+    { k: 'transport', l: '교통', ic: '🚌' },
+    { k: 'stay', l: '숙소', ic: '🏨' },
+    { k: 'shopping', l: '쇼핑', ic: '🛍️' },
+    { k: 'other', l: '기타', ic: '🧾' }
+  ];
+  var CAT_MAP = {}; CATS.forEach(function (c) { CAT_MAP[c.k] = c; });
+  var DOM_MAP = { food: 'food', transport: 'transport', stay: 'stay', shopping: 'local', other: 'local' };
+  var OV_MAP = { food: 'food', transport: 'transport', stay: 'stay', shopping: 'other', other: 'other' };
+  var DOM_KEYS = ['transport', 'stay', 'food', 'admission', 'local'];
+  var QDOM_KEY = 'perfect_travel_v86_quick_dom_v1';
+  var QDOM = (function () {
+    try { var o = JSON.parse(localStorage.getItem(QDOM_KEY) || '{}'); return (o && typeof o === 'object' && !Array.isArray(o)) ? o : {}; } catch (e) { return {}; }
+  })();
+  var MODAL_ST = { cat: 'food', cur: '', open: false };
+
+  function won(n) { return Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원'; }
+  function wonSigned(n) { n = Math.round(Number(n) || 0); return (n < 0 ? '−' : '') + Math.abs(n).toLocaleString('ko-KR') + '원'; }
+  function fmtNum(n) { var r = Math.round((Number(n) || 0) * 100) / 100; return r.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
+  function fmtRate(n) { var r = Math.round((Number(n) || 0) * 100) / 100; return r.toLocaleString('ko-KR', { maximumFractionDigits: 2 }); }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
+  function num(v) { var n = Number(v); return isFinite(n) ? n : 0; }
+  function newId() { return 'qx_' + Date.now().toString(36) + '_' + Math.floor(Math.random() * 1000); }
+  function isOvMode() { try { return typeof isOverseasMode === 'function' && isOverseasMode(); } catch (e) { return false; } }
+
+  /* ---------- 현재 모드 ---------- */
+  function ovMeta() { try { return (typeof V49 !== 'undefined' && V49 && V49.dest && typeof V49_DEST !== 'undefined') ? (V49_DEST[V49.dest] || null) : null; } catch (e) { return null; } }
+  function ovActive() {
+    try { var m = ovMeta(); return !!(isOvMode() && typeof V49 !== 'undefined' && V49 && V49.started && m && m.type === 'ov'); } catch (e) { return false; }
+  }
+  function domActive() {
+    try { return !isOvMode() && typeof CITY !== 'undefined' && !!CITY; } catch (e) { return false; }
+  }
+  function segNameOf(cid) {
+    try {
+      if (typeof CITY_CATALOG !== 'undefined' && CITY_CATALOG[cid]) return CITY_CATALOG[cid].name;
+      if (typeof CITIES !== 'undefined' && CITIES[cid] && CITIES[cid].name) return CITIES[cid].name;
+    } catch (e) { }
+    return String(cid || '');
+  }
+
+  /* ---------- 국내 빠른 지출 저장소 (도시별 · localStorage) ---------- */
+  function qdomList(cid) { if (!cid) return []; var a = QDOM[cid]; if (!Array.isArray(a)) return []; return a.filter(function (e) { return e && e.id; }); }
+  function qdomClean(e) {
+    if (!e || !e.id) return null;
+    return { id: String(e.id), cat: CAT_MAP[e.cat] ? e.cat : 'other', memo: String(e.memo || '').slice(0, 40), amount: Math.max(0, Math.round(num(e.amount))), ts: String(e.ts || '') };
+  }
+  function qdomPersist() { try { localStorage.setItem(QDOM_KEY, JSON.stringify(QDOM)); } catch (e) { } }
+  function qdomTotal(cid) { return qdomList(cid).reduce(function (s, e) { return s + Math.max(0, Math.round(num(e.amount))); }, 0); }
+  function qdomCats(cid) {
+    var out = { transport: 0, stay: 0, food: 0, admission: 0, local: 0 };
+    qdomList(cid).forEach(function (e) { var k = DOM_MAP[e.cat] || 'local'; out[k] += Math.max(0, Math.round(num(e.amount))); });
+    return out;
+  }
+  function qdomAdd(cid, rec) { if (!cid) return null; var c = qdomClean(rec); if (!c) return null; QDOM[cid] = qdomList(cid).concat([c]); qdomPersist(); return c; }
+  function qdomDel(cid, id) {
+    if (!cid) return false;
+    var a = qdomList(cid); var b = a.filter(function (e) { return e.id !== id; });
+    if (b.length === a.length) return false;
+    if (b.length) QDOM[cid] = b; else delete QDOM[cid];
+    qdomPersist(); return true;
+  }
+  function qdomSnapshot(cid) { var a = qdomList(cid).map(qdomClean).filter(Boolean); return a.length ? a : null; }
+  function qdomRestore(cid, data) {
+    if (!cid) return;
+    var a = Array.isArray(data) ? data.map(qdomClean).filter(Boolean) : [];
+    if (a.length) QDOM[cid] = a; else delete QDOM[cid];
+    qdomPersist();
+  }
+  function qdomClearAll() { Object.keys(QDOM).forEach(function (k) { delete QDOM[k]; }); qdomPersist(); }
+
+  /* ---------- 국내 실제 지출 합산 (직접 입력 + 빠른 기록) ---------- */
+  function domManualCats(cid) {
+    try { return (window.__pt77 && window.__pt77.dom && window.__pt77.dom.actual) ? (window.__pt77.dom.actual(cid) || {}) : {}; } catch (e) { return {}; }
+  }
+  function domManualTotal(cid) {
+    try { return Math.max(0, Math.round(num(window.__pt77 && window.__pt77.dom && window.__pt77.dom.total ? window.__pt77.dom.total(cid) : 0))); } catch (e) { return 0; }
+  }
+  function domTripCityIds() {
+    try { if (typeof SEGMENTS !== 'undefined' && SEGMENTS && SEGMENTS.length > 1) return SEGMENTS.map(function (s) { return s.cityId; }); } catch (e) { }
+    try { if (typeof CITY !== 'undefined' && CITY && CITY.id) return [CITY.id]; } catch (e) { }
+    return [];
+  }
+  /* 다도시면 모든 구간 합산, 단도시면 그 도시 — 9 경비 KPI·리포트와 같은 기준 */
+  function domCombinedCats(cid) {
+    var out = { transport: 0, stay: 0, food: 0, admission: 0, local: 0 };
+    var ids = domTripCityIds();
+    if (!ids.length && cid) ids = [cid];
+    ids.forEach(function (id) {
+      if (!id) return;
+      var m = domManualCats(id), q = qdomCats(id);
+      DOM_KEYS.forEach(function (k) { out[k] += Math.max(0, Math.round(num(m[k]))) + Math.max(0, Math.round(num(q[k]))); });
+    });
+    return out;
+  }
+  function domCombinedTotal(cid) { var c = domCombinedCats(cid); return DOM_KEYS.reduce(function (s, k) { return s + c[k]; }, 0); }
+  function domTripRecords() {
+    var ids = domTripCityIds(); var out = [];
+    ids.forEach(function (id) {
+      var segName = segNameOf(id);
+      qdomList(id).forEach(function (e, i) { out.push({ cid: id, segName: segName, e: e, i: i }); });
+    });
+    out.sort(function (a, b) { var ta = a.e.ts || '', tb = b.e.ts || ''; if (ta !== tb) return ta < tb ? 1 : -1; return (b.i - a.i); });
+    return out;
+  }
+  function domSummary() {
+    var cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
+    var budget = 0; try { budget = Math.max(0, Math.round(num(budgetOf()))); } catch (e) { }
+    var ids = domTripCityIds();
+    var manual = 0, quick = 0, count = 0;
+    ids.forEach(function (id) { manual += domManualTotal(id); quick += qdomTotal(id); count += qdomList(id).length; });
+    var people = 0; try { people = Math.max(0, Math.round(num(calcState.people))); } catch (e) { }
+    if (!people) { try { people = Math.max(0, Math.round(num(window.__cost && window.__cost.n))); } catch (e) { } }
+    return { mode: 'dom', cid: cid, budget: budget, manual: manual, quick: quick, actual: manual + quick, count: count, people: people, n: Math.max(1, people), multi: ids.length > 1, cur: 'KRW' };
+  }
+  function domActSumLine(cid) {
+    var manual = domManualTotal(cid), quick = qdomTotal(cid), combined = manual + quick;
+    var n = Math.max(1, Math.round(num((window.__cost && window.__cost.n) || 0) || num(calcState.people) || 1));
+    var multi = domTripCityIds().length > 1;
+    if (multi) {
+      var tripTotal = domCombinedTotal(cid);
+      return '이 구간 직접 입력 합계 <b>' + won(manual) + '</b> · 💸 빠른 기록 <b>' + won(quick) + '</b> — 다도시 전체 실제 지출 <b>' + won(tripTotal) + '</b>' + (tripTotal > 0 ? ' · 1인당 ' + won(Math.round(tripTotal / n)) + ' (' + n + '명 기준)' : '') + ' — 위 5개 KPI·리포트에 즉시 반영됩니다.';
+    }
+    return '직접 입력 합계 <b>' + won(manual) + '</b>' + (quick > 0 ? ' + 💸 빠른 기록 <b>' + won(quick) + '</b> = 실제 지출 <b>' + won(combined) + '</b>' : '') + (combined > 0 ? ' · 1인당 ' + won(Math.round(combined / n)) + ' (' + n + '명 기준)' : '') + ' — 입력하면 위 5개 KPI·리포트에 즉시 반영됩니다.';
+  }
+
+  /* ---------- 해외 빠른 지출 저장소 (V49.quickExp · 9 경비 환율 그대로) ---------- */
+  function ovList() { try { return (typeof V49 !== 'undefined' && V49 && Array.isArray(V49.quickExp)) ? V49.quickExp.filter(function (e) { return e && e.id; }) : []; } catch (e) { return []; } }
+  function ovNormCur(c) { try { return ovNormCode(c); } catch (e) { return String(c || 'KRW').toUpperCase(); } }
+  function ovEntryKrw(e) {
+    var cur = ovNormCur(e && e.cur);
+    var amt = Math.max(0, num(e && e.amount));
+    if (cur === 'KRW' || !cur) return Math.round(amt);
+    try { return Math.max(0, Math.round(num(ovConvert(amt, cur)))); } catch (er) { return 0; }
+  }
+  function ovQuickTotal() { return ovList().reduce(function (s, e) { return s + ovEntryKrw(e); }, 0); }
+  function ovQuickCats() {
+    var out = { transport: 0, stay: 0, food: 0, sight: 0, sim: 0, other: 0 };
+    ovList().forEach(function (e) { var k = OV_MAP[e.cat] || 'other'; out[k] += ovEntryKrw(e); });
+    return out;
+  }
+  function ovManualCats() {
+    var a = (typeof V49 !== 'undefined' && V49 && V49.actual) ? V49.actual : {}; var o = {};
+    try { V49_ACT_CATS.forEach(function (c) { o[c.k] = Math.max(0, Math.round(num(a[c.k]))); }); } catch (e) { }
+    return o;
+  }
+  function ovManualTotal() { var a = ovManualCats(); return Object.keys(a).reduce(function (s, k) { return s + a[k]; }, 0); }
+  function ovSummary() {
+    var budget = 0; try { budget = Math.max(0, Math.round(num(v49TotalBudget()))); } catch (e) { }
+    var people = 1; try { people = Math.max(1, Math.round(num(V49.concept.people) || 1)); } catch (e) { }
+    var manual = ovManualTotal(), quick = ovQuickTotal();
+    return { mode: 'ov', budget: budget, manual: manual, quick: quick, actual: manual + quick, count: ovList().length, people: people, n: people, multi: false, cur: '' };
+  }
+  function currentSummary() { return ovActive() ? ovSummary() : (domActive() ? domSummary() : null); }
+  function leftText(s) {
+    if (!s || !(s.budget > 0)) return '예산 미입력';
+    var left = s.budget - s.actual;
+    if (left < 0) return '남은 예산 ' + wonSigned(left) + ' (예산 초과)';
+    return '남은 예산 ' + won(left);
+  }
+
+  /* ---------- 공통 행 HTML ---------- */
+  function badgeHTML(cat) { var c = CAT_MAP[cat] || CAT_MAP.other; return '<span class="v86-badge v86-c-' + c.k + '">' + c.ic + ' ' + c.l + '</span>'; }
+  function fmtWhen(ts) {
+    try {
+      var d = new Date(ts); if (isNaN(d.getTime())) return '';
+      var p = function (n) { return String(n).padStart(2, '0'); };
+      return p(d.getMonth() + 1) + '/' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+    } catch (e) { return ''; }
+  }
+  function rowHTML(e, o) {
+    o = o || {};
+    var cat = CAT_MAP[e.cat] || CAT_MAP.other;
+    var memo = String(e.memo || '').trim();
+    var scope = o.scope || 'dom';
+    var cur = scope === 'ov' ? ovNormCur(e.cur) : 'KRW';
+    var amtTxt, subTxt, isWarn = false;
+    var when = fmtWhen(e.ts);
+    if (cur === 'KRW' || !cur) {
+      amtTxt = won(e.amount);
+      subTxt = [o.extra || '', when].filter(Boolean).join(' · ');
+    } else {
+      var krw = ovEntryKrw(e);
+      amtTxt = fmtNum(e.amount) + ' ' + cur;
+      if (krw > 0) subTxt = [o.extra || '', '≈ ' + won(krw), when].filter(Boolean).join(' · ');
+      else { subTxt = '환율 미입력 — 9 경비에서 환율 입력' + (when ? ' · ' + when : ''); isWarn = true; }
+    }
+    var delAttr = 'data-v86-del="' + esc(e.id) + '" data-v86-scope="' + scope + '"' + (o.cid ? ' data-v86-cid="' + esc(o.cid) + '"' : '');
+    return '<div class="v86-item" data-v86-id="' + esc(e.id) + '">' +
+      badgeHTML(cat.k) +
+      '<span class="v86-item-mid"><b class="v86-item-memo' + (memo ? '' : ' none') + '">' + (memo ? esc(memo) : '메모 없음') + '</b>' + (subTxt ? '<small class="v86-item-sub' + (isWarn ? ' warn' : '') + '">' + esc(subTxt) + '</small>' : '') + '</span>' +
+      '<span class="v86-item-amt"><b>' + esc(amtTxt) + '</b></span>' +
+      '<button type="button" class="v86-del" ' + delAttr + ' aria-label="' + esc((memo || cat.l) + ' 기록 삭제') + '" title="이 기록 삭제">🗑️</button></div>';
+  }
+
+  /* ---------- 9 경비 · 최종 보고서용 박스 ---------- */
+  function ovQuickBoxHTML() {
+    if (!ovActive()) return '';
+    var arr = ovList().slice().reverse();
+    var tot = ovQuickTotal();
+    var h = '<div class="v86-stepbox" id="v86OvQuickBox">' +
+      '<div class="v86-stephead"><b>💸 실제 지출 기록 (' + arr.length + '건)</b> <span>합계 <b>' + won(tot) + '</b> — 위 「실제 지출」에 합산되어 5개 KPI·리포트·최종 보고서에 1원 단위로 반영됩니다.</span>' +
+      '<button type="button" class="v86-openbtn" data-v86-open="1">＋ 빠른 지출 기록</button></div>';
+    if (!arr.length) h += '<p class="v86-empty">아직 빠른 지출 기록이 없습니다 — 화면 왼쪽 아래 <b>💸 지출</b> 버튼으로 금액·카테고리·메모만 입력하면 여기에 바로 쌓입니다.</p>';
+    else h += '<div class="v86-steplist">' + arr.map(function (e) { return rowHTML(e, { scope: 'ov', extra: '' }); }).join('') + '</div>';
+    return h + '</div>';
+  }
+  function domRenderQuickBox() {
+    var box = document.getElementById('v86DomQuickBox'); if (!box) return;
+    if (isOvMode()) { box.hidden = true; box.innerHTML = ''; return; }
+    var ids = domTripCityIds(); if (!ids.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    var recs = domTripRecords();
+    var tot = recs.reduce(function (s, r) { return s + Math.max(0, Math.round(num(r.e.amount))); }, 0);
+    var multi = ids.length > 1;
+    var h = '<div class="v86-stepbox" id="v86DomQuickBoxIn"><div class="v86-stephead"><b>💸 실제 지출 기록 (' + recs.length + '건)</b> <span>합계 <b>' + won(tot) + '</b>' + (multi ? ' (다도시 전체 구간)' : '') + ' — 위 🧾 실제 지출 입력과 합산되어 5개 KPI·리포트·최종 보고서에 1원 단위로 반영됩니다.</span>' +
+      '<button type="button" class="v86-openbtn" data-v86-open="1">＋ 빠른 지출 기록</button></div>';
+    if (!recs.length) h += '<p class="v86-empty">아직 빠른 지출 기록이 없습니다 — 화면 왼쪽 아래 <b>💸 지출</b> 버튼으로 금액·카테고리·메모만 입력하면 여기에 바로 쌓입니다.</p>';
+    else h += '<div class="v86-steplist">' + recs.map(function (r) { return rowHTML(r.e, { scope: 'dom', cid: r.cid, extra: multi ? r.segName : '' }); }).join('') + '</div>';
+    box.innerHTML = h + '</div>';
+  }
+  function domQuickReportHTML(opts) {
+    opts = opts || {};
+    var ids = domTripCityIds(); if (!ids.length) return '';
+    var multi = ids.length > 1;
+    var recs = domTripRecords();
+    var manual = 0, quick = 0;
+    ids.forEach(function (id) { manual += domManualTotal(id); quick += qdomTotal(id); });
+    var actual = manual + quick;
+    var budget = 0; try { budget = Math.max(0, Math.round(num(budgetOf()))); } catch (e) { }
+    var people = 0; try { people = Math.max(0, Math.round(num(calcState.people))); } catch (e) { }
+    if (!people) { try { people = Math.max(0, Math.round(num(window.__cost && window.__cost.n))); } catch (e) { } }
+    var n = Math.max(1, people);
+    var left = budget > 0 ? budget - actual : null;
+    var over = left !== null && left < 0;
+    var h = '<div class="rp-sec v86-rp-exp" id="rpQuickExp" data-v86-rp="dom">' +
+      '<h4>💸 실제 지출 기록 (' + recs.length + '건) <span class="v86-rp-sum">합계 ' + won(quick) + '</span></h4>' +
+      '<dl class="rp-kv">' +
+      '<dt>실제 지출 합계</dt><dd><b>' + won(actual) + '</b> <span class="v86-rp-sub">(직접 입력 ' + won(manual) + ' + 빠른 기록 ' + won(quick) + ')</span>' + (people > 0 ? ' · 1인당 ' + won(Math.round(actual / n)) : ' · 인원 미선택') + '</dd>' +
+      '<dt>' + (over ? '남은 예산 (초과)' : '남은 예산 (실제 기준)') + '</dt><dd class="' + (left === null ? '' : (over ? 'neg' : 'pos')) + '" style="font-weight:900;color:' + (left === null ? 'inherit' : (over ? 'var(--pt50-fg-c0392b)' : 'var(--pt50-fg-1f8a5b)')) + '">' + (left === null ? '— (총 예산 미입력)' : (over ? wonSigned(left) : won(left) + ' · 1인당 ' + won(Math.round(left / n)))) + '</dd>' +
+      '</dl>';
+    if (recs.length) h += '<ul class="v86-rp-list" id="rpQuickExpList">' + recs.map(function (r) {
+      var cat = CAT_MAP[r.e.cat] || CAT_MAP.other;
+      var memo = String(r.e.memo || '').trim();
+      var when = fmtWhen(r.e.ts);
+      return '<li data-v86-rp-id="' + esc(r.e.id) + '">' + badgeHTML(cat.k) + ' ' + (memo ? '<b>' + esc(memo) + '</b>' : '<span class="v86-item-memo none">메모 없음</span>') + ' · ' + won(r.e.amount) + (multi ? ' <small>[' + esc(r.segName) + ']</small>' : '') + (when ? ' <small>' + esc(when) + '</small>' : '') + '</li>';
+    }).join('') + '</ul>';
+    else h += '<p class="v86-rp-empty">아직 빠른 지출 기록이 없습니다' + (actual > 0 ? ' — 직접 입력한 실제 지출 ' + won(manual) + '만 반영되어 있습니다.' : ' — 화면 왼쪽 아래 💸 지출 버튼으로 기록하면 여기에 그대로 표시됩니다.') + '</p>';
+    return h + '</div>';
+  }
+  function ovQuickReportHTML(ns) {
+    var arr = ovList().slice().reverse();
+    var tot = ovQuickTotal();
+    var manual = ovManualTotal();
+    var h = '<div class="v86-rp-quick" id="' + esc(ns || 'v49') + 'QuickExp" data-v86-rp="ov">' +
+      '<h5>💸 실제 지출 기록 (' + arr.length + '건) — 합계 ' + won(tot) + '</h5>' +
+      '<p class="v86-rp-sub">실제 지출 합계 ' + won(manual + tot) + ' = 직접 입력 ' + won(manual) + ' + 빠른 기록 ' + won(tot) + ' — 위 실제 지출·카테고리 표에 1원 단위로 합산되어 있습니다.</p>';
+    if (arr.length) h += '<ul class="v86-rp-list">' + arr.map(function (e) {
+      var cat = CAT_MAP[e.cat] || CAT_MAP.other;
+      var memo = String(e.memo || '').trim();
+      var cur = ovNormCur(e.cur);
+      var krw = ovEntryKrw(e);
+      var amtTxt = (cur === 'KRW' || !cur) ? won(e.amount) : (fmtNum(e.amount) + ' ' + cur + ' ' + (krw > 0 ? '≈ ' + won(krw) : '(환율 미입력)'));
+      var when = fmtWhen(e.ts);
+      return '<li data-v86-rp-id="' + esc(e.id) + '">' + badgeHTML(cat.k) + ' ' + (memo ? '<b>' + esc(memo) + '</b>' : '<span class="v86-item-memo none">메모 없음</span>') + ' · ' + esc(amtTxt) + (when ? ' <small>' + esc(when) + '</small>' : '') + '</li>';
+    }).join('') + '</ul>';
+    else h += '<p class="v86-rp-empty">빠른 지출 기록 없음</p>';
+    return h + '</div>';
+  }
+  function domReportInfo() {
+    var ids = domTripCityIds(); if (!ids.length) return null;
+    var recs = domTripRecords(); var manual = 0, quick = 0;
+    ids.forEach(function (id) { manual += domManualTotal(id); quick += qdomTotal(id); });
+    var budget = 0; try { budget = Math.max(0, Math.round(num(budgetOf()))); } catch (e) { }
+    return { actualTotal: manual + quick, actualManual: manual, quickTotal: quick, quickCount: recs.length, actualLeft: budget > 0 ? budget - (manual + quick) : null };
+  }
+
+  /* ---------- 빠른 지출 모달 ---------- */
+  function parseAmt(raw, code) {
+    var s = String(raw || '').replace(/,/g, '').trim();
+    if (!s) return NaN;
+    if (ovNormCur(code) === 'KRW') { if (!/^\d+$/.test(s)) return NaN; return Math.round(Number(s)); }
+    if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+    var n = Number(s); return isFinite(n) ? n : NaN;
+  }
+  function curInfo() {
+    var ov = ovActive();
+    if (!ov) return { code: 'KRW', rate: 0, unit: 1, ov: false };
+    var sel = document.getElementById('v86QmCur');
+    var meta = ovMeta();
+    var code = ovNormCur((sel && sel.value) ? sel.value : (MODAL_ST.cur || (meta ? (meta.cur || 'KRW') : 'KRW')));
+    var rate = 0; try { rate = num(ovRate(code)); } catch (e) { }
+    var unit = 1; try { unit = ovUnit(code); } catch (e) { }
+    return { code: code, rate: rate, unit: unit, ov: true };
+  }
+  function fillCurSelect() {
+    var sel = document.getElementById('v86QmCur'); if (!sel) return;
+    if (!ovActive()) { sel.hidden = true; sel.innerHTML = '<option value="KRW">원화 KRW</option>'; sel.value = 'KRW'; sel.disabled = true; return; }
+    sel.disabled = false;
+    var meta = ovMeta(); var destCur = meta ? ovNormCur(meta.cur || 'KRW') : 'KRW';
+    var codes = ['KRW'];
+    function push(c) { c = ovNormCur(c); if (c && c !== 'KRW' && codes.indexOf(c) < 0) codes.push(c); }
+    if (destCur !== 'KRW') push(destCur);
+    /* 현지 통화 + 이미 환율이 입력된 통화만 (환율 없는 통화로 목록이 어지럽지 않게) */
+    var hasRate = function (c) { try { return num(ovRate(c)) > 0; } catch (e0) { return false; } };
+    try { (v49RateCurOptions() || []).forEach(function (c) { c = ovNormCur(c); if (c === destCur || hasRate(c)) push(c); }); } catch (e) { }
+    try { Object.keys((typeof OV !== 'undefined' && OV && OV.rates) || {}).forEach(function (c) { if (hasRate(c)) push(c); }); } catch (e2) { }
+    var want = MODAL_ST.cur && codes.indexOf(MODAL_ST.cur) >= 0 ? MODAL_ST.cur : destCur;
+    sel.hidden = false;
+    sel.innerHTML = codes.map(function (c) {
+      var r = 0; try { r = num(ovRate(c)); } catch (e) { }
+      var lbl = (c === 'KRW') ? '원화 KRW' : ((c === destCur ? '현지통화 ' : '') + c + (r > 0 ? '' : ' · 환율 미입력'));
+      return '<option value="' + esc(c) + '">' + esc(lbl) + '</option>';
+    }).join('');
+    sel.value = want;
+    MODAL_ST.cur = want;
+  }
+  function updatePreview() {
+    var box = document.getElementById('v86QmPreview'); if (!box) return;
+    var inp = document.getElementById('v86QmAmt');
+    var raw = inp ? String(inp.value || '').trim() : '';
+    var ci = curInfo();
+    if (!raw) {
+      box.className = 'v86-preview';
+      box.textContent = ci.ov ? '금액을 입력하면 원화 환산액(1원 단위)이 바로 표시됩니다.' : '금액을 입력하면 남은 예산에 바로 반영됩니다.';
+      return;
+    }
+    var amt = parseAmt(raw, ci.code);
+    if (!(amt > 0)) { box.className = 'v86-preview warn'; box.textContent = '⚠️ 금액은 숫자로 입력해 주세요.'; return; }
+    if (!ci.ov || ci.code === 'KRW') { box.className = 'v86-preview ok'; box.textContent = '= ' + won(amt) + ' (원화)'; return; }
+    if (!(ci.rate > 0)) {
+      box.className = 'v86-preview warn';
+      box.innerHTML = '⚠️ ' + esc(ci.code) + ' 환율이 없어 원화로 환산할 수 없습니다 — 「9 경비」에서 환율을 먼저 입력해 주세요. <button type="button" class="v86-gorate" data-v86-gorate="1">9 경비에서 환율 입력 →</button>';
+      return;
+    }
+    var krw = 0; try { krw = Math.round(num(ovConvert(amt, ci.code))); } catch (e) { }
+    box.className = 'v86-preview ok';
+    box.innerHTML = '≈ <b>' + won(krw) + '</b> <small>(' + (ci.unit === 100 ? '100' : '1') + esc(ci.code) + ' = ' + fmtRate(ci.rate) + '원 · 1원 단위 반올림)</small>';
+  }
+  function summaryHTML(s) {
+    var left = s.budget > 0 ? s.budget - s.actual : null;
+    var per = (left !== null && s.n > 0) ? Math.round(left / s.n) : null;
+    var over = left !== null && left < 0;
+    var leftTxt = left === null ? '—' : (over ? wonSigned(left) : won(left));
+    var perTxt = per === null ? '—' : (per < 0 ? wonSigned(per) : won(per));
+    var peopleNote = left === null ? '총 예산 − 실제 지출' : (s.people > 0 ? s.people + '명 기준' : '인원 미선택 — 1명 기준');
+    return '' +
+      '<div class="v86-scell"><span class="k">설정한 예산</span><b class="v" id="v86SumBudget">' + (s.budget > 0 ? won(s.budget) : '미입력') + '</b><small>' + (s.mode === 'ov' ? '여행 컨셉 · 총 예산' : '9 경비 총 여행 예산') + '</small></div>' +
+      '<div class="v86-scell"><span class="k">현재까지 지출</span><b class="v" id="v86SumActual">' + won(s.actual) + '</b><small>실제 입력 ' + won(s.manual) + ' + 빠른 기록 ' + won(s.quick) + ' · ' + s.count + '건</small></div>' +
+      '<div class="v86-scell' + (over ? ' is-over' : '') + '"><span class="k">남은 예산</span><b class="v ' + (left === null ? '' : (over ? 'neg' : 'pos')) + '" id="v86SumLeft">' + leftTxt + '</b><small>' + (over ? '⚠️ 예산 초과' : '예산 − 지출') + '</small></div>' +
+      '<div class="v86-scell' + (per !== null && per < 0 ? ' is-over' : '') + '"><span class="k">1인당 남은 금액</span><b class="v ' + (per === null ? '' : (per < 0 ? 'neg' : 'pos')) + '" id="v86SumPer">' + perTxt + '</b><small>' + peopleNote + '</small></div>';
+  }
+  function setMsg(text, cls) { var m = document.getElementById('v86QmMsg'); if (m) { m.textContent = text || ''; m.className = 'v86-msg' + (cls ? ' ' + cls : ''); } }
+  function renderModal() {
+    var s = currentSummary(); if (!s) return;
+    var sum = document.getElementById('v86QmSum'); if (sum) sum.innerHTML = summaryHTML(s);
+    fillCurSelect();
+    var chips = document.getElementById('v86QmCats');
+    if (chips) chips.innerHTML = CATS.map(function (c) {
+      return '<button type="button" class="v86-chip' + (MODAL_ST.cat === c.k ? ' on' : '') + '" data-v86-cat="' + c.k + '" aria-pressed="' + (MODAL_ST.cat === c.k) + '">' + c.ic + ' ' + c.l + '</button>';
+    }).join('');
+    var list = document.getElementById('v86QmList'), cnt = document.getElementById('v86QmCount');
+    var rows = [];
+    if (s.mode === 'ov') rows = ovList().slice().reverse().map(function (e) { return rowHTML(e, { scope: 'ov', extra: '' }); });
+    else rows = domTripRecords().map(function (r) { return rowHTML(r.e, { scope: 'dom', cid: r.cid, extra: s.multi ? r.segName : '' }); });
+    if (cnt) cnt.textContent = rows.length + '건 · 합계 ' + won(s.quick) + (s.mode === 'dom' && s.multi ? ' · 새 기록은 ' + segNameOf(s.cid) + ' 구간에 추가' : '');
+    if (list) list.innerHTML = rows.length ? rows.join('') : '<p class="v86-empty">아직 기록한 지출이 없어요 — 위에서 금액·카테고리·메모를 넣고 「＋ 기록 추가」를 누르면 바로 남은 예산에 반영됩니다.</p>';
+    updatePreview();
+  }
+  function openModal() {
+    if (!(ovActive() || domActive())) return false;
+    var modal = document.getElementById('v86QuickModal'); if (!modal) return false;
+    MODAL_ST.cat = 'food'; MODAL_ST.cur = ''; MODAL_ST.open = true;
+    var meta = ovMeta();
+    if (ovActive()) MODAL_ST.cur = (meta && ovNormCur(meta.cur) !== 'KRW') ? ovNormCur(meta.cur) : 'KRW';
+    var amt = document.getElementById('v86QmAmt'), memo = document.getElementById('v86QmMemo');
+    if (amt) amt.value = ''; if (memo) memo.value = '';
+    setMsg('', '');
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+    renderModal();
+    window.__v86Modal = { open: true, mode: ovActive() ? 'ov' : 'dom' };
+    setTimeout(function () { var a = document.getElementById('v86QmAmt'); if (a) { try { a.focus(); } catch (e) { } } }, 60);
+    return true;
+  }
+  function closeModal() {
+    var modal = document.getElementById('v86QuickModal'); if (!modal || modal.hidden) return;
+    modal.hidden = true;
+    if (document.body.style.overflow === 'hidden') document.body.style.overflow = '';
+    window.__v86Modal = null;
+  }
+  function refreshAfterChange(mode) {
+    try {
+      if (mode === 'dom') {
+        if (typeof window.updateBudget === 'function') window.updateBudget(window.__cost || null);
+        try { domRenderQuickBox(); } catch (e0) { }
+        var rm = document.getElementById('reportModal');
+        if (rm && !rm.hidden && typeof window.renderReport === 'function') window.renderReport();
+      } else {
+        try { var b = document.getElementById('v49Step7Calc'); if (b && typeof V49 !== 'undefined' && V49.step === 9) b.innerHTML = v49Step7CalcHTML(); } catch (e1) { }
+        try { var qb = document.getElementById('v49QuickExpBox'); if (qb) qb.innerHTML = ovQuickBoxHTML(); } catch (e2) { }
+        try { if (typeof window.v49UpdateCostReport === 'function') window.v49UpdateCostReport(); } catch (e3) { }
+        try { var vrm = document.getElementById('v49ReportModal'); if (vrm && !vrm.hidden) { var rb = document.getElementById('v49ReportBody'); if (rb) rb.innerHTML = v49ReportHTML(); } } catch (e4) { }
+      }
+    } catch (e) { }
+    syncFab();
+  }
+  function addRecord() {
+    var amtEl = document.getElementById('v86QmAmt'), memoEl = document.getElementById('v86QmMemo');
+    var raw = amtEl ? String(amtEl.value || '') : '';
+    var ci = curInfo();
+    var amt = parseAmt(raw, ci.code);
+    if (!(amt > 0)) { setMsg('⚠️ 금액을 숫자로 입력해 주세요.', 'warn'); if (amtEl) { try { amtEl.focus(); } catch (e) { } } return false; }
+    var memo = String((memoEl && memoEl.value) || '').trim().slice(0, 40);
+    var ts = new Date().toISOString();
+    if (ovActive()) {
+      if (ci.code !== 'KRW' && !(ci.rate > 0)) { setMsg('⚠️ ' + ci.code + ' 환율이 없어 원화로 환산할 수 없습니다 — 「9 경비」에서 환율을 먼저 입력해 주세요.', 'warn'); return false; }
+      var rec = { id: newId(), cat: MODAL_ST.cat, memo: memo, cur: ci.code, amount: amt, ts: ts };
+      V49.quickExp = ovList().concat([rec]);
+      try { v49Persist(); } catch (e) { }
+      try { v49AfterStateChange(); } catch (e2) { }
+      refreshAfterChange('ov');
+      var krw = ovEntryKrw(rec);
+      if (amtEl) amtEl.value = ''; if (memoEl) memoEl.value = '';
+      renderModal();
+      setMsg('✅ ' + (ci.code === 'KRW' ? won(amt) : (fmtNum(amt) + ' ' + ci.code + ' ≈ ' + won(krw))) + ' 기록 — ' + leftText(ovSummary()), 'ok');
+      return true;
+    }
+    if (domActive()) {
+      var cid = CITY.id;
+      var rec2 = { id: newId(), cat: MODAL_ST.cat, memo: memo, amount: Math.round(amt), ts: ts };
+      qdomAdd(cid, rec2);
+      refreshAfterChange('dom');
+      if (amtEl) amtEl.value = ''; if (memoEl) memoEl.value = '';
+      renderModal();
+      setMsg('✅ ' + won(rec2.amount) + ' 기록 — ' + leftText(domSummary()), 'ok');
+      return true;
+    }
+    return false;
+  }
+  function delRecord(id, scope, cid) {
+    if (!id) return false;
+    if (scope === 'ov') {
+      if (typeof V49 === 'undefined' || !V49 || !Array.isArray(V49.quickExp)) return false;
+      var before = V49.quickExp.length;
+      V49.quickExp = V49.quickExp.filter(function (e) { return e && e.id !== id; });
+      if (V49.quickExp.length === before) return false;
+      try { v49Persist(); } catch (e) { }
+      try { v49AfterStateChange(); } catch (e2) { }
+      refreshAfterChange('ov');
+      if (MODAL_ST.open) { renderModal(); setMsg('🗑️ 삭제 — ' + leftText(ovSummary()), 'ok'); }
+      else { try { showToast('🗑️ 지출 기록을 삭제했습니다 — ' + leftText(ovSummary())); } catch (e3) { } }
+      return true;
+    }
+    var c = cid || ((typeof CITY !== 'undefined' && CITY) ? CITY.id : '');
+    if (!qdomDel(c, id)) return false;
+    refreshAfterChange('dom');
+    if (MODAL_ST.open) { renderModal(); setMsg('🗑️ 삭제 — ' + leftText(domSummary()), 'ok'); }
+    else { try { showToast('🗑️ 지출 기록을 삭제했습니다 — ' + leftText(domSummary())); } catch (e4) { } }
+    return true;
+  }
+  function goRate() {
+    closeModal();
+    if (ovActive() && typeof v49GoStep === 'function') {
+      try { v49GoStep(9); } catch (e) { }
+      setTimeout(function () {
+        try {
+          var p = document.getElementById('v49RatePanel'); if (p && p.scrollIntoView) p.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          var r = document.getElementById('v49Rate'); if (r) { r.focus(); try { r.select(); } catch (e2) { } }
+        } catch (e3) { }
+      }, 160);
+    }
+  }
+
+  /* ---------- FAB ---------- */
+  function fabVisible() { return ovActive() || domActive(); }
+  function syncFab() {
+    var b = document.getElementById('v86Fab'); if (!b) return;
+    var on = fabVisible();
+    b.hidden = !on;
+    b.setAttribute('aria-hidden', on ? 'false' : 'true');
+  }
+
+  /* ---------- 이벤트 ---------- */
+  document.addEventListener('click', function (e) {
+    var t = e.target && e.target.closest ? e.target : null; if (!t) return;
+    if (t.closest('#v86Fab')) { e.preventDefault(); openModal(); return; }
+    if (t.closest('#v86QmClose') || t.closest('[data-v86-close]')) { e.preventDefault(); closeModal(); return; }
+    if (t.closest('#v86QmAdd')) { e.preventDefault(); addRecord(); return; }
+    var chip = t.closest('[data-v86-cat]');
+    if (chip) {
+      e.preventDefault();
+      var ck = chip.getAttribute('data-v86-cat'); if (CAT_MAP[ck]) { MODAL_ST.cat = ck; renderModal(); }
+      return;
+    }
+    if (t.closest('[data-v86-gorate]')) { e.preventDefault(); goRate(); return; }
+    if (t.closest('[data-v86-open]')) { e.preventDefault(); openModal(); return; }
+    var del = t.closest('[data-v86-del]');
+    if (del) {
+      e.preventDefault();
+      delRecord(del.getAttribute('data-v86-del'), del.getAttribute('data-v86-scope') || 'dom', del.getAttribute('data-v86-cid') || '');
+      return;
+    }
+  });
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.id) return;
+    if (t.id === 'v86QmAmt') { updatePreview(); return; }
+    if (t.id === 'v49Rate') {
+      clearTimeout(window.__v86RateT);
+      window.__v86RateT = setTimeout(function () { if (ovActive()) refreshAfterChange('ov'); }, 140);
+    }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.id) return;
+    if (t.id === 'v86QmCur') { MODAL_ST.cur = ovNormCur(t.value); updatePreview(); return; }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && MODAL_ST.open) { closeModal(); return; }
+    if (e.key === 'Enter' && MODAL_ST.open) {
+      var t = e.target;
+      if (t && (t.id === 'v86QmAmt' || t.id === 'v86QmMemo')) { e.preventDefault(); addRecord(); }
+    }
+  });
+
+  /* ---------- 기존 함수 훅 ---------- */
+  function hook(name, after) {
+    try {
+      var orig = window[name]; if (typeof orig !== 'function' || orig.__v86) return;
+      var w = function () { var r = orig.apply(this, arguments); try { after(r, arguments); } catch (e) { } return r; };
+      w.__v86 = true; window[name] = w;
+    } catch (e) { }
+  }
+  hook('v49RenderAll', function () { syncFab(); if (MODAL_ST.open) renderModal(); });
+  hook('v54OverseasModeFlag', function () { syncFab(); if (MODAL_ST.open) renderModal(); });
+  hook('applyCity', function () { syncFab(); if (MODAL_ST.open) renderModal(); });
+  hook('updateStartGuide', function () { syncFab(); });
+  hook('resetTripStateCore', function () { qdomClearAll(); try { domRenderQuickBox(); } catch (e) { } syncFab(); });
+  hook('v67ResetAll', function () { syncFab(); if (MODAL_ST.open) renderModal(); });
+  hook('v49AfterStateChange', function () { if (MODAL_ST.open) renderModal(); });
+  /* 저장/불러오기 스냅샷 */
+  hook('tripSnapshot', function (s) {
+    try { if (s && typeof CITY !== 'undefined' && CITY && !isOvMode()) { var q = qdomSnapshot(CITY.id); if (q) s.domQuick = q; } } catch (e) { }
+  });
+  hook('segSnapshotFor', function (s, args) {
+    try { var cityId = args && args[0]; var q = qdomSnapshot(cityId); if (s && q) s.domQuick = q; } catch (e) { }
+  });
+  hook('restoreSegStores', function (r, args) {
+    try { var t = args && args[0]; if (typeof CITY !== 'undefined' && CITY) qdomRestore(CITY.id, t && t.domQuick); } catch (e) { }
+  });
+  hook('loadTrip', function (p, args) {
+    try {
+      var finish = function () {
+        try {
+          if (isOvMode()) { syncFab(); return; }
+          if (!(typeof CITY !== 'undefined' && CITY)) { syncFab(); return; }
+          var id = args && args[0];
+          var arr = (typeof tripStoreRead === 'function') ? tripStoreRead() : [];
+          var t = arr.find(function (x) { return x.id === (id || (typeof currentTripId !== 'undefined' ? currentTripId : '')); });
+          if (t && !(Array.isArray(t.segments) && t.segments.length > 1)) {
+            qdomRestore(CITY.id, t.domQuick);
+            if (typeof window.updateBudget === 'function') window.updateBudget(window.__cost || null);
+            try { domRenderQuickBox(); } catch (e2) { }
+            if (MODAL_ST.open) renderModal();
+          }
+          syncFab();
+        } catch (e) { }
+      };
+      if (p && typeof p.then === 'function') p.then(finish, function () { }); else finish();
+    } catch (e) { }
+  });
+
+  /* ---------- 전역 노출 ---------- */
+  window.v86OvQuickCats = ovQuickCats;
+  window.v86OvQuickTotal = ovQuickTotal;
+  window.v86OvQuickList = ovList;
+  window.v86OvEntryKrw = ovEntryKrw;
+  window.v86OvQuickBoxHTML = ovQuickBoxHTML;
+  window.v86OvQuickReportHTML = ovQuickReportHTML;
+  window.v86DomCombinedCats = domCombinedCats;
+  window.v86DomActSumLine = domActSumLine;
+  window.v86DomRenderQuickBox = domRenderQuickBox;
+  window.v86DomQuickReportHTML = domQuickReportHTML;
+  window.v86DomReportInfo = domReportInfo;
+
+  window.__pt86 = {
+    version: 'v86', fabId: 'v86Fab', modalId: 'v86QuickModal',
+    api: {
+      open: openModal, close: closeModal, add: addRecord, del: delRecord,
+      summary: currentSummary, ov: ovSummary, dom: domSummary,
+      ovQuickCats: ovQuickCats, ovQuickTotal: ovQuickTotal, ovList: ovList, ovEntryKrw: ovEntryKrw,
+      domList: function (cid) { return qdomList(cid || (typeof CITY !== 'undefined' && CITY ? CITY.id : '')); },
+      domTotal: qdomTotal, domCats: qdomCats, domCombinedCats: domCombinedCats, domCombinedTotal: domCombinedTotal,
+      domQuickSnapshot: qdomSnapshot, domQuickRestore: qdomRestore, domTripRecords: domTripRecords,
+      domQuickReportHTML: domQuickReportHTML, ovQuickReportHTML: ovQuickReportHTML,
+      syncFab: syncFab, goRate: goRate
+    }
+  };
+
+  function boot() {
+    syncFab();
+    try { domRenderQuickBox(); } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot, { once: true });
+  else boot();
+  setTimeout(boot, 400);
+  setTimeout(boot, 1200);
+})();
 </script>
 </body>
 </html>
