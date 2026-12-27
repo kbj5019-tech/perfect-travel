@@ -4879,7 +4879,7 @@ function renderAttractions() {
   const list = CITY.attractions.filter(a =>
     (attrState.cat === '전체' || a.cat === attrState.cat) &&
     (attrState.tag === '전체' || a.tag === attrState.tag));
-  $('#attrCount').textContent = `총 ${CITY.attractions.length}곳 · 지금 ${list.length}곳`;
+  $('#attrCount').textContent = CITY.custom ? '🏛 TourAPI 실시간 목록' : `총 ${CITY.attractions.length}곳 · 지금 ${list.length}곳`;
   $('#attrList').innerHTML = list.map(a => {
     const ai = CITY.attractions.indexOf(a);
     return `
@@ -4915,7 +4915,7 @@ function renderAttractions() {
         <a class="btn yt" href="${esc(ytSearchUrl([CITY.name, a.name, '여행']))}" target="_blank" rel="noopener" data-yt="attr:${ai}" title="유튜브에서 ‘${esc(CITY.name)} ${esc(a.name)} 여행’ 검색 (새 탭)">▶ 유튜브 영상</a>
       </div>
     </article>`;
-  }).join('') || `<p class="muted">조건에 맞는 명소가 없습니다.</p>`;
+  }).join('') || (CITY.custom ? `<p class="muted v90-custom-empty">📍 ${esc(CITY.name)}은(는) 직접 등록한 여행지라 기본 관광명소 목록이 없습니다 — 바로 위 <b>🏛 한국관광공사 실시간 조회</b> 목록에서 골라 ＋ 일정에 추가하거나, ✍️ 관광지 직접 입력란에 적어 주세요.</p>` : `<p class="muted">조건에 맞는 명소가 없습니다.</p>`);
 }
 $('#attrCat').addEventListener('click', e => {
   const b = e.target.closest('button[data-value]'); if (!b) return;
@@ -5011,7 +5011,7 @@ function hotMenus(f) {
 }
 function renderFoods() {
   const list = CITY.foods.filter(f => foodState.price === '전체' || priceBucket(f) === foodState.price);
-  $('#foodCount').textContent = `총 ${CITY.foods.length}곳 · 지금 ${list.length}곳`;
+  $('#foodCount').textContent = CITY.custom ? '🏛 TourAPI 실시간 목록' : `총 ${CITY.foods.length}곳 · 지금 ${list.length}곳`;
   $('#foodList').innerHTML = list.map(f => {
     const idx = CITY.foods.indexOf(f);
     const m = f.menus || [];
@@ -5051,7 +5051,7 @@ function renderFoods() {
         <a class="btn yt" href="${esc(ytSearchUrl([CITY.name, f.name, '맛집']))}" target="_blank" rel="noopener" data-yt="food:${idx}" title="유튜브에서 ‘${esc(CITY.name)} ${esc(f.name)} 맛집’ 검색 (새 탭)">▶ 유튜브 영상</a>
       </div>
     </article>`;
-  }).join('') || `<p class="muted">조건에 맞는 식당이 없습니다.</p>`;
+  }).join('') || (CITY.custom ? `<p class="muted v90-custom-empty">📍 ${esc(CITY.name)}은(는) 직접 등록한 여행지라 기본 맛집 목록이 없습니다 — 바로 위 <b>🏛 한국관광공사 실시간 조회</b> 목록에서 골라 ＋ 일정에 추가하거나, ✍️ 식당 직접 입력란에 적어 주세요.</p>` : `<p class="muted">조건에 맞는 식당이 없습니다.</p>`);
 }
 $('#foodPrice').addEventListener('click', e => {
   const b = e.target.closest('button[data-value]'); if (!b) return;
@@ -5186,7 +5186,7 @@ function renderStays() {
         <a class="btn yt" href="${esc(ytSearchUrl([CITY.name, s.name, '후기']))}" target="_blank" rel="noopener" data-yt="stay:${idx}" title="유튜브에서 ‘${esc(CITY.name)} ${esc(s.name)} 후기’ 검색 (새 탭)">▶ 유튜브 영상</a>
       </div>
     </article>`;
-  }).join('') || `<p class="muted">조건에 맞는 숙소가 없습니다.</p>`;
+  }).join('') || (CITY.custom ? `<p class="muted v90-custom-empty">📍 ${esc(CITY.name)}은(는) 직접 등록한 여행지라 기본 숙소 목록이 없습니다 — 바로 위 <b>🏛 한국관광공사 실시간 조회</b> 목록에서 골라 ＋ 일정에 추가하거나, ✍️ 숙소 직접 입력란에 1박 금액을 적어 주세요.</p>` : `<p class="muted">조건에 맞는 숙소가 없습니다.</p>`);
   if (typeof renderStaySearchBar === 'function') renderStaySearchBar();
 }
 $('#stayType').addEventListener('click', e => {
@@ -5238,7 +5238,7 @@ function renderPhotos() {
         <a class="btn yt" href="${esc(ytSearchUrl([CITY.name, p.name, '포토스팟']))}" target="_blank" rel="noopener" data-yt="photo:${idx}" title="유튜브에서 ‘${esc(CITY.name)} ${esc(p.name)} 포토스팟’ 검색 (새 탭)">▶ 유튜브 영상</a>
       </div>
     </article>`;
-  }).join('');
+  }).join('') || (CITY.custom ? `<p class="muted v90-custom-empty">📍 ${esc(CITY.name)}은(는) 직접 등록한 여행지라 기본 사진명소 목록이 없습니다 — 바로 위 <b>🏛 한국관광공사 실시간 조회</b> 목록에서 골라 ＋ 일정에 추가하거나, ✍️ 사진촬영 기타장소 직접 입력란에 적어 주세요.</p>` : '');
 }
 /* =========================================================
    v3 — 사진 갤러리 (숙소 · 사진 명소 공용) + 호버 미리보기
@@ -12148,42 +12148,137 @@ function renderReport() {
   const counts = activePlanCounts();
   const nightsSetR = (rep.nightsSet !== undefined) ? rep.nightsSet : true;
   const peopleSetR = (rep.peopleSet !== undefined) ? rep.peopleSet : (rep.n > 0);
+  const n = Math.max(1, Number(rep.n) || 1);
   const nightsTxt = nightsSetR ? nightsLabel(rep.nights) : '기간 미선택';
   const items = (window.__courseItems || []).filter(i => !i.ex);
   const dayNums = Array.from(new Set(items.map(i => i.day))).sort((a, b) => a - b);
   const itinHTML = dayNums.length ? dayNums.map(d => {
     const list = items.filter(i => i.day === d);
-    return `<div style="margin-top:6px"><b>${rep.days > 1 ? (d + 1) + '일차' : '당일'}</b> — ${list.map(i => (i.tm && i.tm !== '—' ? `<span class="rp-tm" style="color:var(--sky-600);font-weight:900">${esc(i.tm)}</span> ` : '') + esc(i.tt)).join(' → ')}</div>`;
-  }).join('') : '<div class="small muted">8. 일정·코스에서 코스를 만들면 일정 요약이 표시됩니다.</div>';
+    return `<div class="v49-cathead">DAY ${d + 1}</div><ul class="v49-rp-list">` + list.map(i => `<li>${(i.tm && i.tm !== '—') ? `<b>${esc(i.tm)}</b> · ` : ''}${esc(i.tt)}</li>`).join('') + `</ul>`;
+  }).join('') : '<p class="v49-note">아직 일정이 없습니다 — 8. 일정·코스에서 [여행 코스 만들기]를 누르면 일차별 일정이 여기에 표시됩니다.</p>';
   const rows = reportRows(rep);
-  /* v13: 여행 메모는 9. 경비 「📝 여행 메모」에서만 입력하고, 보고서에는 읽기 전용으로 그대로 보여 준다 */
   const memo = (typeof memoReportText === 'function') ? memoReportText(CITY.id) : String(MEMO[CITY.id] || '');
   const memoShow = memo.trim() ? memo : '';
   const tripTitle = (typeof currentTripTitle === 'function') ? currentTripTitle() : (($('#tripTitle') || {}).value || '').trim();
   const tripTitleShow = tripTitle || `${CITY.name} 여행`;
   const dateLine = (typeof tripDateSummary === 'function') ? tripDateSummary() : '';
   $('#rpSub').textContent = `${tripTitleShow} · ${CITY.name} · ${nightsTxt} · ${peopleSetR ? rep.n + '명' : '인원 미선택'} · ${new Date().toLocaleDateString('ko-KR')} 기준`;
+
+  /* ② 확정 여행지 — 도시 기본 정보 (해외 보고서 ②와 같은 dl.v49-kv) */
+  let destKv = `<dt>여행지</dt><dd>${esc((CITY.emoji || '📍') + ' ' + CITY.name)}${CITY.region ? ' — ' + esc(CITY.region) : ''}</dd>`;
+  const dm = (typeof V49_DEST !== 'undefined' && V49_DEST) ? V49_DEST['dom:' + CITY.id] : null;
+  if (CITY.custom) {
+    destKv += `<dt>안내</dt><dd>직접 등록한 여행지입니다 — 기본 내장 자료가 없어 직접 추가·입력한 내용만 보고서에 반영됩니다.</dd>`;
+  } else if (dm) {
+    if (dm.region) destKv += `<dt>권역</dt><dd>${esc(dm.region)}</dd>`;
+    if (dm.styles && dm.styles.length) destKv += `<dt>스타일 태그</dt><dd>${esc(dm.styles.join(' · '))}</dd>`;
+    if (dm.point) destKv += `<dt>핵심 포인트</dt><dd>${esc(dm.point)}</dd>`;
+    if (dm.flight) destKv += `<dt>이동</dt><dd>${esc(dm.flight)}${dm.difficulty ? ' · 난이도 ' + esc(dm.difficulty) : ''}</dd>`;
+    if (dm.months && dm.months.length) { let bm = ''; try { bm = v49BestMonthsTxt(dm); } catch (e) { bm = ''; } if (bm) destKv += `<dt>추천 월</dt><dd>${esc(bm)}</dd>`; }
+    if (dm.tip) destKv += `<dt>팁</dt><dd>${esc(dm.tip)}</dd>`;
+  }
+  if (!CITY.custom && CITY.intro && CITY.intro.lead) destKv += `<dt>소개</dt><dd>${esc(String(CITY.intro.lead).slice(0, 220))}</dd>`;
+
+  /* ④ 여행지 세부 선택 — 체크한 관광명소·맛집·사진명소 */
+  let pickHTML = '<p class="v49-note">선택한 세부 항목이 없습니다.</p>';
+  try {
+    const st = planStore(CITY.id);
+    const nmA = [], nmF = [], nmP = [];
+    Array.from(st.attr).sort((a, b) => a - b).forEach(i => { const ms = (typeof manualBySlot === 'function') ? manualBySlot('attr', i) : null; if (ms) nmA.push(ms.name); else if (CITY.attractions && CITY.attractions[i]) nmA.push(CITY.attractions[i].name); });
+    Array.from(st.food).sort((a, b) => a - b).forEach(i => { const ms = (typeof manualBySlot === 'function') ? manualBySlot('food', i) : null; if (ms) nmF.push(ms.name); else if (CITY.foods && CITY.foods[i]) nmF.push(CITY.foods[i].name); });
+    Array.from(st.photo).sort((a, b) => a - b).forEach(i => { const ms = (typeof manualBySlot === 'function') ? manualBySlot('photo', i) : null; if (ms) nmP.push(ms.name); else if (CITY.photos && CITY.photos[i]) nmP.push(CITY.photos[i].name); });
+    if (nmA.length || nmF.length || nmP.length) {
+      pickHTML = '<ul class="v49-rp-list">' +
+        `<li><b>관광명소 (${nmA.length})</b> — ${esc(nmA.join(', ') || '—')}</li>` +
+        `<li><b>맛집 (${nmF.length})</b> — ${esc(nmF.join(', ') || '—')}</li>` +
+        `<li><b>사진명소 (${nmP.length})</b> — ${esc(nmP.join(', ') || '—')}</li>` + '</ul>';
+    }
+  } catch (e) { }
+
+  /* ⑥ 준비물 체크리스트 (v67 맞춤 준비물) */
+  let prepHTML = '';
+  try {
+    const plist = (typeof v67PrepList === 'function') ? v67PrepList() : [];
+    const pdone = plist.filter(x => x.done).length, ptot = plist.length;
+    const ppct = ptot ? Math.round(pdone / ptot * 100) : 0;
+    const pcat = (typeof V49_CHECK_CATS !== 'undefined') ? V49_CHECK_CATS : [{ k: 'book', l: '출발 전 예약·확인' }, { k: 'doc', l: '서류·결제' }, { k: 'pack', l: '챙길 것' }];
+    const catLi = pcat.map(cat => {
+      const arr = plist.filter(x => (x.cat || 'pack') === cat.k);
+      const dn = arr.filter(x => x.done).map(x => esc(x.text));
+      const d = arr.filter(x => x.done).length;
+      return '<li><b>' + esc(cat.l) + '</b> ' + d + '/' + arr.length + ' 완료' + (dn.length ? ' — ' + dn.join(', ') : '') + '</li>';
+    }).join('');
+    prepHTML = '<div class="v49-rp-sec" data-rp-sec="prep"><h4>⑥ 준비물 체크리스트 — ' + pdone + ' / ' + ptot + ' 완료 (' + ppct + '%)</h4>' +
+      '<div class="v49-prog"><span class="v49-progbar"><i style="width:' + ppct + '%"></i></span><span class="v49-progtx">' + ppct + '%</span></div>' +
+      '<ul class="v49-rp-list">' + catLi + '</ul></div>';
+  } catch (e) { }
+
+  /* ⑦ 예산 · 실제 지출 정산 — 해외 보고서처럼 6 KPI + 카테고리 표 */
+  const g = rep.groups || {};
+  const actInfo = (typeof window.v86DomReportInfo === 'function') ? window.v86DomReportInfo() : null;
+  const actCats = (typeof window.v86DomCombinedCats === 'function') ? window.v86DomCombinedCats(CITY.id) : { transport: 0, stay: 0, food: 0, admission: 0, local: 0 };
+  const actTot = actInfo ? Math.max(0, Math.round(Number(actInfo.actualTotal) || 0)) : 0;
+  const actOn = actTot > 0;
+  const perEst = peopleSetR ? Math.round(rep.total / n) : null;
+  const perAct = (actOn && peopleSetR) ? Math.round(actTot / n) : null;
+  const actLeft = budget ? budget - actTot : null;
+  const catDefs = [
+    { k: 'transport', l: '교통', eg: ['transport'] }, { k: 'stay', l: '숙박', eg: ['stay'] }, { k: 'food', l: '식비', eg: ['food'] },
+    { k: 'admission', l: '입장료·액티비티', eg: ['admission'] }, { k: 'local', l: '현지 이동·기타', eg: ['local', 'misc'] }
+  ];
+  const catRows = catDefs.map(cd => {
+    let e = 0; cd.eg.forEach(k => { e += Math.max(0, Math.round(Number(g[k]) || 0)); });
+    const av = actOn ? Math.max(0, Math.round(Number(actCats[cd.k]) || 0)) : 0;
+    return '<tr><td>' + esc(cd.l) + '</td><td class="num">' + won(e) + '</td><td class="num">' + (actOn && av > 0 ? won(av) : '—') + '</td></tr>';
+  }).join('');
+  const catTable = '<div style="overflow-x:auto;min-width:0"><table class="v49-cat-table" id="rpCatTable"><thead><tr><th>카테고리</th><th class="num">예상</th><th class="num">실제</th></tr></thead><tbody>' + catRows +
+    '<tr class="total"><td>합계</td><td class="num">' + won(rep.total) + '</td><td class="num">' + (actOn ? won(actTot) : '—') + '</td></tr></tbody></table></div>';
+  const kpiHTML = '<div class="v49-budget-grid">' +
+    '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="rpKpiBudget">' + (budget ? won(budget) : '미입력') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="rpKpiEst">' + won(rep.total) + '</div><div class="s">' + (perEst !== null ? '1인당 ' + won(perEst) : '인원 미선택') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">실제 지출</div><div class="v" id="rpKpiActual">' + (actOn ? won(actTot) : '미입력') + '</div><div class="s">' + (actOn && perAct !== null ? '1인당 ' + won(perAct) : '—') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">남은 예산 (예상 기준)</div><div class="v ' + (budget ? (left >= 0 ? 'pos' : 'neg') : '') + '">' + (budget ? ((left >= 0 ? '' : '초과 ') + won(Math.abs(left))) : '—') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">실제 차액 (총 예산 − 실제)</div><div class="v ' + ((budget && actOn && actLeft !== null) ? (actLeft >= 0 ? 'pos' : 'neg') : '') + '">' + ((budget && actOn) ? ((actLeft >= 0 ? '남음 ' : '초과 ') + won(Math.abs(actLeft))) : '—') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">1인당 예상</div><div class="v">' + (perEst !== null ? won(perEst) : '—') + '</div><div class="s">' + (peopleSetR ? rep.n + '명 기준' : '인원 미선택') + (actOn && perAct !== null ? ' · 실제 1인당 ' + won(perAct) : '') + '</div></div>' +
+    '</div>';
+
+  /* ③ 교통 · 숙소 (해외 보고서 ③과 같은 자리) */
+  const c3lines = [];
+  c3lines.push('🚄 여행 교통수단 (왕복) — ' + esc(rep.transportLabel || '미선택') + (rep.transportNote ? ' (' + esc(rep.transportNote) + ')' : '') + (rep.carLine ? ' · ' + esc(rep.carLine) : ''));
+  c3lines.push('🚌 현지 이동 수단 — ' + esc(rep.localMode || '미선택') + (rep.localNote ? ' (' + esc(rep.localNote) + ')' : ''));
+  rows.filter(r => r.cat === '숙박').forEach(r => { c3lines.push('🏨 ' + esc(r.label || '숙소') + ' — ' + won(r.amt || 0) + (r.note ? ' · ' + esc(r.note) : '')); });
+  if (!rows.some(r => r.cat === '숙박')) c3lines.push('🏨 숙소 — ' + (nightsTxt === '기간 미선택' ? '기간 미선택' : (rep.nights > 0 ? '미선택' : '숙박 없음(당일)')));
+  const c3HTML = '<div class="v49-rp-sec" data-rp-sec="transport"><h4>③ 교통 · 숙소</h4><ul class="v49-rp-list">' + c3lines.map(l => '<li>' + l + '</li>').join('') + '</ul></div>';
+
   body.innerHTML = `
-    <div class="rp-sec">
-      <h4>🧳 여행 개요</h4>
-      <dl class="rp-kv">
+    <div class="rp-sec v49-rp-sec" data-rp-sec="basic">
+      <h4>① 여행 컨셉 · 기본 조건</h4>
+      <dl class="v49-kv">
         <dt>여행 제목</dt><dd><b>${esc(tripTitleShow)}</b></dd>
         <dt>여행 날짜</dt><dd>${dateLine ? esc(dateLine) : '미지정 — ' + nightsTxt}</dd>
         <dt>여행지</dt><dd>${esc(CITY.emoji + ' ' + CITY.name)} (${esc(CITY.region)})</dd>
         <dt>출발지</dt><dd>${origin ? esc(origin.name) + ' → ' + esc(CITY.name) : '미선택'}</dd>
-        <dt>여행 일정</dt><dd>${nightsTxt}${nightsSetR ? ' · ' + rep.days + '일' : ''}</dd>
+        <dt>여행 일정</dt><dd>${nightsTxt}${nightsSetR ? ' · ' + rep.days + '일' : ''} · ${peopleSetR ? rep.n + '명' : '인원 미선택'}</dd>
         <dt>인원수</dt><dd>${peopleSetR ? rep.n + '명' : '미선택'}</dd>
-        <dt>여행 교통수단 (왕복)</dt><dd>${esc(rep.transportLabel)}${rep.carLine ? `<br><span class="small muted" style="font-weight:700">${esc(rep.carLine)}</span>` : ''}</dd>
-        <dt>현지 이동 수단 (현지 구간)</dt><dd>${esc(rep.localMode || '미선택')}${rep.localNote ? ' — ' + esc(rep.localNote) : ''}</dd>
         <dt>선택 코스</dt><dd>관광 ${counts.attr} · 맛집 ${counts.food} · 숙박 ${counts.stay} · 사진명소 ${counts.photo} (총 ${counts.total}곳${counts.merged ? ` · 관광·사진 중복 통합 ${counts.merged}곳` : ''}${counts.off ? ` · 일정에서 제외 ${counts.off}곳` : ''})</dd>
       </dl>
-      <div class="small" style="margin-top:8px;font-weight:700;color:var(--ink-2)">${itinHTML}</div>
     </div>
+    <div class="v49-rp-sec" data-rp-sec="dest">
+      <h4>② 확정 여행지</h4>
+      <dl class="v49-kv">${destKv}</dl>
+    </div>
+    ${c3HTML}
+    <div class="v49-rp-sec" data-rp-sec="picks">
+      <h4>④ 여행지 세부 선택</h4>
+      ${pickHTML}
+    </div>
+    <div class="v49-rp-sec" data-rp-sec="itin">
+      <h4>⑤ 일차별 일정 (${nightsTxt})</h4>
+      ${itinHTML}
+    </div>
+    ${prepHTML}
     ${(typeof courseActualReportHTML === 'function') ? courseActualReportHTML() : ''}
-
-
-
-    <div class="rp-sec" style="padding-bottom:4px">
+    <div class="v49-rp-sec" data-rp-detail="1">
       <h4>🧾 상세 경비 지출 내역</h4>
       <div class="rp-tablewrap">
         <table class="rp-table">
@@ -12194,12 +12289,13 @@ function renderReport() {
         </table>
       </div>
     </div>
-
-    <div class="rp-total"><span>총 여행 경비</span><span>${won(rep.total)} <span class="small" style="font-weight:800">${peopleSetR ? `/ ${rep.n}명 · 1인당 ${won(rep.perPerson)}` : '/ 인원 미선택'}</span></span></div>
-
-    <div class="rp-sec">
-      <h4>💰 예산 요약</h4>
-      <dl class="rp-kv">
+    <div class="rp-total v49-rp-total"><span>총 여행 경비</span><span>${won(rep.total)} <span class="small" style="font-weight:800">${peopleSetR ? `/ ${rep.n}명 · 1인당 ${won(rep.perPerson)}` : '/ 인원 미선택'}</span></span></div>
+    <div class="rp-sec v49-rp-sec" data-rp-budget="1">
+      <h4>⑦ 💰 예산 요약</h4>
+      ${kpiHTML}
+      <div class="v49-subh">📊 카테고리별 예상 · 실제 지출 정산 <span class="v49-mini-note">1원 단위</span></div>
+      ${catTable}
+      <dl class="v49-kv" style="margin-top:8px">
         <dt>총 예산</dt><dd>${budget ? won(budget) : '미입력'}</dd>
         <dt>총 지출</dt><dd><b>${won(rep.total)}</b>${peopleSetR ? ` (1인당 ${won(rep.perPerson)})` : ' (인원 미선택)'}</dd>
         <dt>${budget && left < 0 ? '모자란 예산' : '남은 예산'}</dt>
@@ -12207,14 +12303,14 @@ function renderReport() {
         <dt>예산 사용률</dt><dd>${pct === null ? '—' : pct + '%'}</dd>
         <dt>1일 평균</dt><dd>${won(Math.round(rep.total / Math.max(1, rep.days)))}</dd>
       </dl>
+      ${(typeof window.v86DomQuickReportHTML === 'function') ? window.v86DomQuickReportHTML() : ''}
     </div>
-    ${(typeof window.v86DomQuickReportHTML === 'function') ? window.v86DomQuickReportHTML() : ''}
-
-    <div class="rp-sec rp-memo-sec">
+    <div class="v49-rp-sec rp-memo-sec">
       <h4>📝 여행 메모</h4>
       <div class="rp-memo-view${memoShow ? '' : ' empty'}" id="rpMemoView" aria-label="여행 메모(읽기 전용)" aria-readonly="true">${memoShow ? esc(memoShow) : '작성된 여행 메모가 없습니다.'}</div>
-      <div class="small muted" style="margin-top:6px;font-weight:700">9. 경비의 📝 여행 메모에 적은 내용과 [+ 메모 추가]로 쌓은 메모가 그대로 표시됩니다. 메모는 보고서에 함께 인쇄됩니다.</div>
-    </div>`;
+      <div class="v49-note" style="margin-top:6px">9. 경비의 📝 여행 메모에 적은 내용과 [+ 메모 추가]로 쌓은 메모가 그대로 표시됩니다. 메모는 보고서에 함께 인쇄됩니다.</div>
+    </div>
+    <p class="v49-note" style="margin:8px 2px 0">완벽한 여행 v90 · 1~9단계 통합 여행 플래너 · ${new Date().toLocaleString('ko-KR')} 기준 · 입력값은 이 브라우저 기기에만 저장됩니다.</p>`;
 }
 function bindReport() {
   const open = $('#reportBtn'), top = $('#reportTop');
@@ -15714,10 +15810,43 @@ function renderReportMulti(rep) {
   $('#rpSub').textContent = `${tripTitleShow} · ${ts.segments.map(x => x.name + '(' + segNightsShort(x.nights) + ')').join(' → ')} · ${nightsTxt} · ${peopleSetR ? n + '명' : '인원 미선택'} · ${new Date().toLocaleDateString('ko-KR')} 기준`;
   const localTxt = SEGMENTS.map((s, i) => `${i + 1}. ${segCityName(s.cityId)}: ${LOCAL_MODE_BY_CITY[s.cityId] || (calcState.transport ? (localModeForTransport(calcState.transport) || '미선택') : '미선택')}`).join(' / ');
   const memoShow = memo.trim();
+  /* v90 — 해외 보고서처럼 6 KPI + 카테고리 표 + 막대 (전체 구간 합산 · 1원 단위) */
+  const __ri86m = (typeof window.v86DomReportInfo === 'function') ? window.v86DomReportInfo() : null;
+  const actTotM = __ri86m ? Math.max(0, Math.round(Number(__ri86m.actualTotal) || 0)) : 0;
+  const actOnM = actTotM > 0;
+  const perEstM = peopleSetR ? Math.round(total / n) : null;
+  const perActM = (actOnM && peopleSetR) ? Math.round(actTotM / n) : null;
+  const actCatsM = (typeof window.v86DomCombinedCats === 'function') ? window.v86DomCombinedCats((typeof CITY !== 'undefined' && CITY) ? CITY.id : '') : { transport: 0, stay: 0, food: 0, admission: 0, local: 0 };
+  const actLeftM = budget ? budget - actTotM : null;
+  const catDefsM = [
+    { k: 'transport', l: '교통', eg: ['transport'] }, { k: 'stay', l: '숙박', eg: ['stay'] }, { k: 'food', l: '식비', eg: ['food'] },
+    { k: 'admission', l: '입장료·액티비티', eg: ['admission'] }, { k: 'local', l: '현지 이동·기타', eg: ['local', 'misc'] }
+  ];
+  const catCatM = cd => { let e = 0; cd.eg.forEach(k => { e += Math.max(0, Math.round(Number(cats[k]) || 0)); }); return e; };
+  const catRowsM = catDefsM.map(cd => {
+    const e = catCatM(cd);
+    const av = actOnM ? Math.max(0, Math.round(Number(actCatsM[cd.k]) || 0)) : 0;
+    return '<tr><td>' + esc(cd.l) + '</td><td class="num">' + won(e) + '</td><td class="num">' + (actOnM && av > 0 ? won(av) : '—') + '</td></tr>';
+  }).join('');
+  const catTableM = '<div style="overflow-x:auto;min-width:0"><table class="v49-cat-table" id="rpCatTable"><thead><tr><th>카테고리</th><th class="num">예상</th><th class="num">실제</th></tr></thead><tbody>' + catRowsM +
+    '<tr class="total"><td>합계</td><td class="num">' + won(total) + '</td><td class="num">' + (actOnM ? won(actTotM) : '—') + '</td></tr></tbody></table></div>';
+  const barsM = catDefsM.map(cd => {
+    const e = catCatM(cd); const pctB = Math.round(e / Math.max(1, total) * 1000) / 10;
+    const av = actOnM ? Math.max(0, Math.round(Number(actCatsM[cd.k]) || 0)) : 0;
+    return '<div class="v49-catbar" data-pct="' + pctB + '"><span class="lbl">' + esc(cd.l) + '</span><span class="track"><i style="width:' + Math.max(e > 0 ? 2 : 0, pctB) + '%"></i></span><span class="amt"><b>' + won(e) + '</b> <small>' + pctB + '% · 1인당 ' + won(Math.round(e / Math.max(1, n))) + '</small>' + (actOnM ? ' · 실제 ' + won(av) : '') + '</span></div>';
+  }).join('');
+  const kpiHTMLM = '<div class="v49-budget-grid">' +
+    '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="rpKpiBudget">' + (budget ? won(budget) : '미입력') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="rpKpiEst">' + won(total) + '</div><div class="s">' + (perEstM !== null ? '1인당 ' + won(perEstM) : '인원 미선택') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">실제 지출</div><div class="v" id="rpKpiActual">' + (actOnM ? won(actTotM) : '미입력') + '</div><div class="s">' + (actOnM && perActM !== null ? '1인당 ' + won(perActM) : '—') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">남은 예산 (예상 기준)</div><div class="v ' + (budget ? (left >= 0 ? 'pos' : 'neg') : '') + '">' + (budget ? ((left >= 0 ? '' : '초과 ') + won(Math.abs(left))) : '—') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">실제 차액 (총 예산 − 실제)</div><div class="v ' + ((budget && actOnM && actLeftM !== null) ? (actLeftM >= 0 ? 'pos' : 'neg') : '') + '">' + ((budget && actOnM) ? ((actLeftM >= 0 ? '남음 ' : '초과 ') + won(Math.abs(actLeftM))) : '—') + '</div></div>' +
+    '<div class="v49-kpi"><div class="k">1인당 예상</div><div class="v">' + (perEstM !== null ? won(perEstM) : '—') + '</div><div class="s">' + (peopleSetR ? n + '명 기준' : '인원 미선택') + (actOnM && perActM !== null ? ' · 실제 1인당 ' + won(perActM) : '') + '</div></div>' +
+    '</div>';
   body.innerHTML = `
-    <div class="rp-sec" data-rp-multi="1">
-      <h4>🧳 여행 개요 (다도시 ${SEGMENTS.length}구간)</h4>
-      <dl class="rp-kv">
+    <div class="rp-sec v49-rp-sec" data-rp-multi="1">
+      <h4>① 🧳 여행 개요 (다도시 ${SEGMENTS.length}구간)</h4>
+      <dl class="v49-kv">
         <dt>여행 제목</dt><dd><b>${esc(tripTitleShow)}</b></dd>
         <dt>여행 날짜</dt><dd>${dateLine ? esc(dateLine) : '미지정 — ' + nightsTxt}</dd>
         <dt>여행 경로</dt><dd><b>${esc(routeTxt)}</b></dd>
@@ -15729,17 +15858,18 @@ function renderReportMulti(rep) {
         <dt>현지 이동 수단 (구간별)</dt><dd>${esc(localTxt)}</dd>
         <dt>선택 코스</dt><dd>관광 ${countsAll.attr} · 맛집 ${countsAll.food} · 숙박 ${countsAll.stay} · 사진명소 ${countsAll.photo} (총 ${countsAll.total}곳${countsAll.merged ? ` · 관광·사진 중복 통합 ${countsAll.merged}곳` : ''}${countsAll.off ? ` · 일정에서 제외 ${countsAll.off}곳` : ''})</dd>
       </dl>
-      <div class="small" style="margin-top:8px;font-weight:700;color:var(--ink-2)" id="rpItinMulti">${itinHTML}</div>
     </div>
 
-    <div class="rp-sec" data-rp-segitin="1">
-      <h4>🗓️ 구간별 일정 요약 리스트</h4>
+    <div class="v49-rp-sec" data-rp-segitin="1">
+      <h4>⑤ 🗓️ 구간별 일정 요약 리스트</h4>
       <div class="rp-segitin">${segItinHTML}</div>
+      <div class="v49-cathead">전체 이어진 일정</div>
+      <div class="small" style="margin-top:4px;font-weight:700;color:var(--ink-2)" id="rpItinMulti">${itinHTML}</div>
     </div>
     ${actualHTMLs}
 
     <!-- v39 — 🧾 상세 경비 지출 내역 (전체 구간)을 「💰 전체 예산 요약」 바로 위(일정 요약 다음)로 이동 -->
-    <div class="rp-sec" style="padding-bottom:4px" data-rp-detail="1">
+    <div class="v49-rp-sec" style="padding-bottom:4px" data-rp-detail="1">
       <h4>🧾 상세 경비 지출 내역 (전체 구간)</h4>
       <div class="rp-tablewrap">
         <table class="rp-table">
@@ -15751,19 +15881,21 @@ function renderReportMulti(rep) {
       </div>
     </div>
 
-
-
-    <div class="rp-sec" data-rp-segcosts="1">
+    <div class="v49-rp-sec" data-rp-segcosts="1">
       <h4>💰 구간별 요약 경비 리스트 → 합산 요약 경비 리스트</h4>
       <div class="rp-segcost-grid">${segCosts}</div>
       ${sumListHTML}
     </div>
 
-    <div class="rp-total"><span>총 여행 경비</span><span>${won(total)} <span class="small" style="font-weight:800">${peopleSetR ? `/ ${n}명 · 1인당 ${won(Math.round(total / n))}` : '/ 인원 미선택'}</span></span></div>
+    <div class="rp-total v49-rp-total"><span>총 여행 경비</span><span>${won(total)} <span class="small" style="font-weight:800">${peopleSetR ? `/ ${n}명 · 1인당 ${won(Math.round(total / n))}` : '/ 인원 미선택'}</span></span></div>
 
-    <div class="rp-sec" data-rp-budget="1">
-      <h4>💰 전체 예산 요약 (${SEGMENTS.length}개 구간 합산)</h4>
-      <dl class="rp-kv">
+    <div class="rp-sec v49-rp-sec" data-rp-budget="1">
+      <h4>⑦ 💰 전체 예산 요약 (${SEGMENTS.length}개 구간 합산)</h4>
+      ${kpiHTMLM}
+      <div class="v49-subh">📊 카테고리별 예상 · 실제 지출 정산 <span class="v49-mini-note">전체 구간 합산 · 1원 단위</span></div>
+      ${catTableM}
+      <div class="v49-catbars">${barsM}</div>
+      <dl class="v49-kv" style="margin-top:8px">
         <dt>총 예산</dt><dd>${budget ? won(budget) + (segBMatches ? ` <span class="small muted">(${segBBreak})</span>` : '') : '미입력'}</dd>${(segBSum > 0 && !segBMatches) ? `
         <dt>구간 예산 합 (${esc(segBNames)})</dt><dd>${won(segBSum)} <span class="small muted">(${segBBreak})</span></dd>` : ''}
         <dt>전체 합산 총 지출</dt><dd><b>${won(total)}</b>${peopleSetR ? ` (1인당 ${won(Math.round(total / n))})` : ' (인원 미선택)'}</dd>
@@ -15778,10 +15910,11 @@ function renderReportMulti(rep) {
       ${(typeof window.v86DomQuickReportHTML === 'function') ? window.v86DomQuickReportHTML({ multi: true }) : ''}
     </div>
 
-    <div class="rp-sec rp-memo-sec">
+    <div class="v49-rp-sec rp-memo-sec">
       <h4>📝 여행 메모</h4>
       <div class="rp-memo-view${memoShow ? '' : ' empty'}" id="rpMemoView" aria-label="여행 메모(읽기 전용)" aria-readonly="true">${memoShow ? esc(memoShow) : '작성된 여행 메모가 없습니다.'}</div>
-    </div>`;
+    </div>
+    <p class="v49-note" style="margin:8px 2px 0">완벽한 여행 v90 · 다도시 ${SEGMENTS.length}구간 통합 보고서 · ${new Date().toLocaleString('ko-KR')} 기준 · 입력값은 이 브라우저 기기에만 저장됩니다.</p>`;
   window.__reportInfo = {
     multi: true, segCount: SEGMENTS.length, dayCount: dayNums.length, itemCount: items.length, rowCount: rows.length,
     total, left: budget ? left : null, pct, route: routeTxt, cats,
@@ -22508,7 +22641,7 @@ function v75SyncOvRoute() {
   const cs = document.getElementById('v75OvCity');
   if (cs) {
     if (!cs.__built) {
-      let h = '<option value="">🌍 해외 여행지 선택 (36개 도시)</option>';
+      let h = '<option value="">해외 여행지 선택 (36개 도시)</option>';
       V49_OV_REGIONS.forEach(function (rg) {
         const ids = Object.keys(V49_DEST).filter(function (k) { return V49_DEST[k].type === 'ov' && V49_DEST[k].region === rg; });
         if (!ids.length) return;
@@ -22831,10 +22964,10 @@ function v75OvStayPrefHTML(links) {
     '<a class="v49-btn sm" id="v49PrefBok" href="' + esc(pk.bok) + '" target="_blank" rel="noopener noreferrer">🛏️ 부킹닷컴 「' + esc(spf.kw) + '」</a></div></div>';
 }
 function v75OvStayAddFormHTML() {
-  return '<div class="v49-grid">' +
-    '<div class="v49-field"><label for="v49StayName">숙소 이름</label><input id="v49StayName" class="v49-in" type="text" placeholder="예: 난바 호텔" autocomplete="off"></div>' +
+  return '<div class="v49-grid v90-stayform" id="v49StayForm">' +
+    '<div class="v49-field v90-sf-name"><label for="v49StayName">숙소 이름</label><input id="v49StayName" class="v49-in" type="text" placeholder="예: 난바 호텔" autocomplete="off"></div>' +
     '<div class="v49-field"><label for="v49StayType">숙소 유형</label><select id="v49StayType" class="v49-in"><option value="호텔·리조트">호텔·리조트</option><option value="에어비앤비">에어비앤비</option><option value="일반">일반</option><option value="펜션·기타">펜션·기타</option></select></div>' +
-    '<div class="v49-field"><label for="v49StayPerNight">1박 금액</label><span class="v49-wonwrap"><input id="v49StayPerNight" class="v49-in v49-money" type="text" inputmode="numeric" placeholder="예: 120,000"><select id="v49StayCur" class="v49-in" style="flex:0 0 96px" aria-label="숙소 통화">' + v49CurOptions('KRW') + '</select></span></div>' +
+    '<div class="v49-field v90-sf-amt"><label for="v49StayPerNight">1박 금액</label><span class="v49-wonwrap"><input id="v49StayPerNight" class="v49-in v49-money" type="text" inputmode="numeric" placeholder="예: 120,000"><select id="v49StayCur" class="v49-in" style="flex:0 0 96px" aria-label="숙소 통화">' + v49CurOptions('KRW') + '</select></span></div>' +
     '<div class="v49-field"><label for="v49StayNights">박수</label><input id="v49StayNights" class="v49-in" type="number" min="0" max="30" step="1" value="' + v49Int(V49.concept.nights, 0, 14) + '"></div>' +
     '<div class="v49-field"><label for="v49StayClean">청소비·수수료 (1회)</label><span class="v49-wonwrap"><input id="v49StayClean" class="v49-in v49-money" type="text" inputmode="numeric" placeholder="예: 50,000"><span class="v49-won" id="v49StayCleanUnit">원</span></span></div>' +
     '<div class="v49-field"><label for="v49StayLink">예약·상세 링크 (선택)</label><input id="v49StayLink" class="v49-in" type="url" placeholder="https://..." autocomplete="off"></div>' +
@@ -31316,8 +31449,10 @@ window.V77_OV_IMG = V77_OV_IMG;
         '<span class="v49-wonwrap"><input id="v77act_' + k + '" class="v49-in v49-money" data-v77-act="' + k + '" type="text" inputmode="numeric" placeholder="0" value="' + (a[k] ? escv(a[k].toLocaleString('ko-KR')) : '') + '" autocomplete="off" spellcheck="false"><span class="v49-won">원</span></span></div>';
     }).join('');
     var tot = v77DactTotal(cid);
+    /* v90 — 해외 9 경비와 같은 「🧾 실제 지출 입력」 + [📋 예상 지출을 실제 칸에 채우기] 버튼 */
     return '<div class="v49-subh">🧾 실제 지출 입력 <span class="v49-mini-note">여행 중·후 실제로 쓴 금액을 카테고리별로 적어 주세요 — 직접 입력 · 1원 단위</span></div>' +
-      '<div class="v49-grid">' + fields + '</div>' +
+      '<div class="v49-grid" id="v77DomActualGrid">' + fields + '</div>' +
+      '<div class="v49-row" style="margin-top:6px"><button type="button" class="v49-btn sm" id="v77ActFill" data-v77-act-fill="1">📋 예상 지출을 실제 칸에 채우기</button><span class="v49-msg" id="v77ActMsg"></span></div>' +
       '<div class="v77-act-row"><span class="v49-note" id="v77DomActSum">' + ((typeof window.v86DomActSumLine === 'function') ? window.v86DomActSumLine(cid) : ('실제 지출 합계 <b>' + won77(tot) + '</b>' + (tot > 0 ? ' · 1인당 ' + won77(Math.round(tot / Math.max(1, (window.__cost && window.__cost.n) || 1))) + ' (예상 인원 기준)' : '') + ' — 입력하면 위 5개 KPI·리포트에 즉시 반영됩니다.')) + '</span></div>';
   }
 
@@ -31349,6 +31484,16 @@ window.V77_OV_IMG = V77_OV_IMG;
       '<div class="v49-kpi"><div class="k">실제 차액 (총 예산 − 실제) ' + badgeAct + '</div><div class="v ' + (budget && actOn ? (leftAct >= 0 ? 'pos' : 'neg') : '') + '" id="v77KpiDiff">' + (budget && actOn ? ((leftAct >= 0 ? '남음 ' : '초과 ') + won77(Math.abs(leftAct))) : '—') + '</div><div class="s">예상 대비 실제 ' + (actOn ? ((actTot - total >= 0 ? '+' : '−') + won77(Math.abs(actTot - total))) : '—') + '</div></div>' +
       '</div>';
 
+    /* v90 — 해외 9 경비처럼: 카테고리 표 (카테고리 | 예상 지출 | 실제 지출) + 예산 대비 비용 리포트 (4 KPI + 막대 + 1인당) */
+    var catRows = DOM_CATS.map(function (cc) {
+      var e = 0; cc.g.forEach(function (g) { e += Math.max(0, Math.round(Number(groups[g]) || 0)); });
+      var av = actOn ? Math.round(Number(a[cc.k]) || 0) : 0;
+      return '<tr data-v77-catrow="' + cc.k + '"><td>' + escv(cc.l) + '</td><td class="num" data-v77-est="' + cc.k + '">' + escv(won77(e)) + '</td><td class="num" data-v77-actshow="' + cc.k + '">' + (actOn && av > 0 ? escv(won77(av)) : '—') + '</td></tr>';
+    }).join('');
+    var catTableHTML = '<div class="v49-subh">📋 카테고리별 예상 · 실제 지출 <span class="v49-mini-note">해외 9 경비와 같은 표 — 예상 지출 · 실제 지출 · 합계 (1원 단위)</span></div>' +
+      '<div style="overflow-x:auto;min-width:0"><table class="v49-cat-table" id="v77CatTable"><thead><tr><th>카테고리</th><th class="num">예상 지출</th><th class="num">실제 지출</th></tr></thead><tbody>' + catRows +
+      '<tr class="total"><td>합계</td><td class="num" id="v77CatEstTotal">' + escv(won77(total)) + '</td><td class="num" id="v77CatActTotal">' + (actOn ? escv(won77(actTot)) : '—') + '</td></tr></tbody></table></div>';
+
     var bars = DOM_CATS.map(function (cc) {
       var e = 0; cc.g.forEach(function (g) { e += Math.max(0, Math.round(Number(groups[g]) || 0)); });
       var pct = Math.round(e / Math.max(1, total) * 1000) / 10;
@@ -31358,8 +31503,15 @@ window.V77_OV_IMG = V77_OV_IMG;
         '<span class="track"><i style="width:' + Math.max(e > 0 ? 2 : 0, pct) + '%"></i></span>' +
         '<span class="amt"><b>' + escv(won77(e)) + '</b> <small>' + pct + '% · 1인당 ' + escv(won77(Math.round(e / n))) + '</small>' + (actOn ? ' · 실제 ' + escv(won77(av)) : '') + '</span></div>';
     }).join('');
-    cats.innerHTML = '<div class="v49-costrep v77-dom-costrep" id="v77CostReport">' +
-      '<div class="v49-subh">📊 카테고리별 예산 대비 비용 리포트 <span class="v49-mini-note">총 예산 vs 예상 지출 vs 실제 지출 · 1원 단위</span></div>' +
+    cats.innerHTML = catTableHTML +
+      '<div class="v49-costrep v77-dom-costrep" id="v77CostReport" style="margin-top:10px">' +
+      '<div class="v49-subh">📊 예산 대비 비용 리포트 <span class="v49-mini-note">총 예산 vs 예상 지출 vs 실제 지출 · 1원 단위</span></div>' +
+      '<div class="v49-budget-grid v90-dom-rep-kpi">' +
+      '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="v77CostBudget">' + (budget ? escv(won77(budget)) : '미입력') + '</div></div>' +
+      '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="v77CostEst">' + escv(won77(total)) + '</div><div class="s">1인당 ' + escv(won77(perEst)) + '</div></div>' +
+      '<div class="v49-kpi"><div class="k">실제 지출</div><div class="v" id="v77CostAct">' + (actOn ? escv(won77(actTot)) : '미입력') + '</div><div class="s">1인당 ' + (actOn ? escv(won77(perAct)) : '—') + '</div></div>' +
+      '<div class="v49-kpi"><div class="k">예산 대비 (예상 기준) ' + badgeEst + '</div><div class="v" id="v77CostDiff">' + (budget ? (leftEst >= 0 ? '여유 ' + escv(won77(leftEst)) : '초과 ' + escv(won77(-leftEst))) : '—') + '</div>' + (badgeAct ? '<div class="s">' + badgeAct + '</div>' : '') + '</div>' +
+      '</div>' +
       '<div class="v49-catbars" id="v77CostBars">' + bars + '</div>' +
       '<p class="v49-note" id="v77CostPer">1인당 — 예상 <b>' + escv(won77(perEst)) + '</b>' + (actOn ? ' · 실제 <b>' + escv(won77(perAct)) + '</b>' : '') + ' (' + n + '명 기준) · 남은 예산(예상) ' + (budget ? (leftEst >= 0 ? escv(won77(leftEst)) : '초과 ' + escv(won77(-leftEst))) : '—') + (actOn && budget ? ' · 실제 차액 ' + (leftAct >= 0 ? '남음 ' + escv(won77(leftAct)) : '초과 ' + escv(won77(-leftAct))) : '') + '</p>' +
       '</div>';
@@ -31380,6 +31532,30 @@ window.V77_OV_IMG = V77_OV_IMG;
     /* v86 — 9 경비 아래 💸 실제 지출 기록 (N건) 상자 갱신 */
     try { if (typeof window.v86DomRenderQuickBox === 'function') window.v86DomRenderQuickBox(); } catch (e86) { }
   }
+  /* v90 — [📋 예상 지출을 실제 칸에 채우기] (해외 9 경비와 같은 버튼) */
+  function v77FillActualFromEst() {
+    var c = city77(); if (!c) return;
+    var rep = window.__cost || null;
+    if (typeof multiBudgetRep === 'function') { try { var mb = multiBudgetRep(rep); if (mb) rep = mb; } catch (er) { } }
+    var g = (rep && rep.groups) || {};
+    var vals = {
+      transport: Math.round(Number(g.transport) || 0), stay: Math.round(Number(g.stay) || 0), food: Math.round(Number(g.food) || 0),
+      admission: Math.round(Number(g.admission) || 0), local: Math.round((Number(g.local) || 0) + (Number(g.misc) || 0))
+    };
+    DOM_ACT_KEYS.forEach(function (k) {
+      v77DactSet(c.id, k, vals[k] || 0);
+      var el = document.getElementById('v77act_' + k);
+      if (el) el.value = vals[k] ? Math.round(vals[k]).toLocaleString('ko-KR') : '';
+    });
+    v77DomBudgetRender(window.__cost || null);
+    try { showToast('📋 예상 지출을 실제 지출 칸에 채웠습니다 — 실제 금액으로 고쳐 주세요.'); } catch (er2) { }
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target && e.target.closest ? e.target.closest('[data-v77-act-fill]') : null;
+    if (!b) return;
+    e.preventDefault();
+    v77FillActualFromEst();
+  });
   function v77OnActInput(t, isChange) {
     var c = city77(); if (!c) return;
     var key = t.dataset.v77Act; if (DOM_ACT_KEYS.indexOf(key) < 0) return;
@@ -35273,6 +35449,8 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
     '6': { ct: 14, kind: 'photo', name: '사진명소·문화', emoji: '📸', listId: 'photoList', secId: 's6', ph: '예: 해수욕장, 박물관, 등대' }
   };
   var ORDER = ['3', '4', '5', '6'];
+  /* v90 — TourAPI 패널을 「✍️ 직접 입력」 박스보다 위에 둔다 → ＋ 일정에 추가로 수기 목록이 늘어도 화면 위쪽 내용이 밀리지 않아 스크롤이 튀지 않는다 */
+  var ANCHOR = { '3': 'manualAttr', '4': 'manualFood', '5': 'stayShortWarn5', '6': 'manualPhoto' };
   var S = { cid: '', cityName: '', isCustom: false, resolve: null, resolveFor: '', panels: {} };
 
   function $(id) { return document.getElementById(id); }
@@ -35292,7 +35470,7 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
   }
 
   function stOf(step) {
-    if (!S.panels[step]) S.panels[step] = { open: false, busy: false, loaded: false, error: '', items: [], total: 0, q: '', mode: 'list', day: {}, added: {}, detail: {}, detailOpen: {}, detailBusy: {}, detailErr: '' };
+    if (!S.panels[step]) S.panels[step] = { open: false, busy: false, loaded: false, error: '', items: [], total: 0, q: '', mode: 'list', day: {}, added: {}, detail: {}, detailOpen: {}, detailBusy: {}, detailErr: '', seq: 0, queued: 0, failAt: 0 };
     return S.panels[step];
   }
 
@@ -35323,13 +35501,14 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
           '<div class="v88-searchrow">' +
             '<input type="search" class="v88-q" data-v88-q="' + step + '" maxlength="40" placeholder="' + esc(cfg.ph) + '" aria-label="한국관광공사 TourAPI 실시간 검색어 (' + esc(cfg.name) + ')" autocomplete="off" spellcheck="false">' +
             '<button type="button" class="v88-btn primary" data-v88-gosearch="' + step + '">🔎 검색</button>' +
-            '<button type="button" class="v88-btn" data-v88-golist="' + step + '">↺ 이 도시 목록</button>' +
+            '<button type="button" class="v88-btn" data-v88-golist="' + step + '">↺ 전체 목록 보기</button>' +
           '</div>' +
           '<div class="v88-msg" data-v88-msg="' + step + '" aria-live="polite"></div>' +
           '<div class="v88-grid" data-v88-grid="' + step + '"></div>' +
           '<div class="v88-credit">자료·사진 출처: 한국관광공사 TourAPI (공공누리 1·3유형, 출처 표시) · 실제 운영·요금·예약은 방문 전 공식 안내에서 확인하세요.</div>' +
         '</div>';
-      listEl.parentNode.insertBefore(box, listEl);
+      var anchorEl = $(ANCHOR[step]) || listEl;
+      anchorEl.parentNode.insertBefore(box, anchorEl);
     });
   }
 
@@ -35377,36 +35556,68 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
   }
 
   /* ---------- 조회 ---------- */
+  function withTimeout(p, ms) {
+    return new Promise(function (resolve) {
+      var done = false;
+      var t = setTimeout(function () { if (!done) { done = true; resolve({ ok: false, timeout: true, message: '연결 시간 초과' }); } }, ms);
+      Promise.resolve(p).then(function (v) { if (!done) { done = true; clearTimeout(t); resolve(v); } },
+        function (e) { if (!done) { done = true; clearTimeout(t); resolve({ ok: false, error: String((e && e.message) || e || '연결 오류') }); } });
+    });
+  }
   function resolveCity() {
+    /* v90 — 실패한 resolve 는 캐시하지 않는다(다시 눌렀을 때 재시도) */
     if (S.resolve && S.resolveFor === S.cityName) return Promise.resolve(S.resolve);
-    return api('/resolve?name=' + encodeURIComponent(S.cityName)).then(function (r) {
-      S.resolve = (r && r.ok && r.found) ? r : null; S.resolveFor = S.cityName;
-      return S.resolve;
-    }, function () { S.resolve = null; S.resolveFor = S.cityName; return null; });
+    return withTimeout(api('/resolve?name=' + encodeURIComponent(S.cityName)), 12000).then(function (r) {
+      if (r && r.ok && r.found && r.regnCode) { S.resolve = r; S.resolveFor = S.cityName; return r; }
+      return null;
+    });
+  }
+  function listUrl(rv, cfg) {
+    return '/list?lDongRegnCd=' + encodeURIComponent(rv.regnCode) + '&lDongSignguCd=' + encodeURIComponent(rv.signguCode || '') + '&contentTypeId=' + cfg.ct + '&numOfRows=24&pageNo=1&arrange=Q';
+  }
+  /* 목록이 비었거나 실패했을 때: 도시명으로 검색해 「주소에 이 도시명이 들어간 곳」만 남긴다(다른 지역 동명 업체 걸러내기) */
+  function citySearchFallback(cfg) {
+    return withTimeout(api('/search?keyword=' + encodeURIComponent(S.cityName) + '&contentTypeId=' + cfg.ct + '&numOfRows=20&arrange=Q'), 15000).then(function (d) {
+      if (!d || !d.ok) return d;
+      var inCity = (d.items || []).filter(function (x) { return String(x.addr || '').indexOf(S.cityName) >= 0; });
+      d.items = inCity; d.totalCount = inCity.length; d.fromSearch = true;
+      return d;
+    });
   }
 
-  function loadList(step) {
-    var st = stOf(step); var cfg = STEPS[step];
-    if (st.busy) return;
+  function loadList(step, opts) {
+    opts = opts || {};
+    var cfg = STEPS[step]; var st = stOf(step);
+    /* v90 — 요청 중에 또 누르면 무시하지 않고, 끝난 뒤 한 번 더 불러온다(버튼이 '변동 없음'이 되지 않게) */
+    if (st.busy) { st.queued = 1; return; }
+    var seq = (st.seq = (st.seq || 0) + 1);
     st.busy = true; st.error = ''; st.mode = 'list'; st.q = '';
     render(step);
+    function finish(d, err) {
+      var cur = stOf(step); if (cur !== st || cur.seq !== seq) return;
+      cur.busy = false; cur.loaded = true;
+      if (err) { cur.error = err; cur.items = []; cur.total = 0; cur.failAt = Date.now(); }
+      else { cur.items = (d && d.items) || []; cur.total = Number(d && d.totalCount) || 0; cur.error = ''; cur.failAt = 0; }
+      render(step);
+      if (opts.announce) {
+        if (cur.error) toast('⚠️ ' + cur.error, true);
+        else toast('↺ ' + S.cityName + ' ' + cfg.name + ' 전체 목록 — ' + cur.items.length + '곳' + (cur.total > cur.items.length ? ' (전체 ' + cur.total + '곳 중)' : '') + '을(를) 다시 불러왔어요.', false);
+      }
+      if (cur.queued) { cur.queued = 0; loadList(step, { announce: true }); }
+    }
     resolveCity().then(function (rv) {
-      if (!rv || !rv.regnCode) return null;
-      var q = '/list?lDongRegnCd=' + encodeURIComponent(rv.regnCode) + '&lDongSignguCd=' + encodeURIComponent(rv.signguCode || '') + '&contentTypeId=' + cfg.ct + '&numOfRows=24&pageNo=1&arrange=Q';
-      return api(q);
+      if (!rv) return citySearchFallback(cfg);
+      return withTimeout(api(listUrl(rv, cfg)), 15000).then(function (d) {
+        if (d && d.ok && d.items && d.items.length) return d;
+        return citySearchFallback(cfg).then(function (d2) {
+          if (d2 && d2.ok && d2.items && d2.items.length) return d2;
+          if (d && d.ok) return d;      /* TourAPI 목록 자체가 0곳이면 0곳 그대로 */
+          return (d2 && d2.ok) ? d2 : null;
+        });
+      });
     }).then(function (d) {
-      if (d && d.ok && d.items && d.items.length) return d;
-      /* 법정동 코드로 못 찾으면 키워드 검색(주소에 도시명 포함)으로 대체 */
-      return api('/search?keyword=' + encodeURIComponent(S.cityName) + '&inAddr=' + encodeURIComponent(S.cityName) + '&contentTypeId=' + cfg.ct + '&numOfRows=20&arrange=Q');
-    }).then(function (d) {
-      st.busy = false;
-      if (d && d.ok) { st.items = d.items || []; st.total = Number(d.totalCount) || 0; st.loaded = true; st.error = ''; }
-      else { st.error = 'TourAPI 실시간 조회에 실패했어요 — 인터넷 연결을 확인하고 [↺ 이 도시 목록]을 다시 눌러 주세요.'; }
-      render(step);
-    }).catch(function (e) {
-      st.busy = false;
-      st.error = 'TourAPI 실시간 조회에 실패했어요(' + ((e && e.message) || '연결 오류') + ') — 잠시 뒤 다시 눌러 주세요.';
-      render(step);
+      if (d && d.ok) { finish(d); return; }
+      finish(null, 'TourAPI 실시간 조회에 실패했어요 — 인터넷 연결을 확인하고 [↺ 전체 목록 보기]를 다시 눌러 주세요.');
     });
   }
 
@@ -35414,23 +35625,27 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
     var st = stOf(step); var cfg = STEPS[step];
     var qv = String(rawQ || '').trim().slice(0, 40);
     if (!qv) { toast('검색어를 입력해 주세요. 예: ' + cfg.ph.replace(/^예: /, ''), true); var inp = document.querySelector('[data-v88-q="' + step + '"]'); if (inp) { try { inp.focus(); } catch (e) { } } return; }
-    if (st.busy) return;
+    if (st.busy) { st.queuedSearch = qv; return; }
+    var seq = (st.seq = (st.seq || 0) + 1);
     st.busy = true; st.error = ''; st.q = qv; st.mode = 'search';
     render(step);
     var combined = (qv.indexOf(S.cityName) >= 0) ? qv : (S.cityName + ' ' + qv);
-    api('/search?keyword=' + encodeURIComponent(combined) + '&inAddr=' + encodeURIComponent(S.cityName) + '&contentTypeId=' + cfg.ct + '&numOfRows=20&arrange=Q').then(function (d) {
+    function finish(d, err) {
+      var cur = stOf(step); if (cur !== st || cur.seq !== seq) return;
+      cur.busy = false; cur.loaded = true;
+      if (err) { cur.error = err; cur.items = []; cur.total = 0; cur.mode = 'list'; cur.q = ''; cur.failAt = Date.now(); }
+      else { cur.items = (d && d.items) || []; cur.total = Number(d && d.totalCount) || 0; cur.mode = 'search'; cur.error = ''; cur.failAt = 0; }
+      render(step);
+      if (cur.queued) { cur.queued = 0; loadList(step, { announce: true }); }
+      else if (cur.queuedSearch) { var nq = cur.queuedSearch; cur.queuedSearch = ''; searchStep(step, nq); }
+    }
+    withTimeout(api('/search?keyword=' + encodeURIComponent(combined) + '&inAddr=' + encodeURIComponent(S.cityName) + '&contentTypeId=' + cfg.ct + '&numOfRows=20&arrange=Q'), 15000).then(function (d) {
       if (d && d.ok && d.items && d.items.length) return d;
       /* 주소 필터로 0건이면 도시명 없이 한 번 더 */
-      return api('/search?keyword=' + encodeURIComponent(qv) + '&contentTypeId=' + cfg.ct + '&numOfRows=20&arrange=Q');
+      return withTimeout(api('/search?keyword=' + encodeURIComponent(qv) + '&contentTypeId=' + cfg.ct + '&numOfRows=20&arrange=Q'), 15000);
     }).then(function (d) {
-      st.busy = false;
-      if (d && d.ok) { st.items = d.items || []; st.total = Number(d.totalCount) || 0; st.mode = 'search'; st.error = ''; }
-      else st.error = '검색에 실패했어요 — 인터넷 연결을 확인해 주세요.';
-      render(step);
-    }).catch(function (e) {
-      st.busy = false;
-      st.error = '검색에 실패했어요(' + ((e && e.message) || '연결 오류') + ') — 잠시 뒤 다시 눌러 주세요.';
-      render(step);
+      if (d && d.ok) finish(d);
+      else finish(null, '검색에 실패했어요 — 인터넷 연결을 확인하고 다시 시도해 주세요.');
     });
   }
 
@@ -35549,7 +35764,7 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
     }
     if (st.error) { msgEl.className = 'v88-msg err'; msgEl.textContent = '⚠️ ' + st.error; gridEl.innerHTML = ''; return; }
     if (!st.items.length) {
-      if (st.loaded) { msgEl.className = 'v88-msg warn'; msgEl.textContent = '「' + S.cityName + '」 ' + cfg.name + ' TourAPI 결과가 없습니다 — 다른 검색어로 찾아보거나 직접 입력·실시간 장소 검색을 이용해 주세요.'; }
+      if (st.loaded) { msgEl.className = 'v88-msg warn'; msgEl.textContent = '「' + S.cityName + '」 ' + cfg.name + (st.mode === 'search' ? ' — 「' + st.q + '」 검색 결과가 없습니다.' : ' — 한국관광공사 TourAPI 목록에 결과가 없습니다.') + ' 다른 검색어로 찾아보거나 직접 입력해 주세요.'; }
       else { msgEl.className = 'v88-msg'; msgEl.textContent = ''; }
       gridEl.innerHTML = '';
       return;
@@ -35632,7 +35847,7 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
       return;
     }
     var gl = t.closest('[data-v88-golist]');
-    if (gl) { var s2 = gl.getAttribute('data-v88-golist'); var i2 = document.querySelector('[data-v88-q="' + s2 + '"]'); if (i2) i2.value = ''; loadList(s2); return; }
+    if (gl) { var s2 = gl.getAttribute('data-v88-golist'); var i2 = document.querySelector('[data-v88-q="' + s2 + '"]'); if (i2) i2.value = ''; loadList(s2, { announce: true }); return; }
     var ga = t.closest('[data-v88-gotoamt]');
     if (ga) {
       /* v89 (#26835) — 사용자가 [금액 입력하러 가기]를 눌렀을 때만 직접 입력칸으로 이동 */
@@ -35663,11 +35878,29 @@ window.__pt88 = { version: 'v88', api: 'https://perfect-travel-api.kbj5019.worke
 
   /* ---------- 도시 변경 감시 ---------- */
   var lastSig = '';
+  function secVisible(secId) {
+    var el = document.getElementById(secId);
+    if (!el) return false;
+    if (el.offsetParent === null) return false;
+    var r = el.getBoundingClientRect();
+    return r.height > 0 && r.width > 0;
+  }
+  function autoLoadVisible() {
+    /* v90 — 직접 입력 도시: 지금 보고 있는 3·4·5·6 단계의 TourAPI 목록이 비어 있거나 실패 상태면 스스로 다시 불러온다 */
+    if (!S.isCustom || !S.cid) return;
+    ORDER.forEach(function (step) {
+      var cfg = STEPS[step]; if (!secVisible(cfg.secId)) return;
+      var st = S.panels[step]; if (!st || st.busy || st.queued) return;
+      if (!st.loaded) { loadList(step); return; }
+      if (st.error && (Date.now() - (st.failAt || 0) > 8000)) loadList(step);
+    });
+  }
   function tick() {
     try {
       var city = (typeof CITY !== 'undefined' && CITY) ? CITY : null;
       var sig = (isOv() ? 'ov' : 'dom') + '|' + ((city && city.id) ? city.id : '') + '|' + ((city && city.name) ? city.name : '') + '|' + (city && city.custom ? 'c' : 'n');
       if (sig !== lastSig) { lastSig = sig; syncCity(); }
+      autoLoadVisible();
     } catch (e) { }
   }
   function boot() {
@@ -35854,5 +36087,119 @@ body.overseas-mode.v49-on .toTop{bottom:calc(var(--v49-dock-h, 0px) + 18px + env
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', domSync); else domSync();
 })();
 </script>
+
+<!-- ===================== v90 ===================== -->
+<style id="v90Style">
+/* ---------- v90-A: 🧳 내 여행 「출발지 ~ 여행지」 줄 — 국내도 해외(#v75OvRoute)와 똑같이 슬림하게 ---------- */
+#rbTitle{display:flex;flex-wrap:wrap;align-items:center;gap:8px 6px;margin:6px 0 2px;font-size:22px;line-height:1.1;letter-spacing:-.02em;max-width:none;}
+#rbTitle .rb-part,#rbTitle .rb-part.from,#rbTitle .rb-part.to{flex:0 1 auto;display:inline-flex;align-items:center;gap:5px;border:1px solid var(--pt50-bd-c7e2fb);background:linear-gradient(180deg,var(--pt50-bg-ffffff),var(--pt50-bg-f2f9ff));border-radius:14px;padding:8px 10px;min-width:0;max-width:100%;box-shadow:none;}
+#rbTitle .rb-part .ic{font-size:1.05em;line-height:1;display:inline;flex:0 0 auto;}
+#rbTitle .rb-selectwrap{flex:0 1 auto;min-width:0;display:inline-flex;align-items:center;}
+#rbTitle .rb-selectwrap::after{display:none!important;}
+#rbTitle .rb-selectwrap.rb-regionwrap{flex:0 1 auto;max-width:none;}
+#rbTitle .rb-selectwrap.rb-citywrap{flex:0 1 auto;}
+#rbTitle .rb-part select,#rbTitle .rb-part select.is-ph,#rbTitle .rb-part select.rb-region-sel{flex:0 1 auto;width:auto;min-width:0;border:0;background:transparent;font:inherit;font-weight:900;font-size:17px;color:var(--ink);letter-spacing:-.02em;padding:2px 4px;max-width:min(340px,52vw);appearance:auto;-webkit-appearance:auto;text-overflow:ellipsis;cursor:pointer;}
+#rbTitle .rb-part select.is-ph{color:var(--ink-3);font-weight:800;}
+#rbTitle .rb-part select.rb-region-sel{font-weight:900;}
+#rbTitle .rb-tilde{flex:0 0 auto;align-self:center;font-weight:900;color:var(--ink-3);font-size:inherit;padding:0 1px;}
+#rbTitle .rb-part.to .rb-divider{flex:0 0 auto;color:var(--ink-3);font-weight:900;font-size:.8em;line-height:1;opacity:1;}
+#rbTitle .rb-part.to.no-region .rb-citywrap,#rbTitle .rb-part.to.no-region .rb-divider{display:none;}
+#rbTitle .rb-part.to.no-region .rb-regionwrap{flex:0 1 auto;max-width:none;}
+@media(max-width:560px){
+  #rbTitle{font-size:18px;gap:6px 4px;}
+  #rbTitle .rb-part,#rbTitle .rb-part.from,#rbTitle .rb-part.to{padding:6px 7px;border-radius:12px;gap:4px;}
+  #rbTitle .rb-part select,#rbTitle .rb-part select.is-ph,#rbTitle .rb-part select.rb-region-sel{font-size:14.5px;max-width:44vw;}
+  #rbTitle .rb-part.to .rb-divider{display:inline;font-size:13px;}
+}
+/* 직접 입력 줄(#v76DirectRow) + [+ 등록] — 같은 슬림 톤 */
+#v76DirectRow.v76-direct{margin:4px 0 0;gap:5px;}
+#v76DirectRow.v76-direct input{padding:5px 9px;border:1px solid var(--pt50-bd-c7e2fb);border-radius:12px;background:linear-gradient(180deg,var(--pt50-bg-ffffff),var(--pt50-bg-f2f9ff));font-size:13.5px;font-weight:800;color:var(--ink);}
+#v76DirectRow.v76-direct input::placeholder{font-weight:700;color:var(--ink-3);}
+#v76DirectRow.v76-direct button{padding:5px 11px;border-radius:999px;border:1px solid var(--pt50-bd-0e6b43);font-size:12.5px;line-height:1.35;}
+#v76DirectNote.v76-direct-note{margin:3px 2px 0;font-size:11.5px;}
+
+/* ---------- v90-B: ＋ 일정에 추가 스크롤 튕김 0 — 상단 요약(#localModeSum) 높이 고정 ---------- */
+@media(min-width:600px){ #localModeSum.lm-sum{min-height:56px;} }
+p.v90-custom-empty{margin:8px 2px 2px;font-size:12.5px;font-weight:700;line-height:1.6;color:var(--ink-2);}
+
+/* ---------- v90-C: 해외 5 숙박 「숙소 직접 추가」 — 숙소 이름 좁게 · 1박 금액 넓게 ---------- */
+.v49-grid.v90-stayform{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.8fr)!important;}
+.v49-grid.v90-stayform .v90-sf-amt .v49-wonwrap select.v49-in{flex:0 0 96px!important;font-size:11.5px;padding-left:6px;padding-right:2px;}
+.v49-grid.v90-stayform .v90-sf-name input,.v49-grid.v90-stayform .v90-sf-amt input{min-width:0;}
+@media(max-width:560px){
+  .v49-grid.v90-stayform{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;}
+  .v49-grid.v90-stayform .v90-sf-amt{grid-column:1/-1;}
+  .v49-grid.v90-stayform .v90-sf-amt .v49-wonwrap select.v49-in{flex:0 0 104px!important;}
+}
+
+/* ---------- v90-D: 국내 최종 보고서 — 해외(v49) 보고서 양식 ---------- */
+#rpBody .rp-sec,#rpBody .v49-rp-sec{margin:9px 0 0;}
+#rpBody .rp-sec:first-child,#rpBody .v49-rp-sec:first-child{margin-top:0;}
+#rpBody .v49-rp-sec{padding:10px 12px;border:1px solid var(--pt50-bd-d7e6f1);border-radius:13px;background:var(--pt50-bg-fbfdff);}
+#rpBody .v49-rp-sec h4{margin:0 0 6px;font-size:13.5px;font-weight:900;color:var(--v49-deep);line-height:1.35;letter-spacing:-.01em;display:block;}
+#rpBody .v49-rp-sec h4:first-child{margin-top:0;}
+#rpBody .rp-total.v49-rp-total{margin:9px 0 0;padding:9px 12px;border-radius:12px;background:linear-gradient(135deg,var(--sky-500,#3b8ed6),var(--sky-600,#2b73b8));color:#fff;border:0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 10px;font-size:15px;font-weight:900;}
+#rpBody .rp-total.v49-rp-total .small{opacity:.92;}
+#rpBody .v49-rp-sec .v49-budget-grid{margin:0 0 6px;}
+#rpBody .v49-rp-sec .v49-cat-table{width:100%;}
+#rpBody .v49-rp-sec .rp-memo-view{margin-top:4px;}
+#rpBody .v49-rp-sec .v49-cathead{margin:8px 0 2px;}
+#rpBody .v49-rp-sec .v49-rp-list{margin:2px 0 0 16px;}
+#rpBody .v49-rp-sec .v49-kv{margin:0;}
+#rpBody .v49-rp-sec .rp-tablewrap{margin-top:4px;}
+#rpBody .v49-rp-sec .v49-catbars{margin-top:6px;}
+@media(max-width:560px){
+  #rpBody .v49-rp-sec{padding:9px 10px;}
+  #rpBody .rp-total.v49-rp-total{font-size:14px;}
+  #rpBody .v49-rp-sec .v49-budget-grid{grid-template-columns:repeat(auto-fit,minmax(120px,1fr));}
+}
+</style>
+<script>window.__pt90 = { version: 'v90' };</script>
+<script id="v90Script">
+/* v90 — 모든 금액 입력란 천단위 , 자동 기입 (정수부만 콤마 · 소수부 보존 · 커서 위치 유지)
+   · 대상: .v49-money(해외 항공·교통·숙소·실제지출·예상비용·환율·계산기 금액 등 v49 전역) + 해외 환율/금액 칸 + 💸 빠른 지출 모달 금액
+   · 이미 콤마 처리된 칸(.cs-money·#cBudget·#dmAmount·#ovBudget·#tripBudget·[data-mf="a"]·[data-seg-budget])은 기존 처리 그대로 둔다 */
+(function () {
+  'use strict';
+  if (window.__v90Comma) return;
+  window.__v90Comma = true;
+  var SEL = '.v49-money,#v86QmAmt,#ovRate,#ovCalcAmt,#ovItemAmt,#ovItemExtra';
+  function isMoney(el) {
+    if (!el || el.tagName !== 'INPUT') return false;
+    if (el.type && /^(time|date|number|checkbox|radio|hidden|search|url)$/.test(String(el.type))) return false;
+    try { return el.matches(SEL); } catch (e) { return false; }
+  }
+  function fmt(el) {
+    var raw = String(el.value == null ? '' : el.value);
+    var caret = (typeof el.selectionStart === 'number') ? el.selectionStart : raw.length;
+    var digitsLeft = (raw.slice(0, caret).match(/\d/g) || []).length;
+    var allowDec = String(el.getAttribute('inputmode') || '') === 'decimal';
+    var s = raw.replace(/[^\d.]/g, '');
+    if (!allowDec) s = s.replace(/\./g, '');
+    else { var p = s.indexOf('.'); if (p >= 0) s = s.slice(0, p + 1) + s.slice(p + 1).replace(/\./g, ''); }
+    var dp = s.indexOf('.');
+    var hi = (dp >= 0) ? s.slice(0, dp) : s, lo = (dp >= 0) ? s.slice(dp + 1) : null;
+    hi = hi.replace(/^0+(?=\d)/, '');
+    var out = hi.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+    if (dp >= 0) out += '.' + (lo || '');
+    if (out === raw) return;
+    el.value = out;
+    var pos;
+    if (digitsLeft <= 0) pos = (out.charAt(0) === '.') ? 1 : 0;
+    else {
+      var seen = 0; pos = out.length;
+      for (var i = 0; i < out.length; i++) {
+        var c = out.charCodeAt(i);
+        if (c >= 48 && c <= 57) { seen++; if (seen === digitsLeft) { pos = i + 1; break; } }
+      }
+    }
+    try { el.setSelectionRange(pos, pos); } catch (e) { }
+  }
+  document.addEventListener('input', function (e) { if (isMoney(e.target)) fmt(e.target); }, true);
+  document.addEventListener('change', function (e) { if (isMoney(e.target)) fmt(e.target); }, true);
+  window.__v90FmtMoney = fmt;
+})();
+</script>
+
 </body>
 </html>
