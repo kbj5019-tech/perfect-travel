@@ -30932,7 +30932,7 @@ async function v76LoadDraft(t) {
 .v77-costwrap{display:flex;align-items:center;gap:3px;flex:1 1 120px;min-width:0;}
 .v77-costwrap input{flex:1 1 80px;min-width:0;min-height:32px;padding:4px 8px;font-size:12px;text-align:right;font-weight:800;}
 .v77-costwrap .v49-won{font-size:11.5px;font-weight:800;color:var(--ink-3,#6b8299);}
-.v77-ov-card .actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:auto;padding-top:2px;}
+.v77-ov-card .actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:auto;padding-top:2px;} /* v98 — 해외 추천 카드 ＋ 내 목록 제거로 2버튼(🟢 네이버 검색 · ▶ 유튜브) 가로 정렬 */
 .v77-ov-card .actions .btn{width:100%;justify-content:center;padding:6px 6px!important;font-size:11.5px!important;line-height:1.2;min-height:30px!important;border-radius:9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
 .v77-ov-card .actions .btn.primary,.v77-ov-card .actions .btn.v77-added{grid-column:1 / -1;}
 .v77-stay-card .actions{grid-template-columns:repeat(2,minmax(0,1fr));}
@@ -31812,7 +31812,7 @@ window.V77_OV_IMG = V77_OV_IMG;
         '<div class="v77-cardrow"><span class="v77-daylbl v82-daylbl"><select class="v49-in v77-daysel v80-daysel v82-daysel" data-v82-day="' + escv(key) + '" data-v82-name="' + escv(name) + '" data-v82-kind="' + escv(kind) + '" aria-label="' + escv(name) + ' 일차 선택 (일차 선택이면 자동 배분)">' + dayOpts + '</select></span>' +
         '<span class="v77-costwrap"><input class="v49-in v49-money" data-v77-cost="' + escv(key) + '" type="text" inputmode="numeric" placeholder="예상 비용(원)" value="' + (pick && pick.cost ? escv(moneyStr(pick.cost)) : '') + '" aria-label="' + escv(name) + ' 예상 비용"><span class="v49-won">원</span></span></div>' +
         '<div class="actions">' + addBtn +
-        '<button type="button" class="btn" data-v49-addpick="' + escv(key) + '">＋ 내 목록</button>' +
+        /* v98 — 해외 추천 카드(3 관광명소 · 4 맛집 · 6 사진명소)의 ＋ 내 목록 버튼 제거(＋ 일정에 추가가 내 목록·일정표에 함께 들어감) → 네이버 검색 · 유튜브 2버튼만 */
         '<a class="btn naver" href="' + escv(gm) + '" target="_blank" rel="noopener noreferrer" data-naver-search="ov:' + escv(kind) + ':' + escv(name) + '" >🟢 네이버 검색</a>' +
         '<a class="btn yt" href="' + escv(yt) + '" target="_blank" rel="noopener noreferrer">▶ 유튜브</a>' +
         '</div></article>';
@@ -37425,6 +37425,97 @@ window.__pt97 = { version: 'v97' };
     layout: layoutFirstRow,
     state: state,
     isShown: isShown
+  });
+})();
+</script>
+
+<script id="v98Script">
+/* =========================================================
+   완벽한 여행 v98 — 해외 추천 카드(3 관광명소 · 4 맛집 · 6 사진명소)의 ＋ 내 목록 버튼 제거
+   ① v77OvCardsHTML 의 data-v49-addpick 버튼 삭제(＋ 일정에 추가가 V49.picks·V49.itin 에 함께 들어감)
+   ② .v77-ov-card .actions 그리드를 3열 → 2열(🟢 네이버 검색 · ▶ 유튜브 가로 정렬)
+   ③ 기존 V49.picks · 일정에 담기 · 하단 📋 내 목록/예약 링크 · ➕ 직접 추가 · 국내 모드는 그대로
+   ========================================================= */
+window.__pt98 = { version: 'v98' };
+(function () {
+  'use strict';
+  if (window.__pt98Loaded) return;
+  window.__pt98Loaded = true;
+
+  /* 방어 — 캐시된 옛 마크업·다른 경로로 해외 추천 카드에 [data-v49-addpick] 버튼이 남아 있으면 숨김 */
+  function stripOvPickBtns() {
+    try {
+      var list = document.querySelectorAll('.v77-ov-card .actions [data-v49-addpick]');
+      for (var i = 0; i < list.length; i++) list[i].parentNode.removeChild(list[i]);
+      return list.length;
+    } catch (e) { return 0; }
+  }
+
+  function state() {
+    var cards = document.querySelectorAll('.v77-ov-cards .v77-ov-card');
+    var pickBtns = document.querySelectorAll('.v77-ov-cards .v77-ov-card .actions [data-v49-addpick], .v77-ov-cards .v77-ov-card .actions .btn');
+    var addpickCount = 0, naver = 0, yt = 0, add = 0;
+    for (var i = 0; i < pickBtns.length; i++) {
+      var b = pickBtns[i], tx = (b.textContent || '').replace(/\s+/g, ' ').trim();
+      if (b.hasAttribute('data-v49-addpick') || /내 목록/.test(tx)) addpickCount++;
+      if (b.classList.contains('naver')) naver++;
+      if (b.classList.contains('yt')) yt++;
+      if (/일정에/.test(tx)) add++;
+    }
+    var over = 0, overlap = 0, maxBottom = 0, maxRight = 0;
+    var vw = document.documentElement.clientWidth;
+    for (var c = 0; c < cards.length; c++) {
+      var act = cards[c].querySelector('.actions'); if (!act) continue;
+      var ar = act.getBoundingClientRect(), cr = cards[c].getBoundingClientRect();
+      if (cr.right > vw + 1) over++;
+      var kids = act.querySelectorAll('.btn'); var rects = [];
+      for (var k = 0; k < kids.length; k++) {
+        var r = kids[k].getBoundingClientRect();
+        if (r.right > ar.right + 1 || r.right > vw + 1 || r.left < ar.left - 1) over++;
+        maxBottom = Math.max(maxBottom, r.bottom); maxRight = Math.max(maxRight, r.right);
+        for (var j = 0; j < rects.length; j++) {
+          var q = rects[j];
+          var ox = Math.min(r.right, q.right) - Math.max(r.left, q.left);
+          var oy = Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top);
+          if (ox > 1 && oy > 1) overlap++;
+        }
+        rects.push(r);
+        if ((kids[k].scrollWidth - kids[k].clientWidth) > 1) over++;
+      }
+      if (act.scrollWidth - act.clientWidth > 1) over++;
+    }
+    var rows = [];
+    var nv = document.querySelectorAll('.v77-ov-cards .v77-ov-card .actions .btn.naver');
+    for (var n = 0; n < nv.length; n++) {
+      var a = nv[n], y = a.parentNode ? a.parentNode.querySelector('.btn.yt') : null;
+      if (!y) continue;
+      var ra = a.getBoundingClientRect(), ry = y.getBoundingClientRect();
+      var sameRow = Math.abs(ra.top - ry.top) <= 2 && ra.right <= ry.left + 1;
+      rows.push({ name: (a.closest('.v77-ov-card').querySelector('h4') || {}).textContent || '', sameRow: sameRow, gap: Math.round(ry.left - ra.right), wNaver: Math.round(ra.width), wYt: Math.round(ry.width), h: Math.round(Math.max(ra.height, ry.height)) });
+    }
+    var cols = null;
+    var firstAct = document.querySelector('.v77-ov-cards .v77-ov-card .actions');
+    if (firstAct) cols = getComputedStyle(firstAct).gridTemplateColumns.split(' ').length;
+    return {
+      version: 'v98',
+      cards: cards.length, addpickCount: addpickCount, naver, yt, add,
+      cols: cols, overlap: overlap, overflow: over,
+      rowsOk: rows.length > 0 && rows.every(function (x) { return x.sameRow; }),
+      rows: rows.slice(0, 6),
+      docScrollW: document.documentElement.scrollWidth, docClientW: vw
+    };
+  }
+
+  function init() {
+    stripOvPickBtns();
+    try { new MutationObserver(function () { stripOvPickBtns(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  window.__pt98 = Object.assign(window.__pt98 || { version: 'v98' }, {
+    version: 'v98',
+    strip: stripOvPickBtns,
+    state: state
   });
 })();
 </script>
