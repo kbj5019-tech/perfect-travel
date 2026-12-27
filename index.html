@@ -4636,7 +4636,7 @@ body.overseas-mode .v76-direct{display:none!important;}
         <ol class="sg-steps v85-g-steps">
           <li data-n="1"><b>1 기본정보</b> — 여행지·날짜·박수·인원·예산을 정리합니다. 해외 「1 기본정보」에서는 계절·권역·검색으로 다른 도시도 비교하고 바로 확정할 수 있어요.</li>
           <li data-n="2"><b>2 날씨</b> — 월별 평균 날씨와 강수·쾌적도를 보고 어느 계절에 갈지 정합니다.</li>
-          <li data-n="3"><b>3 관광명소 · 4 맛집 · 5 숙박 · 6 사진명소</b> — 마음에 드는 곳을 체크하거나 「+ 일정에 추가」로 담습니다. 카드의 일차 드롭다운은 기본이 <b>「일차 선택」</b>이라 자동 코스가 가까운 곳끼리 골고루 배분해요. 「1일차」처럼 직접 지정하면 그 날에 고정되고 <b>「직접 지정한 일차는 고정되며, 자동 배분 시 일차 간 거리는 무시됩니다.」</b> 안내가 나옵니다. 다시 고르게 배분하려면 「🔄 전체 다시 자동 배분」을 누르세요.</li>
+          <li data-n="3"><b>3 관광명소 · 4 맛집 · 5 숙박 · 6 사진명소</b> — 마음에 드는 곳을 체크하거나 「+ 일정에 추가」로 담습니다. 카드의 일차 드롭다운은 기본이 <b>「일차 선택」</b>이라 자동 코스가 가까운 곳끼리 골고루 배분해요. 「1일차」처럼 직접 지정하면 그 날에 고정되고 <b>「직접 지정한 일차는 고정되며, 자동 배분 시 일차 간 거리는 무시됩니다.」</b> 안내가 나옵니다. 다시 고르게 배분하려면 「🔓 고정 풀고 전체 다시 짜기」를 누르세요.</li>
           <li data-n="4"><b>7 교통</b> — 대중교통·자가용·렌트·기타 중에서 이동 방법을 고릅니다. 해외는 항공권·공항 이동·현지 교통·eSIM·여행자보험을 함께 정리합니다.</li>
           <li data-n="5"><b>8 일정·코스</b> — 담은 장소로 자동 코스를 만들고 DAY 1~N 타임라인과 코스 지도를 다듬습니다. 조작법은 아래를 봐 주세요.</li>
           <li data-n="6"><b>9 경비</b> — 항목별 예상 지출과 실제 지출을 <b>1원 단위</b>로 정산합니다. 해외는 「💱 빠른 환율 계산기」로 외화를 원화로 바꿔 총 예산에 넣을 수 있어요. 마지막에 「📄 최종 여행 보고서」로 전체를 한 장에 정리합니다.</li>
@@ -5116,7 +5116,8 @@ function closeFood() {
 }
 $('#foodList').addEventListener('click', e => {
   if (e.target.closest('a')) return;
-  if (e.target.closest('.planchk')) return;
+  /* v92 — ☑ 일정 추가 체크박스·일차 선택(드롭다운)·그 줄 안쪽 클릭은 카드 상세 모달(openFood)로 번지지 않게 */
+  if (e.target.closest('.planchk, .v80-planrow, .v80-daysel, select, input, option')) return;
   if (e.target.closest('.fg-nav') || e.target.closest('.fg-track')) return;
   const card = e.target.closest('[data-food]');
   if (card) openFood(Number(card.dataset.food));
@@ -5124,7 +5125,7 @@ $('#foodList').addEventListener('click', e => {
 $('#foodList').addEventListener('keydown', e => {
   if (e.key !== 'Enter' && e.key !== ' ') return;
   if (e.target.closest('.fg-track')) return;
-  if (e.target.closest('.planchk')) return;
+  if (e.target.closest('.planchk, .v80-planrow, .v80-daysel, select, input, option')) return;
   const card = e.target.closest('[data-food]');
   if (card) { e.preventDefault(); openFood(Number(card.dataset.food)); }
 });
@@ -9592,7 +9593,7 @@ function buildCourse() {
   out.innerHTML = `
     <p class="v82-dndnote" id="v82DomDndNote" role="note">※ 일정 카드를 길게 누르면 순서 이동이 가능합니다.</p>
     <div class="course" style="margin-top:14px">
-      <h4>🗺️ 맞춤 일정·코스 <span class="badge rep">${totalCount}곳 담김</span> <span class="badge type">${esc(courseDaysLabel(courseDaysKey))}</span><button type="button" class="btn ghost sm" id="reoptCourse" style="margin-left:auto" title="▲▼로 바꾼 수동 순서를 지우고 권역·최단 동선으로 다시 최적화합니다">🧭 동선 재최적화</button></h4>
+      <h4>🗺️ 맞춤 일정·코스 <span class="badge rep">${totalCount}곳 담김</span> <span class="badge type">${esc(courseDaysLabel(courseDaysKey))}</span><span class="v92-tipwrap" style="margin-left:auto"><button type="button" class="btn ghost sm" id="reoptCourse" title="지정한 일차 고정은 그대로 두고, 손으로 바꾼 방문 순서(▲▼·길게 눌러 이동)만 지워 각 날 안에서 최단 동선으로 다시 정렬해요.">🧭 같은 날 순서만 정렬</button><button type="button" class="v92-tipbtn" data-v92-tip="reopt" aria-label="같은 날 순서만 정렬 설명 보기" aria-haspopup="dialog" aria-expanded="false" title="지정한 일차 고정은 그대로 두고, 손으로 바꾼 방문 순서(▲▼·길게 눌러 이동)만 지워 각 날 안에서 최단 동선으로 다시 정렬해요.">?</button></span></h4>
       ${(typeof renderMultiItinBlockHTML === 'function' && !window.__silentCourse) ? renderMultiItinBlockHTML() : ''}
       <p class="small muted" style="margin:2px 0 0">관광 ${counts.attr} · 맛집 ${counts.food} · 숙박 ${stayCount} · 사진명소 ${counts.photo}${counts.merged ? ` (관광·사진 중복 ${counts.merged}곳은 1개로 통합)` : ''}를 지나도록 ${zonesUsed.length ? `<b>${zonesUsed.join(' → ')}</b> 순서로 ` : ''}묶었습니다. 이동 시간은 <b>${esc(localMode)}</b> 기준이며, 일차별 <b>시작·마감 시간</b>${esc(v69DefaultBoundsTxt)}에 맞춰 배분합니다.</p>
       <div class="course-summary">
@@ -9610,7 +9611,7 @@ function buildCourse() {
       ${(typeof ferryCourseBoxHTML === 'function') ? ferryCourseBoxHTML() : ''}
       ${warn.length ? `<div class="note">${warn.map(w => '💡 ' + esc(w)).join('<br>')}</div>` : ''}
       <p class="ex-legend">☑ <b>일정에서 제외</b> · <b>▲▼ 순서</b> — 각 줄의 체크를 풀면 그 관광지·맛집·사진명소·숙소가 일정 코스·9. 경비(입장료·식비·이동비·기타경비·숙박비)·지도·GPX·보고서에서 바로 빠지고(줄 흐림), 다시 체크하면 돌아옵니다. ▲▼는 같은 일차의 같은 종류 안에서 들르는 순서를 바꿉니다. 지도 핀 팝업의 「이 코스에서 빼기」/「코스 복구」도 같은 동작입니다.</p>
-      <p class="small muted" style="margin:6px 0 0">🧭 <b>최단동선(v32)</b> — 권역(zone)별로 묶어 날짜를 나누고 전날 끝 권역에서 가까운 다음 권역으로 이어 붙였습니다. 하루 동선은 숙소 출발·복귀까지 포함해 좌표 장소 <b>12곳 이하 정확 최단(Held-Karp)</b>·<b>13곳 이상 2-opt</b>로 짭니다. 맛집은 그날 권역 중심·마지막 장소(숙소)와 가까운 날짜·끼니에 배정하고, 점심은 <b>11:30~13:30 도착 &amp; 우회 최소</b> 자리에 넣습니다. 하루 마감시간을 넘으면 <b>다음 날 권역 중심과 가장 가까운 장소부터</b> 이월합니다. ▲▼ 수동 순서는 유지되며 <b>🧭 동선 재최적화</b>로 처음 최단 동선으로 되돌릴 수 있습니다.</p>
+      <p class="small muted" style="margin:6px 0 0">🧭 <b>최단동선(v32)</b> — 권역(zone)별로 묶어 날짜를 나누고 전날 끝 권역에서 가까운 다음 권역으로 이어 붙였습니다. 하루 동선은 숙소 출발·복귀까지 포함해 좌표 장소 <b>12곳 이하 정확 최단(Held-Karp)</b>·<b>13곳 이상 2-opt</b>로 짭니다. 맛집은 그날 권역 중심·마지막 장소(숙소)와 가까운 날짜·끼니에 배정하고, 점심은 <b>11:30~13:30 도착 &amp; 우회 최소</b> 자리에 넣습니다. 하루 마감시간을 넘으면 <b>다음 날 권역 중심과 가장 가까운 장소부터</b> 이월합니다. ▲▼ 수동 순서는 유지되며 <b>🧭 같은 날 순서만 정렬</b>로 손으로 바꾼 순서만 지우고 처음 최단 동선으로 되돌릴 수 있습니다.</p>
       <div class="itin-days plan" id="itinDaysBox" style="margin-top:12px">
         ${(typeof SEGMENTS !== 'undefined' && SEGMENTS.length > 1)
           ? renderCombinedItinDaysHTML(dayRes, days, (di) => { const dd = dayRes[di]; if (!dd) return ''; if (dd.empty) return '자유 일정'; const pd = perDay[dd.items[0] ? dd.items[0].day : di] || []; return Array.from(new Set(pd.map(s => ZONE_LABEL[s.zone] || s.zone))).filter(Boolean).join(' + '); })
@@ -9636,12 +9637,12 @@ function buildCourse() {
   } catch (e) { }
 }
 
-/* v32 — 🧭 동선 재최적화: ▲▼ 수동 순서(COURSE_ORDER)를 지우고 권역·최단 동선으로 다시 짠다 */
+/* v32 — 🧭 같은 날 순서만 정렬: ▲▼ 수동 순서(COURSE_ORDER)를 지우고 권역·최단 동선으로 다시 짠다 */
 function reoptimizeCourse() {
   if (typeof CITY === 'undefined' || !CITY) return;
   try { delete COURSE_ORDER[CITY.id]; } catch (e) { }
   buildCourse();
-  try { showToast('🧭 동선을 다시 최적화했습니다 — 권역별로 묶고 최단 순서·우회 최소 점심으로 다시 짰습니다.'); } catch (e) { }
+  try { showToast('🧭 같은 날 순서만 정렬 — 손으로 바꾼 순서만 지우고 각 날 안에서 최단 동선으로 다시 정렬했습니다.'); } catch (e) { }
 }
 
 /* =========================================================
@@ -18291,7 +18292,7 @@ function allSegsToggle() {
     }
     /* 맛집 카드 → 상세 창 */
     const food = t.closest('[data-food]');
-    if (food && !t.closest('a') && !t.closest('.planchk') && !t.closest('.fg-track')) {
+    if (food && !t.closest('a') && !t.closest('.planchk, .v80-planrow, .v80-daysel, select, input, option') && !t.closest('.fg-track')) {
       e.preventDefault(); e.stopPropagation();
       const idx = Number(food.dataset.food);
       withSegCity(cid, () => { if (typeof openFood === 'function') openFood(idx); });
@@ -22408,9 +22409,13 @@ function v49Step5HTML() {
         '<div class="v49-row" style="margin-top:7px;align-items:flex-end">' +
         '<div class="v49-field" style="flex:0 1 132px"><label for="v49CourseStart">하루 시작 시간</label><input type="time" id="v49CourseStart" class="v49-in" value="' + esc(cs.start || '09:00') + '"></div>' +
         '<div class="v49-field" style="flex:0 1 132px"><label for="v49CourseEnd">하루 마감 시간</label><input type="time" id="v49CourseEnd" class="v49-in" value="' + esc(cs.end || '17:00') + '"></div>' +
-        '<button type="button" class="v49-btn primary" id="v49CourseMake" data-v49-course-make="1">🧭 자동 코스 만들기</button>' +
-        '<button type="button" class="v49-btn sm" id="v49CourseClear" data-v49-course-clear="1">일정 비우기</button>' +
-        '<span class="v49-msg" id="v49CourseMsg"></span></div>' +
+        '</div>' +
+        /* v92 — 자동 코스 만들기 버튼을 시간 줄 아래 대표 버튼으로 크게(높이 52px · 16.5px 굵게), 일정 비우기는 옆에 작게 */
+        '<div class="v92-coursebar">' +
+        '<button type="button" class="v49-btn primary v92-course-make" id="v49CourseMake" data-v49-course-make="1">🧭 자동 코스 만들기</button>' +
+        '<button type="button" class="v49-btn sm v92-course-clear" id="v49CourseClear" data-v49-course-clear="1">일정 비우기</button>' +
+        '</div>' +
+        '<span class="v49-msg" id="v49CourseMsg"></span>' +
         '<p class="v49-note" id="v49CourseNote">포함 ' + inc.length + '/' + pool.length + '곳 · 속도 「' + esc(pace.l) + '」' + (pmwhy ? '·' + esc(pmwhy) : '') + ' 기준 하루 ' + pmax + '곳까지 · 시작 ' + esc(cs.start || '09:00') + ' ~ 마감 ' + esc(cs.end || '17:00') + ' · 만들면 DAY 1~' + D + '에 가까운 곳끼리 묶어 최단 동선(가까운 순서)으로 배분되고(부족하면 도시 대표 명소·맛집 추천 채움), 이후 시간·메모·순서를 직접 수정할 수 있습니다.</p></div>';
     })() +
     '<p class="v75-dndhint" id="v75DndHint">✋ <b>코스 카드를 길게 누르면</b>(약 0.4초) 들려서 위·아래로 끌어 <b>원하는 순서로 바꿀 수 있어요</b> — 바꾸면 출발·도착 시각과 이동시간·점심 슬롯이 자동으로 다시 계산됩니다. 왼쪽 <b>○ 점</b>은 체류시간 조절, 짧은 좌우 밀기는 단계 이동이에요.</p>' +
@@ -24657,7 +24662,7 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
     {
       key: 'timeline', title: '🗺️ 맞춤 일정·코스', host: 'sub', head: ':scope > h4',
       el: function () { return document.querySelector('#courseOut > .course'); },
-      desc: '\'여행 코스 만들기\'를 누르면 나오는 일차별 타임라인이에요.\n① 각 줄의 ☑ 일정에서 제외를 풀면 그 장소가 일정·9. 경비·지도·GPX·보고서에서 빠져요(다시 체크하면 돌아와요).\n② ▲▼는 같은 일차의 같은 종류 안에서 들르는 순서를 바꿔요.\n③ 위쪽 🧭 동선 재최적화를 누르면 바꾼 순서를 지우고 최단 동선으로 다시 짜요.\n④ [📄 최종 여행 보고서]와 [🗺️ 네이버 지도에서 이 코스 검색] 버튼도 여기 있어요.',
+      desc: '\'여행 코스 만들기\'를 누르면 나오는 일차별 타임라인이에요.\n① 각 줄의 ☑ 일정에서 제외를 풀면 그 장소가 일정·9. 경비·지도·GPX·보고서에서 빠져요(다시 체크하면 돌아와요).\n② ▲▼는 같은 일차의 같은 종류 안에서 들르는 순서를 바꿔요.\n③ 위쪽 🧭 같은 날 순서만 정렬을 누르면 손으로 바꾼 순서만 지우고 각 날 안에서 최단 동선으로 다시 정렬해요.\n④ [📄 최종 여행 보고서]와 [🗺️ 네이버 지도에서 이 코스 검색] 버튼도 여기 있어요.',
       items: []
     },
     {
@@ -28047,7 +28052,7 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
         }
         m.active.forEach(function (a) { a.it.tm = fmt70(a.t); });
       } else if (st) {
-        /* 기본 일정이 바뀜(▲▼ 순서·제외·컨셉·동선 재최적화·시작/마감 시간 등) → 엉뚱한 시간에 묶이지 않게 안전하게 초기화 */
+        /* 기본 일정이 바뀜(▲▼ 순서·제외·컨셉·같은 날 순서만 정렬·시작/마감 시간 등) → 엉뚱한 시간에 묶이지 않게 안전하게 초기화 */
         delete cStore.days[d];
       }
       models.push(m);
@@ -34060,7 +34065,7 @@ window.__pt80 = { version: 'v80' };
     }
   }, false);
 
-  /* ---------- #25905 — 직접 지정 일차 경고 배너 · 꽉 찬 일차 알림 · [전체 다시 자동 배분] ---------- */
+  /* ---------- #25905 — 직접 지정 일차 경고 배너 · 꽉 찬 일차 알림 · [🔓 고정 풀고 전체 다시 짜기] ---------- */
   function v80LockSummary() {
     var cid = (typeof CITY !== 'undefined' && CITY) ? CITY.id : '';
     var map = (typeof PLAN_DAY_BY_CITY !== 'undefined' && PLAN_DAY_BY_CITY) ? (PLAN_DAY_BY_CITY[cid] || {}) : {};
@@ -34093,7 +34098,7 @@ window.__pt80 = { version: 'v80' };
   }
   function v80FullMsgHtml(fullDays) {
     return fullDays.map(function (n) {
-      return '<div class="v80-lb-line warn">⛰️ ' + n + '일차가 꽉 찼습니다. ' + n + '일차로 직접 선택한 장소에 한해서 가까운 거리순으로 일정이 잡힙니다(다른 날로 옮기려면 일차를 바꾸거나 \'전체 다시 자동 배분\'을 눌러 주세요).</div>';
+      return '<div class="v80-lb-line warn">⛰️ ' + n + '일차가 꽉 찼습니다. ' + n + '일차로 직접 선택한 장소에 한해서 가까운 거리순으로 일정이 잡힙니다(다른 날로 옮기려면 일차를 바꾸거나 \'🔓 고정 풀고 전체 다시 짜기\'를 눌러 주세요).</div>';
     }).join('');
   }
   function v80RenderLockBanner() {
@@ -34113,13 +34118,13 @@ window.__pt80 = { version: 'v80' };
       var html = '<div class="v80-lb-body">' +
         (sum.total > 0 ? '<div class="v80-lb-line">⚠️ 직접 지정한 일차는 고정되며, 자동 배분 시 일차 간 거리는 무시됩니다.' + (sub ? '<span class="v80-lb-sub">고정된 일차: ' + sub + ' · 나머지는 자동 배분</span>' : '') + '</div>' : '') +
         v80FullMsgHtml(full) + '</div>' +
-        (sum.total > 0 ? '<button type="button" class="v80-lb-btn warnbtn" id="v80RedistBtn" data-v80-redist="1">🔄 전체 다시 자동 배분</button>' : '');
+        (sum.total > 0 ? '<span class="v92-tipwrap"><button type="button" class="v80-lb-btn warnbtn" id="v80RedistBtn" data-v80-redist="1" title="직접 찍어 둔 1일차·2일차… 고정을 모두 풀고, 담은 장소를 가까운 거리순으로 전체 일차에 다시 골고루 나눠요.">🔓 고정 풀고 전체 다시 짜기</button><button type="button" class="v92-tipbtn" data-v92-tip="redist" aria-label="고정 풀고 전체 다시 짜기 설명 보기" aria-haspopup="dialog" aria-expanded="false" title="직접 찍어 둔 1일차·2일차… 고정을 모두 풀고, 담은 장소를 가까운 거리순으로 전체 일차에 다시 골고루 나눠요.">?</button></span>' : '');
       box.innerHTML = html;
     } catch (e2) { }
   }
   function v80RedistAll() {
     var sum = v80LockSummary();
-    var msg = '모든 일차 지정(' + sum.total + '곳)을 풀고 전체 거리 기준으로 다시 자동 배분할까요?';
+    var msg = '🔓 고정 풀고 전체 다시 짜기 — 모든 일차 지정(' + sum.total + '곳)을 모두 풀고, 담은 장소를 가까운 거리순으로 전체 일차에 다시 골고루 나눌까요?';
     var ok = true;
     try { ok = window.confirm(msg); } catch (e) { ok = true; }
     if (!ok) return;
@@ -34127,7 +34132,7 @@ window.__pt80 = { version: 'v80' };
     try { delete PLAN_DAY_BY_CITY[cid]; if (typeof v80PlanDayPersist === 'function') v80PlanDayPersist(); } catch (e1) { }
     try { document.querySelectorAll('select.v80-daysel[data-v80-planday]').forEach(function (s) { s.value = '0'; }); } catch (e2) { }
     try { if (typeof buildCourse === 'function') buildCourse(); } catch (e3) { }
-    try { showToast('🔄 전체 다시 자동 배분 — 일차 지정을 모두 풀고 거리 기준으로 다시 짰습니다.'); } catch (e4) { }
+    try { showToast('🔓 고정 풀고 전체 다시 짜기 — 일차 지정을 모두 풀고 거리 기준으로 다시 짰습니다.'); } catch (e4) { }
   }
   document.addEventListener('click', function (e) {
     var b = e.target && e.target.closest ? e.target.closest('[data-v80-redist]') : null;
@@ -34137,7 +34142,7 @@ window.__pt80 = { version: 'v80' };
       setTimeout(function () {
         try {
           var sum = v80LockSummary(), full = v80FullDays();
-          if (full.length) showToast('⛰️ ' + full[0] + '일차가 꽉 찼습니다. ' + full[0] + '일차로 직접 선택한 장소에 한해서 가까운 거리순으로 일정이 잡힙니다(다른 날로 옮기려면 일차를 바꾸거나 \'전체 다시 자동 배분\'을 눌러 주세요).');
+          if (full.length) showToast('⛰️ ' + full[0] + '일차가 꽉 찼습니다. ' + full[0] + '일차로 직접 선택한 장소에 한해서 가까운 거리순으로 일정이 잡힙니다(다른 날로 옮기려면 일차를 바꾸거나 \'🔓 고정 풀고 전체 다시 짜기\'를 눌러 주세요).');
           else if (sum.total > 0) showToast('⚠️ 직접 지정한 일차는 고정되며, 자동 배분 시 일차 간 거리는 무시됩니다.');
         } catch (et) { }
       }, 60);
@@ -34262,7 +34267,7 @@ body.overseas-mode.v49-full .routebar > .v67-reco-wrap{display:none!important;}
    완벽한 여행 v82 — 해외 3 관광명소 · 4 맛집 · 6 사진명소 카드 일차 선택 통일
    · 'DAY 1'(기본) → '일차 선택'(기본) / 1일차 / 2일차 / … / N일차 (국내 v80 과 100% 동일)
    · 일차 선택(미지정): 1일차/빈 날에 자동 배치 → 자동 코스 만들기에서 가까운 거리 기준으로 전 일차에 고르게 재배분
-   · N일차 직접 선택: 그 일차에 고정 → 자동 코스에서도 존중 + 경고 배너 · 꽉 찬 일차 알림 · [🔄 전체 다시 자동 배분]
+   · N일차 직접 선택: 그 일차에 고정 → 자동 코스에서도 존중 + 경고 배너 · 꽉 찬 일차 알림 · [🔓 고정 풀고 전체 다시 짜기]
    · 실시간 장소 검색 카드(v79)도 같은 드롭다운(일차 선택 / 1일차 …)과 같은 규칙
    ========================================================= */
 window.__pt82 = { version: 'v82' };
@@ -34363,9 +34368,9 @@ window.__pt82 = { version: 'v82' };
     }
     return out;
   }
-  function fullMsg(n) { return '⛰️ ' + n + '일차가 꽉 찼습니다. ' + n + '일차로 직접 선택한 장소에 한해서 가까운 거리순으로 일정이 잡힙니다(다른 날로 옮기려면 일차를 바꾸거나 \'전체 다시 자동 배분\'을 눌러 주세요).'; }
+  function fullMsg(n) { return '⛰️ ' + n + '일차가 꽉 찼습니다. ' + n + '일차로 직접 선택한 장소에 한해서 가까운 거리순으로 일정이 잡힙니다(다른 날로 옮기려면 일차를 바꾸거나 \'🔓 고정 풀고 전체 다시 짜기\'를 눌러 주세요).'; }
 
-  /* ---------- 8 일정·코스: 직접 지정 일차 경고 배너 + [🔄 전체 다시 자동 배분] (국내 v80과 동일 문구·동일 클래스) ---------- */
+  /* ---------- 8 일정·코스: 직접 지정 일차 경고 배너 + [🔓 고정 풀고 전체 다시 짜기] (국내 v80과 동일 문구·동일 클래스) ---------- */
   function renderBanner() {
     try {
       if (!isOvNow() || typeof V49 === 'undefined' || !V49 || Number(V49.step) !== 8) return;
@@ -34387,21 +34392,21 @@ window.__pt82 = { version: 'v82' };
       var html = '<div class="v80-lb-body">' +
         (sum.total > 0 ? '<div class="v80-lb-line">⚠️ 직접 지정한 일차는 고정되며, 자동 배분 시 일차 간 거리는 무시됩니다.' + (sub ? '<span class="v80-lb-sub">고정된 일차: ' + sub + ' · 나머지는 자동 배분</span>' : '') + '</div>' : '') +
         full.map(function (n) { return '<div class="v80-lb-line warn">' + fullMsg(n) + '</div>'; }).join('') + '</div>' +
-        (sum.total > 0 ? '<button type="button" class="v80-lb-btn warnbtn" id="v82RedistBtn" data-v82-redist="1">🔄 전체 다시 자동 배분</button>' : '');
+        (sum.total > 0 ? '<span class="v92-tipwrap"><button type="button" class="v80-lb-btn warnbtn" id="v82RedistBtn" data-v82-redist="1" title="직접 찍어 둔 1일차·2일차… 고정을 모두 풀고, 담은 장소를 가까운 거리순으로 전체 일차에 다시 골고루 나눠요.">🔓 고정 풀고 전체 다시 짜기</button><button type="button" class="v92-tipbtn" data-v92-tip="redist" aria-label="고정 풀고 전체 다시 짜기 설명 보기" aria-haspopup="dialog" aria-expanded="false" title="직접 찍어 둔 1일차·2일차… 고정을 모두 풀고, 담은 장소를 가까운 거리순으로 전체 일차에 다시 골고루 나눠요.">?</button></span>' : '');
       box.innerHTML = html;
     } catch (e) { }
   }
   function redistAll() {
     var sum = lockSummary();
     var ok = true;
-    try { ok = window.confirm('모든 일차 지정(' + sum.total + '곳)을 풀고 전체 거리 기준으로 다시 자동 배분할까요?'); } catch (e) { ok = true; }
+    try { ok = window.confirm('🔓 고정 풀고 전체 다시 짜기 — 모든 일차 지정(' + sum.total + '곳)을 모두 풀고, 담은 장소를 가까운 거리순으로 전체 일차에 다시 골고루 나눌까요?'); } catch (e) { ok = true; }
     if (!ok) return false;
     var cid = curCityId();
     try { if (typeof V49 !== 'undefined' && V49) V49.ovPlanDay = lockArr().filter(function (e) { return !(e && e.c === cid); }); if (typeof v49Persist === 'function') v49Persist(); } catch (e1) { }
     try { var v79 = window.__pt79; if (v79 && v79.ovPanel) Object.keys(v79.ovPanel).forEach(function (k) { v79.ovPanel[k].day = 0; }); } catch (e2) { }
     try { if (typeof V49 !== 'undefined' && V49 && Number(V49.step) === 8 && typeof v49CourseMake === 'function') v49CourseMake(); } catch (e3) { }
     try { if (typeof v49RenderStep === 'function') v49RenderStep(); } catch (e4) { }
-    try { showToast('🔄 전체 다시 자동 배분 — 일차 지정을 모두 풀고 거리 기준으로 다시 짰습니다.'); } catch (e5) { }
+    try { showToast('🔓 고정 풀고 전체 다시 짜기 — 일차 지정을 모두 풀고 거리 기준으로 다시 짰습니다.'); } catch (e5) { }
     return true;
   }
 
@@ -34471,7 +34476,7 @@ window.__pt82 = { version: 'v82' };
   }
   document.addEventListener('change', onChange, true);
 
-  /* ---------- [🔄 전체 다시 자동 배분] · 자동 코스 만들기 직후 알림(국내 v80과 동일 문구) ---------- */
+  /* ---------- [🔓 고정 풀고 전체 다시 짜기] · 자동 코스 만들기 직후 알림(국내 v80과 동일 문구) ---------- */
   document.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest) return;
     var rd = t.closest('[data-v82-redist]');
@@ -36219,6 +36224,160 @@ p.v90-custom-empty{margin:8px 2px 2px;font-size:12.5px;font-weight:700;line-heig
   document.addEventListener('input', function (e) { if (isMoney(e.target)) fmt(e.target); }, true);
   document.addEventListener('change', function (e) { if (isMoney(e.target)) fmt(e.target); }, true);
   window.__v90FmtMoney = fmt;
+})();
+</script>
+
+<!-- v92 — ① 맛집 등 3·4·5·6 카드 일정 추가·일차 선택 클릭 시 상세 모달 오열림 0 ② 해외 8 자동 코스 만들기 버튼 확대 ③ 버튼 새 이름 + ? 말풍선 -->
+<style id="v92Style">
+/* ===== 완벽한 여행 v92 ===== */
+/* ② 해외 8 일정·코스 — 자동 코스 만들기 대표 버튼 확대 + 일정 비우기 보조 버튼 */
+.v92-coursebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:10px;min-width:0;}
+#v49CourseMake.v49-btn.primary{flex:1 1 240px;min-height:52px;padding:13px 22px;font-size:16.5px;font-weight:900;line-height:1.2;border-radius:13px;letter-spacing:-.01em;white-space:nowrap;box-shadow:0 4px 12px rgba(28,100,209,.28);}
+#v49CourseMake.v49-btn.primary:hover{filter:brightness(1.06);}
+#v49CourseMake.v49-btn.primary:active{transform:translateY(1px);}
+#v49CourseMake.v49-btn.primary:focus-visible{outline:3px solid #9cc8ff;outline-offset:2px;}
+#v49CourseClear.v49-btn.sm{flex:0 0 auto;min-height:40px;padding:8px 14px;font-size:12.5px;font-weight:800;border-radius:10px;white-space:nowrap;}
+.v92-coursebar .v49-msg{margin:0;flex:1 1 100%;}
+@media (max-width:430px){
+  #v49CourseMake.v49-btn.primary{flex:1 1 190px;padding:12px 12px;font-size:15.5px;min-height:52px;}
+  #v49CourseClear.v49-btn.sm{padding:8px 10px;font-size:12px;}
+}
+html[data-skin="dark"] #v49CourseMake.v49-btn.primary{box-shadow:0 4px 12px rgba(0,0,0,.35);}
+
+/* ③ 버튼 옆 ? 말풍선 설명 */
+.v92-tipwrap{display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;max-width:100%;min-width:0;}
+.v92-tipbtn{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:26px;height:26px;padding:0;margin:0;border-radius:50%;border:1.5px solid #8cc4ec;background:#fff;color:#1c5f9e;font:inherit;font-size:13px;font-weight:900;line-height:1;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-sizing:border-box;}
+.v92-tipbtn:hover{background:#e6f3ff;border-color:#3b8ed6;}
+.v92-tipbtn[aria-expanded="true"]{background:#e6f3ff;border-color:#3b8ed6;box-shadow:0 0 0 2px rgba(59,142,214,.22);}
+.v92-tipbtn:focus-visible{outline:2px solid #3b8ed6;outline-offset:2px;}
+#v92TipPop{position:fixed;left:0;top:0;z-index:100000;max-width:min(340px,calc(100vw - 20px));box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid #9ccdf0;background:#fff;color:#12324e;font-size:12.8px;font-weight:800;line-height:1.55;letter-spacing:-.01em;box-shadow:0 10px 26px rgba(15,23,42,.20);word-break:keep-all;overflow-wrap:anywhere;text-align:left;}
+#v92TipPop[hidden]{display:none!important;}
+#v92TipPop::after{content:"";position:absolute;left:var(--v92-tail-x,50%);width:10px;height:10px;background:inherit;border:inherit;border-top:0;border-left:0;transform:translateX(-50%) rotate(45deg);}
+#v92TipPop[data-place="below"]::after{top:-6px;border-top:1px solid #9ccdf0;border-left:1px solid #9ccdf0;border-bottom:0;border-right:0;transform:translateX(-50%) rotate(45deg);}
+#v92TipPop[data-place="above"]::after{bottom:-6px;transform:translateX(-50%) rotate(225deg);}
+html[data-skin="dark"] .v92-tipbtn{background:#13202c;color:#d8ecff;border-color:#2b4660;}
+html[data-skin="dark"] .v92-tipbtn:hover, html[data-skin="dark"] .v92-tipbtn[aria-expanded="true"]{background:#1b3044;border-color:#3b8ed6;}
+html[data-skin="dark"] #v92TipPop{background:#141c28;color:#dbeafe;border-color:#2b4660;}
+</style>
+<script>window.__pt92 = { version: 'v92' };</script>
+<script id="v92Script">
+/* =========================================================
+   완벽한 여행 v92 —
+   ① 국내 3·4·5·6 카드 일정 추가(☑)·일차 선택(드롭다운)·그 줄의 클릭은 카드 클릭(맛집 상세 모달·사진 갤러리)으로 번지지 않게 문서 캡처 단계에서 차단
+      (일부러 막지 않는 것: 카드 사진·제목·본문·[🍽️ 상세 보기] 버튼 클릭 → 기존처럼 상세 모달 열림)
+   ② 해외 8 일정·코스 '🧭 자동 코스 만들기' 대표 버튼 확대(v92Style)
+   ③ '🔓 고정 풀고 전체 다시 짜기' · '🧭 같은 날 순서만 정렬' 옆 ? 버튼 → 클릭/탭 말풍선 설명
+      · 같은 ?를 다시 누르거나 · 바깥 클릭 · Esc · 스크롤로 버튼이 화면 밖으로 나가면 닫힘
+      · 화면(800·720·412px) 왼쪽/오른쪽/위/아래 밖으로 잘리지 않게 자동 보정, 아래가 좁으면 위로 뒤집기
+   ========================================================= */
+(function () {
+  'use strict';
+  if (window.__pt92Loaded) return;
+  window.__pt92Loaded = true;
+
+  /* ① 일정 컨트롤 클릭 버블링 차단 — 카드 전체 클릭(상세 모달·갤러리)으로 넘어가지 않게 */
+  var CTRL_SEL = '.planchk, .v80-planrow, select.v80-daysel, select.v82-daysel, .v88-daylbl, select.v88-daysel, .v77-cardrow, .v77-daylbl';
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    if (t.closest(CTRL_SEL)) {
+      try { e.stopPropagation(); } catch (er) { }
+    }
+  }, true);
+
+  /* ③ ? 말풍선 설명 */
+  var TIPS = {
+    redist: '직접 찍어 둔 1일차·2일차… 고정을 모두 풀고, 담은 장소를 가까운 거리순으로 전체 일차에 다시 골고루 나눠요.',
+    reopt: '지정한 일차 고정은 그대로 두고, 손으로 바꾼 방문 순서(▲▼·길게 눌러 이동)만 지워 각 날 안에서 최단 동선으로 다시 정렬해요.'
+  };
+  var pop = null, curBtn = null;
+  function ensurePop() {
+    if (pop && pop.isConnected) return pop;
+    pop = document.getElementById('v92TipPop');
+    if (!pop) {
+      pop = document.createElement('div');
+      pop.id = 'v92TipPop';
+      pop.setAttribute('role', 'tooltip');
+      pop.hidden = true;
+      document.body.appendChild(pop);
+    }
+    return pop;
+  }
+  function close() {
+    if (curBtn) {
+      curBtn.setAttribute('aria-expanded', 'false');
+      if (curBtn.removeAttribute) curBtn.removeAttribute('aria-controls');
+    }
+    curBtn = null;
+    if (pop) pop.hidden = true;
+  }
+  function pos() {
+    if (!pop || pop.hidden) return;
+    if (!curBtn || !curBtn.isConnected) { close(); return; }
+    var r = curBtn.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth || window.innerWidth || 1;
+    var vh = window.innerHeight || document.documentElement.clientHeight || 1;
+    if (r.width <= 0 || r.height <= 0 || r.bottom < 0 || r.top > vh) { close(); return; }
+    var m = 10;
+    pop.style.maxWidth = Math.min(340, vw - m * 2) + 'px';
+    var pw = pop.offsetWidth, ph = pop.offsetHeight;
+    var left = r.left + r.width / 2 - pw / 2;
+    if (left < m) left = m;
+    if (left + pw > vw - m) left = vw - m - pw;
+    if (left < m) left = m;
+    var top = r.bottom + 8, place = 'below';
+    if (top + ph > vh - m) {
+      var up = r.top - 8 - ph;
+      if (up >= m) { top = up; place = 'above'; }
+      else { top = Math.max(m, vh - m - ph); }
+    }
+    pop.style.left = Math.round(left) + 'px';
+    pop.style.top = Math.round(top) + 'px';
+    pop.setAttribute('data-place', place);
+    var tail = Math.round(r.left + r.width / 2 - left);
+    tail = Math.max(16, Math.min(pw - 16, tail));
+    pop.style.setProperty('--v92-tail-x', tail + 'px');
+  }
+  function open(btn) {
+    var key = btn.getAttribute('data-v92-tip') || '';
+    var txt = TIPS[key]; if (!txt) return;
+    ensurePop();
+    if (curBtn && curBtn !== btn) curBtn.setAttribute('aria-expanded', 'false');
+    curBtn = btn;
+    pop.textContent = txt;
+    pop.hidden = false;
+    btn.setAttribute('aria-expanded', 'true');
+    btn.setAttribute('aria-controls', 'v92TipPop');
+    pos();
+    setTimeout(pos, 0);
+  }
+  function toggle(btn) {
+    if (curBtn === btn && pop && !pop.hidden) { close(); return; }
+    open(btn);
+  }
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+    var q = t.closest('[data-v92-tip]');
+    if (q) { e.preventDefault(); e.stopPropagation(); toggle(q); return; }
+    if (pop && !pop.hidden) {
+      if (t.closest('#v92TipPop')) return;
+      close();
+    }
+  }, true);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && pop && !pop.hidden) close();
+  }, true);
+  window.addEventListener('scroll', function () { if (pop && !pop.hidden) pos(); }, true);
+  window.addEventListener('resize', function () { if (pop && !pop.hidden) pos(); });
+
+  window.__pt92.api = {
+    tips: TIPS,
+    isOpen: function () { return !!(pop && !pop.hidden); },
+    openKey: function () { return (curBtn && curBtn.getAttribute('data-v92-tip')) || ''; },
+    toggle: function (key) { var b = document.querySelector('[data-v92-tip="' + key + '"]'); if (b) toggle(b); return !!(pop && !pop.hidden); },
+    close: close
+  };
 })();
 </script>
 
