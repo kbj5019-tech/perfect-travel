@@ -14488,7 +14488,7 @@ function renderCourseMapBox() {
 
   box.innerHTML = `
     <div class="cmbox" id="cmMainBox">
-      <div class="cm-head"><b>🗺️ 코스 지도 · GPX · 실제 기록 비교</b><span class="cm-sub">번호 핀 = 들르는 순서 · 일차별 색 점선 = 계획 경로 · 핀을 눌러 「이 코스에서 빼기」 · 순서 ▲▼·일정 제외(☑)는 아래 맞춤 일정·코스 타임라인에서</span></div>
+      <div class="cm-head"><b>🗺️ 코스 지도 · 코스 GPX 저장</b><span class="cm-sub">번호 핀 = 들르는 순서 · 일차별 색 점선 = 계획 경로 · 핀을 눌러 「이 코스에서 빼기」 · 순서 ▲▼·일정 제외(☑)는 아래 맞춤 일정·코스 타임라인에서</span></div>
       ${hasStops ? `<div class="cm-toolbar">
         <select id="cmDaySel" class="cm-sel cm-daysel" aria-label="지도 일차 선택" title="지도에 표시할 일차·코스 고르기">${dayOpts.map(o => `<option value="${esc(o.v)}"${o.v === viewSel ? ' selected' : ''}>${esc(o.label)}</option>`).join('')}</select>
         ${isMulti ? `<button type="button" class="cm-chip cm-alltoggle${cmState.courses ? ' on' : ''}" id="cmAllToggle" data-cm-all="toggle" aria-pressed="${cmState.courses ? 'true' : 'false'}" title="1구간(파랑)·2구간(초록)·3구간(보라) 경로를 이 지도 하나 위에 이어서 봅니다">${cmState.courses ? '🗺️ 전체 코스 지도 닫기' : '🗺️ 전체 코스 지도 보기'}</button>` : ''}
@@ -14502,19 +14502,7 @@ function renderCourseMapBox() {
       <div class="cm-fsbar" id="cmFsBar" aria-hidden="true"><span class="cm-fslabel">🗺️ 코스 지도 전체화면</span><button type="button" class="cm-btn primary" id="cmFsClose" data-cm-fs="close">✕ 지도 전체화면 닫기</button></div>
       <div class="cm-mapnote" id="cmMapNote">${cmTileNoteHTML(cmState.preferCartoNormal ? '기본 지도(Esri World Street Map) 타일 오류로 CartoDB Voyager로 자동 전환됨' : '')}</div>
       ${hasStops ? '' : `<div class="cm-empty">8. 일정·코스에서 「여행 코스 만들기」를 누르면 계획 코스가 지도에 표시됩니다.</div>`}
-      <div class="cm-actual" id="cmActualBox">
-        <div class="cm-head"><b>📡 여행 후 — 실제 기록 불러오기 · 계획 vs 실제 비교</b></div>
-        <div class="cm-toolbar">
-          <label class="cm-btn file" for="cmGpxFile">📂 GPX 불러오기 (.gpx)</label>
-          <input type="file" id="cmGpxFile" accept=".gpx,application/gpx+xml,application/xml,text/xml" hidden>
-          <label class="cm-btn file" for="cmTlFile">📍 구글 타임라인 (.json)</label>
-          <input type="file" id="cmTlFile" accept=".json,application/json" hidden>
-          ${actual ? `<select id="cmActualDate" class="cm-sel" aria-label="실제 기록 날짜 선택">${`<option value="all">전체 날짜</option>` + (actual.dates || []).map(d => `<option value="${esc(d)}"${actual.dateSel === d ? ' selected' : ''}>${esc(d)}</option>`).join('')}</select><button type="button" class="cm-btn" id="cmActualClear" data-cm-act="actual-clear">🗑️ 실제 기록 지우기</button>` : ''}
-        </div>
-        <div class="cm-sub" style="margin:-2px 2px 6px">.gpx · 구글 타임라인 .json(semanticSegments·timelineObjects) · 삼성 헬스 운동 location_data .json 자동 인식 <span style="color:var(--pt50-fg-8a97a5)">(좌표 없는 location_data_internal .json은 안내 후 location_data .json을 고르게 합니다)</span></div>
-        <div class="cm-fileerr" id="cmActualErr">${cmState.err ? '⚠️ ' + esc(cmState.err) : ''}</div>
-        ${actualHTML}
-      </div>
+      <!-- v98 — 📡 여행 후 실제 기록 불러오기(GPX·구글 타임라인) 박스 제거: 기존 지도 아래는 바로 일정 안내·컨셉 반영 코스로 이어집니다 -->
     </div>`;
 
   cmDrawView({ pieces, showActual, actual, aShow, cmp, fitAll: cmState.fitAll, intercity, courses: viewMode === 'courses' });
@@ -24810,9 +24798,9 @@ try { Object.defineProperty(window.__v49, 'state', { get: function () { return V
       items: []
     },
     {
-      key: 'cmap', title: '🗺️ 코스 지도 · GPX · 실제 기록 비교', host: 'sub', head: ':scope > .cm-head',
+      key: 'cmap', title: '🗺️ 코스 지도 · 코스 GPX 저장', host: 'sub', head: ':scope > .cm-head',
       el: function () { return $('cmMainBox'); },
-      desc: '\'여행 코스 만들기\'로 짠 코스를 지도와 기록으로 확인하는 칸이에요.\n① 번호 핀 = 들르는 순서, 일차별 색 점선 = 계획 경로예요. 핀을 눌러 \'이 코스에서 빼기\'도 할 수 있어요.\n② 맨 위에서 일차·전체 코스 지도를 고르고, 일반지도·위성지도·전체화면·📥 GPX 저장을 쓸 수 있어요.\n③ 📂 GPX·📍 구글 타임라인(.json)·삼성 헬스 기록을 불러오면 계획 vs 실제(계획대로·미방문·실제 추가)를 비교해요.\n④ [✅ 실제 다녀온 일정으로 반영·저장]을 누르면 미방문은 빼고 추가 방문지는 더해 일정·9. 경비·보고서에 반영해요.',
+      desc: '\'여행 코스 만들기\'로 짠 코스를 지도로 확인하는 칸이에요.\n① 번호 핀 = 들르는 순서, 일차별 색 점선 = 계획 경로예요. 핀을 눌러 \'이 코스에서 빼기\'도 할 수 있어요.\n② 맨 위에서 일차·전체 코스 지도를 고르고, 일반지도·위성지도·전체화면·📥 코스 GPX 저장을 쓸 수 있어요.',
       items: []
     },
     {
@@ -37451,6 +37439,36 @@ window.__pt98 = { version: 'v98' };
     } catch (e) { return 0; }
   }
 
+  /* 방어 — 국내 8 일정·코스 지도 아래 GPX·구글 타임라인 실제 기록 박스가 남아 있으면 제거(지도·마커·코스·경비는 그대로) */
+  function stripGpxBox() {
+    try {
+      var list = document.querySelectorAll('#cmActualBox, #cmMainBox .cm-actual');
+      for (var i = 0; i < list.length; i++) list[i].parentNode.removeChild(list[i]);
+      return list.length;
+    } catch (e) { return 0; }
+  }
+
+  /* v98 GPX 박스 제거 검증용 상태 */
+  function gpxState() {
+    var txt = '';
+    try { txt = (document.body.innerText || '').replace(/\s+/g, ' '); } catch (e) { }
+    function cnt(s) { return txt.split(s).length - 1; }
+    var map = document.getElementById('cmMap'), main = document.getElementById('cmMainBox');
+    return {
+      version: 'v98',
+      hasActualBox: !!document.getElementById('cmActualBox'),
+      cmActualNodes: document.querySelectorAll('.cm-actual, #cmGpxFile, #cmTlFile, #cmActualDate, #cmActualErr, #cmActualClear, #cmApplyActual').length,
+      textAfter: cnt('여행 후 — 실제 기록 불러오기'), textGpxImport: cnt('GPX 불러오기'), textTimeline: cnt('구글 타임라인'),
+      textPlanVsActual: cnt('계획 vs 실제'), textSamsung: cnt('삼성 헬스'),
+      cmMainBox: !!main, cmMap: !!map, cmMapLeaflet: !!(window.L && map && map.classList.contains('leaflet-container')),
+      cmMapHasPin: document.querySelectorAll('#cmMap .leaflet-marker-icon, #cmMap .cm-pin, #cmMap .cm-num').length,
+      mapNote: !!document.getElementById('cmMapNote'), gpxSaveBtn: !!document.getElementById('cmGpxSave'),
+      mapRect: (function () { if (!map) return null; var r = map.getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; })(),
+      courseHead: (function () { var h = document.querySelector('#courseOut h4, #courseOut .course h4'); return h ? (h.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 80) : null; })(),
+      overflowDoc: document.documentElement.scrollWidth - document.documentElement.clientWidth
+    };
+  }
+
   function state() {
     var cards = document.querySelectorAll('.v77-ov-cards .v77-ov-card');
     var pickBtns = document.querySelectorAll('.v77-ov-cards .v77-ov-card .actions [data-v49-addpick], .v77-ov-cards .v77-ov-card .actions .btn');
@@ -37507,14 +37525,16 @@ window.__pt98 = { version: 'v98' };
   }
 
   function init() {
-    stripOvPickBtns();
-    try { new MutationObserver(function () { stripOvPickBtns(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+    stripOvPickBtns(); stripGpxBox();
+    try { new MutationObserver(function () { stripOvPickBtns(); stripGpxBox(); }).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 
   window.__pt98 = Object.assign(window.__pt98 || { version: 'v98' }, {
     version: 'v98',
     strip: stripOvPickBtns,
+    stripGpx: stripGpxBox,
+    gpxState: gpxState,
     state: state
   });
 })();
