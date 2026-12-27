@@ -9803,6 +9803,11 @@ function initSpy() {
     raf = requestAnimationFrame(() => {
       raf = 0;
       if (document.body.classList.contains('nav-tab-mode')) return;
+      /* v96 — 전체 펼치기·해외 모드에서는 이 국내 스파이가 끼어들지 않는다.
+         (해외 전체 펼치기에서 숨은 국내 섹션 top=0 → 마지막 s9 가 선택되어 활성 탭이 9 경비로 고정되던 원인)
+         전체 펼치기 전용 실시간 스파이는 v96Script 가 국내·해외 각각의 섹션을 헤더 아래 기준선으로 추적한다. */
+      if (typeof navExpandAll !== 'undefined' && navExpandAll) return;
+      if (typeof isOverseasMode === 'function' && isOverseasMode()) return;
       const probe = window.innerHeight * 0.36;
       let cur = SECTIONS[0].id;
       SECTIONS.forEach(s => {
@@ -15161,6 +15166,11 @@ function showSection(id) {
 /* v93 — 해외 전체 펼치기: 펼친 1~9단계 중 지금 화면 맨 위에 걸친 단계 번호 */
 function v93OvStepAtScroll() {
   try {
+    /* v96 — 헤더 바로 아래 기준선으로 추적하는 v96 스파이와 같은 기준을 쓴다 */
+    if (window.__pt96 && typeof window.__pt96.stepAtScroll === 'function') {
+      const s96 = window.__pt96.stepAtScroll();
+      if (s96 >= 1 && s96 <= 9) return s96;
+    }
     const nav = document.querySelector('nav.quick');
     const gb = document.getElementById('pt50GlassBar');
     const off = ((nav && getComputedStyle(nav).display !== 'none') ? nav.offsetHeight : 0) + ((gb && getComputedStyle(gb).display !== 'none') ? gb.offsetHeight : 0) + 24;
@@ -36988,6 +36998,319 @@ window.__pt95 = { version: 'v95' };
     version: 'v95',
     go: run,
     api: { goBudget: goBudget, goEst: goEst, goActual: goActual, arrangeQuickModal: arrangeQuickModal, closeReports: closeReports }
+  });
+})();
+</script>
+
+<style id="v96Style">
+/* ===== 완벽한 여행 v96 — 전체 펼치기(국내·해외) 탭 유지 · 실시간 스크롤 추적 · 이전/다음 연동 ===== */
+#v49Body .v75-exp-sec{scroll-margin-top:calc(var(--qn-h,57px) + var(--gb-h,0px) + 8px);}
+</style>
+
+<script id="v96Script">
+/* =========================================================
+   완벽한 여행 v96 — 전체 펼치기 탭 고정 버그 근본 수정 + 실시간 스크롤 추적 + 이전/다음 연동 (국내·해외 공통)
+   · 원인: 기존 initSpy(국내 스크롤 스파이)가 전체 펼치기에서도 돌아, 해외 펼침에서는 숨은 국내 섹션(top=0)을
+     전부 통과한 것으로 보고 마지막 s9 를 선택 → 활성 탭·activeId 가 9 경비로 고정됐습니다.
+     또 국내 스파이는 기준선이 화면 36% 높이라 헤더 바로 아래 섹션과 어긋났고, 클릭 이동 중 잠금도 없었습니다.
+   · 수정:
+     ① initSpy 는 전체 펼치기·해외 모드에서 끼어들지 않게 막고, 전체 펼치기 전용 스파이(v96)가 국내·해외 섹션을 직접 추적
+     ② 기준선 = 탭 바(nav.quick) + 유리 헤더(#pt50GlassBar) 실측 높이 + 8px  → 헤더 바로 아래 섹션이 현재 단계
+     ③ 탭 클릭·◀ 이전/다음▶·단계 버튼 이동은 헤더 높이만큼 정확히 빼서 스크롤(스크롤 없이 즉시) + 이동 중 스파이 잠금(깜빡임 0)
+     ④ 전체 펼치기 진입 시 보던 탭 그대로 그 섹션 위치 유지, 탭창으로 보기 복귀 시 현재 보던 단계 1개만 엶
+     ⑤ 해외 펼침에서 탭·이전/다음은 9단계 HTML을 다시 그리지 않고(느린 재렌더 제거) 스크롤·활성 표시만 즉시 갱신
+     ⑥ 상단 가로 탭 바(#quickNav)는 활성 탭이 보이도록 가로 scrollLeft만 보정(세로 스크롤·페이지 위치는 건드리지 않음)
+   ========================================================= */
+window.__pt96 = { version:'v96' };
+(function () {
+  'use strict';
+  if (window.__pt96Loaded) return;
+  window.__pt96Loaded = true;
+
+  var GAP = 8;            /* 헤더 아래 여유 px */
+  var LOCK_MS = 560;      /* 탭·이전/다음 클릭 직후 스파이 잠금(깜빡임·되돌아감 방지) */
+  var DOM_IDS_FALLBACK = ['s1', 's2', 's3', 's4', 's5', 's6', 's8', 's7', 's9'];
+
+  function ovOn() { try { return typeof isOverseasMode === 'function' && isOverseasMode() === true; } catch (e) { return false; } }
+  function expandOn() { try { return typeof navExpandAll !== 'undefined' && navExpandAll === true; } catch (e) { return false; } }
+  function ovExpandOn() { try { return !!(expandOn() && ovOn() && typeof V49 !== 'undefined' && V49 && V49.started); } catch (e) { return false; } }
+  function domExpandOn() { try { return !!(expandOn() && !ovOn() && typeof CITY !== 'undefined' && CITY); } catch (e) { return false; } }
+  function domIds() {
+    try { if (typeof SECTIONS !== 'undefined' && SECTIONS && SECTIONS.length) return SECTIONS.map(function (s) { return s.id; }); } catch (e) { }
+    return DOM_IDS_FALLBACK.slice();
+  }
+
+  /* 헤더에 실제로 가려지는 높이 — 탭 바(nav.quick, fixed) + 유리 헤더(#pt50GlassBar, sticky) 실측 */
+  function headerH() {
+    var h = 0;
+    try {
+      var nav = document.querySelector('nav.quick');
+      if (nav) { var cs = getComputedStyle(nav); if (cs.display !== 'none' && cs.visibility !== 'hidden') h += nav.offsetHeight || 0; }
+    } catch (e) { }
+    try {
+      var gb = document.getElementById('pt50GlassBar');
+      if (gb) { var cs2 = getComputedStyle(gb); if (cs2.display !== 'none' && cs2.visibility !== 'hidden') h += gb.offsetHeight || 0; }
+    } catch (e) { }
+    return Math.round(h);
+  }
+  /* 기준선 — 섹션 top 이 기준선보다 위(또는 같음)면 그 섹션이 현재 단계.
+     scrollToEl 이 섹션 top 을 headerH + GAP 에 맞추므로 +2 여유를 둬 방금 이동한 섹션이 정확히 현재가 되게 한다 */
+  function baseLine() { return headerH() + GAP + 2; }
+
+  function scrollToEl(el) {
+    if (!el) return false;
+    try {
+      var hh = headerH();
+      var top = el.getBoundingClientRect().top + (window.scrollY || window.pageYOffset || 0) - hh - GAP;
+      top = Math.max(0, Math.round(top));
+      window.scrollTo({ top: top, behavior: 'auto' });
+      window.__pt96LastScroll = { top: top, headerH: hh, gap: GAP, at: Date.now() };
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ---------- 스파이 잠금(클릭 이동 중 활성 탭 깜빡임·되돌아감 방지) ---------- */
+  var lockUntil = 0, lockTarget = null, lockTimer = 0;
+  function lock(ms, target) {
+    lockUntil = Date.now() + (ms || LOCK_MS);
+    lockTarget = (target == null) ? null : target;
+    window.__pt96Lock = { target: lockTarget, until: lockUntil };
+    if (lockTimer) clearTimeout(lockTimer);
+    lockTimer = setTimeout(function () {
+      lockTimer = 0; lockUntil = 0; lockTarget = null; window.__pt96Lock = null;
+      evaluate();
+    }, (ms || LOCK_MS) + 20);
+  }
+  function unlock() {
+    if (lockTimer) clearTimeout(lockTimer);
+    lockTimer = 0; lockUntil = 0; lockTarget = null; window.__pt96Lock = null;
+  }
+  function locked() { return Date.now() < lockUntil; }
+
+  /* ---------- 헤더 바로 아래 기준선에 걸친 단계(1~9) ---------- */
+  function stepAtScroll() {
+    if (ovExpandOn()) {
+      var secs = document.querySelectorAll('#v49Body .v75-exp-sec[data-v75-exp]');
+      if (!secs.length) return 0;
+      var base = baseLine(), cur = 0, last = 0, lastEl = null;
+      for (var i = 0; i < secs.length; i++) {
+        var r = secs[i].getBoundingClientRect();
+        if (r.height < 2) continue;
+        var n = Number(secs[i].getAttribute('data-v75-exp')) || 0;
+        if (n) last = n;
+        lastEl = secs[i];
+        if (r.top <= base) cur = n;
+      }
+      if (!cur) cur = 1;
+      try {
+        var doc = document.documentElement;
+        if ((window.scrollY || 0) + window.innerHeight >= doc.scrollHeight - 2 && last && lastEl && lastEl.getBoundingClientRect().top > base) {
+          /* 바닥까지 내려왔는데 마지막 섹션이 짧아 기준선을 못 넘으면 마지막 단계 */
+          cur = last;
+        }
+      } catch (e) { }
+      return cur;
+    }
+    if (domExpandOn()) {
+      var ids = domIds(), base2 = baseLine(), curId = '', visLast = '', visLastEl = null;
+      for (var j = 0; j < ids.length; j++) {
+        var el = document.getElementById(ids[j]); if (!el) continue;
+        var rr = el.getBoundingClientRect();
+        if (rr.height < 2) continue;
+        visLast = ids[j]; visLastEl = el;
+        if (rr.top <= base2) curId = ids[j];
+      }
+      if (!curId) curId = ids[0];
+      try {
+        var doc2 = document.documentElement;
+        if ((window.scrollY || 0) + window.innerHeight >= doc2.scrollHeight - 2 && visLast && visLastEl && visLastEl.getBoundingClientRect().top > base2) {
+          curId = visLast;
+        }
+      } catch (e) { }
+      return curId;
+    }
+    return 0;
+  }
+
+  /* ---------- 활성 표시 적용(깜빡임 검증용 trace 기록) ---------- */
+  var trace = [];
+  window.__pt96Trace = trace;
+  function tracePush(src, step) {
+    trace.push({ t: Date.now(), src: src, step: String(step) });
+    if (trace.length > 300) trace.shift();
+  }
+  function dockDom(id) {
+    try {
+      var ids = domIds(); var idx = ids.indexOf(id);
+      var pv = document.getElementById('v49Prev'); if (pv) pv.disabled = (idx <= 0);
+      var nx = document.getElementById('v49Next2'); if (nx) nx.disabled = (idx < 0 || idx >= ids.length - 1);
+    } catch (e) { }
+  }
+  function applyStep(step) {
+    if (ovExpandOn()) {
+      var n = Number(step);
+      if (!(n >= 1 && n <= 9)) return false;
+      if (Number(V49.step) === n) return false;
+      V49.step = n;
+      try { if (typeof v75SyncNav === 'function') v75SyncNav(); } catch (e) { }
+      try { if (typeof v49UpdateDock === 'function') v49UpdateDock(); } catch (e) { }
+      tracePush('spy-ov', n);
+      return true;
+    }
+    if (domExpandOn()) {
+      var id = String(step);
+      if (typeof activeId !== 'undefined' && activeId === id) return false;
+      if (typeof setActive === 'function') setActive(id); else activeId = id;
+      dockDom(id);
+      tracePush('spy-dom', id);
+      return true;
+    }
+    return false;
+  }
+
+  /* ---------- 스크롤 추적(rAF throttle) ---------- */
+  var raf = 0;
+  function evaluate() {
+    if (!expandOn()) return;
+    if (!ovExpandOn() && !domExpandOn()) return;
+    var cur = stepAtScroll();
+    if (cur) applyStep(cur);
+  }
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      if (!expandOn()) return;
+      if (locked()) return;
+      evaluate();
+    });
+  }
+  window.addEventListener('scroll', function () { if (expandOn()) schedule(); }, { passive: true });
+  window.addEventListener('resize', function () { if (expandOn() && !locked()) schedule(); }, { passive: true });
+  /* 이미지 로드·패널 재렌더처럼 scroll 이벤트 없이 레이아웃만 바뀐 경우에도 활성 탭이 어긋나지 않게 가벼운 점검 */
+  setInterval(function () { if (expandOn() && !locked() && !raf) schedule(); }, 420);
+
+  /* ---------- 이동(탭 클릭 · ◀ 이전 / 다음 ▶ · 단계 버튼 공통) ---------- */
+  function domGoSec(id) {
+    var ids = domIds();
+    if (ids.indexOf(id) < 0) return false;
+    if (typeof CITY === 'undefined' || !CITY) return false;
+    lock(LOCK_MS, id);
+    if (typeof setActive === 'function') setActive(id); else activeId = id;
+    try { if (typeof applyNavTab === 'function') applyNavTab(); } catch (e) { }
+    if (id === 's7') { try { if (typeof invalidateCourseMap === 'function') invalidateCourseMap('nav-tab'); } catch (e2) { } }
+    var el = document.getElementById(id);
+    if (el) scrollToEl(el);
+    dockDom(id);
+    try { if (typeof updateNavBadges === 'function') updateNavBadges(); } catch (e3) { }
+    tracePush('go-dom', id);
+    return true;
+  }
+  function ovGoStep(n) {
+    n = Math.max(1, Math.min(9, Math.round(Number(n) || 1)));
+    if (!(typeof V49 !== 'undefined' && V49 && V49.started)) return false;
+    if (n >= 2 && !V49.dest) {
+      try {
+        V49.step = 1;
+        if (typeof v49Say === 'function') v49Say('travel', '🌍 1 기본정보에서 해외 여행지를 먼저 「이 여행지로 확정!」해 주세요 — 그래야 2~9단계가 그 도시로 이어집니다.', true);
+        if (typeof showToast === 'function') showToast('🌍 1 기본정보에서 해외 여행지를 먼저 골라 주세요.', true);
+        if (typeof v75ScrollOvTop === 'function') v75ScrollOvTop();
+      } catch (e) { }
+      return false;
+    }
+    lock(LOCK_MS, n);
+    V49.step = n;
+    try { if (typeof v75SyncNav === 'function') v75SyncNav(); } catch (e) { }
+    try { if (typeof v49UpdateDock === 'function') v49UpdateDock(); } catch (e) { }
+    var sec = document.querySelector('#v49Body .v75-exp-sec[data-v75-exp="' + n + '"]');
+    if (sec) scrollToEl(sec); else { try { if (typeof v75ScrollOvTop === 'function') v75ScrollOvTop(); } catch (e2) { } }
+    try { if (typeof v49Persist === 'function') v49Persist(); } catch (e3) { }
+    tracePush('go-ov', n);
+    return true;
+  }
+
+  /* ---------- 기존 함수 래퍼: 전체 펼치기일 때만 v96 동작, 그 밖에는 기존 그대로 ---------- */
+  if (typeof showSection === 'function' && !showSection.__v96) {
+    var origShowSection = showSection;
+    showSection = function (id) {
+      if (domExpandOn()) { try { if (domGoSec(id)) return; } catch (e) { } }
+      return origShowSection.apply(this, arguments);
+    };
+    showSection.__v96 = true;
+  }
+  if (typeof v49GoStep === 'function' && !v49GoStep.__v96) {
+    var origGoStep = v49GoStep;
+    v49GoStep = function (n) {
+      if (ovExpandOn()) { try { ovGoStep(n); return; } catch (e) { } }
+      return origGoStep.apply(this, arguments);
+    };
+    v49GoStep.__v96 = true;
+  }
+  if (typeof toggleNavExpand === 'function' && !toggleNavExpand.__v96) {
+    var origToggle = toggleNavExpand;
+    toggleNavExpand = function () {
+      var was = expandOn(), ov = ovOn();
+      var r = origToggle.apply(this, arguments);
+      var now = expandOn();
+      if (!was && now) {
+        /* ① 전체 펼치기 진입 — 보던 탭을 그대로 유지하고 그 섹션 위치로 정확히 */
+        if (ov && ovExpandOn()) {
+          var n = Math.max(1, Math.min(9, Number(V49 && V49.step) || 1));
+          lock(640, n);
+          V49.step = n;
+          try { if (typeof v75SyncNav === 'function') v75SyncNav(); } catch (e) { }
+          try { if (typeof v49UpdateDock === 'function') v49UpdateDock(); } catch (e) { }
+          var sec = document.querySelector('#v49Body .v75-exp-sec[data-v75-exp="' + n + '"]');
+          if (sec) scrollToEl(sec); else { try { if (typeof v75ScrollOvTop === 'function') v75ScrollOvTop(); } catch (e2) { } }
+          tracePush('expand-ov', n);
+        } else if (domExpandOn()) {
+          var id = (typeof activeId !== 'undefined' && activeId) ? activeId : domIds()[0];
+          domGoSec(id);
+          tracePush('expand-dom', id);
+        }
+        schedule();
+      } else if (was && !now) {
+        /* ④ 탭창으로 보기 복귀 — 원래 함수가 현재 보던 단계 1개만 그린다 */
+        unlock();
+        setTimeout(function () { try { evaluate(); } catch (e) { } }, 70);
+        setTimeout(function () { try { evaluate(); } catch (e) { } }, 320);
+      }
+      return r;
+    };
+    toggleNavExpand.__v96 = true;
+  }
+  if (typeof setOverseasMode === 'function' && !setOverseasMode.__v96) {
+    var origSetOv = setOverseasMode;
+    setOverseasMode = function (on) {
+      var r = origSetOv.apply(this, arguments);
+      try {
+        unlock();
+        if (!on) {
+          /* 해외에서 돌아온 국내 — 국내 활성 탭(activeId)과 보이는 섹션을 그대로 맞춘다(도시 미선택이면 s1) */
+          if (typeof applyNavTab === 'function') applyNavTab();
+          if (typeof setActive === 'function' && typeof activeId !== 'undefined' && activeId) setActive(activeId);
+          try { dockDom(activeId); } catch (e0) { }
+          if (typeof updateNavBadges === 'function') updateNavBadges();
+        }
+      } catch (e) { }
+      return r;
+    };
+    setOverseasMode.__v96 = true;
+  }
+
+  window.__pt96 = Object.assign(window.__pt96 || { version:'v96' }, {
+    version: 'v96',
+    gap: GAP, lockMs: LOCK_MS,
+    expandOn: expandOn, ovExpandOn: ovExpandOn, domExpandOn: domExpandOn,
+    headerH: headerH, baseLine: baseLine, stepAtScroll: stepAtScroll,
+    goDom: domGoSec, goOv: ovGoStep,
+    lock: lock, unlock: unlock, locked: locked, evaluate: evaluate,
+    trace: function () { return trace.slice(); },
+    clearTrace: function () { trace.length = 0; },
+    activeTab: function () {
+      var on = document.querySelectorAll('#quickNav .tabbtn[aria-current="true"]');
+      return { count: on.length, target: on[0] ? on[0].getAttribute('data-target') : null };
+    }
   });
 })();
 </script>
