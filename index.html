@@ -3379,10 +3379,12 @@ body.overseas-mode .v76-direct{display:none!important;}
         </div>
         <button type="button" class="tb-reset" id="btnResetTripInputs" aria-label="현재 화면에 입력한 내용만 초기화 (저장된 여행 목록은 그대로 유지)" title="현재 화면에 입력한 내용만 초기화합니다 — 저장된 여행 목록은 그대로 안전하게 남아 있어요">입력 초기화</button>
       </div>
-      <!-- v94 — 첫 화면 1줄 흐름 안내 + ✨ 강릉 1박 2일 샘플 보기 (국내·해외 100% 동일) -->
-      <div class="v94-flow" id="v94Flow">
-        <span class="v94-flow-steps" aria-label="이용 순서: 여행지 → 장소 담기 → 코스 만들기 → 보고서"><b>①</b> 여행지 <span class="v94-arr" aria-hidden="true">→</span> <b>②</b> 장소 담기 <span class="v94-arr" aria-hidden="true">→</span> <b>③</b> 코스 만들기 <span class="v94-arr" aria-hidden="true">→</span> <b>④</b> 보고서</span>
-        <button type="button" class="v94-gn-btn" id="v94GangneungSampleBtn" aria-label="강릉 1박 2일 샘플 보기 — 클릭하면 강릉 1박 2일 · 2명 기본 코스가 8 일정·코스로 바로 열립니다"><span aria-hidden="true">✨</span> 강릉 1박 2일 샘플 보기</button>
+      <!-- v97 — 첫 화면 한 줄 배치(국내·해외 100% 동일): 왼쪽 = 날짜 요약 배지(#tripNights, 3번) · 오른쪽 = 1줄 흐름 안내(2번).
+           v97 — 1번(강릉 1박 2일 샘플 버튼)은 UI에서 제거 · 4번(박수 드롭다운 #tripNightsSel)은 CSS로 숨김(내부 계산·동기화 100% 유지) -->
+      <div class="v94-flow v97-flow" id="v94Flow">
+        <div class="tb-nights v97-date-summary" id="tripNights" aria-live="polite">날짜를 고르면 박수(1박 2일 등)가 자동으로 맞춰집니다.</div>
+        <span class="v94-flow-steps v97-flow-steps" aria-label="이용 순서: 여행지 → 장소 담기 → 코스 만들기 → 보고서"><b>①</b> 여행지 <span class="v94-arr" aria-hidden="true">→</span> <b>②</b> 장소 담기 <span class="v94-arr" aria-hidden="true">→</span> <b>③</b> 코스 만들기 <span class="v94-arr" aria-hidden="true">→</span> <b>④</b> 보고서</span>
+        <span class="v67-nights-sel v97-hidden" id="v97NightsSelWrap"><label for="tripNightsSel">박수</label><select id="tripNightsSel" aria-label="박수 선택 (0박 당일 ~ 14박)"></select></span>
       </div>
       <!-- v89 (#26803) — 1번(출발지 ~ 여행지 + 직접 입력/등록)을 📅 여행 날짜 위로 이동 (국내·해외 공통) -->
       <h1 class="rb-title" id="rbTitle">
@@ -3422,10 +3424,6 @@ body.overseas-mode .v76-direct{display:none!important;}
         <input type="date" id="tripStart" aria-label="여행 시작일">
         <span class="tb-tilde" aria-hidden="true">~</span>
         <input type="date" id="tripEnd" aria-label="여행 종료일">
-      </div>
-      <div class="tb-nights-row">
-        <div class="tb-nights" id="tripNights" aria-live="polite">날짜를 고르면 박수(1박 2일 등)가 자동으로 맞춰집니다.</div>
-        <span class="v67-nights-sel"><label for="tripNightsSel">박수</label><select id="tripNightsSel" aria-label="박수 선택 (0박 당일 ~ 14박)"></select></span>
       </div>
       <!-- v94 — ③ 인원 (예산은 ⚙️ 상세 옵션 안으로 이동) -->
       <div class="tb-row v67-base-row v94-people-row">
@@ -4644,7 +4642,7 @@ body.overseas-mode .v76-direct{display:none!important;}
         <h4 class="v85-g-h">🚀 처음 시작하는 순서</h4>
         <ol class="sg-steps v85-g-steps">
           <li data-n="1"><b>국내·해외 고르기</b> — 맨 위 「내 여행」 첫 줄에서 「🇰🇷 국내」 또는 「🌍 해외」를 누르고, 그 아래 <b>출발지 ~ 여행지</b> 칸에서 목적지를 고릅니다(국내는 권역 → 시·군).</li>
-          <li data-n="1-2"><b>첫 화면은 딱 3가지</b> — ① 국내/해외 ② 출발지 ~ 여행지 ③ 여행 날짜와 박수·인원만 크게 보입니다. <b>빠른 출발지 칩 · 직접 입력 · 예산 · 컨셉 · 추천 여행지 목록 · 여행 교통수단</b>은 <b>「⚙️ 상세 옵션 · 직접 등록 · 컨셉」</b>을 누르면 그대로 펼쳐집니다(이미 고른 값은 버튼 옆에 작은 배지로 표시).</li>
+          <li data-n="1-2"><b>첫 화면은 딱 3가지</b> — ① 국내/해외 ② 출발지 ~ 여행지 ③ 여행 날짜(날짜를 고르면 박수가 자동으로 계산)와 인원만 크게 보입니다. <b>빠른 출발지 칩 · 직접 입력 · 예산 · 컨셉 · 추천 여행지 목록 · 여행 교통수단</b>은 <b>「⚙️ 상세 옵션 · 직접 등록 · 컨셉」</b>을 누르면 그대로 펼쳐집니다(이미 고른 값은 버튼 옆에 작은 배지로 표시).</li>
           <li data-n="2"><b>여행 컨셉 정하기</b> — 「🎨 여행 컨셉」의 「선택하기」를 눌러 <b>동행 · 어떤 여행? · 예산</b>을 고릅니다. 고른 조건은 추천 목록에 바로 반영돼요. 건너뛰어도 괜찮습니다.</li>
           <li data-n="3"><b>추천 목록에서 여행지 고르기</b> — 국내는 「⚙️ 상세 옵션」 안의 「✨ 조건으로 추천받기」, 해외는 「1 기본정보」의 <b>⚙️ 상세 옵션 — 추천 도시 비교 · 세부 조건 · 환율</b>을 엽니다. <span class="v85-g-key">계절</span> <span class="v85-g-key">권역</span> <span class="v85-g-key">검색</span>으로 후보를 좁히고, 「+ 비교 담기」로 최대 3곳을 나란히 비교한 뒤 <b>「이 여행지로 확정!」</b>을 누릅니다.</li>
           <li data-n="4"><b>목록에 없는 곳은 직접 등록</b> — 검색창에 <b>울진 · 미얀마</b>처럼 찾는 곳 이름을 입력하면 나타나는 <b>「… 직접 등록해서 계획 짜기」</b>를 누릅니다. 국내는 시작 화면의 <b>「＋ 등록」</b>으로도 등록할 수 있어요. 직접 등록한 곳은 내장 자료가 없어 관광명소·맛집·숙소·경비를 직접 추가하며, 자동 거리·요금은 계산되지 않습니다.</li>
@@ -4676,7 +4674,6 @@ body.overseas-mode .v76-direct{display:none!important;}
         <ul class="v85-g-list">
           <li><b>💾 저장</b> — 국내·해외 모두 화면 <b>맨 아래 고정 바</b>의 「💾 저장」을 누릅니다(상단 유리 헤더에는 저장·보고서 버튼이 없어졌어요). 지금까지 만든 제목·날짜·인원·예산·일정·경비가 저장된 여행 목록에 들어가요.</li>
           <li><b>📁 불러오기</b> — 맨 위 「📁 불러오기」에서 저장해 둔 여행을 고르면 언제든 이어서 수정할 수 있습니다.</li>
-          <li><b>✨ 강릉 1박 2일 샘플 보기</b> — 첫 화면의 <b>「① 여행지 → ② 장소 담기 → ③ 코스 만들기 → ④ 보고서」</b> 안내 줄 오른쪽 <b>「✨ 강릉 1박 2일 샘플 보기」</b>를 누르면 강릉 1박 2일 · 2명 기본 코스가 <b>8 일정·코스</b>로 바로 열립니다. (기존 <b>전주·태안 3박 4일</b> 샘플은 「⚙️ 상세 옵션」 안에 있어요)</li>
           <li><b>💾 저장 · 📄 최종 보고서는 맨 아래 고정 바에만</b> — 상단 유리 헤더는 <b>[📲 앱 설치] [📖 사용법] [전체 펼치기 ↔ 탭창으로 보기] [🎨 스킨]</b> 4버튼, 화면 맨 아래 고정 바는 <b>[◀ 이전] [다음 ▶] [💾 저장] [📄 최종 보고서]</b> 4버튼으로 국내·해외 모두 똑같습니다. 「💾 저장」을 누르기 전까지 내 저장 여행은 바뀌지 않습니다.</li>
         </ul>
 
@@ -37311,6 +37308,123 @@ window.__pt96 = { version:'v96' };
       var on = document.querySelectorAll('#quickNav .tabbtn[aria-current="true"]');
       return { count: on.length, target: on[0] ? on[0].getAttribute('data-target') : null };
     }
+  });
+})();
+</script>
+
+<style id="v97Style">
+/* ===== 완벽한 여행 v97 — 첫 화면 1·2·3·4 배치 정리 (국내·해외 100% 동일) =====
+   1번 강릉 샘플 버튼: HTML에서 제거(UI 표시 0건)
+   2번 1줄 흐름 안내: 같은 행 오른쪽 | 3번 날짜 요약 배지: 같은 행 왼쪽
+   4번 박수 드롭다운: DOM·이벤트·계산 그대로 두고 CSS로만 숨김 */
+#v94Flow.v97-flow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-width:0;margin:0;}
+#v94Flow.v97-flow > .tb-nights.v97-date-summary{flex:0 1 auto;min-width:0;max-width:100%;overflow-wrap:anywhere;white-space:normal;text-align:left;}
+#v94Flow.v97-flow > .v94-flow-steps.v97-flow-steps{flex:0 1 auto;min-width:0;max-width:100%;margin-left:auto;text-align:right;overflow-wrap:anywhere;white-space:normal;}
+#v94Flow.v97-flow > .v67-nights-sel.v97-hidden{display:none!important;}
+#v94GangneungSampleBtn{display:none!important;}
+@media(min-width:561px) and (max-width:760px){
+  #v94Flow.v97-flow{gap:6px 8px;}
+  #v94Flow.v97-flow > .tb-nights.v97-date-summary{font-size:11px;padding:4px 8px;}
+  #v94Flow.v97-flow > .v94-flow-steps.v97-flow-steps{font-size:11.5px;}
+}
+@media(max-width:560px){
+  #v94Flow.v97-flow{gap:5px 8px;}
+  #v94Flow.v97-flow > .tb-nights.v97-date-summary{font-size:11.5px;padding:4px 8px;line-height:1.45;}
+  #v94Flow.v97-flow > .v94-flow-steps.v97-flow-steps{font-size:11.3px;line-height:1.4;}
+}
+</style>
+
+<script id="v97Script">
+/* =========================================================
+   완벽한 여행 v97 — 첫 화면 1·2·3·4 배치 정리 (국내·해외 공통)
+   ① ✨ 강릉 1박 2일 샘플 보기 버튼 제거(HTML) · 사용법 안내 문구 정리
+   ② 1줄 흐름 안내(① 여행지 → ② 장소 담기 → ③ 코스 만들기 → ④ 보고서)를 오른쪽으로
+   ③ 날짜 요약 배지(#tripNights)를 위 행 왼쪽으로 이동 — 국내·해외 같은 DOM(#tripNights)을 그대로 씀
+   ④ 박수 드롭다운(#tripNightsSel)은 CSS로 숨김 — DOM·change 이벤트·계산·저장/불러오기·보고서 연동 100% 유지
+   ========================================================= */
+window.__pt97 = { version: 'v97' };
+(function () {
+  'use strict';
+  if (window.__pt97Loaded) return;
+  window.__pt97Loaded = true;
+
+  function flowEl() { return document.getElementById('v94Flow'); }
+  function nightsEl() { return document.getElementById('tripNights'); }
+  function stepsEl() { return document.querySelector('#v94Flow .v94-flow-steps'); }
+  function nightsSel() { return document.getElementById('tripNightsSel'); }
+  function isShown(el) {
+    if (!el) return false;
+    try {
+      var cs = getComputedStyle(el);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || cs.opacity === '0') return false;
+      var r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    } catch (e) { return false; }
+  }
+
+  /* ②③ 배치 보증 — DOM 순서가 바뀌어도 항상 왼쪽=날짜 요약, 오른쪽=흐름 안내 */
+  function layoutFirstRow() {
+    try {
+      var f = flowEl(); if (!f) return false;
+      var n = nightsEl(), s = stepsEl();
+      if (n && n.parentNode !== f) f.insertBefore(n, f.firstChild);
+      if (s && s.parentNode !== f) f.appendChild(s);
+      if (n && s && n.nextElementSibling !== s) f.insertBefore(n, f.firstChild);
+      /* ④ 박수 드롭다운은 숨김 상태 유지(요소·이벤트는 그대로) */
+      var w = document.getElementById('v97NightsSelWrap');
+      if (w) w.classList.add('v97-hidden');
+      /* ① 강릉 샘플 버튼이 남아 있으면 숨김 */
+      var gb = document.getElementById('v94GangneungSampleBtn');
+      if (gb) gb.style.display = 'none';
+      return true;
+    } catch (e) { return false; }
+  }
+
+  /* ── 검증용 상태 ── */
+  function state() {
+    var f = flowEl(), n = nightsEl(), s = stepsEl(), sel = nightsSel(), gb = document.getElementById('v94GangneungSampleBtn');
+    var r = function (el) { if (!el) return null; var b = el.getBoundingClientRect(); return { left: Math.round(b.left), right: Math.round(b.right), top: Math.round(b.top), bottom: Math.round(b.bottom), w: Math.round(b.width), h: Math.round(b.height) }; };
+    var rn = r(n), rs = r(s);
+    return {
+      version: 'v97',
+      sampleBtnPresent: !!gb, sampleBtnShown: isShown(gb),
+      nightsSelPresent: !!sel, nightsSelShown: isShown(sel), nightsSelWrapShown: isShown(document.getElementById('v97NightsSelWrap')),
+      nightsSelValue: sel ? sel.value : null, nightsSelOptions: sel ? sel.options.length : 0,
+      dateSummary: n ? (n.textContent || '').trim() : null, dateSummaryShown: isShown(n),
+      flowStepsShown: isShown(s), flowStepsText: s ? (s.textContent || '').replace(/\s+/g, ' ').trim() : null,
+      sameRow: !!(rn && rs && Math.abs(rn.top - rs.top) <= Math.max(rn.h, rs.h, 24) && rn.left < rs.left && rn.right <= rs.left + 1),
+      dateLeftOfFlow: !!(rn && rs && rn.left < rs.left),
+      dateLeft: rn ? Math.round(rn.left - f.getBoundingClientRect().left) : null,
+      flowRightGap: (rs && f) ? Math.round(f.getBoundingClientRect().right - rs.right) : null,
+      flowLeft: rs ? rs.left : null, dateRight: rn ? rn.right : null,
+      rowRect: r(f),
+      dateRect: rn, stepsRect: rs,
+      docScrollW: document.documentElement.scrollWidth, docClientW: document.documentElement.clientWidth,
+      tripSelDisplay: sel ? getComputedStyle(sel.parentNode).display : null
+    };
+  }
+
+  function init() {
+    layoutFirstRow();
+    /* 늦게 삽입되는 요소·해외 전환 뒤에도 배치 유지 */
+    try {
+      var mo = new MutationObserver(function () { layoutFirstRow(); });
+      var f = flowEl(); if (f && f.parentNode) mo.observe(f.parentNode, { childList: true });
+    } catch (e) { }
+    window.addEventListener('load', layoutFirstRow);
+    setTimeout(layoutFirstRow, 400);
+    setTimeout(layoutFirstRow, 1600);
+    document.addEventListener('change', function (ev) {
+      try { if (ev && ev.target && (ev.target.id === 'tripStart' || ev.target.id === 'tripEnd')) setTimeout(layoutFirstRow, 0); } catch (e) { }
+    }, true);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  window.__pt97 = Object.assign(window.__pt97 || { version: 'v97' }, {
+    version: 'v97',
+    layout: layoutFirstRow,
+    state: state,
+    isShown: isShown
   });
 })();
 </script>
