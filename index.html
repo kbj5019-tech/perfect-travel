@@ -1156,8 +1156,8 @@
   body.no-city #heroSub,
   body.no-city #heroChips,
   body.no-city #localMode,
-  body.no-city #reportTop,
   body.no-city .foot{display:none !important;} /* v76 — nav.quick(1~9단계 메뉴)은 도시를 고르기 전에도 표시 */
+  /* v93 — 국내 도시 미선택(no-city)에서도 📄 최종 여행 보고서 버튼 표시(클릭 시 「여행지를 먼저 선택해 주세요.」 안내) */
   .start-guide{display:none;}
   body.no-city .start-guide{display:block;}
   .start-guide{padding:26px 22px 24px;border-color:var(--pt50-bd-bcdcf7);background:linear-gradient(180deg,var(--pt50-bg-ffffff) 0%,var(--pt50-bg-f2f9ff) 100%);}
@@ -1649,9 +1649,9 @@
 
   /* ================= v31 → v51 — 💾 저장 버튼은 유리 헤더 스킨 버튼 뒤(#glassQuickActions)로 이동 + 즉시 피드백 토스트 ================= */
   .pt50-glassbar .glass-nav-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
-  body.no-city .pt50-glassbar #navExpandToggle{display:none!important;} /* v76 — 시작 화면에서도 💾 저장은 표시하고 [전체 펼치기]만 숨김 */
-  body.overseas-mode .pt50-glassbar .glass-nav-actions,
-  body.v49-full .pt50-glassbar .glass-nav-actions{display:none!important;} /* v51 — 해외 모드·플래너 전체 화면에서는 숨김 */
+  /* v93 — 상단 유리 헤더 버튼 통일: 국내·해외, 여행지 미선택·선택 모두
+     [📲 앱 설치] [📄 최종 여행 보고서] [💾 저장] [📖 사용법] [전체 펼치기 ↔ 탭창으로 보기] [🎨 스킨] 6버튼을 그대로 보여 준다.
+     (기존 v51 해외 모드 숨김 · v76 시작 화면 [전체 펼치기] 숨김 규칙 제거) */
   .navsave{flex:0 0 auto;white-space:nowrap;border:1px solid var(--pt50-bd-0e6b43);background:linear-gradient(135deg,var(--pt50-bg-17915a),var(--pt50-bg-0e6b43));color:var(--pt50-fg-ffffff);border-radius:999px;padding:6px 11px;font:inherit;font-size:12px;font-weight:900;cursor:pointer;line-height:1.2;box-shadow:0 3px 9px var(--pt50-sh-k0e6b43a250);}
   /* v51 — 이동한 💾 저장 버튼: 유리 헤더 위에서도 흰 글자 명암비 ≥ 4.5 (밝은 끝 #17915A 4.01:1 → #137A4B 5.3:1, 다크 스킨은 아래 자체 규칙 유지) */
   .navsave{background:linear-gradient(135deg,#137a4b,#0c5d3a);border-color:#0c5d3a;}
@@ -2599,7 +2599,7 @@
   }
   /* ================= v52 — 유리 헤더 1줄 정렬 · 버튼 순서: 앱 설치 → 최종 여행 보고서 → 저장 → 사용법 → 전체 펼치기 → 🎨 스킨 ================= */
   /* 기존 래퍼(.bl-actions·.glass-nav-actions)는 display:contents 로 레이아웃에서 풀고, 각 버튼을 order 로 정렬한다.
-     숨김 규칙(body.no-city/.overseas-mode/.v49-full → .glass-nav-actions display:none!important, html.pwa-standalone → #btnPwaInstall)은 그대로 동작한다. */
+     숨김 규칙(html.pwa-standalone → #btnPwaInstall)은 그대로 동작한다. (v93 — 국내·해외·no-city 모두 6버튼 표시로 통일) */
   .pt50-glassbar .brandline{flex-wrap:nowrap;justify-content:flex-start;align-items:center;gap:6px;min-width:0;}
   .pt50-glassbar .brandline .bl-actions,
   .pt50-glassbar .brandline .glass-nav-actions{display:contents;}
@@ -3275,9 +3275,7 @@ body.no-city:not(.overseas-mode){padding-top:var(--qn-h,57px);}
 body:not(.overseas-mode) .pt50-glassbar{top:var(--qn-h,57px);}
 /* ② 해외 여행지 선택 줄(#v75OvRoute)은 해외 모드에서만 — 국내 모드에서는 무조건 숨김 */
 .routebar > .v75-ovroute{display:none!important;}
-/* ④ 시작 화면 유리 헤더: 💾 저장 버튼은 항상 표시하고 [전체 펼치기]만 숨김(기존 v51 숨김 규칙보다 뒤에서 덮어씀) */
-body.no-city:not(.overseas-mode) .pt50-glassbar .glass-nav-actions{display:contents!important;}
-body.no-city:not(.overseas-mode) .pt50-glassbar #navExpandToggle{display:none!important;}
+/* ④ v93 — 시작 화면 유리 헤더도 6버튼 모두 표시(기존 [전체 펼치기] 숨김 규칙 제거 — 헤더 버튼 구성 100% 통일) */
 @media(max-width:767px){
   body.no-city .pt50-glassbar .brandline .bl-text{display:none;}
 }
@@ -4655,7 +4653,7 @@ body.overseas-mode .v76-direct{display:none!important;}
 
         <h4 class="v85-g-h">💾 저장과 불러오기</h4>
         <ul class="v85-g-list">
-          <li><b>💾 저장</b> — 국내는 맨 위 유리 헤더의 「💾 저장」, 해외는 화면 <b>맨 아래 고정 바</b>의 「💾 저장」을 누릅니다. 지금까지 만든 제목·날짜·인원·예산·일정·경비가 저장된 여행 목록에 들어가요.</li>
+          <li><b>💾 저장</b> — 국내·해외 모두 맨 위 유리 헤더의 「💾 저장」(또는 화면 <b>맨 아래 고정 바</b>의 「💾 저장」)을 누릅니다. 지금까지 만든 제목·날짜·인원·예산·일정·경비가 저장된 여행 목록에 들어가요.</li>
           <li><b>📁 불러오기</b> — 맨 위 「📁 불러오기」에서 저장해 둔 여행을 고르면 언제든 이어서 수정할 수 있습니다.</li>
           <li><b>✨ 샘플 여행 바로 보기</b> — 시작 화면에서 전주·태안 3박 4일 샘플을 열어 볼 수 있어요. 「💾 저장」을 누르기 전까지 내 저장 여행은 바뀌지 않습니다.</li>
         </ul>
@@ -4668,7 +4666,7 @@ body.overseas-mode .v76-direct{display:none!important;}
           <li><b>🟢 네이버 검색</b> — 3 관광명소·4 맛집·6 사진명소 카드(국내·해외·TourAPI 실시간 카드 포함)의 <span class="v85-g-key">🟢 네이버 검색</span>을 누르면 ‘도시 + 장소명’으로 네이버 검색이 새 탭에서 바로 열립니다.</li>
           <li><b>좌우로 밀어 단계 이동</b> — 본문을 왼쪽·오른쪽으로 밀면 이전·다음 단계로 넘어갑니다. 점·입력칸 위에서는 동작하지 않아요.</li>
           <li><b>🎨 스킨</b> — 맨 위 🎨에서 자동(계절)·봄·여름·가을·겨울·다크 벤토로 화면 색을 바꿀 수 있습니다.</li>
-          <li><b>📲 앱 설치 · 📄 최종 여행 보고서 · 전체 펼치기</b> — 홈 화면에 앱처럼 설치하고, 최종 보고서를 열고, 전체 펼치기로 모든 단계를 한 번에 볼 수 있어요.</li>
+          <li><b>📲 앱 설치 · 📄 최종 여행 보고서 · 전체 펼치기 ↔ 탭창으로 보기</b> — 홈 화면에 앱처럼 설치하고, 최종 보고서를 열고, 「전체 펼치기」를 누르면 국내·해외 모두 1~9단계가 한 화면에 쭉 펼쳐져요(버튼은 「탭창으로 보기」로 바뀜). 「탭창으로 보기」를 누르면 다시 현재 단계 1개만 탭창으로 봅니다.</li>
           <li><b>입력 초기화</b> — 현재 입력 중인 여행 내용을 비웁니다. 저장된 여행 목록과 갤러리는 그대로 남습니다.</li>
         </ul>
         <p class="v85-g-now" id="v85GuideNow">지금 상태를 확인하고 있어요…</p>
@@ -9729,7 +9727,16 @@ function showNavSaveToast(title) {
   }, 3000);
 }
 async function navSaveClick() {
-  if ((typeof CITY === 'undefined' || !CITY) && typeof v76SaveDraft === 'function' && !(typeof isOverseasMode === 'function' && isOverseasMode())) {
+  /* v93 — 🌍 해외에서도 상단 유리 헤더 「💾 저장」이 기존 해외 저장 로직(saveTrip → v49SaveTrip)을 그대로 실행 */
+  if (typeof isOverseasMode === 'function' && isOverseasMode()) {
+    if (typeof saveTrip !== 'function') return null;
+    const btnOv = $('#navSaveBtn'); if (btnOv) btnOv.disabled = true;
+    let savedOv = null;
+    try { savedOv = await saveTrip(); } finally { if (btnOv) btnOv.disabled = false; }
+    if (savedOv && savedOv.title) showNavSaveToast(savedOv.title);
+    return savedOv;
+  }
+  if ((typeof CITY === 'undefined' || !CITY) && typeof v76SaveDraft === 'function') {
     const b0 = $('#navSaveBtn'); if (b0) b0.disabled = true;
     let d0 = null;
     try { d0 = await v76SaveDraft(); } finally { if (b0) b0.disabled = false; }
@@ -9997,6 +10004,10 @@ function resetTripStateForCityChange(newId) {
 function updateStartGuide() {
   const noCity = (typeof CITY === 'undefined' || !CITY);
   document.body.classList.toggle('no-city', noCity);
+  /* v93 — 국내에서 도시가 풀려 시작 화면(no-city)으로 돌아오면 전체 펼치기를 해제(라벨·화면 일치) */
+  if (noCity && !(typeof isOverseasMode === 'function' && isOverseasMode()) && typeof navExpandAll !== 'undefined' && navExpandAll) {
+    navExpandAll = false; try { if (typeof applyNavTab === 'function') applyNavTab(); } catch (e) { }
+  }
   if (typeof updateSectionTitles === 'function') updateSectionTitles();
   const ts = document.getElementById('tripSave'); if (ts) ts.disabled = noCity && !(typeof isOverseasMode === 'function' && isOverseasMode());
   const sg = document.getElementById('startGuide');
@@ -15098,7 +15109,13 @@ function applyNavTab() {
   document.body.classList.toggle('nav-tab-mode', !navExpandAll);
   ids.forEach(id => { const el = document.getElementById(id); if (el) el.classList.toggle('nav-on', id === cur); });
   const tg = document.getElementById('navExpandToggle');
-  if (tg) { tg.setAttribute('aria-pressed', String(navExpandAll)); tg.textContent = navExpandAll ? '탭으로 보기' : '전체 펼치기'; }
+  if (tg) {
+    tg.setAttribute('aria-pressed', String(navExpandAll));
+    /* v93 — 라벨을 '탭창으로 보기'로 변경 (국내·해외 공통 · 상태에 맞춰 제목·aria-label 도 함께) */
+    tg.textContent = navExpandAll ? '탭창으로 보기' : '전체 펼치기';
+    tg.title = navExpandAll ? '지금은 1~9단계를 한꺼번에 펼친 화면입니다 — 누르면 현재 단계 1개만 탭창으로 봅니다' : '1~9단계를 한꺼번에 펼쳐 봅니다';
+    tg.setAttribute('aria-label', navExpandAll ? '탭창으로 보기 — 현재 단계 1개만 보기' : '전체 펼치기 — 1~9단계 한꺼번에 보기');
+  }
 }
 function showSection(id) {
   if (!SECTIONS.some(s => s.id === id)) return;
@@ -15118,11 +15135,69 @@ function showSection(id) {
   }
   updateNavBadges();
 }
+/* v93 — 해외 전체 펼치기: 펼친 1~9단계 중 지금 화면 맨 위에 걸친 단계 번호 */
+function v93OvStepAtScroll() {
+  try {
+    const nav = document.querySelector('nav.quick');
+    const gb = document.getElementById('pt50GlassBar');
+    const off = ((nav && getComputedStyle(nav).display !== 'none') ? nav.offsetHeight : 0) + ((gb && getComputedStyle(gb).display !== 'none') ? gb.offsetHeight : 0) + 24;
+    const secs = document.querySelectorAll('#v49Body .v75-exp-sec[data-v75-exp]');
+    let cur = 0;
+    for (let i = 0; i < secs.length; i++) {
+      if (secs[i].getBoundingClientRect().top <= off) cur = Number(secs[i].getAttribute('data-v75-exp')) || cur;
+    }
+    return cur;
+  } catch (e) { return 0; }
+}
+/* v93 — 해외 전체 펼치기 화면에서 해당 단계 섹션으로 이동 */
+function v93OvScrollToStep(n) {
+  try {
+    const sec = document.querySelector('#v49Body .v75-exp-sec[data-v75-exp="' + Number(n) + '"]');
+    if (!sec) { if (typeof v75ScrollOvTop === 'function') v75ScrollOvTop(); return; }
+    const nav = document.querySelector('nav.quick');
+    const gb = document.getElementById('pt50GlassBar');
+    const navH = (nav && getComputedStyle(nav).display !== 'none') ? nav.offsetHeight : 0;
+    const gbH = (gb && getComputedStyle(gb).display !== 'none') ? gb.offsetHeight : 0;
+    const top = sec.getBoundingClientRect().top + window.scrollY - (navH + gbH + 8);
+    window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+  } catch (e) { }
+}
 function toggleNavExpand() {
+  const ovOn = (typeof isOverseasMode === 'function' && isOverseasMode());
+  /* v93 — 🌍 해외: 도시를 확정하기 전에는 펼칠 2~9단계가 없으므로 안내만 하고 탭 모드 유지(라벨·화면 일치) */
+  if (ovOn) {
+    if (!(typeof V49 !== 'undefined' && V49 && V49.started)) {
+      showToast('🌍 먼저 해외 도시를 선택해 주세요 — 도시를 확정하면 1~9단계를 한꺼번에 펼쳐 볼 수 있어요.', true);
+      return;
+    }
+    if (!navExpandAll && !V49.dest) {
+      showToast('🌍 먼저 해외 도시를 선택해 주세요 — 1 기본정보에서 도시를 확정하면 1~9단계를 한꺼번에 펼쳐 볼 수 있어요.', true);
+      return;
+    }
+    if (navExpandAll) {
+      /* 「탭창으로 보기」로 돌아갈 때는 지금 보고 있던 단계를 그대로 열어 준다 */
+      const cur = v93OvStepAtScroll();
+      if (cur >= 1 && cur <= 9) V49.step = cur;
+    }
+    navExpandAll = !navExpandAll;
+    applyNavTab();
+    if (navExpandAll) { try { v49SyncChecks(); if (!V49._revLoadedFor && V49.dest) { v49LoadRevDraft(); V49._revLoadedFor = V49.dest; } } catch (e) { } }
+    try { if (typeof v49RenderStep === 'function') v49RenderStep(); } catch (e) { }
+    try { if (typeof v49RenderTray === 'function') v49RenderTray(); } catch (e) { }
+    try { if (typeof v49UpdateDock === 'function') v49UpdateDock(); } catch (e) { }
+    try { if (typeof v75ScrollOvTop === 'function') v75ScrollOvTop(); } catch (e) { }
+    try { if (typeof updateNavBadges === 'function') updateNavBadges(); } catch (e) { }
+    return;
+  }
+  /* v93 — 🇰🇷 국내: 여행지 미선택(no-city)에서는 펼칠 1~9단계가 없으므로 안내만 */
+  if (typeof CITY === 'undefined' || !CITY) {
+    showToast('📍 여행지를 먼저 골라 주세요 — 여행지를 선택하면 1~9단계를 한꺼번에 펼쳐 볼 수 있어요.', true);
+    return;
+  }
   navExpandAll = !navExpandAll;
   applyNavTab();
   if (!navExpandAll) showSection(activeId);
-  else if (typeof CITY !== 'undefined' && CITY) {
+  else {
     const el = document.getElementById(activeId); if (el) el.scrollIntoView({ behavior: 'auto', block: 'start' });
   }
   updateNavBadges();
@@ -19347,7 +19422,7 @@ async function pt44ShowSample() {
           if (sel) nm = String(sel.textContent || '').replace(/^[^가-힣A-Za-z0-9]+/, '').replace(/\s*\(.*$/, '').trim();
         }
         note.innerHTML = nm
-          ? `지금은 <b>🌍 해외 · ${esc(nm)}</b> 여행을 만드는 중이에요. 맨 아래 고정 바의 <b>💾 저장</b>으로 언제든 저장할 수 있어요.`
+          ? `지금은 <b>🌍 해외 · ${esc(nm)}</b> 여행을 만드는 중이에요. 1~9단계를 오가며 맨 위 <b>💾 저장</b>(또는 맨 아래 고정 바의 <b>💾 저장</b>)으로 언제든 저장할 수 있어요.`
           : `지금은 <b>🌍 해외</b> 모드예요. 위 「1 기본정보」의 추천 목록에서 여행지를 확정하거나, 검색창에 없는 도시 이름(예: 미얀마)을 입력해 직접 등록해 보세요.`;
         return;
       }
@@ -20169,6 +20244,8 @@ function v54OverseasModeFlag(on) {
 function setOverseasMode(on) {
   on = !!on;
   const was = ovMode;
+  /* v93 — 국내↔해외 전환 시 전체 펼치기 상태를 해제해 탭 모드로 시작 → 헤더 버튼 라벨과 실제 화면이 항상 일치 */
+  if (typeof navExpandAll !== 'undefined' && navExpandAll) { navExpandAll = false; try { if (typeof applyNavTab === 'function') applyNavTab(); } catch (e) { } }
   v54OverseasModeFlag(on);
   if (typeof v56SetScope === 'function') v56SetScope(on ? 'ov' : 'dom'); /* v56 — 위 국내/해외 버튼 ↔ ① 구분 항상 일치 */
   const panel = document.getElementById('overseasPanel');
@@ -20184,6 +20261,7 @@ function setOverseasMode(on) {
   } else {
     if (typeof v49ExitToClassic === 'function') v49ExitToClassic(true);
     if (typeof v49DomesticLandingRestore === 'function') v49DomesticLandingRestore();
+    try { if (typeof v49RenderStep === 'function') v49RenderStep(); } catch (e) { } /* v93 — 펼쳐 둔 해외 1~9단계 HTML 이 숨은 채 남지 않게 한 단계로 정리 */
     if (was) {
       if (typeof closeReport === 'function' && !($('#reportModal') || {}).hidden) closeReport();
       if (typeof updateStartGuide === 'function') updateStartGuide();
@@ -21759,7 +21837,9 @@ function v49GoStep(n) {
   if (n === 9) v49LoadRevDraft();
   v49RenderAll(); v49Persist();
   try { if (typeof syncV54StepsHeight === 'function') syncV54StepsHeight(); } catch (e) { }
-  v75ScrollOvTop();
+  /* v93 — 전체 펼치기 화면에서는 맨 위가 아니라 고른 단계 섹션으로 이동 */
+  if (typeof navExpandAll !== 'undefined' && navExpandAll && document.querySelector('#v49Body .v75-exp-sec[data-v75-exp="' + n + '"]')) v93OvScrollToStep(n);
+  else v75ScrollOvTop();
 }
 function v49Say(scope, msg, warn) {
   if (scope === 'travel') {
@@ -23122,18 +23202,48 @@ function v75ItinUndo() {
 }
 
 let _v49Rendering = false;
+/* v93 — 해외 전체 펼치기 모드인지(해외 모드 + 플래너 시작 + navExpandAll) */
+function v93OvExpandAllOn() {
+  try { return !!(typeof navExpandAll !== 'undefined' && navExpandAll && typeof v75OvActive === 'function' && v75OvActive()); } catch (e) { return false; }
+}
 function v49RenderStep() {
   const body = v49El('v49Body'); if (!body) return;
+  const ovExp = v93OvExpandAllOn() && !!V49.started;
+  /* v93 — 전체 펼치기 재렌더 때 브라우저 스크롤 앵커링이 보던 위치를 밀지 않게(body.v93-ov-exp #v49Body{overflow-anchor:none}) */
+  try { document.body.classList.toggle('v93-ov-exp', ovExp); } catch (e0b) { }
   if (!V49.started) { body.innerHTML = ''; return; }
   if (V49.step === 8) v49SyncChecks();
   if (V49.step === 9 && !V49._revLoadedFor) { v49LoadRevDraft(); V49._revLoadedFor = V49.dest; }
   let h = '';
-  try { h = v75OvStepHTML(V49.step); } catch (e) { h = ''; try { console.warn('[v75 step]', e); } catch (e2) { } }
+  let expTop = null;
+  if (ovExp) {
+    /* v93 — 🌍 해외 전체 펼치기: 1~9단계 패널을 한 화면에 세로로 모두 펼친다(가로 스와이프는 isExpandAll() 로 자동 비활성) */
+    try { const rt = v49El('v49Root'); expTop = rt ? (rt.getBoundingClientRect().top + window.scrollY) : null; } catch (e0) { expTop = null; }
+    try { v49SyncChecks(); } catch (e1) { }
+    if (!V49._revLoadedFor && V49.dest) { try { v49LoadRevDraft(); V49._revLoadedFor = V49.dest; } catch (e2) { } }
+    const parts = [];
+    for (let i = 1; i <= 9; i++) {
+      let hi = '';
+      try { hi = v75OvStepHTML(i); } catch (e3) { hi = ''; try { console.warn('[v75 expand step]', i, e3); } catch (e4) { } }
+      /* v93 — 3·4·6단계에 같은 v49Pick* id(직접 추가 폼·목록)가 여러 번 나오지 않도록 단계별 접미사(…_v93eN)를 붙인다 */
+      hi = String(hi).replace(/v49Pick(Kind|Name|Cost|Memo|Add|Msg|Count|List)/g, 'v49Pick$1_v93e' + i);
+      parts.push('<div class="v75-exp-sec" data-v75-exp="' + i + '">' + hi + '</div>');
+    }
+    h = parts.join('');
+  } else {
+    try { h = v75OvStepHTML(V49.step); } catch (e) { h = ''; try { console.warn('[v75 step]', e); } catch (e2) { } }
+  }
   if (document.activeElement && body.contains(document.activeElement)) { try { document.activeElement.blur(); } catch (e) { } }
   _v49Rendering = true;
   try { body.innerHTML = h; } finally { setTimeout(function () { _v49Rendering = false; }, 0); }
+  /* v93 — 펼친 화면에서 상호작용으로 다시 그릴 때 보고 있던 위치를 그대로 유지 */
+  if (ovExp && expTop != null) {
+    try { const rt = v49El('v49Root'); if (rt) { const dy = (rt.getBoundingClientRect().top + window.scrollY) - expTop; if (Math.abs(dy) > 1) window.scrollTo(0, Math.max(0, window.scrollY + dy)); } } catch (e5) { }
+  }
   try { v75SyncNav(); } catch (e) { }
   try { v75SyncOvRoute(); } catch (e) { }
+  /* v93 — 펼친 화면에서는 3단계 1탭 예약 바(#pt72OvBar)를 같은 렌더 안에서 바로 넣어 스크롤 목표 높이를 확정한다(60ms 뒤 삽입으로 149px 밀림 방지) */
+  if (ovExp) { try { if (window.__pt72 && typeof window.__pt72.refresh === 'function') window.__pt72.refresh(); } catch (e6) { } }
 }
 function v49AfterStateChange(opts) {
   opts = opts || {};
@@ -23772,9 +23882,12 @@ function v49OnRootClick(e) {
   if (d.v49P4tab) { V49.p4tab = d.v49P4tab; v49RenderStep(); return; }
   if (d.v49Addpick) { const p = String(d.v49Addpick).split('|'); v49AddPick(p[0], p.slice(1).join('|'), 0, ''); return; }
   if (d.v49PickAdd) {
-    const nm = (v49El('v49PickName') || {}).value || '', kind = (v49El('v49PickKind') || {}).value || 'spot';
-    const cost = moneyNum((v49El('v49PickCost') || {}).value || ''), memo = (v49El('v49PickMemo') || {}).value || '';
-    const msg = v49El('v49PickMsg');
+    /* v93 — 전체 펼치기에서는 3·4·6단계에 각각 직접 추가 폼이 있으므로 누른 버튼이 속한 패널 안에서 값을 읽는다 */
+    const pSc = (t.closest && t.closest('.v49-panel')) || document;
+    const fld = function (base) { return pSc.querySelector('[id^="' + base + '"]') || v49El(base); };
+    const nm = (fld('v49PickName') || {}).value || '', kind = (fld('v49PickKind') || {}).value || 'spot';
+    const cost = moneyNum((fld('v49PickCost') || {}).value || ''), memo = (fld('v49PickMemo') || {}).value || '';
+    const msg = fld('v49PickMsg');
     if (!String(nm).trim()) { if (msg) { msg.textContent = '⚠️ 이름을 입력해 주세요.'; msg.className = 'v49-msg warn'; } return; }
     v49AddPick(kind, nm, cost, memo); return;
   }
@@ -23935,10 +24048,19 @@ function v49UpdateP4Count() {
   el.textContent = '선택 ' + cnt.total + '곳 (관광 ' + cnt.attr + ' · 맛집 ' + cnt.food + ' · 사진 ' + cnt.photo + ')';
 }
 function v49UpdatePickCount() {
-  const el = v49El('v49PickCount'); if (!el) return;
-  const kinds = v75OvVerifyKindOfStep(V49.step);
-  const list = (V49.picks || []).filter(function (p) { return kinds.indexOf(p.kind) >= 0; });
-  el.textContent = list.length + '개 · 예상 비용 ' + v49Won(v75OvPickSumOf(list));
+  /* v93 — 전체 펼치기에서는 3·4·6단계에 개수 배지가 각각 있으므로 전부 갱신 */
+  const els = document.querySelectorAll('[id^="v49PickCount"]');
+  if (!els.length) return;
+  for (let i = 0; i < els.length; i++) {
+    const el = els[i];
+    let stp = V49.step;
+    const mm = /_v93e(\d+)$/.exec(el.id || '');
+    if (mm) stp = Number(mm[1]) || stp;
+    else { const pan = el.closest && el.closest('[data-v75-step]'); if (pan) stp = Number(pan.getAttribute('data-v75-step')) || stp; }
+    const kinds = v75OvVerifyKindOfStep(stp);
+    const list = (V49.picks || []).filter(function (p) { return kinds.indexOf(p.kind) >= 0; });
+    el.textContent = list.length + '개 · 예상 비용 ' + v49Won(v75OvPickSumOf(list));
+  }
 }
 function v49ApplyRateBudget(source) {
   V49._rateAutoMsg = '';
@@ -29576,11 +29698,13 @@ if (document.readyState === 'loading') window.addEventListener('DOMContentLoaded
     var body = q('#v49Body'); if (!body) return;
     var step = 0;
     try { if (typeof V49 !== 'undefined' && V49) step = Number(V49.step) || 0; } catch (e) { }
-    if (step !== 3) return;
+    /* v93 — 전체 펼치기 화면에서는 현재 단계와 무관하게 3단계 패널(관광명소)에 1탭 예약 직행 바를 넣는다 */
+    var expOn = (typeof navExpandAll !== 'undefined' && navExpandAll);
+    if (step !== 3 && !expOn) return;
     var m = null;
     try { m = (typeof v49DestMeta === 'function') ? v49DestMeta() : null; } catch (e2) { }
     if (!m || m.type !== 'ov') return;
-    var panel = q('.v49-panel', body); if (!panel) return;
+    var panel = expOn ? q('.v49-panel[data-v75-step="3"]', body) : (q('.v49-panel[data-v75-step="3"]', body) || q('.v49-panel', body)); if (!panel) return;
     var cx = ovCtx(m); if (!cx) return;
     var bar = q('#pt72OvBar', panel);
     if (!bar) {
@@ -32372,8 +32496,12 @@ window.V78_OV_GEO = V78_OV_GEO;
   }
 
   /* ---------- ② 타임라인 이동 거리/시간 줄 + 지도 ---------- */
+  /* v93 — 8단계가 화면에 있으면(탭창 모드 8단계 또는 전체 펼치기) 타임라인·지도를 그린다 */
+  function v78Step8On() {
+    return isOv() && typeof V49 !== 'undefined' && V49 && (V49.step === 8 || ((typeof navExpandAll !== 'undefined' && navExpandAll) && !!document.getElementById('v75ItinPanel')));
+  }
   function v78EnhanceItinDOM() {
-    if (!isOv() || typeof V49 === 'undefined' || !V49 || V49.step !== 8) return;
+    if (!v78Step8On()) return;
     var ul = document.getElementById('v49ItinList');
     if (!ul || !ul.classList.contains('v49-tl')) { v78UpdateMapNote(v78CollectDays(), V78.mapDay); return; }
     var rows = ul.querySelectorAll(':scope > li.v49-sit[data-v49-itin]');
@@ -32443,7 +32571,7 @@ window.V78_OV_GEO = V78_OV_GEO;
   }
   function v78RenderOvMap() {
     try {
-      if (!isOv() || typeof V49 === 'undefined' || !V49 || V49.step !== 8) { v78DestroyMap(); return; }
+      if (!v78Step8On()) { v78DestroyMap(); return; }
       var box = document.getElementById('v78OvMapBox'), el = document.getElementById('v78OvMap');
       if (!box || !el) { v78DestroyMap(); return; }
       var cid = curCityId();
@@ -32538,7 +32666,7 @@ window.V78_OV_GEO = V78_OV_GEO;
   /* ---------- 렌더 훅: v77 래퍼 뒤에 이어 붙임 ---------- */
   function v78AfterRender() {
     if (!isOv()) { v78DestroyMap(); return; }
-    if (typeof V49 === 'undefined' || !V49 || V49.step !== 8) { v78DestroyMap(); return; }
+    if (!v78Step8On()) { v78DestroyMap(); return; }
     try { v78EnhanceItinDOM(); } catch (e) { try { console.warn('[v78 leg]', e); } catch (e2) { } }
     v78RenderOvMap();
   }
@@ -32556,7 +32684,7 @@ window.V78_OV_GEO = V78_OV_GEO;
     var oac78 = window.v49AfterStateChange;
     window.v49AfterStateChange = function () {
       var r = oac78.apply(this, arguments);
-      try { if (isOv() && typeof V49 !== 'undefined' && V49.step === 8) { v78EnhanceItinDOM(); v78RenderOvMap(); } } catch (e) { }
+      try { if (v78Step8On()) { v78EnhanceItinDOM(); v78RenderOvMap(); } } catch (e) { }
       return r;
     };
   }
@@ -33337,8 +33465,11 @@ window.V78_OV_GEO = V78_OV_GEO;
       var body = document.getElementById('v49Body');
       if (!m || m.type !== 'ov' || !body) return;
       var step = (typeof V49 !== 'undefined' && V49) ? Number(V49.step || 0) : 0;
-      if ((step === 1 || step === 2) && m.custom) {
-        var panel = body.querySelector('.v49-panel') || body;
+      /* v93 — 전체 펼치기 화면에서는 보이는 3·4·6단계 패널 각각에 검색 패널을 정확히 넣는다 */
+      var expOn = (typeof navExpandAll !== 'undefined' && navExpandAll);
+      var liveMount = m.custom && (expOn || step === 1 || step === 2);
+      if (liveMount) {
+        var panel = body.querySelector('.v49-panel[data-v75-step="' + (expOn ? 1 : step) + '"]') || body.querySelector('.v49-panel') || body;
         var mnt = document.getElementById('v79LiveMountOv');
         if (!mnt || !body.contains(mnt)) {
           mnt = document.createElement('div'); mnt.id = 'v79LiveMountOv'; mnt.className = 'v79-live-mount'; mnt.setAttribute('data-v79-live-mount', 'ov');
@@ -33349,7 +33480,11 @@ window.V78_OV_GEO = V78_OV_GEO;
         mnt.setAttribute('data-v79-cid', m.id); mnt.setAttribute('data-v79-name', m.name);
         renderLiveMounts();
         ensureLive('ov', m.id, m.name);
-      } else if (step === 3 || step === 4 || step === 6) {
+      }
+      /* v93 — 전체 펼치기에서는 직접 등록 도시도 3·4·6단계 패널 각각에 검색 패널을 넣는다 */
+      if (expOn) {
+        [3, 4, 6].forEach(function (n9) { try { injectOvPanel(n9, m); } catch (e9) { } });
+      } else if (!liveMount && (step === 3 || step === 4 || step === 6)) {
         injectOvPanel(step, m);
       }
     } catch (e) { try { console.warn('[v79 ov render]', e); } catch (e2) { } }
@@ -33668,8 +33803,10 @@ window.V78_OV_GEO = V78_OV_GEO;
     } else {
       var stp = key.slice(3);
       var st = V79.ovPanel[stp] || (V79.ovPanel[stp] = { kind: defaultOvKind(stp), day: 0, q: '', results: [], error: '', busy: false, at: 0, linkMsg: null, linkRaw: '' });
-      var pn = document.getElementById('v49PickName'); if (pn && res.name) pn.value = res.name.slice(0, 60);
-      var pk = document.getElementById('v49PickKind');
+      /* v93 — 전체 펼치기에서도 그 단계(3·4·6) 패널의 직접 추가 폼에 채운다 */
+      var pSc9 = document.querySelector('#v49Body .v49-panel[data-v75-step="' + stp + '"]') || document;
+      var pn = pSc9.querySelector('[id^="v49PickName"]'); if (pn && res.name) pn.value = res.name.slice(0, 60);
+      var pk = pSc9.querySelector('[id^="v49PickKind"]');
       if (pk) { var want = st.kind || defaultOvKind(stp); var hasOpt = false; for (var oi = 0; oi < pk.options.length; oi++) { if (pk.options[oi].value === want) hasOpt = true; } if (hasOpt) pk.value = want; }
       var nm2 = res.name || '';
       var pk2 = pk ? pk.value : (st.kind || defaultOvKind(stp));
@@ -33704,17 +33841,19 @@ window.V78_OV_GEO = V78_OV_GEO;
     var body = document.getElementById('v49Body'); if (!body) return;
     var stepKey = 'ov:' + step;
     if (body.querySelector('[data-v79-panel="' + stepKey + '"]')) { renderSearchResults(stepKey); return; }
+    /* v93 — 전체 펼치기(1~9단계 동시 표시)에서도 이 단계 패널 안에만 넣도록 범위를 그 패널로 한정 */
+    var scope = body.querySelector('.v49-panel[data-v75-step="' + step + '"]') || body;
     var st = V79.ovPanel[step];
     if (!st) st = V79.ovPanel[step] = { kind: defaultOvKind(step), day: 0, q: '', results: [], error: '', busy: false, at: 0, linkMsg: null, linkRaw: '' };
     var D = (typeof v49DayCount === 'function') ? v49DayCount() : 9;
     if (!(st.day >= 0 && st.day <= D)) st.day = 0; /* v82 — 0(일차 선택)이 기본값 */
     if (!st.kind) st.kind = defaultOvKind(step);
-    var anchor = null, subs = body.querySelectorAll('.v49-subh');
+    var anchor = null, subs = scope.querySelectorAll('.v49-subh');
     for (var i = 0; i < subs.length; i++) { if (String(subs[i].textContent || '').indexOf('직접 추가') >= 0) { anchor = subs[i]; break; } }
     var wrap = document.createElement('div'); wrap.innerHTML = ovPanelHTML(step, st);
     var node = wrap.firstElementChild;
     if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(node, anchor);
-    else { var pan = body.querySelector('.v49-panel') || body; pan.appendChild(node); }
+    else { var pan = (scope.classList && scope.classList.contains('v49-panel')) ? scope : (scope.querySelector('.v49-panel') || scope); pan.appendChild(node); }
     var inp = node.querySelector('[data-v79-q]'); if (inp && st.q) inp.value = st.q;
     var lin = node.querySelector('[data-v79-link]'); if (lin && st.linkRaw) lin.value = st.linkRaw;
     if (st.linkMsg) { var lm = node.querySelector('[data-v79-linkmsg="' + stepKey + '"]'); if (lm) { lm.textContent = st.linkMsg.text; lm.className = 'v79-msg ' + (st.linkMsg.cls || ''); } }
@@ -36380,6 +36519,17 @@ html[data-skin="dark"] #v92TipPop{background:#141c28;color:#dbeafe;border-color:
   };
 })();
 </script>
+
+<style id="v93Style">
+/* ===== v93 — 🌍 해외 전체 펼치기(1~9단계 세로 펼침) ===== */
+body.overseas-mode .v75-exp-sec{min-width:0;}
+/* v93 — 펼친 화면에서 다시 그릴 때 브라우저 스크롤 앵커링의 위치 튐 방지(위치는 v49RenderStep 이 #v49Root 기준으로 직접 유지) */
+body.v93-ov-exp #v49Body{overflow-anchor:none;}
+body.overseas-mode .v75-exp-sec + .v75-exp-sec > .v49-panel:first-child{margin-top:14px;}
+body.overseas-mode .v75-exp-sec > .v49-panel:first-child{margin-top:0;}
+body.overseas-mode .v75-exp-sec > .v49-panel + .v49-panel{margin-top:12px;}
+</style>
+<script>window.__pt93 = { version: 'v93' };</script>
 
 </body>
 </html>
