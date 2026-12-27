@@ -4224,7 +4224,7 @@ body.overseas-mode .v76-direct{display:none!important;}
       <h2 class="sec-title" id="s9t"><span class="sec-num">9</span> 여행 경비 &amp; 자동 계산기</h2>
       <span class="badge type">실시간 계산</span>
     </div>
-    <p class="sec-desc" id="s7desc">인원·기간·교통·숙소 등급을 고르면 1인당과 총 예상 비용이 바로 나옵니다. <b>여행 교통수단·체크한 숙소·관광지·맛집·일정별 기타경비·직접 입력한 기타 경비</b>가 합산됩니다. 체크·입력하지 않은 식비·입장료·숙박은 기본 0원이고, 필요하면 ☐ 미선택 항목도 예상 기준으로 자동 계산을 켜세요.</p>
+    <p class="sec-desc" id="s7desc">인원·기간·교통·숙소 등급을 고르면 1인당과 총 예상 비용이 바로 나옵니다. <b>5 숙박 · 7 교통(여행 교통수단) · 3·4·6 관광지·맛집·사진명소 · 일정별 기타경비 · 직접 입력한 기타 경비</b>가 모두 합산됩니다. 체크·입력하지 않은 식비·입장료·숙박은 기본 0원이고, 필요하면 ☐ 미선택 항목도 예상 기준으로 자동 계산을 켜세요.</p>
 
     <!-- v24: 다도시 전체 합산 경비 (2개 구간 이상일 때 표시) -->
     <div class="trip-summary" id="tripSummary" hidden></div>
@@ -4734,7 +4734,7 @@ body.overseas-mode .v76-direct{display:none!important;}
         </div>
       </div>
       <div class="v86-listwrap">
-        <div class="v86-lhead"><b>지출 기록</b><span id="v86QmCount"></span></div>
+        <div class="v86-lhead"><b>📋 저장된 지출 내역</b><span id="v86QmCount"></span></div>
         <div class="v86-list" id="v86QmList"></div>
       </div>
     </div>
@@ -12268,13 +12268,14 @@ function renderReport() {
   const catTable = '<div style="overflow-x:auto;min-width:0"><table class="v49-cat-table" id="rpCatTable"><thead><tr><th>카테고리</th><th class="num">예상</th><th class="num">실제</th></tr></thead><tbody>' + catRows +
     '<tr class="total"><td>합계</td><td class="num">' + won(rep.total) + '</td><td class="num">' + (actOn ? won(actTot) : '—') + '</td></tr></tbody></table></div>';
   const kpiHTML = '<div class="v49-budget-grid">' +
-    '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="rpKpiBudget">' + (budget ? won(budget) : '미입력') + '</div></div>' +
-    '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="rpKpiEst">' + won(rep.total) + '</div><div class="s">' + (perEst !== null ? '1인당 ' + won(perEst) : '인원 미선택') + '</div></div>' +
-    '<div class="v49-kpi"><div class="k">실제 지출</div><div class="v" id="rpKpiActual">' + (actOn ? won(actTot) : '미입력') + '</div><div class="s">' + (actOn && perAct !== null ? '1인당 ' + won(perAct) : '—') + '</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="budget" aria-label="총 예산 — 클릭해 예산 입력칸으로 이동"><div class="k">총 예산</div><div class="v" id="rpKpiBudget">' + (budget ? won(budget) : '미입력') + '</div><div class="v95-hint">클릭해 입력 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="est" aria-label="예상 지출 — 클릭해 3 관광명소로 이동"><div class="k">예상 지출</div><div class="v" id="rpKpiEst">' + won(rep.total) + '</div><div class="s">' + (perEst !== null ? '1인당 ' + won(perEst) : '인원 미선택') + '</div><div class="v95-hint">클릭해 3 관광명소 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="actual" aria-label="실제 지출 — 클릭해 빠른 지출 기록 팝업 열기"><div class="k">실제 지출</div><div class="v" id="rpKpiActual">' + (actOn ? won(actTot) : '미입력') + '</div><div class="s">' + (actOn && perAct !== null ? '1인당 ' + won(perAct) : '—') + '</div><div class="v95-hint">클릭해 지출 내역 →</div></div>' +
     '<div class="v49-kpi"><div class="k">남은 예산 (예상 기준)</div><div class="v ' + (budget ? (left >= 0 ? 'pos' : 'neg') : '') + '">' + (budget ? ((left >= 0 ? '' : '초과 ') + won(Math.abs(left))) : '—') + '</div></div>' +
     '<div class="v49-kpi"><div class="k">실제 차액 (총 예산 − 실제)</div><div class="v ' + ((budget && actOn && actLeft !== null) ? (actLeft >= 0 ? 'pos' : 'neg') : '') + '">' + ((budget && actOn) ? ((actLeft >= 0 ? '남음 ' : '초과 ') + won(Math.abs(actLeft))) : '—') + '</div></div>' +
     '<div class="v49-kpi"><div class="k">1인당 예상</div><div class="v">' + (perEst !== null ? won(perEst) : '—') + '</div><div class="s">' + (peopleSetR ? rep.n + '명 기준' : '인원 미선택') + (actOn && perAct !== null ? ' · 실제 1인당 ' + won(perAct) : '') + '</div></div>' +
-    '</div>';
+    '</div>' +
+    '<p class="v49-note v95-estnote" id="v95RpEstNote">💡 예상 지출에는 <b>5 숙박 · 7 교통 · 3·4·6 선택 항목</b>이 모두 포함됩니다 — 숙소(5번) 예상 금액도 들어 있어요. <b>총 예산</b> 카드를 누르면 예산 입력칸, <b>예상 지출</b> 카드를 누르면 3 관광명소, <b>실제 지출</b> 카드를 누르면 빠른 지출 기록이 열립니다.</p>';
 
   /* ③ 교통 · 숙소 (해외 보고서 ③과 같은 자리) */
   const c3lines = [];
@@ -15934,13 +15935,14 @@ function renderReportMulti(rep) {
     return '<div class="v49-catbar" data-pct="' + pctB + '"><span class="lbl">' + esc(cd.l) + '</span><span class="track"><i style="width:' + Math.max(e > 0 ? 2 : 0, pctB) + '%"></i></span><span class="amt"><b>' + won(e) + '</b> <small>' + pctB + '% · 1인당 ' + won(Math.round(e / Math.max(1, n))) + '</small>' + (actOnM ? ' · 실제 ' + won(av) : '') + '</span></div>';
   }).join('');
   const kpiHTMLM = '<div class="v49-budget-grid">' +
-    '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="rpKpiBudget">' + (budget ? won(budget) : '미입력') + '</div></div>' +
-    '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="rpKpiEst">' + won(total) + '</div><div class="s">' + (perEstM !== null ? '1인당 ' + won(perEstM) : '인원 미선택') + '</div></div>' +
-    '<div class="v49-kpi"><div class="k">실제 지출</div><div class="v" id="rpKpiActual">' + (actOnM ? won(actTotM) : '미입력') + '</div><div class="s">' + (actOnM && perActM !== null ? '1인당 ' + won(perActM) : '—') + '</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="budget" aria-label="총 예산 — 클릭해 예산 입력칸으로 이동"><div class="k">총 예산</div><div class="v" id="rpKpiBudget">' + (budget ? won(budget) : '미입력') + '</div><div class="v95-hint">클릭해 입력 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="est" aria-label="예상 지출 — 클릭해 3 관광명소로 이동"><div class="k">예상 지출</div><div class="v" id="rpKpiEst">' + won(total) + '</div><div class="s">' + (perEstM !== null ? '1인당 ' + won(perEstM) : '인원 미선택') + '</div><div class="v95-hint">클릭해 3 관광명소 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="actual" aria-label="실제 지출 — 클릭해 빠른 지출 기록 팝업 열기"><div class="k">실제 지출</div><div class="v" id="rpKpiActual">' + (actOnM ? won(actTotM) : '미입력') + '</div><div class="s">' + (actOnM && perActM !== null ? '1인당 ' + won(perActM) : '—') + '</div><div class="v95-hint">클릭해 지출 내역 →</div></div>' +
     '<div class="v49-kpi"><div class="k">남은 예산 (예상 기준)</div><div class="v ' + (budget ? (left >= 0 ? 'pos' : 'neg') : '') + '">' + (budget ? ((left >= 0 ? '' : '초과 ') + won(Math.abs(left))) : '—') + '</div></div>' +
     '<div class="v49-kpi"><div class="k">실제 차액 (총 예산 − 실제)</div><div class="v ' + ((budget && actOnM && actLeftM !== null) ? (actLeftM >= 0 ? 'pos' : 'neg') : '') + '">' + ((budget && actOnM) ? ((actLeftM >= 0 ? '남음 ' : '초과 ') + won(Math.abs(actLeftM))) : '—') + '</div></div>' +
     '<div class="v49-kpi"><div class="k">1인당 예상</div><div class="v">' + (perEstM !== null ? won(perEstM) : '—') + '</div><div class="s">' + (peopleSetR ? n + '명 기준' : '인원 미선택') + (actOnM && perActM !== null ? ' · 실제 1인당 ' + won(perActM) : '') + '</div></div>' +
-    '</div>';
+    '</div>' +
+    '<p class="v49-note v95-estnote" id="v95MultiRpEstNote">💡 예상 지출에는 <b>5 숙박 · 7 교통 · 3·4·6 선택 항목</b>이 모두 포함됩니다 — 숙소(5번) 예상 금액도 들어 있어요. <b>총 예산</b> 카드를 누르면 예산 입력칸, <b>예상 지출</b> 카드를 누르면 3 관광명소, <b>실제 지출</b> 카드를 누르면 빠른 지출 기록이 열립니다.</p>';
   body.innerHTML = `
     <div class="rp-sec v49-rp-sec" data-rp-multi="1">
       <h4>① 🧳 여행 개요 (다도시 ${SEGMENTS.length}구간)</h4>
@@ -22402,9 +22404,9 @@ function v49CostReportHTML(ns) {
   return '<div class="v49-costrep" id="' + ns + 'CostReport">' +
     '<div class="v49-subh">📊 예산 대비 비용 리포트 <span class="v49-mini-note">총 예산 vs 예상 지출 vs 실제 지출 · 1원 단위</span></div>' +
     '<div class="v49-budget-grid">' +
-    '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="' + ns + 'CostBudget">' + (budget ? esc(v49Won(budget)) : '미입력') + '</div></div>' +
-    '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="' + ns + 'CostEst">' + esc(v49Won(est.total)) + '</div><div class="s">1인당 ' + esc(v49Won(perEst)) + '</div></div>' +
-    '<div class="v49-kpi"><div class="k">실제 지출</div><div class="v" id="' + ns + 'CostAct">' + (actOn ? esc(v49Won(actTot)) : '미입력') + '</div><div class="s">1인당 ' + (actOn ? esc(v49Won(perAct)) : '—') + '</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="budget" aria-label="총 예산 — 클릭해 예산 입력칸으로 이동"><div class="k">총 예산</div><div class="v" id="' + ns + 'CostBudget">' + (budget ? esc(v49Won(budget)) : '미입력') + '</div><div class="v95-hint">클릭해 입력 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="est" aria-label="예상 지출 — 클릭해 3 관광명소로 이동"><div class="k">예상 지출</div><div class="v" id="' + ns + 'CostEst">' + esc(v49Won(est.total)) + '</div><div class="s">1인당 ' + esc(v49Won(perEst)) + '</div><div class="v95-hint">클릭해 3 관광명소 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="actual" aria-label="실제 지출 — 클릭해 빠른 지출 기록 팝업 열기"><div class="k">실제 지출</div><div class="v" id="' + ns + 'CostAct">' + (actOn ? esc(v49Won(actTot)) : '미입력') + '</div><div class="s">1인당 ' + (actOn ? esc(v49Won(perAct)) : '—') + '</div><div class="v95-hint">클릭해 지출 내역 →</div></div>' +
     '<div class="v49-kpi"><div class="k">예산 대비 (예상 기준) ' + badgeEst + '</div><div class="v" id="' + ns + 'CostDiff">' + (budget ? (diffEst >= 0 ? '여유 ' + esc(v49Won(diffEst)) : '초과 ' + esc(v49Won(-diffEst))) : '—') + '</div>' + (badgeAct ? '<div class="s">' + badgeAct + '</div>' : '') + '</div>' +
     '</div>' +
     '<div class="v49-catbars" id="' + ns + 'CostBars">' + bars + '</div>' +
@@ -22580,16 +22582,16 @@ function v49Step7CalcHTML() {
     return '<tr><td>' + esc(c.l) + '</td><td class="num" data-v49-est="' + c.k + '">' + esc(v49Won(est.cats[c.k])) + '</td><td class="num" data-v49-actshow="' + c.k + '">' + (act[c.k] > 0 ? esc(v49Won(act[c.k])) : '—') + '</td></tr>';
   }).join('');
   return '<div class="v49-budget-grid" id="v49Kpis">' +
-    '<div class="v49-kpi"><div class="k">총 예산' + (V49.concept.budgetMode === 'perPerson' ? ' (1인 ' + esc(v49Won(V49.concept.budget)) + ' × ' + people + '명)' : '') + '</div><div class="v" id="v49KpiBudget">' + (budget ? esc(v49Won(budget)) : '미입력') + '</div><div class="s">🎨 여행 컨셉에서 입력 · 수정</div></div>' +
-    '<div class="v49-kpi"><div class="k">예상 지출 (③~④ 합산)</div><div class="v" id="v49KpiEst">' + esc(v49Won(est.total)) + '</div><div class="s">1인당 ' + esc(v49Won(perEst)) + '</div></div>' +
-    '<div class="v49-kpi"><div class="k">실제 지출 (여행 중·후 입력)</div><div class="v" id="v49KpiActual">' + (actOn ? esc(v49Won(actTot)) : '미입력') + '</div><div class="s">1인당 ' + esc(v49Won(perAct)) + '</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="budget" aria-label="총 예산 — 클릭해 상세 옵션의 예산 입력칸으로 이동"><div class="k">총 예산' + (V49.concept.budgetMode === 'perPerson' ? ' (1인 ' + esc(v49Won(V49.concept.budget)) + ' × ' + people + '명)' : '') + '</div><div class="v" id="v49KpiBudget">' + (budget ? esc(v49Won(budget)) : '미입력') + '</div><div class="s">🎨 여행 컨셉에서 입력 · 수정</div><div class="v95-hint">클릭해 입력 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="est" aria-label="예상 지출 — 클릭해 3 관광명소로 이동"><div class="k">예상 지출 (5 숙박 · 7 교통 · 3·4·6 합산)</div><div class="v" id="v49KpiEst">' + esc(v49Won(est.total)) + '</div><div class="s">1인당 ' + esc(v49Won(perEst)) + '</div><div class="v95-hint">클릭해 3 관광명소 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="actual" aria-label="실제 지출 — 클릭해 빠른 지출 기록 팝업 열기"><div class="k">실제 지출 (여행 중·후 입력)</div><div class="v" id="v49KpiActual">' + (actOn ? esc(v49Won(actTot)) : '미입력') + '</div><div class="s">1인당 ' + esc(v49Won(perAct)) + '</div><div class="v95-hint">클릭해 지출 내역 →</div></div>' +
     '<div class="v49-kpi"><div class="k">남은 예산 (예상 기준)</div><div class="v ' + (budget ? (leftEst >= 0 ? 'pos' : 'neg') : '') + '" id="v49KpiLeft">' + (budget ? esc((leftEst >= 0 ? '' : '초과 ') + v49Won(Math.abs(leftEst))) : '—') + '</div><div class="s">총 예산 − 예상 지출</div></div>' +
     '<div class="v49-kpi"><div class="k">실제 차액 (총 예산 − 실제)</div><div class="v ' + (budget && actOn ? (leftAct >= 0 ? 'pos' : 'neg') : '') + '" id="v49KpiDiff">' + (budget && actOn ? esc((leftAct >= 0 ? '남음 ' : '초과 ') + v49Won(Math.abs(leftAct))) : '—') + '</div><div class="s">예상 대비 실제 ' + (actOn ? esc((actTot - est.total >= 0 ? '+' : '−') + v49Won(Math.abs(actTot - est.total))) : '—') + '</div></div>' +
     '<div class="v49-kpi"><div class="k">1인당 금액</div><div class="v" id="v49KpiPer">' + esc(v49Won(perEst)) + '</div><div class="s">예상 기준 · ' + people + '명' + (actOn ? ' / 실제 ' + esc(v49Won(perAct)) : '') + '</div></div>' +
     '</div>' +
     '<div style="overflow-x:auto;min-width:0"><table class="v49-cat-table" id="v49CatTable"><thead><tr><th>카테고리</th><th class="num">예상 지출</th><th class="num">실제 지출</th></tr></thead><tbody>' + catRows +
     '<tr class="total"><td>합계</td><td class="num" id="v49EstTotal">' + esc(v49Won(est.total)) + '</td><td class="num" id="v49ActTotal">' + (actOn ? esc(v49Won(actTot)) : '—') + '</td></tr></tbody></table></div>' +
-    '<p class="v49-note" id="v49EstNote">' + (m && m.type === 'dom' ? '국내 예상 지출은 기존 9. 경비 1원 계산 결과(' + esc(v49Won(est.extra.classic)) + ')에 이 플래너에서 직접 추가한 숙소·통신·보험·교통 기록을 더한 값입니다.' : '해외 예상 지출은 5 숙박 · 7 교통(항공·공항·현지 교통·통신/보험) · 3·4·6단계 선택 항목의 예상 비용을 카테고리별로 합산한 값입니다. 외화 항목은 아래 빠른 환율 계산기의 환율로 1원 단위 반올림해 환산합니다.') + '</p>';
+    '<p class="v49-note" id="v49EstNote">' + (m && m.type === 'dom' ? '국내 예상 지출은 기존 9. 경비 1원 계산 결과(' + esc(v49Won(est.extra.classic)) + ')에 이 플래너에서 직접 추가한 숙소·통신·보험·교통 기록을 더한 값입니다.' : '해외 예상 지출은 <b>5 숙박</b> · <b>7 교통</b>(항공·공항·현지 교통·통신/보험) · <b>3·4·6단계 선택 항목</b>(관광명소·맛집·사진명소)의 예상 비용을 카테고리별로 <b>모두</b> 합산한 값입니다 — 숙소(5번) 예상 금액도 그대로 포함됩니다. 외화 항목은 아래 빠른 환율 계산기의 환율로 1원 단위 반올림해 환산합니다.') + '</p>';
 }
 function v49RateCurOptions() {
   const m = v49DestMeta();
@@ -22638,7 +22640,7 @@ function v49Step7HTML() {
     return '<div class="v49-field"><label for="v49act_' + cc.k + '">' + esc(cc.l) + '</label><span class="v49-wonwrap"><input id="v49act_' + cc.k + '" class="v49-in v49-money" data-v49-act="' + cc.k + '" type="text" inputmode="numeric" placeholder="0" value="' + esc(v49Num(V49.actual[cc.k]) ? moneyStr(V49.actual[cc.k]) : '') + '" autocomplete="off"><span class="v49-won">원</span></span></div>';
   }).join('');
   return '<div class="v49-panel" id="v75Step9Calc"><div class="v49-ph"><span class="v49-pnum">9</span><h3 class="v49-ptitle">경비 — 최종 예산 · 실제 지출 정산 (1원 단위)</h3></div>' +
-    '<p class="v49-psub">③~④에서 입력한 항목을 카테고리별로 집계했습니다. <b>총 예산</b>과 <b>예상 지출</b>, 여행 중·후의 <b>실제 지출</b>을 1원 단위로 맞춰 정산합니다.</p>' +
+    '<p class="v49-psub"><b>5 숙박 · 7 교통</b>(항공·공항·현지 교통·통신/보험)과 <b>3·4·6 단계 선택 항목</b>에서 입력한 금액을 카테고리별로 집계했습니다. <b>총 예산</b>과 <b>예상 지출</b>, 여행 중·후의 <b>실제 지출</b>을 1원 단위로 맞춰 정산합니다.</p>' +
     '<div id="v49Step7Calc">' + v49Step7CalcHTML() + '</div>' +
     '<div class="v49-row" style="margin-top:7px"><button type="button" class="v49-btn sm" data-v75-goto="concept">✏️ 🎨 여행 컨셉에서 예산 수정</button><span class="v49-note" style="margin:0">총 예산은 🎨 여행 컨셉의 「' + (c.budgetMode === 'perPerson' ? '1인 예산' : '총 예산') + '」 입력값' + (c.budgetMode === 'perPerson' ? ' × ' + v49Int(c.people, 1, 10) + '명' : '') + '입니다.</span></div>' +
     '<div class="v49-subh" style="margin-top:12px">🧾 실제 지출 입력 <span class="v49-mini-note">여행 중·후 실제로 쓴 금액을 카테고리별로 적어 주세요</span></div>' +
@@ -23465,13 +23467,14 @@ function v49ReportHTML() {
   const actOn = v49ActualEntered();
   h += '<div class="v49-rp-sec"><h4>⑦ 예산 · 실제 지출 정산 (1원 단위)</h4>' +
     '<div class="v49-budget-grid">' +
-    '<div class="v49-kpi"><div class="k">총 예산</div><div class="v">' + (budget ? esc(v49Won(budget)) : '미입력') + '</div></div>' +
-    '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v">' + esc(v49Won(est.total)) + '</div><div class="s">1인당 ' + esc(v49Won(Math.round(est.total / Math.max(1, people)))) + '</div></div>' +
-    '<div class="v49-kpi"><div class="k">실제 지출</div><div class="v">' + (actOn ? esc(v49Won(actTot)) : '미입력') + '</div><div class="s">1인당 ' + esc(v49Won(Math.round(actTot / Math.max(1, people)))) + '</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="budget" aria-label="총 예산 — 클릭해 상세 옵션의 예산 입력칸으로 이동"><div class="k">총 예산</div><div class="v">' + (budget ? esc(v49Won(budget)) : '미입력') + '</div><div class="v95-hint">클릭해 입력 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="est" aria-label="예상 지출 — 클릭해 3 관광명소로 이동"><div class="k">예상 지출 (5 숙박 · 7 교통 · 3·4·6 합산)</div><div class="v">' + esc(v49Won(est.total)) + '</div><div class="s">1인당 ' + esc(v49Won(Math.round(est.total / Math.max(1, people)))) + '</div><div class="v95-hint">클릭해 3 관광명소 →</div></div>' +
+    '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="actual" aria-label="실제 지출 — 클릭해 빠른 지출 기록 팝업 열기"><div class="k">실제 지출</div><div class="v">' + (actOn ? esc(v49Won(actTot)) : '미입력') + '</div><div class="s">1인당 ' + esc(v49Won(Math.round(actTot / Math.max(1, people)))) + '</div><div class="v95-hint">클릭해 지출 내역 →</div></div>' +
     '<div class="v49-kpi"><div class="k">남은 예산 (예상 기준)</div><div class="v ' + (budget ? ((budget - est.total) >= 0 ? 'pos' : 'neg') : '') + '">' + (budget ? esc(((budget - est.total) >= 0 ? '' : '초과 ') + v49Won(Math.abs(budget - est.total))) : '—') + '</div></div>' +
     '<div class="v49-kpi"><div class="k">실제 차액 (총 예산 − 실제)</div><div class="v ' + (budget && actOn ? ((budget - actTot) >= 0 ? 'pos' : 'neg') : '') + '">' + (budget && actOn ? esc(((budget - actTot) >= 0 ? '남음 ' : '초과 ') + v49Won(Math.abs(budget - actTot))) : '—') + '</div></div>' +
     '<div class="v49-kpi"><div class="k">1인당 예상</div><div class="v">' + esc(v49Won(Math.round(est.total / Math.max(1, people)))) + '</div><div class="s">' + people + '명 기준</div></div>' +
     '</div>' +
+    '<p class="v49-note v95-estnote" id="v95OvRpEstNote">💡 예상 지출에는 <b>5 숙박 · 7 교통 · 3·4·6 선택 항목</b>이 모두 포함됩니다 — 숙소(5번) 예상 금액도 들어 있어요. <b>총 예산</b> 카드를 누르면 ⚙️ 상세 옵션의 예산 입력칸, <b>예상 지출</b> 카드를 누르면 3 관광명소, <b>실제 지출</b> 카드를 누르면 빠른 지출 기록이 열립니다.</p>' +
     '<div style="overflow-x:auto;margin-top:8px"><table class="v49-cat-table"><thead><tr><th>카테고리</th><th class="num">예상</th><th class="num">실제</th></tr></thead><tbody>' + catRows +
     '<tr class="total"><td>합계</td><td class="num">' + esc(v49Won(est.total)) + '</td><td class="num">' + (actOn ? esc(v49Won(actTot)) : '—') + '</td></tr></tbody></table></div>' + (typeof window.v86OvQuickReportHTML === 'function' ? window.v86OvQuickReportHTML('v49rp') : '') + v49CostReportHTML('v49rp') + '</div>';
   h += '<div class="v49-rp-sec"><h4>⭐ 여행 후 기록 · 여행지 평가</h4>' + (rev ?
@@ -31633,14 +31636,15 @@ window.V77_OV_IMG = V77_OV_IMG;
     var badgeAct = (actOn && budget) ? (leftAct >= 0 ? '<span class="v49-cbadge pos">실제 여유 ' + won77(leftAct) + '</span>' : '<span class="v49-cbadge neg">실제 예산 초과 ' + won77(-leftAct) + '</span>') : '';
     kpis.classList.add('v77-has-dom');
     kpis.innerHTML = '<div class="v49-budget-grid v77-dom-kpi" id="v77DomKpi">' +
-      '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="v77KpiBudget">' + (budget ? won77(budget) : '미입력') + '</div><div class="s">' + (budget ? '위 🎯 총 여행 예산' : '위 예산 입력칸에 적어 주세요') + '</div></div>' +
-      '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="v77KpiEst">' + won77(total) + '</div><div class="s">1인당 ' + won77(perEst) + ' · ' + n + '명 기준</div></div>' +
-      '<div class="v49-kpi"><div class="k">실제 지출 (여행 중·후 입력)</div><div class="v" id="v77KpiActual">' + (actOn ? won77(actTot) : '미입력') + '</div><div class="s">' + (actOn ? '1인당 ' + won77(perAct) : '아래 🧾 실제 지출 입력칸에 기록') + '</div></div>' +
+      '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="budget" aria-label="총 예산 — 클릭해 총 여행 예산 입력칸으로 이동"><div class="k">총 예산</div><div class="v" id="v77KpiBudget">' + (budget ? won77(budget) : '미입력') + '</div><div class="s">' + (budget ? '위 🎯 총 여행 예산' : '위 예산 입력칸에 적어 주세요') + '</div><div class="v95-hint">클릭해 입력 →</div></div>' +
+      '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="est" aria-label="예상 지출 — 클릭해 3 관광명소로 이동"><div class="k">예상 지출 (5 숙박 · 7 교통 · 3·4·6 합산)</div><div class="v" id="v77KpiEst">' + won77(total) + '</div><div class="s">1인당 ' + won77(perEst) + ' · ' + n + '명 기준</div><div class="v95-hint">클릭해 3 관광명소 →</div></div>' +
+      '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="actual" aria-label="실제 지출 — 클릭해 빠른 지출 기록 팝업 열기"><div class="k">실제 지출 (여행 중·후 입력)</div><div class="v" id="v77KpiActual">' + (actOn ? won77(actTot) : '미입력') + '</div><div class="s">' + (actOn ? '1인당 ' + won77(perAct) : '아래 🧾 실제 지출 입력칸에 기록') + '</div><div class="v95-hint">클릭해 지출 내역 →</div></div>' +
       '<div class="v49-kpi"><div class="k">남은 예산 (예상 기준) ' + badgeEst + '</div><div class="v ' + (budget ? (leftEst >= 0 ? 'pos' : 'neg') : '') + '" id="v77KpiLeft">' + (budget ? ((leftEst >= 0 ? '' : '초과 ') + won77(Math.abs(leftEst))) : '—') + '</div><div class="s">총 예산 − 예상 지출</div></div>' +
       '<div class="v49-kpi"><div class="k">실제 차액 (총 예산 − 실제) ' + badgeAct + '</div><div class="v ' + (budget && actOn ? (leftAct >= 0 ? 'pos' : 'neg') : '') + '" id="v77KpiDiff">' + (budget && actOn ? ((leftAct >= 0 ? '남음 ' : '초과 ') + won77(Math.abs(leftAct))) : '—') + '</div><div class="s">예상 대비 실제 ' + (actOn ? ((actTot - total >= 0 ? '+' : '−') + won77(Math.abs(actTot - total))) : '—') + '</div></div>' +
       /* v91 — 해외 v49 9 경비와 같은 6번째 카드 「1인당 금액」 추가 (5장 → 6장 · 순서 동일) */
       '<div class="v49-kpi"><div class="k">1인당 금액</div><div class="v" id="v77KpiPer">' + won77(perEst) + '</div><div class="s">예상 기준 · ' + n + '명' + (actOn ? ' / 실제 ' + won77(perAct) : '') + '</div></div>' +
-      '</div>';
+      '</div>' +
+      '<p class="v49-note v95-estnote" id="v95DomEstNote">💡 예상 지출에는 <b>5 숙박 · 7 교통 · 3·4·6 선택 항목</b>이 모두 포함됩니다 — 숙소(5번) 예상 금액도 들어 있어요. <b>총 예산</b> 카드를 누르면 예산 입력칸, <b>예상 지출</b> 카드를 누르면 3 관광명소, <b>실제 지출</b> 카드를 누르면 빠른 지출 기록이 열립니다.</p>';
 
     /* v90 — 해외 9 경비처럼: 카테고리 표 (카테고리 | 예상 지출 | 실제 지출) + 예산 대비 비용 리포트 (4 KPI + 막대 + 1인당) */
     var catRows = DOM_CATS.map(function (cc) {
@@ -31665,9 +31669,9 @@ window.V77_OV_IMG = V77_OV_IMG;
       '<div class="v49-costrep v77-dom-costrep" id="v77CostReport" style="margin-top:10px">' +
       '<div class="v49-subh">📊 예산 대비 비용 리포트 <span class="v49-mini-note">총 예산 vs 예상 지출 vs 실제 지출 · 1원 단위</span></div>' +
       '<div class="v49-budget-grid v90-dom-rep-kpi">' +
-      '<div class="v49-kpi"><div class="k">총 예산</div><div class="v" id="v77CostBudget">' + (budget ? escv(won77(budget)) : '미입력') + '</div></div>' +
-      '<div class="v49-kpi"><div class="k">예상 지출</div><div class="v" id="v77CostEst">' + escv(won77(total)) + '</div><div class="s">1인당 ' + escv(won77(perEst)) + '</div></div>' +
-      '<div class="v49-kpi"><div class="k">실제 지출</div><div class="v" id="v77CostAct">' + (actOn ? escv(won77(actTot)) : '미입력') + '</div><div class="s">1인당 ' + (actOn ? escv(won77(perAct)) : '—') + '</div></div>' +
+      '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="budget" aria-label="총 예산 — 클릭해 총 여행 예산 입력칸으로 이동"><div class="k">총 예산</div><div class="v" id="v77CostBudget">' + (budget ? escv(won77(budget)) : '미입력') + '</div><div class="v95-hint">클릭해 입력 →</div></div>' +
+      '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="est" aria-label="예상 지출 — 클릭해 3 관광명소로 이동"><div class="k">예상 지출</div><div class="v" id="v77CostEst">' + escv(won77(total)) + '</div><div class="s">1인당 ' + escv(won77(perEst)) + '</div><div class="v95-hint">클릭해 3 관광명소 →</div></div>' +
+      '<div class="v49-kpi v95-kpi" role="button" tabindex="0" data-v95-go="actual" aria-label="실제 지출 — 클릭해 빠른 지출 기록 팝업 열기"><div class="k">실제 지출</div><div class="v" id="v77CostAct">' + (actOn ? escv(won77(actTot)) : '미입력') + '</div><div class="s">1인당 ' + (actOn ? escv(won77(perAct)) : '—') + '</div><div class="v95-hint">클릭해 지출 내역 →</div></div>' +
       '<div class="v49-kpi"><div class="k">예산 대비 (예상 기준) ' + badgeEst + '</div><div class="v" id="v77CostDiff">' + (budget ? (leftEst >= 0 ? '여유 ' + escv(won77(leftEst)) : '초과 ' + escv(won77(-leftEst))) : '—') + '</div>' + (badgeAct ? '<div class="s">' + badgeAct + '</div>' : '') + '</div>' +
       '</div>' +
       '<div class="v49-catbars" id="v77CostBars">' + bars + '</div>' +
@@ -35268,7 +35272,7 @@ window.__pt86 = { version: 'v86' };
     if (s.mode === 'ov') rows = ovList().slice().reverse().map(function (e) { return rowHTML(e, { scope: 'ov', extra: '' }); });
     else rows = domTripRecords().map(function (r) { return rowHTML(r.e, { scope: 'dom', cid: r.cid, extra: s.multi ? r.segName : '' }); });
     if (cnt) cnt.textContent = rows.length + '건 · 합계 ' + won(s.quick) + (s.mode === 'dom' && s.multi ? ' · 새 기록은 ' + segNameOf(s.cid) + ' 구간에 추가' : '');
-    if (list) list.innerHTML = rows.length ? rows.join('') : '<p class="v86-empty">아직 기록한 지출이 없어요 — 위에서 금액·카테고리·메모를 넣고 「＋ 기록 추가」를 누르면 바로 남은 예산에 반영됩니다.</p>';
+    if (list) list.innerHTML = rows.length ? rows.join('') : '<p class="v86-empty">아직 기록한 지출 내역이 없어요.</p><p class="v86-empty v95-empty-sub">아래 「➕ 새 지출 기록하기」에서 금액·카테고리·메모를 넣고 「＋ 기록 추가」를 누르면 여기에 바로 쌓입니다.</p>';
     updatePreview();
   }
   function openModal() {
@@ -36837,5 +36841,156 @@ window.__pt94 = Object.assign(window.__pt94 || { version: 'v94' }, {
   refreshAdv: v94RefreshAdv
 });
 </script>
+<style id="v95Style">
+/* ===== 완벽한 여행 v95 — 보고서·9 경비 KPI 카드 클릭 이동 + 빠른 지출 팝업 저장 내역 ===== */
+.v95-kpi{cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease,transform .08s ease;-webkit-tap-highlight-color:transparent;}
+.v95-kpi:hover{border-color:#3b8ed6!important;box-shadow:0 0 0 2px rgba(59,142,214,.18),0 6px 16px rgba(23,60,96,.14);}
+.v95-kpi:active{transform:translateY(1px);}
+.v95-kpi:focus-visible{outline:2px solid #3b8ed6;outline-offset:2px;}
+.v95-kpi .v95-hint{display:block;margin-top:2px;font-size:10.5px;font-weight:900;line-height:1.3;color:#1c5f9e;letter-spacing:-.01em;overflow-wrap:anywhere;}
+.v95-kpi:hover .v95-hint,.v95-kpi:focus-visible .v95-hint{color:#0b568f;text-decoration:underline;}
+.v95-estnote{margin:6px 2px 0!important;line-height:1.55;}
+/* 국내 9 경비 #budgetKpis(.bd-kpis) 는 자체 그리드 — KPI 6장과 안내문이 항상 전체 폭을 쓰게 */
+#budgetKpis.bd-kpis > .v49-budget-grid,#budgetKpis.bd-kpis > .v95-estnote{grid-column:1 / -1;}
+#budgetKpis.bd-kpis > .v95-estnote{margin-top:2px!important;}
+/* 빠른 지출 기록 팝업 — 저장된 지출 내역(목록)을 요약 바로 아래에 고정 · 목록만 팝업 안에서 스크롤 */
+.v86-listwrap{margin-top:10px;padding:8px 9px 9px;border:1px solid #cfe0ee;border-radius:13px;background:#f8fbff;min-width:0;}
+.v86-listwrap .v86-list{max-height:186px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding-right:2px;}
+.v95-formhead{margin:11px 0 -4px;font-size:12px;font-weight:900;color:#27465f;letter-spacing:-.01em;}
+.v95-empty-sub{margin-top:2px!important;font-weight:700!important;font-size:12px!important;color:#6b8299!important;}
+html[data-skin="dark"] .v95-kpi:hover{border-color:rgba(125,211,252,.65)!important;box-shadow:0 0 0 2px rgba(125,211,252,.22);}
+html[data-skin="dark"] .v95-kpi .v95-hint{color:#9BDDFB;}
+html[data-skin="dark"] .v86-listwrap{background:#161A23;border-color:rgba(255,255,255,.1);}
+html[data-skin="dark"] .v95-formhead{color:#C5D0DE;}
+html[data-skin="dark"] .v95-empty-sub{color:#9DB0C4!important;}
+@media(max-width:520px){
+  .v86-listwrap .v86-list{max-height:170px;}
+}
+@media print{.v95-hint{display:none!important;}}
+</style>
+
+<script id="v95Script">
+/* =========================================================
+   완벽한 여행 v95 — 보고서·9 경비 KPI 카드 클릭 이동 + 빠른 지출 팝업 저장 내역 (국내·해외 공통)
+   · [총 예산] 카드 → 국내: 9 경비 🎯 총 여행 예산(#cBudget)으로 스크롤·포커스
+                       해외: ⚙️ 상세 옵션(#v94AdvBox) 자동 펼침 + 예산(#tripBudget)으로 스크롤·포커스
+   · [예상 지출] 카드 → 3 관광명소 (국내 showSection('s3') / 해외 v49GoStep(3))
+   · [실제 지출] 카드 → [💸 빠른 지출 기록] 팝업 바로 열기
+   · 보고서 모달(#reportModal · #v49ReportModal)이 열려 있으면 닫고 이동
+   · 빠른 지출 팝업: 📋 저장된 지출 내역 목록을 요약 바로 아래(입력 폼 위)로 올리고 목록만 팝업 안에서 스크롤
+   ========================================================= */
+window.__pt95 = { version: 'v95' };
+(function () {
+  'use strict';
+  if (window.__pt95Loaded) return;
+  window.__pt95Loaded = true;
+
+  function isOv() { try { return typeof isOverseasMode === 'function' && isOverseasMode(); } catch (e) { return false; } }
+  function toast(msg, warn) { try { if (typeof showToast === 'function') showToast(msg, !!warn); } catch (e) { } }
+
+  function closeReports() {
+    try { var m = document.getElementById('reportModal'); if (m && !m.hidden && typeof closeReport === 'function') closeReport(); } catch (e) { }
+    try { var m2 = document.getElementById('v49ReportModal'); if (m2 && !m2.hidden && typeof v49CloseReport === 'function') v49CloseReport(); } catch (e) { }
+  }
+
+  function scrollFocus(el, block) {
+    if (!el) return;
+    try { el.scrollIntoView({ behavior: 'smooth', block: block || 'center' }); } catch (e) { try { el.scrollIntoView(); } catch (e2) { } }
+    try { el.focus({ preventScroll: true }); try { el.select(); } catch (e0) { } } catch (e1) { try { el.focus(); } catch (e2) { } }
+  }
+
+  function goBudget() {
+    closeReports();
+    if (isOv()) {
+      /* 해외 — ⚙️ 상세 옵션을 펼치고 예산 입력칸(#tripBudget)으로 */
+      var ab = document.getElementById('v94AdvBox'); if (ab) ab.open = true;
+      var tb = document.getElementById('tripBudget');
+      if (!tb) return false;
+      setTimeout(function () { scrollFocus(tb, 'center'); }, 70);
+      return true;
+    }
+    /* 국내 — 9 경비의 🎯 총 여행 예산(#cBudget)으로 */
+    if (typeof CITY === 'undefined' || !CITY) { toast('📍 여행지를 먼저 골라 주세요.', true); return false; }
+    var cb = document.getElementById('cBudget');
+    if (typeof showSection === 'function') { try { showSection('s9'); } catch (e) { } }
+    if (cb) setTimeout(function () { scrollFocus(cb, 'center'); }, 60);
+    return !!cb;
+  }
+
+  function goEst() {
+    closeReports();
+    if (isOv()) {
+      if (typeof v49GoStep === 'function') { v49GoStep(3); return true; }
+      return false;
+    }
+    if (typeof CITY === 'undefined' || !CITY) { toast('📍 여행지를 먼저 골라 주세요.', true); return false; }
+    if (typeof showSection === 'function') { showSection('s3'); return true; }
+    return false;
+  }
+
+  function goActual() {
+    closeReports();
+    try {
+      if (window.__pt86 && window.__pt86.api && typeof window.__pt86.api.open === 'function') {
+        if (window.__pt86.api.open()) return true;
+      }
+    } catch (e) { }
+    var f = document.getElementById('v86Fab');
+    if (f && !f.hidden) { try { f.click(); return true; } catch (e) { } }
+    toast('💸 여행지를 먼저 고르면 빠른 지출 기록을 열 수 있어요.', true);
+    return false;
+  }
+
+  function run(kind) {
+    var ok = false;
+    if (kind === 'budget') ok = goBudget();
+    else if (kind === 'est') ok = goEst();
+    else if (kind === 'actual') ok = goActual();
+    window.__v95Last = { kind: kind, ov: isOv(), ok: !!ok, at: Date.now() };
+    return ok;
+  }
+
+  function onActivate(e) {
+    var t = e.target && e.target.closest ? e.target.closest('[data-v95-go]') : null;
+    if (!t) return;
+    e.preventDefault();
+    run(t.getAttribute('data-v95-go'));
+  }
+  document.addEventListener('click', onActivate);
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+    var t = e.target && e.target.closest ? e.target.closest('[data-v95-go]') : null;
+    if (!t) return;
+    e.preventDefault();
+    run(t.getAttribute('data-v95-go'));
+  });
+
+  /* 빠른 지출 팝업 — 📋 저장된 지출 내역 목록을 요약 바로 아래(입력 폼 위)로 올려 항상 보이게 */
+  function arrangeQuickModal() {
+    try {
+      var body = document.getElementById('v86QmBody'); if (!body) return;
+      var form = body.querySelector('.v86-form'), lw = body.querySelector('.v86-listwrap');
+      if (form && lw && form.nextElementSibling === lw) {
+        body.insertBefore(lw, form);
+        var fh = document.createElement('div');
+        fh.className = 'v95-formhead'; fh.id = 'v95FormHead'; fh.textContent = '➕ 새 지출 기록하기';
+        body.insertBefore(fh, form);
+      }
+    } catch (e) { }
+  }
+
+  arrangeQuickModal();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrangeQuickModal, { once: true });
+  setTimeout(arrangeQuickModal, 300);
+  setTimeout(arrangeQuickModal, 1200);
+
+  window.__pt95 = Object.assign(window.__pt95 || { version: 'v95' }, {
+    version: 'v95',
+    go: run,
+    api: { goBudget: goBudget, goEst: goEst, goActual: goActual, arrangeQuickModal: arrangeQuickModal, closeReports: closeReports }
+  });
+})();
+</script>
+
 </body>
 </html>
