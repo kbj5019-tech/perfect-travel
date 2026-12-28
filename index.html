@@ -3329,6 +3329,8 @@ body.overseas-mode .v76-direct{display:none!important;}
   <div class="pt50-gb-inner">
 <div class="brandline">
       <span class="bl-text"><span class="brand-title" id="brandTitle">완벽한 여행</span></span>
+      <!-- v99 — 상단 헤더 버전·최종 수정 날짜 배지 (국내·해외 공통) -->
+      <span class="pt-ver-badge" id="pt-version-badge" title="최종 수정일: 2026-12-28" aria-label="버전 v99, 최종 수정일 2026-12-28">v99 · 최종 수정 26.12.28</span>
       <div class="bl-actions">
         <button type="button" class="btn primary" id="reportTop"><span class="gb-ic" aria-hidden="true">📄</span> 최종 여행 보고서</button>
         <button type="button" class="btn" id="btnPwaInstall" aria-label="완벽한 여행 앱 설치" title="휴대폰·PC에 앱처럼 설치합니다"><span class="gb-ic" aria-hidden="true">📲</span> 앱 설치</button>
@@ -4631,6 +4633,8 @@ body.overseas-mode .v76-direct{display:none!important;}
       <button type="button" class="gm-close" id="guideModalClose" aria-label="사용 안내 닫기">✕</button>
     </div>
     <div class="gm-body">
+      <!-- v99 — 사용법 맨 위 현재 버전·최종 수정일 한 줄 -->
+      <p class="pt-ver-guide" id="pt-version-guide"><b>현재 버전:</b> v99 · 최종 수정일: 2026-12-28</p>
       <section class="start-guide" id="startGuide" aria-label="여행을 시작하는 방법">
         <p class="v85-g-lead">여행 계획이 처음이어도 괜찮아요. 아래 순서만 그대로 따라 하면 <b>국내 24개 시·군</b>과 <b>해외 36개 도시</b>를 같은 <b>1~9단계</b> 흐름으로 계획할 수 있어요.</p>
         <div class="v85-g-quick" aria-label="빠른 시작 3단계">
@@ -37536,6 +37540,140 @@ window.__pt98 = { version: 'v98' };
     stripGpx: stripGpxBox,
     gpxState: gpxState,
     state: state
+  });
+})();
+</script>
+
+<style id="v99Style">
+/* ===== 완벽한 여행 v99 — 상단 헤더 버전·최종 수정 날짜 배지 (국내·해외 공통) ===== */
+/* 배치: 헤더 맨 오른쪽(스킨 버튼 뒤 · order 5) — 기존 4버튼의 순서·위치·높이·줄바꿈을 1px도 움직이지 않는다. */
+.pt50-glassbar .brandline #pt-version-badge.pt-ver-badge{
+  flex:0 0 auto; order:5; display:inline-flex; align-items:center; justify-content:center;
+  padding:2px 8px; border-radius:999px;
+  border:1px solid var(--pt50-bd-b9daf7);
+  background:var(--pt50-bg-eef7ff);
+  color:var(--pt50-fg-0d4f86);
+  font-size:10.5px; font-weight:900; letter-spacing:-.01em; line-height:1.45;
+  white-space:nowrap; max-width:100%; box-sizing:border-box;
+}
+@media(max-width:860px){
+  .pt50-glassbar .brandline #pt-version-badge.pt-ver-badge{padding:2px 7px; font-size:10px;}
+}
+@media(max-width:560px){
+  .pt50-glassbar .brandline #pt-version-badge.pt-ver-badge{padding:2px 6px; font-size:9.8px;}
+}
+@media(max-width:400px){
+  .pt50-glassbar .brandline #pt-version-badge.pt-ver-badge{padding:1px 5px; font-size:9.2px;}
+}
+/* 사용법 팝업 맨 위 현재 버전·최종 수정일 한 줄 */
+#guideModal .gm-body .pt-ver-guide{
+  display:inline-flex; align-items:center; flex-wrap:wrap; gap:2px 4px;
+  margin:0 0 8px; padding:3px 10px; border-radius:999px;
+  border:1px solid var(--pt50-bd-b9daf7); background:var(--pt50-bg-eef7ff); color:var(--pt50-fg-0d4f86);
+  font-size:11.5px; font-weight:900; line-height:1.5; letter-spacing:-.01em;
+}
+#guideModal .gm-body .pt-ver-guide b{font-weight:900; color:var(--sky-700);}
+</style>
+
+<script id="v99Script">
+/* =========================================================
+   완벽한 여행 v99 — 상단 헤더 버전·최종 수정 날짜 배지 추가 (국내·해외 공통)
+   ① 상단 유리 헤더(#pt50GlassBar) 오른쪽 끝 배지 #pt-version-badge → "v99 · 최종 수정 26.12.28"
+   ② 📖 사용법 팝업 맨 위 #pt-version-guide → "현재 버전: v99 · 최종 수정일: 2026-12-28"
+   ③ 기존 기능·버튼 배치·1원 계산은 하나도 바꾸지 않습니다.
+   ========================================================= */
+window.__pt99 = { version: 'v99', updated: '2026-12-28' };
+(function () {
+  'use strict';
+  if (window.__pt99Loaded) return;
+  window.__pt99Loaded = true;
+  var VER = 'v99', UPD = '2026-12-28', SHORT = '26.12.28';
+  var BADGE_TXT = VER + ' · 최종 수정 ' + SHORT;
+  var GUIDE_TXT = '현재 버전: ' + VER + ' · 최종 수정일: ' + UPD;
+
+  /* 캐시된 옛 헤더·사용법 마크업이어도 배지가 빠지지 않게 방어적으로 보장 */
+  function ensureBadge() {
+    var bar = document.getElementById('pt50GlassBar');
+    var br = bar ? bar.querySelector('.brandline') : null;
+    if (!br) return;
+    var badge = document.getElementById('pt-version-badge');
+    if (!badge) {
+      badge = document.createElement('span');
+      badge.className = 'pt-ver-badge';
+      badge.id = 'pt-version-badge';
+      var bl = br.querySelector('.bl-text');
+      if (bl && bl.parentNode === br) br.insertBefore(badge, bl.nextSibling);
+      else br.insertBefore(badge, br.firstChild);
+    }
+    if (badge.className.indexOf('pt-ver-badge') < 0) badge.className = 'pt-ver-badge ' + badge.className;
+    badge.setAttribute('title', '최종 수정일: ' + UPD);
+    badge.setAttribute('aria-label', '버전 ' + VER + ', 최종 수정일 ' + UPD);
+    if ((badge.textContent || '').replace(/\s+/g, ' ').trim() !== BADGE_TXT) badge.textContent = BADGE_TXT;
+    var guide = document.getElementById('pt-version-guide');
+    if (guide) {
+      var want = GUIDE_TXT + '.';
+      if ((guide.textContent || '').replace(/\s+/g, ' ').trim().replace(/\.$/, '') !== GUIDE_TXT) {
+        guide.textContent = '';
+        var b = document.createElement('b'); b.textContent = '현재 버전:';
+        guide.appendChild(b);
+        guide.appendChild(document.createTextNode(' v99 \u00b7 최종 수정일: 2026-12-28'));
+      }
+    }
+  }
+
+  /* 검증용 상태 — 배지 표시·위치·다른 헤더 요소와 겹침 0·헤더 넘침 0 */
+  function state() {
+    var bar = document.getElementById('pt50GlassBar');
+    var br = bar ? bar.querySelector('.brandline') : null;
+    var badge = document.getElementById('pt-version-badge');
+    var guide = document.getElementById('pt-version-guide');
+    var out = {
+      version: VER, updated: UPD, badgeText: null, title: null, guideText: null,
+      visible: false, rect: null, headerH: 0,
+      overlapWith: [], brScrollOver: 0, docScrollOver: 0,
+      buttons: []
+    };
+    if (badge) {
+      out.badgeText = (badge.textContent || '').replace(/\s+/g, ' ').trim();
+      out.title = badge.getAttribute('title');
+      var r = badge.getBoundingClientRect(), cs = getComputedStyle(badge);
+      out.visible = r.width > 0 && r.height > 0 && cs.display !== 'none' && cs.visibility !== 'hidden' && parseFloat(cs.opacity || '1') > 0.9;
+      out.rect = { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), right: Math.round(r.right) };
+      if (br) {
+        var sibs = br.querySelectorAll('#btnPwaInstall, #btnGuide, #navExpandToggle, .skin-btn, .brand-title, .bl-text');
+        for (var i = 0; i < sibs.length; i++) {
+          var s = sibs[i], sr = s.getBoundingClientRect();
+          if (sr.width <= 0 || sr.height <= 0) continue;
+          var ox = Math.min(r.right, sr.right) - Math.max(r.left, sr.left);
+          var oy = Math.min(r.bottom, sr.bottom) - Math.max(r.top, sr.top);
+          if (ox > 0.5 && oy > 0.5) out.overlapWith.push(s.id || s.className);
+        }
+      }
+    }
+    if (bar) out.headerH = Math.round(bar.getBoundingClientRect().height);
+    if (br) out.brScrollOver = Math.max(0, br.scrollWidth - br.clientWidth);
+    out.docScrollOver = Math.max(0, document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    out.guideText = guide ? (guide.textContent || '').replace(/\s+/g, ' ').trim() : null;
+    var btns = ['btnPwaInstall', 'btnGuide', 'navExpandToggle'];
+    for (var k = 0; k < btns.length; k++) {
+      var el = document.getElementById(btns[k]); if (!el) continue;
+      var er = el.getBoundingClientRect(), ecs = getComputedStyle(el);
+      out.buttons.push({ id: btns[k], shown: er.width > 0 && ecs.display !== 'none', x: Math.round(er.left), y: Math.round(er.top), w: Math.round(er.width), h: Math.round(er.height) });
+    }
+    var sk = document.getElementById('skinBtn');
+    if (sk) { var kr = sk.getBoundingClientRect(); out.buttons.push({ id: 'skinBtn', shown: kr.width > 0, x: Math.round(kr.left), y: Math.round(kr.top), w: Math.round(kr.width), h: Math.round(kr.height) }); }
+    return out;
+  }
+
+  function init() {
+    ensureBadge();
+    try { new MutationObserver(ensureBadge).observe(document.body, { childList: true, subtree: true }); } catch (e) { }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+
+  window.__pt99 = Object.assign(window.__pt99 || { version: VER, updated: UPD }, {
+    version: VER, updated: UPD, badgeText: BADGE_TXT, guideText: GUIDE_TXT,
+    ensure: ensureBadge, state: state
   });
 })();
 </script>
